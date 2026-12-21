@@ -35,6 +35,8 @@
   <script type="module">
     import { createStudioRenderer } from './renderer.js';
     import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
+    import { drawRetentionOverlays } from '../assets/ui/retention_overlays.js';
+    import { estimateTimings } from './timing_estimate.js';
 
     const params = new URLSearchParams(location.search);
     const W = Number(params.get('w') || 1080);
@@ -94,7 +96,8 @@
 
     window.__loadProject = (storyboard, timings) => {
       projectStoryboard = storyboard;
-      projectTimings = timings;
+      // Fallback: estimated narration timings when no real voice/timings.json exists yet
+      projectTimings = timings || estimateTimings(storyboard);
       return true;
     };
 
@@ -116,14 +119,19 @@
         lighting: sc.lighting || projectStoryboard.lighting || 'golden_hour',
         mood: speaking ? (sc.mood || 'talking') : (sc.idleMood || sc.mood || 'idle'),
         camera: sc.camera || 'cinematic_dolly',
+        cameraConfig: sc.cameraConfig || null,
         sceneProgress: active.progress,
         sceneProps: sc.sceneProps || {},
         trafficSpeed: sc.trafficSpeed ?? 1.0,
-        aperture: sc.aperture ?? projectStoryboard.aperture ?? 1.20,
-        focusDist: sc.focusDist ?? 4.4,
+        aperture: sc.cameraConfig?.aperture ?? sc.aperture ?? projectStoryboard.aperture ?? 1.20,
+        focusDist: sc.focusDist ?? (sc.cameraConfig?.lensMm >= 80 ? 5.8 : 4.4),
         saturation: projectStoryboard.saturation ?? 1.28,
         contrast: projectStoryboard.contrast ?? 1.16,
-        characterProps: { ...(projectStoryboard.characterProps || {}), ...(sc.characterProps || {}) },
+        characterProps: {
+          ...(projectStoryboard.characterProps || {}),
+          ...((sc.character || projectStoryboard.character) === 'elder_keeper' ? projectStoryboard.elderProps || {} : {}),
+          ...(sc.characterProps || {}),
+        },
         heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
         talkAmplitude: sc.mood === 'talking' ? talkAmp : 0.0,
       });
@@ -133,6 +141,7 @@
       } else {
         uiCtx.clearRect(0, 0, W, H);
       }
+      drawRetentionOverlays(uiCtx, W, H, sec, sc, active.start, active.end, projectStoryboard, projectTimings?.totalDuration || 0);
     };
 
     if (params.get('project') && params.get('headless') !== '1') {

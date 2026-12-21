@@ -128,3 +128,22 @@
 - **Aturan Permanen:**
   - Gunakan *Fade-in*, *Fade-to-Black* pada jeda emosional, dan *Fade-out* penutup.
   - Sertakan *ambience & SFX* (ombak, hujan badai, petir, gesekan korek, *magical chimes*, pad musik) lewat `scripts/generate_sfx_mix.py` maupun Web Audio di HTML Director Preview.
+
+### [2026-12-21] #025 — Preset `neon_night` Terlihat Seperti Siang Hari
+- **Gejala:** Adegan malam di `city_street` terlihat terang & pucat seperti siang (rata-rata luminance 173/255, hampir sama dengan `golden_hour` 188), sehingga mood malam/tegang hilang.
+- **Akar Masalah:** 4 point light lampu jalan (`lampGlow: 2.5`, atenuasi lemah) membanjiri seluruh fasad, ditambah moonlight `sunColor` terlalu kuat dan `exposure 1.18`, lalu diangkat lagi oleh gamma 2.2 setelah ACES.
+- **Aturan Permanen:**
+  - Preset malam wajib: `lampGlow <= 0.8`, `sunColor` (bulan) intensitas `<= 0.55`, `exposure <= 0.95`. Cahaya malam harus datang dari jendela/neon emissive, bukan flood light.
+  - Selalu ukur luminance rata-rata frame (readPixels) saat membuat preset: malam target `~110–140`, siang `~180+`.
+
+### [2026-12-21] #026 — Subtitle Kepotong & Kata Menempel
+- **Gejala:** Kata panjang (`MENGEMBALIKANNYA`) keluar dari frame, dan kata aktif yang diperbesar 1.12× menimpa kata di sebelahnya ("KAMMENGEMBALIKANNYA").
+- **Akar Masalah:** `tiktok_captions.js` tidak membatasi lebar grup dan menghitung layout dengan lebar kata sebelum diskalakan, serta spasi lebih kecil dari stroke outline.
+- **Aturan Permanen:** Grup caption di-*auto-fit* ke `84%` lebar layar, slot kata aktif disiapkan selebar `1.12×`, dan spasi = `space + 0.22×fontSize`. Untuk video bertempo cepat pakai `wordsPerGroup: 3`.
+
+### [2026-12-21] #027 — Struktur Retensi Short Video (Hook Detik 0 → Loop Ending)
+- **Aturan Permanen (baca `knowledge/RETENTION_SKILL.md`):**
+  - Frame 0 sudah menjadi hook: tanpa fade-in, logo, atau sapaan (`overlay.instant: true` di scene pertama).
+  - Kalimat pertama berisi konflik + angka/objek spesifik. Open loop di detik ≤10, re-hook setiap 15–20 detik, twist utama di ±75% durasi.
+  - Kartu prop insert tidak boleh menutupi mata karakter (default `insertPos [0.68, 0.58]`, close-up insert pakai lensa ≤55mm).
+  - Kalimat terakhir harus menyambung ke kalimat pertama (loop ending) supaya video ditonton ulang.

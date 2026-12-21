@@ -10,7 +10,8 @@ Gunakan skill ini saat user memberikan **naskah/ide video short** (TikTok, Insta
 ## Aturan Wajib Sebelum Mulai (WAJIB BACA)
 1. Baca **`knowledge/STYLE_GUIDE.md`** untuk standar visual (2.5D, kontras, rim-pop, DoF, safe zone).
 2. Baca **`knowledge/CAMERA_SKILL.md`** untuk aturan sinematografi kamera 3D (EWS/Wide/MS/CU/ECU, Dolly/Truck/Orbit/Crane, lensa mm, Ease In/Out, Camera Shake, Rule of Thirds, 180-Degree Rule) dan gunakan helper di `src/engine/camera.js`.
-3. Baca **`knowledge/LESSONS_LEARNED.md`** (termasuk aturan **Studio Look-Dev #021–#024**: True Bloom, Volumetric Beam, Ocean Water Shader, Multi-Angle Rig `front`/`side`/`back_ots`, Pose-to-Pose Keyframes, Fade Transitions, & SFX Ambience) agar tidak mengulang bug lama.
+3. Baca **`knowledge/RETENTION_SKILL.md`** untuk struktur hook detik-0, open loop, re-hook, twist, dan loop ending pada short video (overlay via `src/assets/ui/retention_overlays.js`, kamera per-scene via `cameraConfig`).
+3b. Baca **`knowledge/LESSONS_LEARNED.md`** (termasuk aturan **Studio Look-Dev #021–#024**: True Bloom, Volumetric Beam, Ocean Water Shader, Multi-Angle Rig `front`/`side`/`back_ots`, Pose-to-Pose Keyframes, Fade Transitions, & SFX Ambience) agar tidak mengulang bug lama.
 4. Gunakan **`src/engine/animation.js`** untuk Pose-to-Pose Keyframes & 12 Principles of Animation (Anticipation, Follow-Through, Ease In/Out), dan **`scripts/generate_sfx_mix.py`** untuk mixing SFX & Ambience otomatis ke narasi.
 5. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada!
 

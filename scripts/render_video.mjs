@@ -13,6 +13,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { estimateTimings } from '../src/engine/timing_estimate.js';
 
 const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const projectArg = process.argv[2];
@@ -34,7 +35,10 @@ if (!fs.existsSync(storyboardPath)) {
 }
 
 const storyboard = JSON.parse(fs.readFileSync(storyboardPath, 'utf-8'));
-const timings = fs.existsSync(timingsPath) ? JSON.parse(fs.readFileSync(timingsPath, 'utf-8')) : null;
+// Fallback to estimated narration timings so a silent animatic can still be rendered before TTS exists
+const timings = fs.existsSync(timingsPath)
+  ? JSON.parse(fs.readFileSync(timingsPath, 'utf-8'))
+  : storyboard.scenes.some((s) => s.text) ? estimateTimings(storyboard) : null;
 fs.mkdirSync(segDir, { recursive: true });
 
 const fps = storyboard.fps || 24;

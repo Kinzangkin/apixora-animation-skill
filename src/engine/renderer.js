@@ -6,6 +6,7 @@
 // - GPU Depth of Field (Bokeh) + ACES Filmic + Vibrance/Contrast grading
 
 import { mat4 } from './math.js';
+import { evaluateCinematicCamera } from './camera.js';
 import { LIGHTING_PRESETS } from '../assets/lighting/presets.js';
 import { drawHeroStreetwear } from '../assets/characters/hero_streetwear.js';
 import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
@@ -506,7 +507,16 @@ export function createStudioRenderer(canvas) {
 
     // Camera presets
     let camPos, camTarget;
-    if (cameraPreset === 'beacon_reveal') {
+    let fovRad = (42 * Math.PI) / 180;
+    if (opts.cameraConfig) {
+      // Cinematography rig from knowledge/CAMERA_SKILL.md (dolly_in, truck_follow, orbit_arc,
+      // telephoto_cu, ews_crane, pan_tilt_reveal) with mm lens, Rule of Thirds & shake.
+      const subject = [heroPos[0], opts.cameraConfig.subjectY ?? 1.38, heroPos[2]];
+      const cam = evaluateCinematicCamera(opts.cameraConfig, t, sceneProgress, subject);
+      camPos = cam.camPos;
+      camTarget = cam.camTarget;
+      fovRad = cam.fovRad;
+    } else if (cameraPreset === 'beacon_reveal') {
       camPos = [
         -0.45 + Math.sin(t * 0.35) * 0.35,
         1.15 + sceneProgress * 0.28,
@@ -531,7 +541,7 @@ export function createStudioRenderer(canvas) {
     }
 
     const near = 0.2, far = 65.0;
-    const proj = mat4.perspective((42 * Math.PI) / 180, W / H, near, far);
+    const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
     const vp = mat4.multiply(proj, view);
 

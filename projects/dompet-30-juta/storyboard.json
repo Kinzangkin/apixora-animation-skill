@@ -1,0 +1,527 @@
+{
+  "title": "Dompet 30 Juta",
+  "logline": "Kurir 19 tahun menemukan dompet berisi 30 juta di malam sebelum ibunya dioperasi. Di dalamnya ada sepucuk surat yang mengubah segalanya.",
+  "fps": 24,
+  "resolution": [
+    540,
+    960
+  ],
+  "exportResolution": [
+    1080,
+    1920
+  ],
+  "environment": "city_street",
+  "character": "hero_streetwear",
+  "voice": "id-ID-ArdiNeural",
+  "voiceRate": "+8%",
+  "sceneGapSec": 0.18,
+  "lighting": "neon_night",
+  "aperture": 0.2,
+  "saturation": 1.28,
+  "contrast": 1.16,
+  "captions": true,
+  "captionStyle": {
+    "accentColor": "#fde047",
+    "wordsPerGroup": 3
+  },
+  "retention": {
+    "progressBar": true,
+    "accentColor": "#fde047"
+  },
+  "characterProps": {
+    "jacketColor": "#f97316",
+    "scarfColor": "#fde047",
+    "pantsColor": "#1e293b"
+  },
+  "elderProps": {
+    "coatColor": "#6b4f3a",
+    "scarfColor": "#b91c1c",
+    "lanternLit": true
+  },
+  "scenes": [
+    {
+      "id": "01_hook_cash",
+      "beat": "HOOK (0s) — konflik + angka spesifik di frame pertama",
+      "text": "Tiga puluh juta. Tunai. Jatuh tepat di depan kakinya.",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 85,
+        "ruleOfThirdsX": 0.25,
+        "shake": 0.02,
+        "aperture": 0.32
+      },
+      "overlay": {
+        "insert": "wallet_cash",
+        "hookText": "30 JUTA DI JALAN",
+        "instant": true,
+        "insertPos": [
+          0.64,
+          0.6
+        ],
+        "insertScale": 0.72
+      }
+    },
+    {
+      "id": "02_nobody_saw",
+      "beat": "Stakes godaan",
+      "text": "Jalanan sepi. Nggak ada kamera. Nggak ada yang lihat.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "trafficSpeed": 0.4,
+      "cameraConfig": {
+        "move": "orbit_arc",
+        "lensMm": 28,
+        "radius": 6.8,
+        "startAngle": -0.6,
+        "arcSpan": 1.0,
+        "aperture": 0.06
+      },
+      "overlay": {
+        "flashIn": true
+      }
+    },
+    {
+      "id": "03_open_loop",
+      "beat": "OPEN LOOP — misteri kertas (dibayar di detik ~35)",
+      "text": "Tapi yang bikin tangannya gemetar... bukan uangnya. Melainkan selembar kertas, yang terselip di dalamnya.",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 50,
+        "startZ": 7.4,
+        "dollyDist": 1.6,
+        "ruleOfThirdsX": -0.2,
+        "aperture": 0.18
+      },
+      "overlay": {
+        "insert": "note_folded",
+        "tag": "Isinya bikin merinding",
+        "flashIn": true
+      }
+    },
+    {
+      "id": "04_who_raka",
+      "beat": "Konteks cepat (time jump)",
+      "text": "Namanya Raka. Sembilan belas tahun. Kurir paket, kerja dari subuh sampai lewat tengah malam.",
+      "lighting": "golden_hour",
+      "mood": "idle",
+      "idleMood": "happy",
+      "trafficSpeed": 1.3,
+      "cameraConfig": {
+        "move": "truck_follow",
+        "lensMm": 35,
+        "ruleOfThirdsX": 0.3,
+        "aperture": 0.08
+      },
+      "overlay": {
+        "tag": "3 jam sebelumnya",
+        "flashIn": true
+      }
+    },
+    {
+      "id": "05_mother_bill",
+      "beat": "Stakes personal (alasan penonton peduli)",
+      "text": "Ayahnya meninggal saat ia kecil. Dan besok pagi, ibunya harus dioperasi. Biayanya, dua puluh dua juta.",
+      "lighting": "golden_hour",
+      "mood": "idle",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "ruleOfThirdsX": 0.35,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "insert": "hospital_bill",
+        "insertText": [
+          "Pasien: Ibu Sari",
+          "Tindakan: Operasi",
+          "Jatuh tempo: BESOK"
+        ]
+      }
+    },
+    {
+      "id": "06_dilemma",
+      "beat": "RE-HOOK #1 + pancing komentar",
+      "text": "Uang di dompet ini? Lebih dari cukup. Satu keputusan kecil, dan semua masalahnya selesai.",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 40,
+        "startZ": 7.8,
+        "dollyDist": 1.2,
+        "shake": 0.012,
+        "aperture": 0.14
+      },
+      "overlay": {
+        "hookText": "Ambil atau balikin?",
+        "flashIn": true
+      }
+    },
+    {
+      "id": "07_open_note",
+      "beat": "Bayar open loop sebagian",
+      "text": "Lalu ia membuka kertas itu. Tulisannya rapi, tapi gemetar.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "ruleOfThirdsX": 0.35,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "insert": "note_folded"
+      }
+    },
+    {
+      "id": "08_note_text",
+      "beat": "Isi surat (twist kecil #1)",
+      "text": "Untuk siapa pun yang menemukan dompet ini. Kalau kamu lebih butuh, ambil saja. Tapi kalau kamu mengembalikannya... temui saya.",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "ruleOfThirdsX": 0.35,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "insert": "note_open",
+        "typeDuration": 7.5,
+        "insertText": [
+          "Untuk siapa pun yang menemukan dompet ini:",
+          "Kalau kamu lebih butuh, ambil saja.",
+          "Tapi kalau kamu mengembalikannya...",
+          "temui saya.  — H."
+        ]
+      }
+    },
+    {
+      "id": "09_who_hadi",
+      "beat": "RE-HOOK #2 — misteri baru",
+      "text": "Di bawahnya, ada sebuah alamat. Dan satu nama. Pak Hadi.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "orbit_arc",
+        "lensMm": 35,
+        "radius": 6.9,
+        "startAngle": 0.5,
+        "arcSpan": -0.8,
+        "aperture": 0.1
+      },
+      "overlay": {
+        "tag": "Siapa Pak Hadi?",
+        "flashIn": true
+      }
+    },
+    {
+      "id": "10_temptation",
+      "beat": "Ketegangan (slow, heartbeat SFX)",
+      "text": "Raka berdiri lama sekali. Lampu kota berganti warna. Dan dompet itu, terasa makin berat.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "trafficSpeed": 1.8,
+      "cameraConfig": {
+        "move": "ews_crane",
+        "lensMm": 24,
+        "aperture": 0.04
+      },
+      "overlay": {}
+    },
+    {
+      "id": "11_decision",
+      "beat": "Keputusan (fade = jeda emosional)",
+      "text": "Malam itu, ia memilih jalan yang paling sulit.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 50,
+        "startZ": 7.0,
+        "dollyDist": 0.8,
+        "ruleOfThirdsX": 0.3,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "fadeOut": 0.5
+      }
+    },
+    {
+      "id": "12_journey",
+      "beat": "Aksi perjalanan",
+      "text": "Ia mengantar dompet itu ke alamat tersebut. Empat kilometer. Di bawah gerimis.",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "idle",
+      "trafficSpeed": 1.5,
+      "cameraConfig": {
+        "move": "truck_follow",
+        "lensMm": 30,
+        "ruleOfThirdsX": -0.3,
+        "shake": 0.01,
+        "aperture": 0.06
+      },
+      "overlay": {
+        "fadeIn": 0.4
+      }
+    },
+    {
+      "id": "13_meet_hadi",
+      "beat": "Karakter kedua muncul",
+      "text": "Pintu terbuka. Seorang kakek menatap dompet itu... lalu menatap wajah Raka. Lama sekali.",
+      "character": "elder_keeper",
+      "lighting": "neon_night",
+      "mood": "calm_smile",
+      "idleMood": "calm_smile",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 45,
+        "startZ": 7.6,
+        "dollyDist": 1.2,
+        "ruleOfThirdsX": -0.25,
+        "aperture": 0.16
+      },
+      "overlay": {
+        "flashIn": true
+      }
+    },
+    {
+      "id": "14_hadi_eleven",
+      "beat": "Dialog (lip-sync hanya di kutipan)",
+      "text": "\"Sebelas kali saya jatuhkan dompet ini di jalan. Sebelas kali, tidak pernah kembali. Kamu yang pertama.\"",
+      "voicePitch": "-18Hz",
+      "voiceRate": "-6%",
+      "character": "elder_keeper",
+      "lighting": "neon_night",
+      "mood": "talking",
+      "idleMood": "calm_smile",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 85,
+        "ruleOfThirdsX": 0.22,
+        "aperture": 0.3
+      },
+      "overlay": {
+        "tag": "Sengaja dijatuhkan?!"
+      }
+    },
+    {
+      "id": "15_why",
+      "beat": "RE-HOOK #3 — pertanyaan penonton disuarakan",
+      "text": "Raka bingung. Kenapa ada orang yang sengaja membuang uang sebanyak itu?",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 50,
+        "startZ": 7.2,
+        "dollyDist": 1.0,
+        "ruleOfThirdsX": -0.3,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "flashIn": true
+      }
+    },
+    {
+      "id": "16_hadi_story",
+      "beat": "Backstory (setup twist)",
+      "text": "\"Dua puluh tahun lalu, dompet saya hilang. Isinya uang operasi anak saya. Seorang pemuda mengembalikannya, utuh. Sejak itu, saya mencari orang seperti dia.\"",
+      "voicePitch": "-18Hz",
+      "voiceRate": "-6%",
+      "character": "elder_keeper",
+      "lighting": "golden_hour",
+      "mood": "talking",
+      "idleMood": "calm_smile",
+      "cameraConfig": {
+        "move": "orbit_arc",
+        "lensMm": 50,
+        "radius": 6.8,
+        "startAngle": -0.35,
+        "arcSpan": 0.7,
+        "aperture": 0.16
+      },
+      "overlay": {
+        "tag": "20 tahun lalu"
+      }
+    },
+    {
+      "id": "17_photo",
+      "beat": "Setup reveal (wajah ditutup)",
+      "text": "Lalu Pak Hadi mengeluarkan sebuah foto lama. Foto pemuda itu.",
+      "character": "elder_keeper",
+      "lighting": "neon_night",
+      "mood": "calm_smile",
+      "idleMood": "calm_smile",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "aperture": 0.2,
+        "ruleOfThirdsX": 0.35
+      },
+      "overlay": {
+        "insert": "old_photo",
+        "tag": "Perhatikan fotonya"
+      }
+    },
+    {
+      "id": "18_twist",
+      "beat": "TWIST UTAMA (~75%)",
+      "text": "Raka berhenti bernapas. Karena wajah di foto itu... adalah ayahnya.",
+      "lighting": "neon_night",
+      "mood": "surprised",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "shake": 0.03,
+        "aperture": 0.2,
+        "ruleOfThirdsX": 0.35
+      },
+      "overlay": {
+        "insert": "old_photo_reveal",
+        "hookText": "Itu ayahnya.",
+        "flashIn": true
+      }
+    },
+    {
+      "id": "19_hadi_eyes",
+      "beat": "Emosi puncak",
+      "text": "\"Matamu... sama persis dengan dia.\"",
+      "voicePitch": "-18Hz",
+      "voiceRate": "-12%",
+      "character": "elder_keeper",
+      "lighting": "neon_night",
+      "mood": "talking",
+      "idleMood": "wonder_tears",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 90,
+        "ruleOfThirdsX": 0.2,
+        "aperture": 0.34
+      },
+      "overlay": {
+        "fadeOut": 0.6
+      }
+    },
+    {
+      "id": "20_next_morning",
+      "beat": "Payoff — siang, palet berubah total",
+      "text": "Keesokan paginya, Raka datang ke rumah sakit dengan wajah pucat. Tapi kasir hanya tersenyum.",
+      "lighting": "vibrant_day",
+      "mood": "idle",
+      "idleMood": "idle",
+      "cameraConfig": {
+        "move": "ews_crane",
+        "lensMm": 24,
+        "aperture": 0.04
+      },
+      "overlay": {
+        "fadeIn": 0.5,
+        "tag": "Keesokan paginya"
+      }
+    },
+    {
+      "id": "21_paid",
+      "beat": "Payoff stempel LUNAS",
+      "text": "\"Biaya operasi ibu Anda... sudah lunas.\"",
+      "voice": "id-ID-GadisNeural",
+      "lighting": "vibrant_day",
+      "mood": "surprised",
+      "idleMood": "happy",
+      "cameraConfig": {
+        "move": "dolly_in",
+        "lensMm": 45,
+        "startZ": 7.4,
+        "dollyDist": 1.2,
+        "aperture": 0.14
+      },
+      "overlay": {
+        "insert": "receipt_paid",
+        "insertText": [
+          "Pasien: Ibu Sari",
+          "Tindakan: Operasi",
+          "Dibayar oleh: H."
+        ],
+        "flashIn": true
+      }
+    },
+    {
+      "id": "22_note_two",
+      "beat": "Twist penutup (goosebumps)",
+      "text": "Di kuitansinya, ada satu kalimat. Tulisan tangan yang sama. Terima kasih, sudah mengembalikan dompet saya... dua kali.",
+      "lighting": "golden_hour",
+      "mood": "happy",
+      "idleMood": "happy",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 55,
+        "ruleOfThirdsX": 0.35,
+        "aperture": 0.2
+      },
+      "overlay": {
+        "insert": "note_open",
+        "typeDuration": 5.5,
+        "insertText": [
+          "Terima kasih,",
+          "sudah mengembalikan dompet saya...",
+          "DUA KALI.",
+          "— H."
+        ]
+      }
+    },
+    {
+      "id": "23_message",
+      "beat": "Pesan (shareable line)",
+      "text": "Kebaikan itu nggak pernah hilang. Kadang, ia cuma butuh dua puluh tahun... untuk pulang.",
+      "lighting": "golden_hour",
+      "mood": "happy",
+      "idleMood": "happy",
+      "cameraConfig": {
+        "move": "orbit_arc",
+        "lensMm": 32,
+        "radius": 7.2,
+        "startAngle": -0.5,
+        "arcSpan": 1.1,
+        "aperture": 0.08
+      },
+      "overlay": {}
+    },
+    {
+      "id": "24_loop",
+      "beat": "LOOP — kalimat terakhir menyambung ke kalimat pertama + CTA komentar",
+      "text": "Jadi, kalau suatu malam kamu menemukan...",
+      "lighting": "neon_night",
+      "mood": "idle",
+      "idleMood": "surprised",
+      "cameraConfig": {
+        "move": "telephoto_cu",
+        "lensMm": 85,
+        "ruleOfThirdsX": 0.25,
+        "shake": 0.02,
+        "aperture": 0.32
+      },
+      "overlay": {
+        "hookText": "Kamu ambil atau balikin? Jawab di komen",
+        "hookColor": "#fde047"
+      }
+    }
+  ],
+  "estimateWordsPerSec": 2.7
+}

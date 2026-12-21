@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Director Preview — Dompet 30 Juta</title>
+<style>
+  :root { --acc:#fde047; --bg:#0b1020; --panel:#121a33; --line:#25305a; --txt:#e2e8f0; --mut:#94a3b8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.45 "Inter","Segoe UI",system-ui,sans-serif; }
+  .wrap { display:flex; gap:20px; padding:16px; justify-content:center; flex-wrap:wrap; }
+  .stageBox { position:relative; width:min(405px, 92vw); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .stageBox canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #bigPlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.35); cursor:pointer; font-size:64px; color:#fff; border:0; }
+  .side { width:min(460px, 92vw); display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  h1 { font-size:18px; margin:0 0 4px; } h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 8px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button, label.btn { background:#1e2a52; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 11px; cursor:pointer; font:inherit; }
+  button:hover, label.btn:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); color:#111; border-color:var(--acc); font-weight:700; }
+  button.rec { background:#b91c1c; border-color:#ef4444; }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  .time { font-variant-numeric:tabular-nums; color:var(--mut); }
+  #scenes { display:flex; flex-direction:column; gap:4px; max-height:46vh; overflow:auto; }
+  .sc { text-align:left; display:flex; gap:8px; align-items:flex-start; padding:6px 8px; }
+  .sc .t { color:var(--mut); min-width:44px; font-variant-numeric:tabular-nums; }
+  .sc .b { font-size:11px; color:var(--acc); display:block; }
+  .sc.on { border-color:var(--acc); background:#2a3460; }
+  .note { color:var(--mut); font-size:12px; }
+  .chk { display:flex; gap:6px; align-items:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="stageBox" id="stageBox">
+      <canvas id="gl"></canvas>
+      <canvas id="ui"></canvas>
+      <button id="bigPlay" aria-label="Play">&#9654;</button>
+    </div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h1>Dompet 30 Juta — Director Preview</h1>
+      <div class="note" id="timingNote"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <button class="primary" id="playBtn">Play</button>
+        <button id="restartBtn">Dari awal</button>
+        <span class="time" id="timeLbl">00:00.0 / 00:00.0</span>
+      </div>
+      <input type="range" id="scrub" min="0" max="1000" value="0" />
+      <div class="row" style="margin-top:8px">
+        <label class="chk"><input type="checkbox" id="ttsChk" checked /> Narasi suara browser (id-ID)</label>
+        <label class="chk"><input type="checkbox" id="sfxChk" checked /> SFX &amp; musik</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="btn">Upload narasi MP3<input type="file" id="mp3" accept="audio/*" hidden /></label>
+        <button class="rec" id="recBtn">Rekam &amp; Download (WebM)</button>
+      </div>
+      <div class="note" id="recNote" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>Scene (klik untuk loncat)</h2>
+      <div id="scenes"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { createStudioRenderer } from '../../src/engine/renderer.js';
+  import { drawTikTokCaption } from '../../src/assets/ui/tiktok_captions.js';
+  import { drawRetentionOverlays } from '../../src/assets/ui/retention_overlays.js';
+  import { estimateTimings } from '../../src/engine/timing_estimate.js';
+
+  const W = 540, H = 960;
+  const gl = document.getElementById('gl');
+  const ui = document.getElementById('ui');
+  gl.width = ui.width = W; gl.height = ui.height = H;
+  const uiCtx = ui.getContext('2d');
+  const renderer = createStudioRenderer(gl);
+
+  const sb = await fetch('./storyboard.json').then((r) => r.json());
+  let tm = await fetch('./output/timings.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const realTimings = !!tm;
+  if (!tm) tm = estimateTimings(sb);
+  const TOTAL = tm.totalDuration;
+  document.getElementById('timingNote').textContent = realTimings
+    ? `Timing dari voice asli (output/timings.json) — ${TOTAL.toFixed(1)} detik.`
+    : `Timing ESTIMASI (${TOTAL.toFixed(1)} dtk) karena voice TTS belum digenerate. Suara browser dipakai untuk review.`;
+
+  // ---------- Scene list ----------
+  const list = document.getElementById('scenes');
+  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+  const btns = sb.scenes.map((sc, i) => {
+    const b = document.createElement('button');
+    b.className = 'sc';
+    b.innerHTML = `<span class="t">${fmt(tm.scenes[i].start)}</span><span><span class="b">${sc.beat || sc.id}</span>${sc.text}</span>`;
+    b.onclick = () => seek(tm.scenes[i].start + 0.001);
+    list.appendChild(b);
+    return b;
+  });
+
+  function sceneIndexAt(sec) {
+    for (let i = 0; i < tm.scenes.length; i++) if (sec >= tm.scenes[i].start && sec < tm.scenes[i].end) return i;
+    return tm.scenes.length - 1;
+  }
+
+  // ---------- Audio: SFX (WebAudio, procedural) ----------
+  let actx = null, master = null, sfxBus = null, padNodes = null, recDest = null;
+  function initAudio() {
+    if (actx) return;
+    actx = new AudioContext();
+    master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
+    recDest = actx.createMediaStreamDestination(); master.connect(recDest);
+    sfxBus = actx.createGain(); sfxBus.gain.value = 0.55; sfxBus.connect(master);
+  }
+  function noiseBuf(dur) {
+    const b = actx.createBuffer(1, actx.sampleRate * dur, actx.sampleRate);
+    const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function whoosh(strength = 1) {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf(0.5);
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+    const g = actx.createGain(); const t = actx.currentTime;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(3500, t + 0.35);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * strength, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    src.connect(f).connect(g).connect(sfxBus); src.start();
+  }
+  function boom() {
+    const o = actx.createOscillator(); const g = actx.createGain(); const t = actx.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.2);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+    o.connect(g).connect(sfxBus); o.start(); o.stop(t + 1.7);
+  }
+  function heartbeat() {
+    [0, 0.22].forEach((dt, k) => {
+      const o = actx.createOscillator(); const g = actx.createGain(); const t = actx.currentTime + dt;
+      o.frequency.setValueAtTime(k ? 48 : 58, t); g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(k ? 0.45 : 0.6, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.25);
+    });
+  }
+  function chime() {
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = actx.createOscillator(); const g = actx.createGain(); const t = actx.currentTime + i * 0.09;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 1.5);
+    });
+  }
+  function stamp() {
+    const src = actx.createBufferSource(); src.buffer = noiseBuf(0.15);
+    const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    const g = actx.createGain(); g.gain.setValueAtTime(0.9, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.14);
+    src.connect(f).connect(g).connect(sfxBus); src.start();
+  }
+  // emotional pad: minor during tension, major at the payoff
+  function setPad(kind) {
+    if (!actx) return;
+    if (padNodes && padNodes.kind === kind) return;
+    if (padNodes) { const old = padNodes; old.g.gain.setTargetAtTime(0.0001, actx.currentTime, 0.6); setTimeout(() => old.oscs.forEach((o) => o.stop()), 2500); }
+    padNodes = null;
+    if (!kind) return;
+    const chords = { tense: [110, 130.81, 164.81], warm: [130.81, 164.81, 196.0, 261.63], mystery: [116.54, 138.59, 174.61] };
+    const g = actx.createGain(); g.gain.value = 0.0001; g.connect(master);
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(g);
+    const oscs = chords[kind].map((f, i) => { const o = actx.createOscillator(); o.type = i % 2 ? 'sawtooth' : 'triangle'; o.frequency.value = f; o.detune.value = (i - 1) * 6; o.connect(lp); o.start(); return o; });
+    g.gain.setTargetAtTime(kind === 'warm' ? 0.05 : 0.035, actx.currentTime, 0.8);
+    padNodes = { kind, g, oscs };
+  }
+  function padFor(id) {
+    if (/^(0[1-3]|06|07|08|09)_/.test(id)) return 'mystery';
+    if (/^(10|11|12|13|14|15|16|17|18|19)_/.test(id)) return 'tense';
+    return 'warm';
+  }
+  function sfxOnSceneEnter(sc) {
+    if (!actx || !document.getElementById('sfxChk').checked) return;
+    const ov = sc.overlay || {};
+    if (ov.flashIn) whoosh();
+    if (sc.id === '01_hook_cash') { boom(); }
+    if (sc.id === '10_temptation') { for (let k = 0; k < 8; k++) setTimeout(() => playing && heartbeat(), k * 900); }
+    if (sc.id === '18_twist') boom();
+    if (sc.id === '21_paid') setTimeout(stamp, 380);
+    if (sc.id === '22_note_two' || sc.id === '08_note_text') chime();
+  }
+
+  // ---------- Narration ----------
+  const audioEl = new Audio(); let uploaded = false; let audioSrcNode = null;
+  document.getElementById('mp3').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    audioEl.src = URL.createObjectURL(f); uploaded = true;
+    document.getElementById('ttsChk').checked = false;
+    initAudio();
+    if (!audioSrcNode) { audioSrcNode = actx.createMediaElementSource(audioEl); audioSrcNode.connect(master); }
+  };
+  let idVoice = null;
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    idVoice = vs.find((v) => /id[-_]ID/i.test(v.lang)) || vs.find((v) => /^id/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speakScene(i) {
+    if (!('speechSynthesis' in window) || !document.getElementById('ttsChk').checked) return;
+    speechSynthesis.cancel();
+    const sc = sb.scenes[i];
+    const u = new SpeechSynthesisUtterance(sc.text.replace(/["“”]/g, ''));
+    u.lang = 'id-ID'; if (idVoice) u.voice = idVoice;
+    u.rate = /-/.test(sc.voiceRate || '') ? 0.98 : 1.12;
+    u.pitch = sc.voicePitch ? 0.7 : (sc.voice && /Gadis/.test(sc.voice) ? 1.35 : 1.0);
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- Playback ----------
+  let playing = false, sec = 0, t0 = 0, lastScene = -1;
+  const playBtn = document.getElementById('playBtn');
+  const scrub = document.getElementById('scrub');
+  const timeLbl = document.getElementById('timeLbl');
+  const bigPlay = document.getElementById('bigPlay');
+
+  function play() {
+    initAudio(); actx.resume();
+    if (sec >= TOTAL - 0.05) sec = 0;
+    playing = true; t0 = performance.now() - sec * 1000; lastScene = -1;
+    playBtn.textContent = 'Pause'; bigPlay.style.display = 'none';
+    if (uploaded) { audioEl.currentTime = sec; audioEl.play(); }
+  }
+  function pause() {
+    playing = false; playBtn.textContent = 'Play';
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    audioEl.pause(); setPad(null);
+  }
+  function seek(s) {
+    sec = Math.max(0, Math.min(TOTAL - 0.01, s)); t0 = performance.now() - sec * 1000; lastScene = -1;
+    if (uploaded) audioEl.currentTime = sec;
+    if (!playing) draw(sec);
+  }
+  playBtn.onclick = () => (playing ? pause() : play());
+  bigPlay.onclick = play;
+  document.getElementById('restartBtn').onclick = () => { seek(0); if (!playing) play(); };
+  scrub.oninput = () => seek((scrub.value / 1000) * TOTAL);
+
+  function isSpeakingAt(s) {
+    for (const w of tm.words) if (s >= w.start - 0.03 && s <= w.end + 0.05) return true;
+    return false;
+  }
+
+  function draw(s) {
+    const i = sceneIndexAt(s);
+    const sc = sb.scenes[i];
+    const st = tm.scenes[i];
+    const prog = Math.max(0, Math.min(1, (s - st.start) / Math.max(0.01, st.end - st.start)));
+    const speaking = isSpeakingAt(s);
+    const talkAmp = speaking ? 0.25 + 0.75 * Math.abs(Math.sin(s * 18) * Math.cos(s * 7.2)) : 0;
+    const charId = sc.character || sb.character;
+    renderer.renderFrame({
+      time: s,
+      environment: sc.environment || sb.environment,
+      character: charId,
+      lighting: sc.lighting || sb.lighting,
+      mood: speaking ? sc.mood || 'talking' : sc.idleMood || sc.mood || 'idle',
+      camera: sc.camera || 'cinematic_dolly',
+      cameraConfig: sc.cameraConfig || null,
+      sceneProgress: prog,
+      sceneProps: sc.sceneProps || {},
+      trafficSpeed: sc.trafficSpeed ?? 1.0,
+      aperture: sc.cameraConfig?.aperture ?? sc.aperture ?? sb.aperture ?? 0.2,
+      focusDist: sc.focusDist ?? (sc.cameraConfig?.lensMm >= 80 ? 5.8 : 4.6),
+      saturation: sb.saturation, contrast: sb.contrast,
+      characterProps: { ...(sb.characterProps || {}), ...(charId === 'elder_keeper' ? sb.elderProps || {} : {}), ...(sc.characterProps || {}) },
+      heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
+      talkAmplitude: sc.mood === 'talking' ? talkAmp : 0,
+    });
+    drawTikTokCaption(uiCtx, W, H, tm.words, s, sb.captionStyle || {});
+    drawRetentionOverlays(uiCtx, W, H, s, sc, st.start, st.end, sb, TOTAL);
+    scrub.value = String(Math.round((s / TOTAL) * 1000));
+    timeLbl.textContent = `${fmt(s)} / ${fmt(TOTAL)}`;
+    return i;
+  }
+
+  function loop(now) {
+    if (playing) {
+      sec = (now - t0) / 1000;
+      if (sec >= TOTAL) { sec = TOTAL - 0.01; draw(sec); pause(); if (recorder && recorder.state === 'recording') recorder.stop(); }
+    }
+    const i = draw(sec);
+    if (playing && i !== lastScene) {
+      lastScene = i;
+      btns.forEach((b, k) => b.classList.toggle('on', k === i));
+      btns[i].scrollIntoView({ block: 'nearest' });
+      sfxOnSceneEnter(sb.scenes[i]);
+      if (document.getElementById('sfxChk').checked) setPad(padFor(sb.scenes[i].id)); else setPad(null);
+      if (!uploaded) speakScene(i);
+    }
+    if (recorder && recorder.state === 'recording') compose();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Record & Download ----------
+  const comp = document.createElement('canvas'); comp.width = W; comp.height = H;
+  const cctx = comp.getContext('2d');
+  function compose() { cctx.drawImage(gl, 0, 0); cctx.drawImage(ui, 0, 0); }
+  let recorder = null;
+  document.getElementById('recBtn').onclick = () => {
+    initAudio();
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    const stream = comp.captureStream(30);
+    recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+    const chunks = [];
+    recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm' });
+    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      a.download = 'dompet-30-juta-preview.webm'; a.click();
+      document.getElementById('recBtn').textContent = 'Rekam & Download (WebM)';
+      document.getElementById('recNote').textContent = 'Selesai. Catatan: suara browser (speechSynthesis) tidak ikut terekam — upload MP3 narasi agar narasi ikut.';
+    };
+    recorder.start();
+    document.getElementById('recBtn').textContent = 'Stop rekam';
+    document.getElementById('recNote').textContent = 'Merekam dari awal sampai akhir…';
+    seek(0); play();
+  };
+
+  draw(0);
+  requestAnimationFrame(loop);
+  window.__seekTo = (s) => { seek(s); draw(s); };
+  window.__previewReady = true;
+</script>
+</body>
+</html>

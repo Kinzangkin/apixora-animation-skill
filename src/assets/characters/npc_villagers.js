@@ -1,4 +1,5 @@
 // Reusable villagers (512x768 each). Different heights, builds and poses so a crowd never looks cloned.
+import { spring } from '../../engine/acting.js';
 import { OUTLINE, drawLimb, drawHand, drawShoe, mixHex } from './rig.js';
 
 export const VILLAGER_PRESETS = [
@@ -7,9 +8,11 @@ export const VILLAGER_PRESETS = [
   { id: 'harbor_merchant', shirt: '#cfd9c8', vest: '#2f6650', scarf: '#c79a3a', pants: '#3a3a44', shoe: '#33261e', hair: '#25222a', skin: '#c98d62', hairStyle: 'parted', hat: 'none', beard: true, height: 0.97, build: 1.24, pose: 'belly', look: -0.4 },
 ];
 
-export function drawProperNpc(ctx, t, presetIndex = 0, overrides = {}) {
+export function drawProperNpc(ctx, t, presetIndex = 0, overrides = {}, sceneT = 9) {
   const c = { ...VILLAGER_PRESETS[presetIndex % VILLAGER_PRESETS.length], ...overrides };
-  const ph = presetIndex * 1.7, laugh = Math.abs(Math.sin(t * 6.5 + ph)) * 5;
+  const ph = presetIndex * 1.7, on = spring((sceneT - 0.25 - presetIndex * 0.35) / 0.5);
+  // Laughter comes in bursts with a breath between, and each villager starts at a different moment
+  const burst = Math.max(0, Math.sin(t * 1.7 + ph)) ** 0.5, laugh = Math.abs(Math.sin(t * 8.5 + ph)) * 9 * burst * on;
   ctx.clearRect(0, 0, 512, 768);
   ctx.save();
   ctx.translate(256, 768); ctx.scale(c.height, c.height);
@@ -26,13 +29,16 @@ export function drawProperNpc(ctx, t, presetIndex = 0, overrides = {}) {
     ctx.fillStyle = '#e6dcc8'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-34, -232); ctx.lineTo(-46 + sway, -96); ctx.quadraticCurveTo(0, -84, 46 + sway, -96); ctx.lineTo(34, -232); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  ctx.save(); ctx.translate(0, Math.sin(t * 2 + ph) * 2 - laugh * 0.5);
+  ctx.save(); ctx.translate(0, Math.sin(t * 2 + ph) * 2 - laugh * 0.7);
+  ctx.translate(0, -206); ctx.rotate({ point: -0.05, giggle: 0.06, belly: -0.07 }[c.pose] * on * (0.6 + burst * 0.7)); ctx.translate(0, 206);
   const arm = { l1: 70, l2: 66, w: 42 * Math.min(1.1, B), w2: 34, color: c.shirt };
   const L = [-62 * B, sh + 18], R = [62 * B, sh + 18];
   let lt = [-92 * B, -236], rt = [92 * B, -236], lb = 1, rb = -1;
   if (c.pose === 'point') { lt = [-196, -398 + Math.sin(t * 3) * 5]; rt = [70, -246]; rb = -1; }
   if (c.pose === 'giggle') { rt = [22, -392 + laugh * 0.6]; rb = -1; lt = [-22, -270]; lb = 1; }
   if (c.pose === 'belly') { rt = [34, -262 + laugh]; lt = [-34, -258 + laugh]; }
+  const rest = (h, s) => [s * 92 * B + (h[0] - s * 92 * B) * on, -236 + (h[1] + 236) * on];
+  lt = rest(lt, -1); rt = rest(rt, 1);
   const limb = (from, to, bend, thumb, open) => { const a = drawLimb(ctx, from, to, { ...arm, bend }); drawHand(ctx, a.end, a.angle, c.skin, { size: 17, thumb, grip: !open }); };
   if (c.pose === 'point') limb(L, lt, lb, 1, true);
 
@@ -49,7 +55,7 @@ export function drawProperNpc(ctx, t, presetIndex = 0, overrides = {}) {
   ctx.fillStyle = '#c79a3a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-13, -228, 26, 22, 4); ctx.fill(); ctx.stroke();
 
   // Head
-  ctx.save(); ctx.translate(0, sh - 98); ctx.rotate(Math.sin(t * 3.2 + ph) * 0.05 + (c.pose === 'giggle' ? 0.08 : 0));
+  ctx.save(); ctx.translate(0, sh - 98); ctx.rotate(Math.sin(t * 3.2 + ph) * 0.03 - burst * on * 0.09 * Math.sign(c.look) + (c.pose === 'giggle' ? 0.08 : 0));
   const fx = c.look * 18, W = 68 * (0.94 + 0.08 * B);
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = 8;
   ctx.fillStyle = mixHex(c.skin, '#7a3a2c', 0.25); ctx.beginPath(); ctx.roundRect(-18, 58, 36, 38, 8); ctx.fill(); ctx.stroke();

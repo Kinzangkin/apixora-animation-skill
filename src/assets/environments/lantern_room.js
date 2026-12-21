@@ -20,7 +20,7 @@ export function createLanternRoomEnvironment(gl) {
 
   // Plank floor: staggered boards, each with its own tone
   b.addBox(0, -0.52, 2, 11, 1.0, 9, mul(WOOD, 0.2), [0.95, 0, 0]);
-  for (let i = -14; i <= 14; i++) for (let k = -1; k <= 2; k++) {
+  for (let i = -14; i <= 14; i++) for (let k = -1; k <= 4; k++) {
     const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5, tone = 0.72 + 0.5 * (v - Math.floor(v));
     b.addBevelBox(i * 0.34, 0.01, k * 2.2 + (i % 2) * 0.9, 0.325, 0.10, 2.18, mul(WOOD, tone), [0.72, 0, 0], 0.012);
   }
@@ -77,7 +77,7 @@ export function createLanternRoomEnvironment(gl) {
     getLamps(t, p) {
       const flick = 1 + Math.sin(t * 13) * 0.03 + Math.sin(t * 7.3) * 0.03, k = (p.lampPower ?? 1) * flick;
       const s = p.strike ?? 0;
-      return [[RX, LAMP_Y, RZ + 0.55, k], [RX - 0.2, LAMP_Y + 1.2, RZ - 1.6, k * 0.8], [0.14, 1.16, 2.75, Math.max(s * 1.5, p.matchLight ?? 0)], [-1.5, 1.9, 3.8, k * 0.35]];
+      return [[RX, LAMP_Y, RZ + 0.55, k], [RX - 0.2, LAMP_Y + 1.2, RZ - 1.6, k * 0.8], p.fly ? [p.fly[0], p.fly[1], p.fly[2] + 0.25, 0.5] : [0.24, 1.22, 3.0, Math.max(s * 0.75, p.matchLight ?? 0)], [-1.5, 1.9, 3.8, Math.max(k * 0.35, Math.min(1, (p.fireflyCount ?? 0) / 200) * 0.7)]];
     },
     render(draw, t, speed, isShadowPass, p = {}) {
       draw(world, mat4.identity());
@@ -88,8 +88,10 @@ export function createLanternRoomEnvironment(gl) {
       if (power > 0.08) { fx.halo(draw, RX, LAMP_Y, RZ, 0.55, 0.65 * power); fx.halo(draw, RX, LAMP_Y, RZ, 1.35, 0.20 * power); }
       if ((p.strike ?? 0) > 0.1) for (let i = 0; i < 9; i++) {
         const a = i * 2.4, s = ((1 - p.strike) * 0.35 + 0.04) * (0.35 + ((i * 5) % 7) * 0.2);
-        draw(spark, mat4.trs(0.12 + Math.cos(a) * s, 1.14 + Math.sin(a) * s * 0.7 - s * s, 2.45, 0, 1, 1, 1));
+        draw(spark, mat4.trs((p.sparkAt?.[0] ?? 0.18) + Math.cos(a) * s, (p.sparkAt?.[1] ?? 1.20) + Math.sin(a) * s * 0.7 - s * s, 2.45, 0, 1, 1, 1));
       }
+      if (p.shards) { fx.shards(draw, t, p.shards, -1.2, 2.3, -1.6); fx.shards(draw, t + 3, p.shards * 0.9, 0.6, 2.6, -1.8); }
+      fx.fireflies(draw, t, p.fireflyCount ?? 0, p.fireflyGather ?? 0, [RX, LAMP_Y, RZ], { scale: 0.42, maxZ: 3.0, lead: p.fly, size: 0.75 });
       if ((p.rainIntensity ?? 0) > 0.05) fx.rain((m, tr, o) => { if (tr[14] < -2.4) draw(m, tr, o); }, t, p.rainIntensity);
     },
   };

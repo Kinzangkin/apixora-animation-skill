@@ -108,7 +108,7 @@ export function createLighthouseCoastEnvironment(gl) {
     const power = p.lampPower ?? 1, few = (p.fireflyCount ?? 0) >= 1 && (p.fireflyCount ?? 0) < 4;
     const post = p.postLantern ?? 1;
     return [[LX, LAMP_Y, LZ + 0.9, power * 1.3], [-1.95, 1.90, 2.45, post], [LX, 1.9, LZ + 2.6, 0.35 * post],
-      few ? [...fx.firstFly(t), 0.42] : [0, 2.6, 4.6, Math.min(1, (p.fireflyCount ?? 0) / 130) * 0.9]];
+      few ? [...(p.fly || fx.firstFly(t)), 0.42] : [0, 2.6, 4.6, Math.min(1, (p.fireflyCount ?? 0) / 130) * 0.9]];
   }
 
   function render(draw, t, speed, isShadowPass, p = {}) {
@@ -125,8 +125,10 @@ export function createLighthouseCoastEnvironment(gl) {
     }
     if ((p.postLantern ?? 1) > 0.1) fx.halo(draw, -1.95, 1.90, 2.3, 0.42, 0.40);
     if ((p.rainIntensity ?? 0) > 0.05) fx.rain(draw, t, p.rainIntensity);
+    if (p.glitter) fx.glitter(draw, t, p.glitter);
+    if (p.stream) fx.stream(draw, t, p.stream, [19, 0.9, -21], [LX, LAMP_Y, LZ]);
     fx.shards(draw, t, p.shards ?? 0, LX, LAMP_Y, LZ);
-    fx.fireflies(draw, t, p.fireflyCount ?? 0, p.fireflyGather ?? 0, [LX, LAMP_Y, LZ]);
+    fx.fireflies(draw, t, p.fireflyCount ?? 0, p.fireflyGather ?? 0, [LX, LAMP_Y, LZ], { lead: p.fly });
   }
 
   return { meta: LIGHTHOUSE_COAST_META, render, getLamps };

@@ -80,11 +80,12 @@ export function createCoastalVillageEnvironment(gl) {
 
   return {
     meta: COASTAL_VILLAGE_META,
-    render(draw, t, speed, isShadowPass) {
+    render(draw, t, speed, isShadowPass, p = {}) {
       draw(world, mat4.identity());
       if (isShadowPass) return;
       fx.ocean(draw, t, -1.4);
       for (const x of [-1.95, 2.35]) fx.halo(draw, x, 2.74, 1.6, 0.55, 0.42);
+      fx.fireflies(draw, t, p.fireflyCount ?? 0, 0, [0, 3, 0], { maxZ: 3.4 });
     },
   };
 }

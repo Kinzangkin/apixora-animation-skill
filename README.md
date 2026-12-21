@@ -6,9 +6,19 @@ Studio animasi **2.5D (3D Living Environment + 2D Illustrated Characters)** berb
 - **Reusable Asset Code Library (`src/assets/`):** Komponen 3D environment, karakter 2D, NPC 2D ilustratif, preset pencahayaan, dan subtitle TikTok yang fleksibel & terus bertambah tanpa coding dari nol.
 - **Sinematik WebGL2 2.5D Engine (`src/engine/`):** HDR + MSAA 4x, 8-tap Poisson soft shadows, cahaya lampu lokal, sinar & pendar aditif, *sun-facing 2D silhouette shadow casters*, *grounded dual-foot Contact AO*, *dynamic cylindrical 3D shading* pada karakter 2D, *GPU Depth of Field (Bokeh)*, dan *ACES + Vibrance/Contrast grading*.
 - **Auto Voice Actor + Word-Synced Captions (`scripts/generate_voice.py`):** Menggunakan `edge-tts` gratis (suara Indonesia `id-ID-ArdiNeural` / `id-ID-GadisNeural` & Inggris) + otomatis menghitung durasi tiap scene dan timestamp per kata untuk *lip-sync* & subtitle TikTok.
+- **Akting pose ke pose:** tokoh bereaksi per kata dengan gerakan yang punya ancang-ancang dan jeda (`src/engine/acting.js`).
+- **Musik & efek suara orisinal:** dibuat dari kode, mengecil otomatis saat narator bicara (`scripts/make_soundtrack.py`).
+- **Hemat token:** AI membaca panduan sesuai tugas, memakai katalog shot siap pakai, dan menulis storyboard ringkas.
 - **Preview = Render:** Director Preview interaktif dan MP4 memakai engine serta storyboard yang sama (`src/engine/timeline.js`).
 - **Cek visual otomatis:** `npm run snapshot -- projects/<slug>` membuat contact sheet semua adegan dan memeriksa pencahayaannya.
 - **Self-Improving AI Memory (`knowledge/LESSONS_LEARNED.md`):** Setiap revisi visual/bug yang berhasil diperbaiki dicatat ke GitHub agar semua AI Agent (Claude Code, Antigravity, Codex, Cursor, dll.) makin pintar di video berikutnya.
+
+## Pakai dari HP dengan ChatGPT, Gemini, atau AI lain (tanpa clone)
+1. Unduh [`docs/PROMPT_AI.md`](docs/PROMPT_AI.md), lampirkan ke chat AI bersama naskah atau file `.srt`.
+2. AI membalas satu blok JSON. Salin.
+3. Buka Apixora Studio ([`docs/index.html`](docs/index.html), atau alamat GitHub Pages repo ini), tempel JSON, pilih file suara, lalu **Tonton video** dan **Rekam video**.
+
+Mengaktifkan alamat studio: *Settings > Pages > Deploy from a branch > pilih branch, folder `/docs` > Save*. Musik dan efek suara otomatis hanya ada di jalur komputer/cloud; di HP, campurkan ke file suara lebih dulu.
 
 ## Cara Pakai di Perangkat / Cloud Agent Mana Saja
 ```bash

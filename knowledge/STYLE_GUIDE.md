@@ -21,6 +21,8 @@ Standar visual resmi yang harus selalu diikuti oleh semua AI Agent saat membuat 
 - **Pencahayaan lokal:** lampu punya jangkauan pendek (`1 / (1 + 0.55 d²)`) dan ikut menerangi karakter. Lampu bukan matahari kedua.
 - **Malam harus malam.** Batas luma rata-rata tiap preset ada di `scripts/snapshot.mjs` dan diperiksa otomatis.
 
+- **Bloom & grain:** `bloom` default `0.16`; turunkan ke `0.05` untuk close-up lampu. Karakter digambar 2x (1024×1536) agar close-up tajam.
+
 ## 3. Shadows & Grounding
 - **Shadow Map:** `2048×2048` dengan **8-tap Poisson PCF** agar bayangan lembut dan bersih.
 - **Sun-Facing 2D Shadow Casters:** Saat shadow pass, quad karakter 2D & NPC wajib menghadap arah horizontal matahari (`sunYaw`), bukan arah kamera, agar bayangan tidak pernah tipis/gepeng.

@@ -17,7 +17,9 @@ const outFile = standalone ? path.join(dir, 'output', 'preview.html') : path.joi
 let audio = null;
 const voice = path.join(dir, 'output', 'voice.mp3');
 const source = storyboard.audioFile && [dir, repoRoot].map((d) => path.join(d, storyboard.audioFile)).find((f) => fs.existsSync(f));
-const audioPath = source || (fs.existsSync(voice) ? voice : null);
+// Standalone file gets the full mix (narration + music + effects); the committed one links the narration
+const mixed = fs.existsSync(voice) ? voice : null;
+const audioPath = standalone ? mixed || source : source || mixed;
 if (audioPath) audio = standalone ? `data:audio/mpeg;base64,${fs.readFileSync(audioPath).toString('base64')}` : path.relative(dir, audioPath).split(path.sep).join('/');
 if (!timings) console.warn('No output/timings.json yet: captions will be missing. Run the voice or srt_to_timings step first.');
 

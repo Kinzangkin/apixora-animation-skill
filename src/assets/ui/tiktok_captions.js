@@ -2,7 +2,6 @@
 // Renders cleanly inside the 9:16 safe zone (above TikTok bottom UI bar).
 
 export function drawTikTokCaption(ctx, width, height, words, currentSec, style = {}) {
-  ctx.clearRect(0, 0, width, height);
   if (!words || words.length === 0) return;
 
   let fontSize = style.fontSize || Math.round(width * 0.058);

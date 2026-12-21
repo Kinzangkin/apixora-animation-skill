@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { expandStoryboard } from '../src/engine/timeline.js';
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4' };
@@ -30,7 +31,7 @@ export function loadProject(arg) {
   const sbPath = path.join(dir, 'storyboard.json');
   if (!fs.existsSync(sbPath)) throw new Error(`Missing storyboard: ${sbPath}`);
   const tmPath = path.join(dir, 'output', 'timings.json');
-  return { dir, storyboard: JSON.parse(fs.readFileSync(sbPath, 'utf-8')), timings: fs.existsSync(tmPath) ? JSON.parse(fs.readFileSync(tmPath, 'utf-8')) : null };
+  return { dir, storyboard: expandStoryboard(JSON.parse(fs.readFileSync(sbPath, 'utf-8'))), timings: fs.existsSync(tmPath) ? JSON.parse(fs.readFileSync(tmPath, 'utf-8')) : null };
 }
 
 // Playwright's own Chromium if installed, else CHROMIUM_PATH, else a system Chrome (cloud VMs often lack the exact build)

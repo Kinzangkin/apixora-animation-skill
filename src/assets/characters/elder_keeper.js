@@ -1,5 +1,6 @@
 // Reusable 2D elder lighthouse keeper (512x768), fully jointed. Soles sit at y=768 (LESSON #004).
 // Origin of the rig = ground centre, y negative = up.
+import { poseAt } from '../../engine/acting.js';
 import { OUTLINE, drawLimb, drawHand, drawShoe, mixHex } from './rig.js';
 
 export const DEFAULT_ELDER_PROPS = {
@@ -11,90 +12,125 @@ export const DEFAULT_ELDER_PROPS = {
   strike: 0,       // 0..1 match-strike pulse
 };
 
+// Numeric poses, so any pose can blend into any other (see src/engine/acting.js).
+// lh/rh = left/right hand targets, lb/rb = elbow side, eye 0..1.3, joy 1 = smiling arcs, mouth -1 sad .. 1 smile.
+const base = { lean: 0, hunch: 0, crouch: 0, lh: [-96, -226], rh: [98, -222], lb: 1, rb: -1, tilt: 0, headX: 0, headY: 0, look: 0, lookY: 0, brow: -1, browY: 0, eye: 1, joy: 0, mouth: 0.6, tear: 0, match: 0, cane: 0, walk: 0, armOver: 0, seated: false };
+export const ELDER_POSES = {
+  base,
+  calm_smile: { joy: 1, mouth: 1 },
+  neutral: {},
+  talking: { rh: [122, -318], rb: 1, mouth: 0.8 },
+  talk_open: { rh: [150, -300], rb: 1, lean: 6, tilt: -0.05, mouth: 0.8, browY: -4 },
+  talk_heart: { rh: [22, -302], tilt: 0.07, joy: 1, mouth: 1, headY: 3 },
+  hear_insult: { lean: -8, tilt: -0.06, eye: 1.2, browY: -7, mouth: 0, look: -0.8, lh: [-88, -238], rh: [84, -240] },
+  soft_smile: { tilt: 0.09, joy: 1, mouth: 1, headY: 5, lean: 2, look: -0.2 },
+  gaze_sea: { look: 0.95, tilt: -0.04, lean: 4, lookY: -0.2, mouth: 0.3 },
+  look_up: { look: 0.55, lookY: -1, tilt: -0.15, eye: 1.25, browY: -8, brow: -8, mouth: 0.4, headY: -4 },
+  slow_walk: { walk: 1, cane: 1, lean: 16, hunch: 12, rh: [104, -214], lh: [-84, -226], tilt: 0.10, look: 0.9, mouth: 0 },
+  aging_walk: { walk: 1, cane: 1, lean: 16, hunch: 12, rh: [104, -214], lh: [-84, -226], tilt: 0.10, look: 0.9, mouth: 0 },
+  climb: { walk: 1, lean: 20, hunch: 8, rh: [118, -300], rb: 1, lh: [-60, -250], tilt: 0.02, look: 0.9, lookY: -0.4, mouth: 0 },
+  match_prep: { rh: [66, -286], lh: [2, -272], lb: 1, look: 0.35, lookY: 0.8, tilt: 0.10, brow: 2, mouth: 0, lean: 4 },
+  ignite_lamp: { rh: [166, -330], rb: 1, lean: 12, look: 0.85, tilt: 0.02, brow: -2, mouth: 0.2, match: 1 },
+  lamp_glow: { rh: [116, -236], rb: -1, lean: -4, look: 0.8, lookY: -0.3, tilt: -0.05, joy: 1, mouth: 1, headY: -3 },
+  relight_fail: { rh: [150, -312], rb: 1, lh: [-20, -262], lean: 14, look: 0.85, tilt: 0.06, brow: 6, eye: 0.9, mouth: -0.8 },
+  relight_push: { rh: [166, -326], rb: 1, lh: [-10, -270], lean: 22, look: 0.9, tilt: 0.10, brow: 8, eye: 0.75, mouth: -1 },
+  give_up: { rh: [84, -204], lh: [-80, -206], lean: -2, hunch: 26, look: 0.2, lookY: 1, tilt: 0.20, headY: 14, brow: -9, eye: 0.6, mouth: -1 },
+  storm_struggle: { rh: [58, -446], rb: 1, lh: [-116, -238], lean: -18, hunch: 14, look: 0.5, brow: 7, eye: 0.7, mouth: -1, tilt: -0.06, armOver: 1 },
+  wonder: { rh: [26, -300], look: 0.6, lookY: -0.6, tilt: -0.10, eye: 1.25, brow: -9, browY: -7, mouth: 0.5, tear: 0.4 },
+  wonder_tears: { rh: [26, -300], look: 0.4, lookY: -0.4, tilt: -0.10, eye: 1.25, brow: -9, browY: -7, mouth: 0.8, tear: 1 },
+  offer_palm: { rh: [150, -330], rb: 1, look: 0.9, lookY: 0.05, tilt: 0.06, joy: 0, eye: 1.05, brow: -8, browY: -4, mouth: 1, tear: 0.7, lean: 6 },
+  grateful: { rh: [16, -304], lh: [-16, -292], tilt: 0.10, joy: 1, mouth: 1, tear: 1, headY: 5, brow: -7 },
+  defeated_sit: { seated: true, eye: 0, brow: -9, mouth: -1, tear: 0.5, tilt: 0.16, headY: 12, rh: [46, -112], lh: [-46, -112] },
+  sit_whisper: { seated: true, eye: 0, brow: -11, mouth: -0.6, tear: 1, tilt: 0.05, headY: 2, rh: [30, -128], lh: [-34, -120] },
+  sit_notice: { seated: true, eye: 1.1, brow: -7, browY: -6, mouth: -0.1, tear: 0.3, tilt: -0.06, headY: -6, look: 0.8, lookY: -0.5, rh: [48, -112], lh: [-46, -112] },
+  sit_awe: { seated: true, eye: 1.3, brow: -10, browY: -10, mouth: 0.8, tear: 0.8, tilt: -0.12, headY: -10, look: 0.5, lookY: -0.9, rh: [22, -190], lh: [-46, -112] },
+};
+
 export function drawElderKeeper(ctx, t, mood = 'calm_smile', props = {}, talkAmplitude = null) {
   const c = { ...DEFAULT_ELDER_PROPS, ...props };
-  const hair = mixHex(c.youngHairColor, c.hairColor, c.age);
-  const breath = Math.sin(t * 1.9) * 2.5;
-  const blink = t % 4.2 > 4.04 ? 0.1 : 1;
-  const talk = talkAmplitude ?? 0;
-  const wind = Math.sin(t * 3.4) * (mood === 'storm_struggle' || mood === 'relight_fail' ? 15 : 6);
-  const face = { mood, blink, talk, t, hair };
-
+  const keys = c.acting?.length ? c.acting : [{ t: -99, pose: ELDER_POSES[mood] ? mood : 'neutral' }];
+  const p = poseAt(ELDER_POSES, keys, t), was = poseAt(ELDER_POSES, keys, t - 0.12);
+  // Follow-through: cloth reacts to how fast the body just moved
+  const swing = (was.lean - p.lean) * 1.6 + (was.rh[0] - p.rh[0]) * 0.12;
+  const gust = c.wind ?? (mood === 'storm_struggle' ? 1 : 0);
+  const f = {
+    p, t, gust, hair: mixHex(c.youngHairColor, c.hairColor, c.age), talk: talkAmplitude ?? 0,
+    blink: blinkAt(t), breath: Math.sin(t * 1.9) * 2.2,
+    wind: Math.sin(t * 3.1) * 5 + Math.sin(t * 5.3 + 1) * 2 + gust * (26 + Math.sin(t * 11) * 14) + swing,
+  };
   ctx.clearRect(0, 0, 512, 768);
   ctx.save();
   ctx.translate(256, 768);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  if (mood === 'defeated_sit') sit(ctx, c, face, breath, wind); else stand(ctx, c, face, breath, wind);
+  (p.seated ? sit : stand)(ctx, c, f);
   ctx.restore();
 }
 
-function stand(ctx, c, f, breath, wind) {
-  const { mood, t } = f;
-  const walking = mood === 'aging_walk' || mood === 'slow_walk';
-  const hunch = c.age * 9 + (walking ? 12 : 0) + (mood === 'storm_struggle' ? 10 : 0);
-  const lean = walking ? 16 : mood === 'storm_struggle' ? -16 : mood === 'ignite_lamp' || mood === 'relight_fail' ? 10 : 0;
-  const hipY = -206 + (walking ? Math.abs(Math.sin(t * 2.6)) * 5 : 0);
+/** Irregular blinks, sometimes double: a metronome blink reads as a robot. */
+function blinkAt(t) {
+  const n = Math.floor(t / 2.7), h = Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+  const at = n * 2.7 + 0.4 + h * 1.7, one = (a) => { const d = Math.abs(t - a); return d < 0.09 ? d / 0.09 : 1; };
+  return Math.min(one(at), h > 0.72 ? one(at + 0.24) : 1);
+}
 
-  // Legs: feet are targets. Planted feet never move (LESSON #009).
+function stand(ctx, c, f) {
+  const { p, t } = f;
+  const hunch = c.age * 9 + p.hunch;
+  // Walk phase comes from distance travelled, so planted feet never slide
+  const STRIDE = 42, cyc = (c.travel ?? t * 0.45) / (STRIDE * 4 * 0.00297);
+  const hipY = -206 + p.crouch + p.walk * (4 - Math.abs(Math.sin(cyc * Math.PI * 2)) * 7);
   const limb = { l1: 86, l2: 86, w: 52, w2: 42, color: c.pantsColor };
-  const feet = walking
-    ? [0, Math.PI].map((ph) => { const p = t * 2.6 + ph; return [Math.cos(p) * 34, -Math.max(0, Math.sin(p)) * 16]; })
-    : [[-40, 0], [40, 0]];
-  feet.forEach(([fx, fy], i) => {
-    const hx = i ? 28 : -28;
-    drawLimb(ctx, [hx * (walking ? 0.55 : 1), hipY], [fx + (walking ? hx * 0.2 : 0), fy - 42], { ...limb, bend: walking ? -1 : i ? -1 : 1 });
-    drawShoe(ctx, fx + (walking ? hx * 0.2 : 0), fy, walking ? 1 : i ? 0.5 : -0.5, c.bootColor, { cuff: '#6b5140' });
+  [0, 1].forEach((i) => {
+    const sgn = i ? 1 : -1, u = (((cyc + i * 0.5) % 1) + 1) % 1;
+    const sw = u < 0.5 ? 0 : (u - 0.5) * 2, se = sw * sw * (3 - 2 * sw);
+    const wx = u < 0.5 ? STRIDE - u * 4 * STRIDE : -STRIDE + se * 2 * STRIDE, wy = -Math.sin(sw * Math.PI) * (p.lookY < -0.3 ? 34 : 17);
+    const fx = 40 * sgn * (1 - p.walk) + (wx + sgn * 6) * p.walk, fy = wy * p.walk, hx = 28 * sgn * (1 - p.walk * 0.5);
+    const roll = p.walk * (u < 0.1 ? -0.25 * (1 - u * 10) : u > 0.42 && u < 0.7 ? 0.3 : 0);
+    drawLimb(ctx, [hx, hipY], [fx, fy - 42], { ...limb, bend: p.walk > 0.5 ? -1 : -sgn });
+    drawShoe(ctx, fx, fy, p.walk > 0.5 ? 1 : sgn * 0.5, c.bootColor, { cuff: '#6b5140', tilt: roll });
   });
 
   ctx.save();
-  ctx.translate(lean * 0.4, hunch + breath);
-  const shY = -352, L = [-68, shY + 14], R = [66 + lean * 0.3, shY + 14];
+  const bob = p.walk * Math.sin(cyc * Math.PI * 4) * 2.5;
+  ctx.translate(p.lean * 0.4, hunch + f.breath + p.crouch + bob);
+  const shY = -352, L = [-68, shY + 14], R = [66 + p.lean * 0.3, shY + 14];
   const arm = { l1: 70, l2: 66, w: 46, w2: 38, color: c.coatColor };
+  const live = (k) => Math.sin(t * 1.3 + k) * 2.5 + Math.sin(t * 2.9 + k * 2) * 1.2 + f.talk * Math.sin(t * 7 + k) * 5;
+  const lh = [p.lh[0] + live(0) * 0.6 - p.walk * Math.sin(cyc * Math.PI * 2) * 12, p.lh[1] + live(1)];
+  const rh = [p.rh[0] + live(2) * 0.6 + c.strike * 10, p.rh[1] + live(3) - c.strike * 18];
 
-  // Arm targets per mood
-  let left = [-96, -226 + Math.sin(t * 1.5) * 3], right = [98, -222 + Math.sin(t * 1.4) * 4], rb = -1, lb = 1, cane = false, match = 0;
-  if (walking) { right = [104, -214]; cane = true; left = [-84 - Math.cos(t * 2.6) * 14, -226]; }
-  if (mood === 'talking' || (mood === 'calm_smile' && f.talk > 0)) { right = [122 + Math.sin(t * 2.3) * 12, -318 + Math.sin(t * 3.1) * 12]; rb = 1; }
-  if (mood === 'ignite_lamp') { right = [178, -330 + Math.sin(t * 1.8) * 4]; rb = 1; match = 1; }
-  if (mood === 'relight_fail') { right = [138 + c.strike * 34, -308 - c.strike * 20]; left = [-20, -262]; rb = 1; match = c.strike; }
-  if (mood === 'storm_struggle') { right = [58, -440 + Math.sin(t * 9) * 5]; left = [-112 + Math.sin(t * 7) * 6, -238]; }
-  if (mood === 'wonder_tears') { right = [26 + Math.sin(t) * 2, -300]; rb = -1; }
-
-  // Far arm, coat, scarf, near arm, head
-  const la = drawLimb(ctx, L, left, { ...arm, bend: lb });
-  if (mood !== 'relight_fail') lantern(ctx, la.end[0], la.end[1] + 14, c.lanternLit, t);
+  const la = drawLimb(ctx, L, lh, { ...arm, bend: p.lb });
+  if (c.lantern !== false) lantern(ctx, la.end[0], la.end[1] + 14, c.lanternLit, t, f.wind * 0.006);
   drawHand(ctx, la.end, la.angle, c.skinColor, { grip: true, thumb: -1 });
+  coat(ctx, c, f.wind, p.lean);
+  scarf(ctx, c, f.wind, shY);
 
-  coat(ctx, c, wind, lean);
-  scarf(ctx, c, wind, shY);
-
-  const drawRight = () => {
-    if (cane) { ctx.lineWidth = 17; ctx.strokeStyle = OUTLINE; stroke(ctx, [[104, -222], [118, -hunch - breath - 3]]); ctx.lineWidth = 9; ctx.strokeStyle = '#80502c'; stroke(ctx, [[104, -222], [118, -hunch - breath - 5]]); }
-    const a = drawLimb(ctx, R, right, { ...arm, bend: rb });
-    if (match > 0.05) flame(ctx, a.end, match, t);
-    drawHand(ctx, a.end, a.angle, c.skinColor, { grip: cane || match > 0, thumb: 1 });
+  const right = () => {
+    if (p.cane > 0.5) { ctx.lineWidth = 17; ctx.strokeStyle = OUTLINE; const foot = [118 + Math.sin(cyc * Math.PI * 2) * 10, -hunch - f.breath - bob - 3]; stroke(ctx, [[rh[0], rh[1] - 8], foot]); ctx.lineWidth = 9; ctx.strokeStyle = '#80502c'; stroke(ctx, [[rh[0], rh[1] - 8], [foot[0], foot[1] - 2]]); }
+    const a = drawLimb(ctx, R, rh, { ...arm, bend: p.rb });
+    const m = Math.max(p.match, c.strike);
+    if (m > 0.04) flame(ctx, a.end, m, t);
+    drawHand(ctx, a.end, a.angle, c.skinColor, { grip: p.cane > 0.5 || m > 0.04, thumb: 1 });
   };
-  if (mood === 'storm_struggle') { head(ctx, lean, shY - 106, -0.05, c, f); drawRight(); } else {
-    drawRight();
-    const tilt = { wonder_tears: -0.10, relight_fail: 0.09, ignite_lamp: 0.05, slow_walk: 0.10, aging_walk: 0.10 }[mood] ?? Math.sin(t * 0.9) * 0.03;
-    head(ctx, lean, shY - 106, tilt + Math.sin(t * 1.1) * 0.012, c, f);
-  }
+  const hd = () => head(ctx, p.lean + p.headX, shY - 106 + p.headY, p.tilt + Math.sin(t * 1.1) * 0.012 + f.talk * Math.sin(t * 5) * 0.02, c, f);
+  if (p.armOver > 0.5) { hd(); right(); } else { right(); hd(); }
   ctx.restore();
 }
 
-function sit(ctx, c, f, breath, wind) {
-  // Knees up, forearms resting on them, head down: a silhouette that reads "defeated" without the face
-  const shY = -250 + breath;
-  ctx.save(); ctx.translate(0, 108 + breath); coat(ctx, c, wind * 0.3, 0, 0.8); ctx.restore();
-  scarf(ctx, c, wind * 0.4, shY + 8);
+function sit(ctx, c, f) {
+  // Knees up, forearms on them, head down: the silhouette reads "defeated" without the face
+  const { p, t } = f, slow = Math.sin(t * 1.5) * 3.5, shY = -250 + slow;
+  ctx.save(); ctx.translate(0, 108 + slow); coat(ctx, c, f.wind * 0.3, 0, 0.8); ctx.restore();
+  scarf(ctx, c, f.wind * 0.4, shY + 8);
   for (const s of [-1, 1]) {
-    drawLimb(ctx, [s * 46, -48], [s * 74, -44], { l1: 104, l2: 100, w: 54, w2: 44, color: c.pantsColor, bend: -s * 1 });
+    drawLimb(ctx, [s * 46, -48], [s * 74, -44], { l1: 104, l2: 100, w: 54, w2: 44, color: c.pantsColor, bend: -s });
     drawShoe(ctx, s * 76, 0, s * 0.6, c.bootColor, { cuff: '#6b5140' });
   }
-  lantern(ctx, 176, -36, false, f.t);
-  head(ctx, 0, shY - 88, 0.10 + Math.sin(f.t * 0.8) * 0.015, c, f);
-  for (const s of [-1, 1]) {
-    const a = drawLimb(ctx, [s * 72, shY + 22], [s * 46, -112], { l1: 72, l2: 76, w: 46, w2: 38, color: c.coatColor, bend: -s });
+  lantern(ctx, 176, -58, false, 0, 0);
+  const sob = p.tear > 0.8 && f.talk < 0.1 ? Math.max(0, Math.sin(t * 9)) * Math.max(0, Math.sin(t * 1.3)) * 3 : 0;
+  head(ctx, p.headX, shY - 88 + p.headY - sob, p.tilt + Math.sin(t * 0.8) * 0.015, c, f);
+  for (const [s, h] of [[-1, p.lh], [1, p.rh]]) {
+    const a = drawLimb(ctx, [s * 72, shY + 22], [h[0], h[1] + slow * 0.3], { l1: 72, l2: 76, w: 46, w2: 38, color: c.coatColor, bend: -s });
     drawHand(ctx, a.end, a.angle, c.skinColor, { thumb: s });
   }
 }
@@ -136,8 +172,8 @@ function scarf(ctx, c, wind, y) {
 }
 
 function head(ctx, x, y, tilt, c, f) {
-  const { mood, blink, talk, t, hair } = f;
-  const lk = Math.max(-1, Math.min(1, c.look)), fx = lk * 18; // feature shift
+  const { p, blink, talk, t, hair } = f;
+  const lk = Math.max(-1, Math.min(1, p.look + (c.look || 0))), fx = lk * 18, fy = p.lookY * 5; // feature shift
   ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = 8;
   // ears (the far one slides behind the head)
@@ -150,31 +186,36 @@ function head(ctx, x, y, tilt, c, f) {
   ctx.restore(); skull(); ctx.stroke();
 
   // Eyes
-  const closed = mood === 'defeated_sit', smile = mood === 'calm_smile', wide = mood === 'wonder_tears';
+  const drift = Math.sin(t * 0.7) > 0.85 ? 1.5 : 0; // tiny saccade
   for (const s of [-1, 1]) {
-    const ex = s * 29 + fx, ey = -2;
+    const ex = s * 29 + fx, ey = -2 + fy, open = p.eye * blink * (1 - p.joy);
     ctx.strokeStyle = OUTLINE;
-    if (closed || smile) {
-      ctx.lineWidth = 6; ctx.beginPath(); if (closed) ctx.arc(ex, ey - 4, 12, 0.15 * Math.PI, 0.85 * Math.PI); else ctx.arc(ex, ey + 6, 13, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+    if (open < 0.22) {
+      ctx.lineWidth = 6; ctx.beginPath();
+      if (p.joy > 0.12) ctx.arc(ex, ey + 6, 13, 1.15 * Math.PI, 1.85 * Math.PI); else ctx.arc(ex, ey - 4, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
     } else {
-      const h = (wide ? 17 : 13) * blink;
-      ctx.fillStyle = '#fbf6ec'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(ex, ey, 14, Math.max(2, h), 0, 0, 7); ctx.fill(); ctx.stroke();
-      if (h > 5) {
-        const px = ex + lk * 5, py = ey + (wide ? -3 : mood === 'relight_fail' ? 3 : 0);
-        ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.arc(px, py, wide ? 9.5 : 8.5, 0, 7); ctx.fill();
-        ctx.fillStyle = wide ? '#ffd873' : '#ffffff'; ctx.beginPath(); ctx.arc(px + 3, py - 4, wide ? 4 : 3, 0, 7); ctx.fill();
-      }
+      const h = 14 * open;
+      ctx.fillStyle = '#fbf6ec'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.ellipse(ex, ey, 14, h, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.clip();
+      const px = ex + lk * 5.5 + drift, py = ey + p.lookY * 6, wide = p.eye > 1.1;
+      ctx.fillStyle = '#6b452c'; ctx.beginPath(); ctx.arc(px, py, wide ? 10 : 9, 0, 7); ctx.fill();
+      ctx.fillStyle = '#23160f'; ctx.beginPath(); ctx.arc(px, py, wide ? 6 : 5, 0, 7); ctx.fill();
+      ctx.fillStyle = c.eyeLight || '#ffffff'; ctx.beginPath(); ctx.arc(px + 3.5, py - 4, wide ? 4 : 3, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(px - 3.5, py + 3.5, 1.7, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(60,30,40,0.22)'; ctx.fillRect(ex - 16, ey - h - 2, 32, 6); // lid shadow
+      ctx.restore();
+      ctx.beginPath(); ctx.ellipse(ex, ey, 14, h, 0, 0, 7); ctx.stroke();
+      if (p.tear > 0.2) { ctx.strokeStyle = `rgba(200,232,255,${p.tear})`; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(ex, ey, h - 2, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
     }
-    // crow's feet + eye bags appear with age
     ctx.strokeStyle = `rgba(110, 56, 44, ${0.5 * c.age})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex, ey + 5, 17, 0.25 * Math.PI, 0.72 * Math.PI); ctx.stroke();
-    if (closed || wide) { // tears track down the cheek
-      const p = (t * 0.45 + (s > 0 ? 0.5 : 0)) % 1;
-      ctx.fillStyle = `rgba(190, 226, 255, ${0.9 * Math.sin(p * Math.PI)})`; ctx.beginPath(); ctx.ellipse(ex + s * 8, ey + 14 + p * 26, 4, 6.5, 0, 0, 7); ctx.fill();
+    if (p.tear > 0.25) { // a tear wells, hangs, then runs
+      const q = (t * 0.33 + (s > 0 ? 0.55 : 0)) % 1, run = Math.max(0, q - 0.35) / 0.65;
+      ctx.fillStyle = `rgba(196, 230, 255, ${0.95 * p.tear * Math.min(1, q * 5) * Math.min(1, (1 - q) * 5)})`;
+      ctx.beginPath(); ctx.ellipse(ex + s * 9, ey + 15 + run * run * 30, 4, 5 + run * 3, 0, 0, 7); ctx.fill();
     }
-    // Brows carry the emotion
-    const inner = { wonder_tears: -9, defeated_sit: -9, relight_fail: 5, storm_struggle: 6, ignite_lamp: 2 }[mood] ?? -1;
-    const by = -28 - (wide ? 7 : 0);
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 15; const brow = () => { ctx.beginPath(); ctx.moveTo(ex + s * 19, by + 4); ctx.quadraticCurveTo(ex + s * 4, by - 6, ex - s * 13, by + inner); ctx.stroke(); };
+    const by = -28 + p.browY + fy * 0.6 - f.talk * 2;
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 15; const brow = () => { ctx.beginPath(); ctx.moveTo(ex + s * 19, by + 4); ctx.quadraticCurveTo(ex + s * 4, by - 6, ex - s * 13, by + p.brow); ctx.stroke(); };
     brow(); ctx.strokeStyle = hair; ctx.lineWidth = 9; brow();
   }
 
@@ -185,11 +226,12 @@ function head(ctx, x, y, tilt, c, f) {
   ctx.strokeStyle = 'rgba(40, 50, 90, 0.28)'; ctx.lineWidth = 4; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 48, 52); ctx.quadraticCurveTo(s * 40, 74, s * 26, 90); ctx.stroke(); }
   // Mouth only opens when he actually speaks (LESSON #013)
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5;
-  if (talk > 0.12) { ctx.fillStyle = '#6d1a1d'; ctx.beginPath(); ctx.ellipse(fx, 62, 13, 3 + talk * 11, 0, 0, 7); ctx.fill(); ctx.stroke(); }
-  else { ctx.beginPath(); if (closed || mood === 'relight_fail' || mood === 'storm_struggle') ctx.arc(fx, 72, 11, 1.2 * Math.PI, 1.8 * Math.PI); else ctx.arc(fx, 54, 13, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
+  const jaw = talk * 7;
+  if (talk > 0.12) { ctx.fillStyle = '#6d1a1d'; ctx.beginPath(); ctx.ellipse(fx, 60 + jaw * 0.6, 12 + p.mouth * 2 - talk * 2, 3 + talk * 10, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+  else { const m = p.mouth * 9; ctx.beginPath(); ctx.moveTo(fx - 13, 62 - m * 0.5); ctx.quadraticCurveTo(fx, 62 + m, fx + 13, 62 - m * 0.5); ctx.stroke(); }
   // Moustache + nose on top
   ctx.fillStyle = hair; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(fx, 34); ctx.bezierCurveTo(fx + 16, 28, fx + 38, 36, fx + 46, 52); ctx.bezierCurveTo(fx + 28, 52, fx + 12, 52, fx, 45); ctx.bezierCurveTo(fx - 12, 52, fx - 28, 52, fx - 46, 52); ctx.bezierCurveTo(fx - 38, 36, fx - 16, 28, fx, 34); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = mixHex(c.skinColor, '#c8604a', 0.30); ctx.beginPath(); ctx.ellipse(fx * 1.35, 22, 13, 11, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = mixHex(c.skinColor, '#c8604a', 0.30); ctx.beginPath(); ctx.ellipse(fx * 1.35, 22 + fy, 13, 11, 0, 0, 7); ctx.fill(); ctx.stroke();
 
   // Knit cap: ribbed brim + fold lines + pompom-less crown
   ctx.fillStyle = c.capColor; ctx.lineWidth = 8;
@@ -210,8 +252,8 @@ function flame(ctx, [x, y], k, t) {
   ctx.restore();
 }
 
-function lantern(ctx, x, y, lit, t) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.7) * 0.05);
+function lantern(ctx, x, y, lit, t, swing = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.7) * 0.05 - swing);
   if (lit) { const g = ctx.createRadialGradient(0, 36, 4, 0, 36, 62); g.addColorStop(0, 'rgba(255,205,96,0.55)'); g.addColorStop(1, 'rgba(255,160,40,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 36, 62, 0, 7); ctx.fill(); }
   ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 8, 15, Math.PI, 0); ctx.stroke();
   ctx.fillStyle = lit ? '#ffd76a' : '#3a4a60'; ctx.beginPath(); ctx.roundRect(-15, 18, 30, 34, 7); ctx.fill(); ctx.stroke();

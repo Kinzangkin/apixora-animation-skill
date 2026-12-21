@@ -1,6 +1,6 @@
 // One player for everything: headless MP4 frames, snapshot checks and the interactive Director Preview.
 import { createStudioRenderer } from './renderer.js';
-import { evaluateFrame, sceneAt, totalDuration } from './timeline.js';
+import { expandStoryboard, evaluateFrame, sceneAt, totalDuration, transitionAt } from './timeline.js';
 import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -14,19 +14,34 @@ if (headless) Object.assign($('stage').style, { width: `${W}px`, height: `${H}px
 else document.body.classList.add('preview');
 
 const uiCtx = $('ui').getContext('2d');
+const hold = Object.assign(document.createElement('canvas'), { width: W, height: H }), holdCtx = hold.getContext('2d');
 let renderer, storyboard = null, timings = null;
 try { renderer = createStudioRenderer($('gl')); } catch (e) { $('msg').textContent = `Preview tidak bisa jalan di browser ini: ${e.message}`; throw e; }
 
-window.__loadProject = (sb, tm) => { storyboard = sb; timings = tm; return true; };
+window.__loadProject = (sb, tm) => { storyboard = expandStoryboard(sb); timings = tm; return true; };
 window.__renderAtTime = (sec) => {
   if (!storyboard) return;
+  const tr = transitionAt(storyboard, timings, sec);
+  const dissolve = tr?.type === 'dissolve' && tr.from >= 0;
+  if (dissolve) { // outgoing shot keeps moving underneath the fade
+    renderer.renderFrame(evaluateFrame(storyboard, timings, sec, tr.from));
+    holdCtx.drawImage($('gl'), 0, 0);
+  }
   renderer.renderFrame(evaluateFrame(storyboard, timings, sec));
-  if (storyboard.captions === false) uiCtx.clearRect(0, 0, W, H);
-  else drawTikTokCaption(uiCtx, W, H, timings?.words || [], sec, storyboard.captionStyle || {});
+  uiCtx.clearRect(0, 0, W, H);
+  if (tr) {
+    const k = Math.max(0, Math.min(1, tr.k));
+    uiCtx.globalAlpha = k * k * (3 - 2 * k);
+    if (dissolve) uiCtx.drawImage(hold, 0, 0);
+    else { uiCtx.fillStyle = tr.type === 'white' ? '#fff3d6' : '#000'; uiCtx.fillRect(0, 0, W, H); }
+    uiCtx.globalAlpha = 1;
+  }
+  if (storyboard.captions !== false) drawTikTokCaption(uiCtx, W, H, timings?.words || [], sec, storyboard.captionStyle || {});
 };
 
-function startPreview(sb, tm, audioUrl) {
-  window.__loadProject(sb, tm);
+function startPreview(raw, tm, audioUrl) {
+  window.__loadProject(raw, tm);
+  const sb = storyboard;
   const total = totalDuration(sb, tm);
   const audio = audioUrl ? new Audio(audioUrl) : null;
   let sec = 0, playing = false, last = 0, recorder = null, dirty = true;

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
   "environments": [
     {
@@ -45,7 +45,10 @@
         "lightning",
         "shards",
         "fireflyCount",
-        "fireflyGather"
+        "fireflyGather",
+        "fly",
+        "stream",
+        "glitter"
       ]
     },
     {
@@ -70,7 +73,12 @@
         "matchLight",
         "strike",
         "rainIntensity",
-        "lightning"
+        "lightning",
+        "fly",
+        "fireflyCount",
+        "fireflyGather",
+        "shards",
+        "sparkAt"
       ]
     },
     {
@@ -89,7 +97,32 @@
         ]
       },
       "supportsTraffic": false,
-      "supportsNpcs": true
+      "supportsNpcs": true,
+      "sceneProps": [
+        "villagers",
+        "fireflyCount"
+      ]
+    },
+    {
+      "id": "spiral_stairs",
+      "file": "src/assets/environments/spiral_stairs.js",
+      "description": "Brick tower interior with a spiral staircase; the character climbs a helix. Use camera follow:true.",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -3,
+          3
+        ],
+        "z": [
+          -3,
+          3
+        ]
+      },
+      "supportsTraffic": false,
+      "supportsNpcs": false,
+      "sceneProps": [
+        "climb"
+      ]
     }
   ],
   "characters": [
@@ -119,17 +152,6 @@
       "file": "src/assets/characters/elder_keeper.js",
       "type": "2d_rig",
       "description": "Jointed 2D elder lighthouse keeper: elbows and knees, hand targets, 3/4 head turn, ageing hair and posture, cane walk, match striking, seated grief pose.",
-      "moods": [
-        "calm_smile",
-        "talking",
-        "slow_walk",
-        "aging_walk",
-        "ignite_lamp",
-        "relight_fail",
-        "storm_struggle",
-        "defeated_sit",
-        "wonder_tears"
-      ],
       "customizableProps": [
         "coatColor",
         "scarfColor",
@@ -143,7 +165,36 @@
         "look",
         "lanternLit"
       ],
-      "defaultVoice": "id-ID-ArdiNeural"
+      "defaultVoice": "id-ID-ArdiNeural",
+      "poses": [
+        "calm_smile",
+        "neutral",
+        "talking",
+        "talk_open",
+        "talk_heart",
+        "hear_insult",
+        "soft_smile",
+        "gaze_sea",
+        "look_up",
+        "slow_walk",
+        "aging_walk",
+        "climb",
+        "match_prep",
+        "ignite_lamp",
+        "lamp_glow",
+        "relight_fail",
+        "relight_push",
+        "give_up",
+        "storm_struggle",
+        "wonder",
+        "wonder_tears",
+        "offer_palm",
+        "grateful",
+        "defeated_sit",
+        "sit_whisper",
+        "sit_notice",
+        "sit_awe"
+      ]
     }
   ],
   "npcPacks": [
@@ -217,6 +268,11 @@
       "id": "timelapse",
       "file": "src/assets/lighting/presets.js",
       "description": "Computed: sun and moon orbit 6 times during the scene."
+    },
+    {
+      "id": "room_storm",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Lamp-lit interior with a moonless storm sky."
     }
   ],
   "cameraPresets": [
@@ -262,6 +318,11 @@
       "id": "rig",
       "file": "src/assets/characters/rig.js",
       "description": "Jointed 2D limbs (two-bone IK), hands, shoes. Use for every new character."
+    },
+    {
+      "id": "acting",
+      "file": "src/engine/acting.js",
+      "description": "Pose-to-pose spring animation with staggered channels. Every new character should expose numeric poses."
     }
   ]
 }

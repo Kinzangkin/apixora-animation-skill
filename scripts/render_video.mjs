@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { repoRoot, startServer, openStudio } from './lib.mjs';
-import { totalDuration as projectDuration } from '../src/engine/timeline.js';
+import { expandStoryboard, totalDuration as projectDuration } from '../src/engine/timeline.js';
 
 const projectArg = process.argv[2];
 if (!projectArg) {
@@ -32,7 +32,7 @@ if (!fs.existsSync(storyboardPath)) {
   process.exit(1);
 }
 
-const storyboard = JSON.parse(fs.readFileSync(storyboardPath, 'utf-8'));
+const storyboard = expandStoryboard(JSON.parse(fs.readFileSync(storyboardPath, 'utf-8')));
 const timings = fs.existsSync(timingsPath) ? JSON.parse(fs.readFileSync(timingsPath, 'utf-8')) : null;
 fs.mkdirSync(segDir, { recursive: true });
 

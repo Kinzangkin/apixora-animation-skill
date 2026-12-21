@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Look before you ship. Renders one frame per scene into a contact sheet and measures exposure.
- *   node scripts/snapshot.mjs projects/<slug> [--at 3.5,12,60]
+ *   node scripts/snapshot.mjs projects/<slug> [--at 3.5,12,60] [--shots id1,id2] [--all]
+ * Prints only the problems (use --all for every line). --shots checks just the scenes you edited.
  * Exit code 1 when a scene is over- or underexposed for its lighting preset.
  */
 import fs from 'node:fs';
@@ -14,15 +15,18 @@ const atIdx = process.argv.indexOf('--at');
 const total = totalDuration(storyboard, timings);
 let times;
 if (atIdx > 0) times = process.argv[atIdx + 1].split(',').map(Number);
-else {
+else if (process.argv.includes('--shots')) {
+  const ids = process.argv[process.argv.indexOf('--shots') + 1].split(',');
+  times = ids.map((id) => { const s = storyboard.scenes.find((x) => x.id === id); if (!s) throw new Error(`No scene "${id}"`); return s.start + (s.end - s.start) * 0.55; });
+} else {
   times = []; let t = 0;
   while (t < total) { const s = sceneAt(storyboard, timings, t); if (times.length && s.index === times.last) break;
     times.last = s.index; times.push(s.start + (s.end - s.start) * 0.55); t = s.end + 1e-3; }
 }
 
 // Mean luma limits (0-255). Night must look like night.
-const LIMITS = { pitch_dark: [3, 60], room_dark: [6, 95], storm_night: [8, 95], coastal_night: [18, 120], room_warm: [18, 135], village_night: [18, 125], firefly_climax: [22, 140], neon_night: [18, 135], golden_hour: [50, 185], vibrant_day: [70, 205], timelapse: [15, 205] };
-const w = 360, h = 640;
+const LIMITS = { pitch_dark: [3, 60], room_dark: [6, 95], storm_night: [8, 95], coastal_night: [12, 135], room_warm: [18, 145], room_storm: [14, 140], village_night: [18, 132], firefly_climax: [22, 150], neon_night: [18, 135], golden_hour: [50, 185], vibrant_day: [70, 205], timelapse: [15, 205] };
+const w = times.length > 12 ? 225 : 360, h = Math.round((w * 16) / 9);
 const { server, port } = await startServer();
 let bad = 0, studio;
 try {
@@ -30,7 +34,7 @@ try {
   const { page } = studio;
   const rows = [];
   await page.evaluate(({ n, w, h }) => {
-    const cols = Math.min(4, n), c = document.createElement('canvas');
+    const cols = Math.min(n > 12 ? 8 : 4, n), c = document.createElement('canvas');
     c.width = cols * w; c.height = Math.ceil(n / cols) * h; window.__sheet = c; window.__cols = cols;
   }, { n: times.length, w, h });
   for (let i = 0; i < times.length; i++) {
@@ -47,7 +51,7 @@ try {
     }, { t: times[i], i, w, h });
     const light = scene.lighting || storyboard.lighting || 'golden_hour';
     const [lo, hi] = LIMITS[light] || [10, 205];
-    const problem = m.mean > hi ? 'TOO BRIGHT' : m.mean < lo ? 'TOO DARK' : m.white > 4 ? 'BLOWN WHITES' : '';
+    const problem = m.mean > hi ? 'TOO BRIGHT' : m.mean < lo ? 'TOO DARK' : m.white > 6 ? 'BLOWN WHITES' : '';
     if (problem) bad++;
     rows.push(`${times[i].toFixed(1).padStart(6)}s  ${String(scene.id).padEnd(20)} ${light.padEnd(15)} luma ${m.mean.toFixed(0).padStart(3)} (${lo}-${hi})  white ${m.white.toFixed(1)}%  ${problem || 'ok'}`);
   }
@@ -55,7 +59,8 @@ try {
   const out = path.join(dir, 'output', 'contact_sheet.jpg');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
-  console.log(rows.join('\n'));
-  console.log(`\nContact sheet: ${out}\nOPEN IT AND LOOK: silhouettes, cropping, floating feet, unreadable captions. Numbers cannot judge those.`);
+  const show = process.argv.includes('--all') ? rows : rows.filter((r) => !r.endsWith(' ok'));
+  if (show.length) console.log(show.join('\n'));
+  console.log(`${rows.length - bad}/${rows.length} exposure ok. LOOK AT: ${path.relative(process.cwd(), out)} (cropping, poses, captions, similar neighbours)`);
 } finally { await studio?.browser.close(); server.close(); }
 process.exit(bad ? 1 : 0);

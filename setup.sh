@@ -17,7 +17,7 @@ fi
 
 # 2. Install Python TTS (edge-tts — free neural voices for Indonesian/English)
 echo "[2/3] Installing edge-tts..."
-pip3 install --quiet --upgrade edge-tts
+pip3 install --quiet --upgrade edge-tts numpy scipy
 
 # 3. Install Node dependencies & Playwright Chromium
 echo "[3/3] Installing Node dependencies & Chromium..."

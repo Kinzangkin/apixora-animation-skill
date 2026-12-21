@@ -25,11 +25,14 @@ Pengambilan kamera dalam animasi 3D/2.5D menggabungkan prinsip sinematografi dun
 ---
 
 ## 3. Pengaturan Lensa & Optik (Focal Length & DoF)
-Gunakan helper `lensToFov(mm)` di `src/engine/camera.js` (sensor 35mm full-frame ekuivalen, disesuaikan untuk framing vertikal 9:16):
+Gunakan helper `lensToFov(mm)` di `src/engine/camera.js` (full-frame posisi portrait: tinggi sensor **36mm**, lebar 24mm):
 - **Wide Lens (`18mm – 24mm`):** Sudut pandang lebar, perspektif dramatis — cocok untuk EWS, badai, atau aksi intens. **Hindari terlalu dekat dengan wajah** agar tidak terdistorsi.
 - **Standard Lens (`35mm – 50mm`):** Paling mendekati mata manusia — natural untuk dialog, storytelling, dan *medium shot*.
 - **Telephoto Lens (`85mm – 135mm+`):** Memampatkan latar belakang (*background compression*) — ideal untuk **Close-Up emosional** dan *time-lapse* matahari/bulan raksasa di belakang mercusuar.
 - **Depth of Field (DoF):** Gunakan `aperture` rendah (`0.0–0.15`) untuk EWS/Wide agar dunia terlihat tajam, dan naikkan halus (`0.22–0.42`) hanya pada CU/ECU untuk mengarahkan fokus mata penonton.
+
+- **Cara paling pasti** di `storyboard.json`: `"camera": { "from": [x,y,z], "to": [x,y,z], "lookFrom": [...], "lookTo": [...], "lensMm": 40, "shake": 0 }`.
+- **Frame 9:16 itu sempit.** Pada lensa 40mm lebar pandang hanya sekitar 28°. Untuk 3 orang berjajar, mundur ke jarak 7 m atau pakai 35mm. Selalu cek tepi frame di contact sheet.
 
 ---
 

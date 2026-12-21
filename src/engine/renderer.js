@@ -1,17 +1,43 @@
 // Core 2.5D WebGL2 Studio Renderer
 // Implements all visual standards from knowledge/STYLE_GUIDE.md & knowledge/LESSONS_LEARNED.md:
-// - 16-tap Poisson PCF soft shadows + sun-facing 2D silhouette shadow casters
+// - 8-tap Poisson PCF soft shadows (2048 map) + sun-facing 2D silhouette shadow casters
 // - Grounded dual-foot Contact AO (zero floating)
 // - Dynamic cylindrical 3D directional shading + rim-pop on 2D characters
+// - HDR RGBA16F buffer + 4x MSAA, additive glow, 4 local lights that also light the characters
 // - GPU Depth of Field (Bokeh) + ACES Filmic + Vibrance/Contrast grading
 
 import { mat4 } from './math.js';
-import { LIGHTING_PRESETS } from '../assets/lighting/presets.js';
+import { evaluateCinematicCamera } from './camera.js';
+import { getLighting } from '../assets/lighting/presets.js';
 import { drawHeroStreetwear } from '../assets/characters/hero_streetwear.js';
-import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
+import { drawElderKeeper, ELDER_POSES } from '../assets/characters/elder_keeper.js';
+import { drawProperNpc } from '../assets/characters/npc_villagers.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
 import { createCityStreetEnvironment, clampToSafeZone } from '../assets/environments/city_street.js';
 import { createLighthouseCoastEnvironment } from '../assets/environments/lighthouse_coast.js';
+import { createLanternRoomEnvironment } from '../assets/environments/lantern_room.js';
+import { createCoastalVillageEnvironment } from '../assets/environments/coastal_village.js';
+import { createSpiralStairsEnvironment } from '../assets/environments/spiral_stairs.js';
+
+// Register new assets HERE (one line each) and in src/assets/registry.json.
+export const ENVIRONMENTS = {
+  city_street: createCityStreetEnvironment,
+  lighthouse_coast: createLighthouseCoastEnvironment,
+  lantern_room: createLanternRoomEnvironment,
+  coastal_village: createCoastalVillageEnvironment,
+  spiral_stairs: createSpiralStairsEnvironment,
+};
+export const CHARACTERS = {
+  hero_streetwear: drawHeroStreetwear,
+  elder_keeper: drawElderKeeper,
+};
+export const CHARACTER_POSES = {
+  elder_keeper: ELDER_POSES,
+};
+function lookup(table, id, kind) {
+  if (!table[id]) throw new Error(`Unknown ${kind} "${id}". Available: ${Object.keys(table).join(', ')}`);
+  return table[id];
+}
 
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -55,6 +81,7 @@ export function createStudioRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) throw new Error('WebGL2 is required');
 
+  const hdr = !!gl.getExtension('EXT_color_buffer_float');
   const W = canvas.width;
   const H = canvas.height;
 
@@ -120,7 +147,10 @@ export function createStudioRenderer(canvas) {
     uniform float uFogDensity;
     uniform float uLampGlow;
     uniform sampler2D uShadowMap;
-    uniform vec3 uLampPos[4];
+    uniform vec4 uLampPos[4]; // xyz + intensity
+    uniform float uGlow;
+    uniform float uEmissive;
+    uniform float uHeroVisible;
     uniform vec3 uLampColor;
     uniform vec3 uHeroPos;
     out vec4 fragColor;
@@ -129,22 +159,27 @@ export function createStudioRenderer(canvas) {
       vec3 proj = lightSpacePos.xyz / lightSpacePos.w;
       proj = proj * 0.5 + 0.5;
       if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 0.0;
-      float bias = max(0.0020 * (1.0 - dot(N, L)), 0.0006);
+      float bias = max(0.0016 * (1.0 - dot(N, L)), 0.0005);
       vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
-      const vec2 poisson[4] = vec2[](
-        vec2(-0.942, -0.399), vec2(0.945, -0.768), vec2(-0.094, 0.929), vec2(0.544, 0.493)
+      const vec2 poisson[8] = vec2[](
+        vec2(-0.942, -0.399), vec2(0.945, -0.768), vec2(-0.094, 0.929), vec2(0.544, 0.493),
+        vec2(-0.815, 0.457), vec2(0.176, -0.483), vec2(0.963, 0.114), vec2(-0.264, -0.107)
       );
       float shadow = 0.0;
-      for (int i = 0; i < 4; i++) {
+      for (int i = 0; i < 8; i++) {
         float pcfDepth = texture(uShadowMap, proj.xy + poisson[i] * texel * 1.8).r;
         shadow += (proj.z - bias > pcfDepth) ? 1.0 : 0.0;
       }
-      return shadow * 0.25;
+      return shadow * 0.125;
     }
 
     void main() {
       vec3 N = normalize(vNormal);
       vec3 V = normalize(uCamPos - vWorldPos);
+      if (uGlow > 0.0) { // additive light volumes: beams and halos, soft at the silhouette
+        fragColor = vec4(vColor * vMat.z * uGlow * pow(abs(dot(N, V)), mix(2.2, 5.0, vMat.y)), 1.0);
+        return;
+      }
       vec3 L = normalize(uSunDir);
       float rough = clamp(vMat.x, 0.06, 1.0);
       float metal = clamp(vMat.y, 0.0, 1.0);
@@ -163,7 +198,7 @@ export function createStudioRenderer(canvas) {
 
       // Grounded Contact AO under Hero feet
       float contactAO = 1.0;
-      if (vWorldPos.y > 0.02 && vWorldPos.y < 0.12 && N.y > 0.7) {
+      if (uHeroVisible > 0.5 && vWorldPos.y > 0.02 && vWorldPos.y < 0.12 && N.y > 0.7) {
         vec2 dL = (vWorldPos.xz - (uHeroPos.xz + vec2(-0.14, 0.0))) / vec2(0.24, 0.18);
         vec2 dR = (vWorldPos.xz - (uHeroPos.xz + vec2( 0.14, 0.0))) / vec2(0.24, 0.18);
         vec2 dC = (vWorldPos.xz - uHeroPos.xz) / vec2(0.52, 0.34);
@@ -183,10 +218,10 @@ export function createStudioRenderer(canvas) {
 
       vec3 pointLight = vec3(0.0);
       for (int i = 0; i < 4; i++) {
-        vec3 toL = uLampPos[i] - vWorldPos;
+        vec3 toL = uLampPos[i].xyz - vWorldPos;
         float dist = length(toL);
         vec3 pl = toL / max(dist, 0.001);
-        float att = 1.0 / (1.0 + 0.14 * dist + 0.065 * dist * dist);
+        float att = uLampPos[i].w / (1.0 + 0.55 * dist * dist); // local pool of light, not a second sun
         float diff = max(dot(N, pl), 0.0);
         vec3 pH = normalize(pl + V);
         float pSpec = pow(max(dot(N, pH), 0.0), shininess) * specStrength * 1.5;
@@ -195,7 +230,7 @@ export function createStudioRenderer(canvas) {
 
       float distFromCam = length(uCamPos - vWorldPos);
       float bgDepthDim = mix(1.0, 0.82, smoothstep(5.5, 16.0, distFromCam));
-      vec3 col = (ambient * contactAO + direct * contactAO + pointLight * contactAO + rim) * bgDepthDim + baseCol * emissive * 2.4;
+      vec3 col = (ambient * contactAO + direct * contactAO + pointLight * contactAO + rim) * bgDepthDim + baseCol * emissive * 2.4 * (emissive > 2.5 ? 1.0 : uEmissive);
       float fogStart = max(0.0, distFromCam - 6.0);
       float fogFactor = 1.0 - exp(-pow(fogStart * uFogDensity, 1.35));
       col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.72));
@@ -236,6 +271,9 @@ export function createStudioRenderer(canvas) {
     uniform float uRimStrength;
     uniform float uAmbientBoost;
     uniform vec2 uTexelStep;
+    uniform vec4 uLampPos[4];
+    uniform vec3 uLampColor;
+    uniform float uLampGlow;
     out vec4 fragColor;
 
     void main() {
@@ -274,6 +312,14 @@ export function createStudioRenderer(canvas) {
         col = mix(col, uFogColor, clamp(fogFactor, 0.0, 0.68));
       }
 
+      // Local lights shade the character too: side facing the lamp is brighter
+      for (int i = 0; i < 4; i++) {
+        vec3 toL = uLampPos[i].xyz - vWorldPos;
+        float d = length(toL);
+        float side = clamp(dot(fakeN, vec3(toL.x, toL.y, max(toL.z, 0.35)) / max(d, 0.001)) * 0.6 + 0.4, 0.0, 1.0);
+        col += baseCol * uLampColor * side * uLampGlow * 0.42 * uLampPos[i].w / (1.0 + 0.55 * d * d);
+      }
+
       float footAO = smoothstep(0.0, 0.09, 1.0 - vLocalUv.y);
       col *= mix(0.66, 1.0, footAO);
       fragColor = vec4(col, tex.a);
@@ -296,6 +342,8 @@ export function createStudioRenderer(canvas) {
     uniform vec3 uSunGlowColor;
     uniform vec2 uSunScreenPos;
     uniform float uStars;
+    uniform vec3 uSunDisc;  // x, y, strength
+    uniform vec3 uMoonDisc; // x, y, strength
     out vec4 fragColor;
     void main() {
       float t = clamp(pow(vUv.y, 0.62), 0.0, 1.0);
@@ -303,11 +351,23 @@ export function createStudioRenderer(canvas) {
       float sd = length((vUv - uSunScreenPos) * vec2(0.56, 1.0));
       col += uSunGlowColor * exp(-sd * 4.8) * 0.95;
       col += uSunGlowColor * exp(-sd * 22.0) * 1.25;
-      if (uStars > 0.01 && vUv.y > 0.35) {
-        vec2 grid = floor(vUv * vec2(120.0, 210.0));
-        float h = fract(sin(dot(grid, vec2(127.1, 311.7))) * 43758.5453);
-        if (h > 0.993) col += vec3(0.95, 0.97, 1.0) * uStars * smoothstep(0.35, 0.8, vUv.y);
+      if (uStars > 0.01 && vUv.y > 0.30) {
+        // Round stars with random position, size and brightness (not a grid of squares)
+        vec2 p = vUv * vec2(54.0, 96.0), cell = floor(p);
+        float h = fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+        if (h > 0.86) {
+          vec2 c = vec2(fract(h * 917.3), fract(h * 3571.9)) * 0.7 + 0.15;
+          float size = mix(0.035, 0.10, pow(fract(h * 7919.0), 3.0));
+          col += vec3(0.85, 0.92, 1.0) * smoothstep(size, 0.0, length(fract(p) - c)) * mix(0.4, 1.4, fract(h * 131.0)) * uStars * smoothstep(0.30, 0.7, vUv.y);
+        }
       }
+      float dS = length((vUv - uSunDisc.xy) * vec2(0.5625, 1.0));
+      col += vec3(3.2, 2.1, 0.9) * smoothstep(0.050, 0.046, dS) * uSunDisc.z;
+      vec2 mp = (vUv - uMoonDisc.xy) * vec2(0.5625, 1.0);
+      float disc = smoothstep(0.042, 0.039, length(mp));
+      float crater = 1.0 - 0.22 * smoothstep(0.013, 0.009, length(mp - vec2(0.012, 0.008))) - 0.16 * smoothstep(0.009, 0.005, length(mp + vec2(0.014, 0.010)));
+      col = mix(col, vec3(0.95, 0.97, 1.05) * crater, disc * uMoonDisc.z);
+      col += vec3(0.32, 0.42, 0.62) * exp(-length(mp) * 15.0) * 0.55 * uMoonDisc.z;
       fragColor = vec4(col, 1.0);
     }`
   );
@@ -333,6 +393,8 @@ export function createStudioRenderer(canvas) {
     uniform float uExposure;
     uniform float uSaturation;
     uniform float uContrast;
+    uniform float uTime;
+    uniform float uBloom;
     out vec4 fragColor;
 
     float linearizeDepth(float d) {
@@ -348,11 +410,11 @@ export function createStudioRenderer(canvas) {
       float centerDepth = linearizeDepth(texture(uDepthTex, vUv).r);
       float coc = clamp(abs(centerDepth - uFocusDist) / (uFocusDist * 0.58 + 1.6), 0.0, 1.0);
       float blurRadius = pow(coc, 1.15) * uAperture * 9.5;
-      vec3 acc = texture(uColorTex, vUv).rgb;
+      vec3 acc = textureLod(uColorTex, vUv, 0.0).rgb;
       float totalW = 1.0;
 
       if (blurRadius > 0.25) {
-        const int SAMPLES = 8;
+        const int SAMPLES = 16;
         const float GOLDEN_ANGLE = 2.39996323;
         for (int i = 1; i <= SAMPLES; i++) {
           float fi = float(i);
@@ -362,7 +424,7 @@ export function createStudioRenderer(canvas) {
           float sDepth = linearizeDepth(texture(uDepthTex, suv).r);
           float fgGuard = (sDepth < centerDepth - 0.55 && centerDepth > uFocusDist + 0.7) ? 0.12 : 1.0;
           if (centerDepth < uFocusDist + 0.65 && sDepth > centerDepth + 0.7) fgGuard = 0.03;
-          vec3 sCol = texture(uColorTex, suv).rgb;
+          vec3 sCol = textureLod(uColorTex, suv, 0.0).rgb;
           float lum = dot(sCol, vec3(0.299, 0.587, 0.114));
           float w = fgGuard * (1.0 + smoothstep(0.7, 1.5, lum) * 2.4);
           acc += sCol * w;
@@ -371,18 +433,29 @@ export function createStudioRenderer(canvas) {
       }
 
       vec3 col = acc / totalW;
+      // Bloom: light spills around bright things, like through a real lens
+      vec3 bloom = vec3(0.0);
+      for (int l = 2; l <= 6; l++) {
+        vec2 o = uTexelSize * exp2(float(l)) * 0.75;
+        vec3 b = textureLod(uColorTex, vUv + o * vec2(1.0, 0.4), float(l)).rgb + textureLod(uColorTex, vUv + o * vec2(-0.4, 1.0), float(l)).rgb
+               + textureLod(uColorTex, vUv - o * vec2(1.0, 0.4), float(l)).rgb + textureLod(uColorTex, vUv - o * vec2(-0.4, 1.0), float(l)).rgb;
+        bloom += min(max(b * 0.25 - 0.62, 0.0), 2.5);
+      }
+      col += bloom * uBloom;
       vec2 q = vUv - 0.5;
       col *= (1.0 - dot(q, q) * 0.36);
       col = pow(acesFilm(col * uExposure), vec3(1.0 / 2.2));
       col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);
       float luma = dot(col, vec3(0.299, 0.587, 0.114));
       col = clamp(mix(vec3(luma), col, uSaturation), 0.0, 1.0);
+      float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime * 7.13) * 91.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+      col += g * 0.028 * (1.0 - luma * 0.6); // fine film grain also hides banding in dark skies
       fragColor = vec4(col, 1.0);
     }`
   );
 
   // Framebuffers
-  const SHADOW_SIZE = 1024;
+  const SHADOW_SIZE = 2048;
   const shadowTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, shadowTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -399,7 +472,9 @@ export function createStudioRenderer(canvas) {
 
   const sceneColorTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, sceneColorTex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  // HDR: light brighter than 1.0 must survive until ACES, otherwise lamps clip to flat white
+  const COLOR_FMT = hdr ? gl.RGBA16F : gl.RGBA8;
+  gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, W, H, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -417,6 +492,18 @@ export function createStudioRenderer(canvas) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneColorTex, 0);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sceneDepthTex, 0);
+
+  // 4x MSAA target, resolved into sceneFBO before post-processing
+  const msaaFBO = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFBO);
+  const maxSamples = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, COLOR_FMT, gl.SAMPLES)[0] || 0);
+  for (const [fmt, attach] of [[COLOR_FMT, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) {
+    const rb = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, maxSamples, fmt, W, H);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attach, gl.RENDERBUFFER, rb);
+  }
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('MSAA framebuffer incomplete');
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
   // Reusable Assets (lazy-initialized on demand)
@@ -424,10 +511,7 @@ export function createStudioRenderer(canvas) {
   function getEnvironment(id) {
     const key = id || 'city_street';
     if (!envCache[key]) {
-      envCache[key] =
-        key === 'lighthouse_coast'
-          ? createLighthouseCoastEnvironment(gl)
-          : createCityStreetEnvironment(gl);
+      envCache[key] = lookup(ENVIRONMENTS, key, 'environment')(gl);
     }
     return envCache[key];
   }
@@ -436,9 +520,11 @@ export function createStudioRenderer(canvas) {
   const npcQuadVAO = makeQuadVAO(gl, 0.55, 1.85);
   const emptyVAO = gl.createVertexArray();
 
+  const CHAR_RES = 2; // characters are drawn at 1024x1536 so close-ups stay sharp
   const heroCanvas = document.createElement('canvas');
-  heroCanvas.width = 512; heroCanvas.height = 768;
+  heroCanvas.width = 512 * CHAR_RES; heroCanvas.height = 768 * CHAR_RES;
   const heroCtx = heroCanvas.getContext('2d');
+  heroCtx.scale(CHAR_RES, CHAR_RES);
   const heroTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, heroTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -456,6 +542,19 @@ export function createStudioRenderer(canvas) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
+  // Villager NPCs: 3 full-resolution rigs side by side in one texture
+  const VILLAGERS = 3;
+  const vilCanvas = document.createElement('canvas');
+  vilCanvas.width = 512 * CHAR_RES * VILLAGERS; vilCanvas.height = 768 * CHAR_RES;
+  const vilCtx = vilCanvas.getContext('2d');
+  const vilCell = document.createElement('canvas');
+  vilCell.width = 512 * CHAR_RES; vilCell.height = 768 * CHAR_RES;
+  const vilCellCtx = vilCell.getContext('2d');
+  vilCellCtx.scale(CHAR_RES, CHAR_RES);
+  const vilTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, vilTex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+
   function wrap(val, min, max) {
     const span = max - min;
     return ((((val - min) % span) + span) % span) + min;
@@ -466,16 +565,19 @@ export function createStudioRenderer(canvas) {
     const envId = opts.environment || 'city_street';
     const charId = opts.character || 'hero_streetwear';
     const activeEnv = getEnvironment(envId);
-    const showNpcs = envId === 'city_street';
-    const sceneProps = opts.sceneProps || {};
+        const showNpcs = envId === 'city_street';
+    const showHero = opts.showCharacter !== false;
+    const sceneProps = { ...(opts.sceneProps || {}) };
+    const npcSpots = sceneProps.villagers === false ? [] : activeEnv.meta.villagerSpots || [];
 
-    const preset = LIGHTING_PRESETS[opts.lighting || 'golden_hour'] || LIGHTING_PRESETS.golden_hour;
+    const preset = getLighting(opts.lighting || 'golden_hour', opts.sceneProgress ?? 0);
+    // Time-lapse: the beacon only burns at night
+    if (preset.night !== undefined) sceneProps.lampPower = (sceneProps.lampPower ?? 1) * Math.min(1, preset.night * 3);
     const mood = opts.mood || 'talking';
     const trafficSpeed = opts.trafficSpeed ?? 1.0;
-    const aperture = opts.aperture ?? 1.20;
-    const focusDist = opts.focusDist ?? 4.4;
-    const saturation = opts.saturation ?? 1.28;
-    const contrast = opts.contrast ?? 1.16;
+    const aperture = opts.aperture ?? 0.15;
+    const saturation = opts.saturation ?? 1.12;
+    const contrast = opts.contrast ?? 1.06;
     const cameraPreset = opts.camera || 'cinematic_dolly';
     const sceneProgress = opts.sceneProgress ?? 0;
 
@@ -487,14 +589,12 @@ export function createStudioRenderer(canvas) {
     }
 
     const rawHero = opts.heroPosition || [-0.25, activeEnv.meta.groundY - 0.004, 2.75];
-    const heroPos = clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
+// Environments with a path (stairs) place the character themselves; the rest clamp to the floor
+    const onPath = activeEnv.path && sceneProps.climb !== undefined ? activeEnv.path(sceneProps.climb) : null;
+    const heroPos = onPath ? onPath.pos : clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
 
     // Update 2D Character texture
-    if (charId === 'elder_keeper') {
-      drawElderKeeper(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
-    } else {
-      drawHeroStreetwear(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
-    }
+    if (showHero) lookup(CHARACTERS, charId, 'character')(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
 
@@ -504,9 +604,30 @@ export function createStudioRenderer(canvas) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, npcCanvas);
     }
 
-    // Camera presets
+    if (npcSpots.length) {
+      vilCtx.clearRect(0, 0, vilCanvas.width, vilCanvas.height);
+      for (let i = 0; i < VILLAGERS; i++) {
+        drawProperNpc(vilCellCtx, t, i, {}, opts.sceneTime ?? 9);
+        vilCtx.drawImage(vilCell, i * vilCell.width, 0);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, vilTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vilCanvas);
+    }
+
+    // Camera: object = cinematic camera engine (camera.js), string = simple preset
+    let fovRad = (42 * Math.PI) / 180;
+    let cineAperture = null;
     let camPos, camTarget;
-    if (cameraPreset === 'beacon_reveal') {
+    if (typeof cameraPreset === 'object') {
+      const cine = evaluateCinematicCamera(cameraPreset, t, sceneProgress, [heroPos[0], 1.4, heroPos[2]]);
+      ({ camPos, camTarget, fovRad } = cine);
+      if (cameraPreset.follow) { // coordinates are relative to the character (and turn with the path)
+        const a = onPath?.angle ?? 0, cs = Math.cos(a), sn = Math.sin(a);
+        const rel = (v) => [heroPos[0] + v[0] * cs + v[2] * sn, heroPos[1] + v[1], heroPos[2] - v[0] * sn + v[2] * cs];
+        camPos = rel(camPos); camTarget = rel(camTarget);
+      }
+      cineAperture = cine.aperture;
+    } else if (cameraPreset === 'beacon_reveal') {
       camPos = [
         -0.45 + Math.sin(t * 0.35) * 0.35,
         1.15 + sceneProgress * 0.28,
@@ -530,8 +651,11 @@ export function createStudioRenderer(canvas) {
       camTarget = [-0.20, 1.38, 1.8];
     }
 
+    // Focus on the character when visible, otherwise on whatever the camera looks at
+    const focusPoint = showHero && !opts.focusTarget ? [heroPos[0], heroPos[1] + 1.35, heroPos[2]] : camTarget;
+    const focusDist = opts.focusDist ?? Math.hypot(...camPos.map((v, i) => v - focusPoint[i]));
     const near = 0.2, far = 65.0;
-    const proj = mat4.perspective((42 * Math.PI) / 180, W / H, near, far);
+    const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
     const vp = mat4.multiply(proj, view);
 
@@ -539,12 +663,10 @@ export function createStudioRenderer(canvas) {
     const sDir = preset.sunDir.map((v) => v / sunLen);
     const lightEye = [sDir[0] * 24, sDir[1] * 24, sDir[2] * 24 - 2.0];
     const lightVP = mat4.multiply(
-      mat4.ortho(-16, 16, -12, 16, 2.0, 58.0),
+      mat4.ortho(-13, 13, -11, 13, 2.0, 58.0),
       mat4.lookAt(lightEye, [0, 1.0, -2.0], [0, 1, 0])
     );
 
-    const heroYaw = Math.atan2(camPos[0] - heroPos[0], camPos[2] - heroPos[2]);
-    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, 1, 1, 1);
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
     const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
 
@@ -568,7 +690,8 @@ export function createStudioRenderer(canvas) {
     const shAlphaLoc = gl.getUniformLocation(shadowProg, 'uUseAlphaTex');
     gl.uniform4f(shUvRectLoc, 0, 0, 1, 1);
     gl.uniform1i(shAlphaLoc, 0);
-    activeEnv.render((mesh, model) => {
+    activeEnv.render((mesh, model, o = {}) => {
+      if (o.glow) return;
       gl.uniformMatrix4fv(shModelLoc, false, model);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
@@ -578,9 +701,20 @@ export function createStudioRenderer(canvas) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1i(gl.getUniformLocation(shadowProg, 'uTex'), 0);
-    gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
-    gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    if (showHero) {
+      gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
+      gl.bindVertexArray(heroQuadVAO);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+    if (npcSpots.length) {
+      gl.bindTexture(gl.TEXTURE_2D, vilTex);
+      gl.bindVertexArray(heroQuadVAO);
+      npcSpots.forEach(([nx, nz], i) => {
+        gl.uniform4f(shUvRectLoc, (i % VILLAGERS) / VILLAGERS, 0, 1 / VILLAGERS, 1);
+        gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(nx, activeEnv.meta.groundY - 0.004, nz, sunYaw, 1, 1, 1));
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
 
     if (showNpcs) {
       gl.bindTexture(gl.TEXTURE_2D, npcTex);
@@ -593,12 +727,16 @@ export function createStudioRenderer(canvas) {
     }
 
     // PASS 2: Main Scene
-    gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFBO);
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const sunColor = preset.sunColor.map((c) => c + flash * 1.6);
+    const strike = sceneProps.strike ?? 0; // match-strike flash, 0..1
+    const lightScale = sceneProps.lightScale ?? 1; // dim or raise ambient light during a scene
+    const sunColor = preset.sunColor.map((c) => c * lightScale + flash * 1.6);
+    const lampGlow = preset.lampGlow * (sceneProps.lampGlowScale ?? 1);
+    const lamps = new Float32Array((activeEnv.getLamps ? activeEnv.getLamps(t, sceneProps) : activeEnv.meta.lampPositions).flatMap((l) => [l[0], l[1], l[2], l[3] ?? 1]));
     const skyTop = preset.skyTop.map((c) => c + flash * 0.45);
     const skyHorizon = preset.skyHorizon.map((c) => c + flash * 0.55);
 
@@ -610,6 +748,8 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunGlowColor'), preset.sunGlow);
     gl.uniform2fv(gl.getUniformLocation(skyProg, 'uSunScreenPos'), preset.sunScreen);
     gl.uniform1f(gl.getUniformLocation(skyProg, 'uStars'), preset.stars);
+    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunDisc'), preset.sunDisc || [0, 0, 0]);
+    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uMoonDisc'), preset.moonDisc || [0, 0, 0]);
     gl.bindVertexArray(emptyVAO);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.depthMask(true);
@@ -625,19 +765,28 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uGroundColor'), preset.groundColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uFogDensity'), preset.fogDensity);
-    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uLampGlow'), preset.lampGlow);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uLampGlow'), lampGlow);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uEmissive'), preset.emissive ?? 1);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uHeroVisible'), showHero ? 1 : 0);
+    const glowLoc = gl.getUniformLocation(sceneProg, 'uGlow');
+    gl.uniform1f(glowLoc, 0);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uLampColor'), preset.lampColor);
-    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uLampPos'), new Float32Array(activeEnv.meta.lampPositions.flat()));
+    gl.uniform4fv(gl.getUniformLocation(sceneProg, 'uLampPos'), lamps);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uHeroPos'), heroPos);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, shadowTex);
     gl.uniform1i(gl.getUniformLocation(sceneProg, 'uShadowMap'), 0);
 
     const scModelLoc = gl.getUniformLocation(sceneProg, 'uModel');
-    activeEnv.render((mesh, model) => {
+    const glowQueue = [];
+    const drawSceneMesh = (mesh, model) => {
       gl.uniformMatrix4fv(scModelLoc, false, model);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
+    };
+    activeEnv.render((mesh, model, o = {}) => {
+      if (o.glow) glowQueue.push([mesh, model, o.glow === true ? 1 : o.glow]);
+      else drawSceneMesh(mesh, model);
     }, t, trafficSpeed, false, sceneProps);
 
     // 2D Sprites (NPCs + Hero)
@@ -654,6 +803,10 @@ export function createStudioRenderer(canvas) {
     gl.uniform1f(gl.getUniformLocation(spriteProg, 'uAmbientBoost'), preset.charBoost);
     gl.uniform1f(gl.getUniformLocation(spriteProg, 'uRimStrength'), preset.charRim);
     gl.uniform1i(gl.getUniformLocation(spriteProg, 'uTex'), 0);
+
+    gl.uniform4fv(gl.getUniformLocation(spriteProg, 'uLampPos'), lamps);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uLampColor'), preset.lampColor);
+    gl.uniform1f(gl.getUniformLocation(spriteProg, 'uLampGlow'), lampGlow);
 
     const spModelLoc = gl.getUniformLocation(spriteProg, 'uModel');
     const spUvRectLoc = gl.getUniformLocation(spriteProg, 'uUvRect');
@@ -677,23 +830,44 @@ export function createStudioRenderer(canvas) {
       });
     }
 
+    // Characters far -> near so overlaps blend correctly
+    const cast = npcSpots.map(([x, z], i) => ({ x, z, tex: vilTex, uv: [(i % VILLAGERS) / VILLAGERS, 1 / VILLAGERS], step: 1 / (512 * VILLAGERS) }));
+    if (showHero) cast.push({ x: heroPos[0], y: heroPos[1], z: heroPos[2], tex: heroTex, uv: [0, 1], step: 1 / 512 });
+    cast.sort((a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z));
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1f(spHeroLoc, 1.0);
-    gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
-    gl.uniform2f(spTexelLoc, 1.0 / 512, 1.0 / 768);
-    gl.uniformMatrix4fv(spModelLoc, false, heroModel);
     gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    cast.forEach((c) => {
+      gl.bindTexture(gl.TEXTURE_2D, c.tex);
+      gl.uniform4f(spUvRectLoc, c.uv[0], 0, c.uv[1], 1);
+      gl.uniform2f(spTexelLoc, c.step, 1.0 / 768);
+      gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), 1, 1, 1));
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    });
+
+    // Additive light volumes last, tested against depth but never writing it
+    gl.useProgram(sceneProg);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.depthMask(false);
+    glowQueue.forEach(([mesh, model, k]) => { gl.uniform1f(glowLoc, k); drawSceneMesh(mesh, model); });
+    gl.uniform1f(glowLoc, 0);
+    gl.depthMask(true);
     gl.disable(gl.BLEND);
 
     // PASS 3: GPU Depth of Field + Filmic Vibrance/Contrast
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFBO);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, sceneFBO);
+    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, W, H);
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(postProg);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, sceneColorTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uTime'), t);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uBloom'), opts.bloom ?? 0.16);
     gl.uniform1i(gl.getUniformLocation(postProg, 'uColorTex'), 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, sceneDepthTex);
@@ -702,7 +876,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform1f(gl.getUniformLocation(postProg, 'uNear'), near);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uFar'), far);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uFocusDist'), focusDist);
-    gl.uniform1f(gl.getUniformLocation(postProg, 'uAperture'), aperture);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uAperture'), opts.aperture ?? cineAperture ?? aperture);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uExposure'), preset.exposure);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uSaturation'), saturation);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uContrast'), contrast);

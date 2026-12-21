@@ -2,158 +2,50 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Apixora 2.5D Studio Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apixora Director Preview</title>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #0b0e17; color: #e8ebf3; font: 15px/1.4 system-ui, sans-serif; }
+    #stage { position: relative; }
+    #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    body.preview #app { max-width: 1000px; margin: 0 auto; padding: 12px; display: grid; gap: 14px; }
+    body.preview #stage { width: min(100%, calc(74vh * 9 / 16)); aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+    body:not(.preview) #panel { display: none; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button { min-height: 44px; padding: 0 14px; border: 1px solid #2c3550; border-radius: 9px; background: #161c2c; color: inherit; font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+    button.on { background: #ffd166; border-color: #ffd166; color: #14181f; }
+    #scrub { flex: 1; min-width: 140px; min-height: 44px; accent-color: #ffd166; }
+    #time { font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
+    #scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-top: 10px; }
+    #scenes button { text-align: left; }
+    #msg { min-height: 1.4em; color: #ffb4a2; }
+    @media (max-width: 799px) {
+      /* Video and controls stay put; only the scene list scrolls */
+      body.preview #app { height: 100dvh; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+      body.preview #stage { width: calc(56dvh * 9 / 16); }
+      #panel { display: flex; flex-direction: column; min-height: 0; }
+      #scenes { overflow-y: auto; min-height: 0; align-content: start; }
     }
-    #stage {
-      position: relative;
-      transform-origin: center center;
-    }
-    canvas {
-      position: absolute;
-      inset: 0;
-      display: block;
-    }
+    @media (min-width: 800px) { body.preview #app { grid-template-columns: auto 1fr; align-items: start; } body.preview #stage { width: calc(82vh * 9 / 16); } #scenes { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div id="stage">
-    <canvas id="gl"></canvas>
-    <canvas id="ui"></canvas>
+  <div id="app">
+    <div id="stage"><canvas id="gl"></canvas><canvas id="ui"></canvas></div>
+    <div id="panel">
+      <div class="row">
+        <button id="play">Putar</button>
+        <input id="scrub" type="range" min="0" step="0.01" value="0" aria-label="Posisi video" />
+        <span id="time"></span>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="rec">Rekam video</button></div>
+      <div id="msg" role="status"></div>
+      <div id="scenes"></div>
+    </div>
   </div>
-
-  <script type="module">
-    import { createStudioRenderer } from './renderer.js';
-    import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
-
-    const params = new URLSearchParams(location.search);
-    const W = Number(params.get('w') || 1080);
-    const H = Number(params.get('h') || 1920);
-
-    const stage = document.getElementById('stage');
-    const glCanvas = document.getElementById('gl');
-    const uiCanvas = document.getElementById('ui');
-    stage.style.width = `${W}px`;
-    stage.style.height = `${H}px`;
-    glCanvas.width = W; glCanvas.height = H;
-    glCanvas.style.width = `${W}px`; glCanvas.style.height = `${H}px`;
-    uiCanvas.width = W; uiCanvas.height = H;
-    uiCanvas.style.width = `${W}px`; uiCanvas.style.height = `${H}px`;
-
-    const uiCtx = uiCanvas.getContext('2d');
-    const renderer = createStudioRenderer(glCanvas);
-
-    let projectStoryboard = null;
-    let projectTimings = null;
-
-    function fitViewport() {
-      if (params.get('headless') === '1') return;
-      const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
-      stage.style.transform = `scale(${scale})`;
-    }
-    window.addEventListener('resize', fitViewport);
-    fitViewport();
-
-    function getActiveScene(sec) {
-      const scenes = projectTimings?.scenes || projectStoryboard?.scenes || [];
-      for (let i = 0; i < scenes.length; i++) {
-        const s = scenes[i];
-        const start = s.start ?? i * 4;
-        const end = s.end ?? start + (s.duration || 4);
-        if (sec >= start && sec < end) {
-          return {
-            meta: projectStoryboard.scenes[i] || s,
-            start,
-            end,
-            progress: Math.max(0, Math.min(1, (sec - start) / Math.max(0.01, end - start))),
-          };
-        }
-      }
-      const lastIdx = Math.max(0, scenes.length - 1);
-      const last = scenes[lastIdx] || {};
-      return { meta: projectStoryboard?.scenes?.[lastIdx] || last, start: 0, end: 1, progress: 1 };
-    }
-
-    function isSpeakingAt(sec, words) {
-      if (!words || !words.length) return false;
-      for (const w of words) {
-        if (sec >= w.start - 0.03 && sec <= w.end + 0.05) return true;
-      }
-      return false;
-    }
-
-    window.__loadProject = (storyboard, timings) => {
-      projectStoryboard = storyboard;
-      projectTimings = timings;
-      return true;
-    };
-
-    window.__renderAtTime = (sec) => {
-      if (!projectStoryboard) return;
-      const active = getActiveScene(sec);
-      const sc = active.meta;
-      const allWords = projectTimings?.words || [];
-      const speaking = isSpeakingAt(sec, allWords);
-
-      const talkAmp = speaking
-        ? 0.25 + 0.75 * Math.abs(Math.sin(sec * 18.0) * Math.cos(sec * 7.2))
-        : 0.0;
-
-      renderer.renderFrame({
-        time: sec,
-        environment: sc.environment || projectStoryboard.environment || 'city_street',
-        character: sc.character || projectStoryboard.character || 'hero_streetwear',
-        lighting: sc.lighting || projectStoryboard.lighting || 'golden_hour',
-        mood: speaking ? (sc.mood || 'talking') : (sc.idleMood || sc.mood || 'idle'),
-        camera: sc.camera || 'cinematic_dolly',
-        sceneProgress: active.progress,
-        sceneProps: sc.sceneProps || {},
-        trafficSpeed: sc.trafficSpeed ?? 1.0,
-        aperture: sc.aperture ?? projectStoryboard.aperture ?? 1.20,
-        focusDist: sc.focusDist ?? 4.4,
-        saturation: projectStoryboard.saturation ?? 1.28,
-        contrast: projectStoryboard.contrast ?? 1.16,
-        characterProps: { ...(projectStoryboard.characterProps || {}), ...(sc.characterProps || {}) },
-        heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
-        talkAmplitude: sc.mood === 'talking' ? talkAmp : 0.0,
-      });
-
-      if (projectStoryboard.captions !== false) {
-        drawTikTokCaption(uiCtx, W, H, allWords, sec, projectStoryboard.captionStyle || {});
-      } else {
-        uiCtx.clearRect(0, 0, W, H);
-      }
-    };
-
-    if (params.get('project') && params.get('headless') !== '1') {
-      const projPath = params.get('project').replace(/^\/+/, '');
-      Promise.all([
-        fetch(`/${projPath}/storyboard.json`).then((r) => r.json()),
-        fetch(`/${projPath}/output/timings.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      ]).then(([sb, tm]) => {
-        window.__loadProject(sb, tm);
-        const total = tm?.totalDuration || sb.scenes.reduce((a, s) => a + (s.duration || 4), 0);
-        const t0 = performance.now();
-        function loop(now) {
-          const sec = ((now - t0) / 1000) % Math.max(1, total);
-          window.__renderAtTime(sec);
-          requestAnimationFrame(loop);
-        }
-        requestAnimationFrame(loop);
-      });
-    }
-
-    window.__studioReady = true;
-  </script>
+  <script type="module" src="./player.js"></script>
 </body>
 </html>

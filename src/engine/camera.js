@@ -18,8 +18,9 @@ export function easeOutQuint(t) {
  */
 export function lensToFovRad(focalMm = 40) {
   const clamped = Math.max(16, Math.min(150, focalMm));
-  // 24mm vertical sensor height (portrait-friendly cinematography curve)
-  return 2 * Math.atan(24 / (2 * clamped));
+  // A full-frame camera turned to portrait has a 36mm TALL sensor (24mm wide).
+  // Using 24 here cropped every shot 1.5x and cut characters off the frame.
+  return 2 * Math.atan(36 / (2 * clamped));
 }
 
 /**
@@ -49,7 +50,13 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
   let camPos = [0, 1.6, 7.5];
   let camTarget = [subjectPos[0] + thirdsX, subjectPos[1], subjectPos[2]];
 
-  if (move === 'ews_crane') {
+  if (config.from) {
+    // Explicit shot: { from:[x,y,z], to:[x,y,z], lookFrom:[..], lookTo:[..] } — the most predictable option
+    const mix = (a, b) => a.map((v, i) => v + (b[i] - v) * p);
+    camPos = mix(config.from, config.to || config.from);
+    const look = config.lookFrom || subjectPos;
+    camTarget = mix(look, config.lookTo || look);
+  } else if (move === 'ews_crane') {
     // Extreme Wide Shot with vertical Crane rise
     camPos = [-2.8 + p * 4.2, 1.8 + p * 2.2, 11.5 - p * 2.0];
     camTarget = [subjectPos[0] + thirdsX, subjectPos[1] + 1.2, subjectPos[2] - 4.0];

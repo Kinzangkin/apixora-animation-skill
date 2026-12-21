@@ -4,8 +4,10 @@ Studio animasi **2.5D (3D Living Environment + 2D Illustrated Characters)** berb
 
 ## Fitur Utama
 - **Reusable Asset Code Library (`src/assets/`):** Komponen 3D environment, karakter 2D, NPC 2D ilustratif, preset pencahayaan, dan subtitle TikTok yang fleksibel & terus bertambah tanpa coding dari nol.
-- **Sinematik WebGL2 2.5D Engine (`src/engine/`):** 16-tap Poisson soft shadows, *sun-facing 2D silhouette shadow casters*, *grounded dual-foot Contact AO*, *dynamic cylindrical 3D shading* pada karakter 2D, *GPU Depth of Field (Bokeh)*, dan *ACES + Vibrance/Contrast grading*.
+- **Sinematik WebGL2 2.5D Engine (`src/engine/`):** HDR + MSAA 4x, 8-tap Poisson soft shadows, cahaya lampu lokal, sinar & pendar aditif, *sun-facing 2D silhouette shadow casters*, *grounded dual-foot Contact AO*, *dynamic cylindrical 3D shading* pada karakter 2D, *GPU Depth of Field (Bokeh)*, dan *ACES + Vibrance/Contrast grading*.
 - **Auto Voice Actor + Word-Synced Captions (`scripts/generate_voice.py`):** Menggunakan `edge-tts` gratis (suara Indonesia `id-ID-ArdiNeural` / `id-ID-GadisNeural` & Inggris) + otomatis menghitung durasi tiap scene dan timestamp per kata untuk *lip-sync* & subtitle TikTok.
+- **Preview = Render:** Director Preview interaktif dan MP4 memakai engine serta storyboard yang sama (`src/engine/timeline.js`).
+- **Cek visual otomatis:** `npm run snapshot -- projects/<slug>` membuat contact sheet semua adegan dan memeriksa pencahayaannya.
 - **Self-Improving AI Memory (`knowledge/LESSONS_LEARNED.md`):** Setiap revisi visual/bug yang berhasil diperbaiki dicatat ke GitHub agar semua AI Agent (Claude Code, Antigravity, Codex, Cursor, dll.) makin pintar di video berikutnya.
 
 ## Cara Pakai di Perangkat / Cloud Agent Mana Saja
@@ -13,6 +15,12 @@ Studio animasi **2.5D (3D Living Environment + 2D Illustrated Characters)** berb
 git clone https://github.com/Kinzangkin/apixora-animation-skill.git
 cd apixora-animation-skill
 bash setup.sh
+
+# Lihat semua adegan dalam satu gambar
+npm run snapshot -- projects/penjaga-lampu-terakhir
+
+# Buat satu file preview interaktif (bisa dibuka di HP)
+npm run build-preview -- projects/penjaga-lampu-terakhir --standalone
 
 # Render video demo (otomatis generate suara voice actor + render 1080x1920 MP4)
 ./scripts/build_short.sh projects/demo-city

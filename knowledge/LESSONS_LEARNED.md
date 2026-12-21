@@ -44,7 +44,7 @@
 - **Gejala:** Render 1-thread di `720×1280` dengan `2048×2048` shadow map dan 20-tap bokeh berjalan ~1.2 fps di CPU cloud VM (35+ menit untuk video 2 menit).
 - **Aturan Permanen:**
   - `scripts/render_video.mjs` **WAJIB** menggunakan **multi-worker paralel** (memecah frame ke beberapa worker Chromium sesuai jumlah CPU core, lalu digabung via `ffmpeg -f concat` dengan audio asli).
-  - Gunakan `SHADOW_SIZE = 1024`, 4-tap PCF, dan 8-tap bokeh pada mode headless CPU.
+  - Gunakan `SHADOW_SIZE = 1024`, 4-tap PCF, dan 8-tap bokeh pada mode headless CPU. *(Diganti oleh #022: kualitas sekarang sama di preview dan render, 2048 + 8-tap + 16-tap bokeh.)*
 
 ### [2026-12-21] #007 — Background Terlalu Blur & Monoton (Hanya Menampilkan Karakter Terus-Menerus)
 - **Gejala:** Video terasa membosankan karena kamera hanya menatap karakter 2D sepanjang durasi, sementara latar belakang terlalu blur sehingga cerita visual tidak terbaca.
@@ -109,3 +109,28 @@
 ### [2026-12-21] #020 — NPC Latar Wajib Berkualitas Proper & Reusable Setara Karakter Utama
 - **Aturan Permanen:**
   - Semua NPC 2D wajib menggunakan rig beresolusi penuh (`512×768`) seperti `src/assets/characters/npc_villagers.js` dengan proporsi anatomis wajar, pakaian berlapis (*vest/collar/scarf*), cel-shading, ekspresi wajah jelas, dan sepatu menapak `0px`.
+
+### [2026-12-21] #021 — Video Akhir Tidak Sama dengan Preview yang Disetujui
+- **Gejala:** Preview punya 12 adegan, sedangkan MP4 hanya memakai environment dan kamera lama.
+- **Akar Masalah:** `preview.html` berisi salinan engine sendiri (1.500 baris). `camera.js` dan `npc_villagers.js` tidak pernah di-import oleh renderer.
+- **Aturan Permanen:**
+  - Hanya ada **satu engine** (`src/engine/`) dan satu penerjemah storyboard (`timeline.js`). `preview.html` adalah hasil `scripts/build_preview.mjs`, tidak boleh diedit tangan.
+  - Aset atau helper baru belum selesai sebelum benar-benar dipakai renderer dan terlihat di contact sheet.
+
+### [2026-12-21] #022 — Malam Terlihat Seperti Siang & Warna Hangus
+- **Gejala:** Adegan malam dan "gelap gulita" hampir putih, garis merah mercusuar jadi merah muda.
+- **Akar Masalah:** Lampu berjangkauan terlalu jauh, preset malam terlalu terang, dan buffer `RGBA8` memotong cahaya di atas 1.0 sebelum tone mapping.
+- **Aturan Permanen:** Pakai `RGBA16F`, falloff lampu `1 / (1 + 0.55 d²)`, dan jalankan `npm run snapshot` yang menolak luma di luar batas preset.
+
+### [2026-12-21] #023 — Model 3D Terlihat Seperti Tumpukan Tabung & Kotak
+- **Gejala:** Mercusuar seperti kue bertingkat, balkon seperti cincin kosong, sinar lampu seperti balok.
+- **Akar Masalah:** Hanya ada primitif box/sphere/cylinder, silinder tegak tanpa tutup, dan cahaya digambar sebagai benda padat.
+- **Aturan Permanen:** Ikuti `knowledge/MODELING_SKILL.md`: satu siluet `addLathe`, bevel di semua benda dekat kamera, cahaya selalu aditif (`{ glow }`).
+
+### [2026-12-21] #024 — Lengan & Kaki Kaku, Siku Menekuk ke Atas
+- **Akar Masalah:** Lengan satu ruas yang diputar. Setelah diberi sendi, arah `bend` sempat salah sehingga siku naik saat menunjuk.
+- **Aturan Permanen:** Pakai `drawLimb()` dengan target tangan/kaki, lalu cek arah siku di contact sheet untuk setiap pose baru.
+
+### [2026-12-21] #025 — Tokoh Terpotong & Subtitle Keluar Layar
+- **Akar Masalah:** `lensToFovRad` memakai tinggi sensor 24mm padahal kamera portrait tingginya 36mm. Subtitle selalu 4 kata tanpa mengukur lebar.
+- **Aturan Permanen:** Sensor portrait = 36mm. Subtitle dipecah di akhir kalimat, maksimal sekitar 20 karakter, dan mengecil otomatis bila satu kata terlalu panjang.

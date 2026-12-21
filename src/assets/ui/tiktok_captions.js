@@ -5,7 +5,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   ctx.clearRect(0, 0, width, height);
   if (!words || words.length === 0) return;
 
-  const fontSize = style.fontSize || Math.round(width * 0.058);
+  let fontSize = style.fontSize || Math.round(width * 0.058);
   const accentColor = style.accentColor || '#ffca28';
   const textColor = style.textColor || '#ffffff';
   const strokeColor = style.strokeColor || '#0f172a';
@@ -21,19 +21,42 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   }
   if (activeIdx === -1) return;
 
-  const groupIdx = Math.floor(activeIdx / wordsPerGroup);
-  const groupStart = groupIdx * wordsPerGroup;
-  const group = words.slice(groupStart, groupStart + wordsPerGroup);
+  // Group by meaning and width: new group after a sentence end, or when the line would get too long
+  const maxChars = style.maxChars || 20;
+  let groupStart = 0, chars = 0;
+  for (let i = 0; i <= activeIdx; i++) {
+    const len = words[i].word.length;
+    const sentenceEnd = i > 0 && /[.!?]["”']?$/.test(words[i - 1].word);
+    if (i > 0 && (sentenceEnd || i - groupStart >= wordsPerGroup || chars + len + 1 > maxChars)) { groupStart = i; chars = 0; }
+    chars += len + 1;
+  }
+  let groupEnd = groupStart + 1;
+  chars = words[groupStart].word.length + 1;
+  while (groupEnd < words.length && groupEnd - groupStart < wordsPerGroup && !/[.!?]["”']?$/.test(words[groupEnd - 1].word) && chars + words[groupEnd].word.length + 1 <= maxChars) chars += words[groupEnd++].word.length + 1;
+  const group = words.slice(groupStart, groupEnd);
 
   ctx.save();
   ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(8, Math.round(fontSize * 0.22));
+  ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.22));
 
-  const spaceW = ctx.measureText(' ').width;
-  const widths = group.map((w) => ctx.measureText(w.word.toUpperCase()).width);
-  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * (group.length - 1);
+  const measure = () => {
+    // The active word is drawn 1.12x with a thick outline, so the gap must be wider than a normal space
+    const gap = Math.max(ctx.measureText(' ').width, fontSize * 0.55);
+    const w = group.map((g) => ctx.measureText(g.word.toUpperCase()).width);
+    return { gap, w, total: w.reduce((a, b) => a + b, 0) + gap * (group.length - 1) };
+  };
+  let m = measure();
+  // Long Indonesian words ("MENERTAWAKANNYA") must shrink to fit, never run off the screen
+  const maxW = width * 0.84;
+  if (m.total > maxW) {
+    fontSize = Math.floor(fontSize * (maxW / m.total));
+    ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
+    ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.22));
+    m = measure();
+  }
+  const { gap: spaceW, w: widths, total: totalW } = m;
 
   // Position safely at 77% height (inside TikTok/Reels safe zone)
   const y = Math.round(height * 0.77);
@@ -50,7 +73,8 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   group.forEach((w, idx) => {
     const label = w.word.toUpperCase();
     const isCurrent = groupStart + idx === activeIdx;
-    const scale = isCurrent ? 1.12 : 1.0;
+    // Long words grow less, so they never touch their neighbours
+    const scale = isCurrent ? 1 + Math.min(0.12, (spaceW * 0.5) / widths[idx]) : 1.0;
 
     ctx.save();
     ctx.translate(x + widths[idx] / 2, y);

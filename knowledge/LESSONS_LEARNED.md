@@ -44,4 +44,29 @@
 - **Gejala:** Render 1-thread di `720×1280` dengan `2048×2048` shadow map dan 20-tap bokeh berjalan ~1.2 fps di CPU cloud VM (35+ menit untuk video 2 menit).
 - **Aturan Permanen:**
   - `scripts/render_video.mjs` **WAJIB** menggunakan **multi-worker paralel** (memecah frame ke beberapa worker Chromium sesuai jumlah CPU core, lalu digabung via `ffmpeg -f concat` dengan audio asli).
-  - Gunakan `SHADOW_SIZE = 1024`, 12-tap bokeh, dan render kanvas `540×960` yang di-upscale bersih dengan `scale=1080:1920:flags=lanczos` di FFmpeg untuk kecepatan ~10x lebih cepat dengan hasil tetap tajam.
+  - Gunakan `SHADOW_SIZE = 1024`, 4-tap PCF, dan 8-tap bokeh pada mode headless CPU.
+
+### [2026-12-21] #007 — Background Terlalu Blur & Monoton (Hanya Menampilkan Karakter Terus-Menerus)
+- **Gejala:** Video terasa membosankan karena kamera hanya menatap karakter 2D sepanjang durasi, sementara latar belakang terlalu blur sehingga cerita visual tidak terbaca.
+- **Aturan Permanen:**
+  - **Jangan pakai DoF berlebihan!** Gunakan `aperture` sangat halus (`0.0`–`0.25` untuk *wide/establishing/action shot*, maksimal `0.45` untuk *close-up* karakter) agar environment 3D tetap tajam dan hidup.
+  - **Wajib variasi scene & sudut kamera** setiap 4–10 detik sesuai narasi: gunakan *establishing shot* tanpa karakter (misal panorama desa/lautan), *cutaway B-roll* (misal warga desa tertawa), *action close-up* (tangan menyalakan lampu/percikan api), dan *medium shot* karakter berbicara.
+
+### [2026-12-21] #008 — Setiap Aksi Narasi Wajib Punya Visual Aksi Nyata
+- **Gejala:** Narasi menyebut "menyalakan lampu", "badai memecahkan kaca", "mencoba menyalakan 10 kali", atau "orang-orang desa", tetapi visual tidak menampilkan aksi tersebut.
+- **Aturan Permanen:**
+  - Setiap kata kerja/aksi penting dalam naskah **WAJIB** diterjemahkan menjadi *scene* dan properti visual nyata (misal: karakter mengangkat lentera/korek + percikan api saat menyalakan lampu, cutaway ke desa dengan NPC warga desa, kaca pecah + lampu padam saat badai, 1 kunang-kunang lalu ratusan).
+
+### [2026-12-21] #009 — Karakter Terlihat Melayang / Terbang Saat Kamera Bergerak
+- **Gejala:** Kaki karakter tampak melayang di atas lantai atau ikut bergeser aneh saat kamera miring.
+- **Aturan Permanen:**
+  - Lantai 3D tempat karakter berdiri **WAJIB** memiliki pola ubin/batu yang jelas + *contact shadow* gelap tepat di bawah sepatu agar bidang lantai terbaca mata.
+  - Saat karakter berbicara/diam di tempat, **kaki & posisi `(x, y, z)` karakter WAJIB diam 100% di lantai** (tidak boleh ada *vertical bobbing* di kaki) — hanya **kamera** yang bergerak halus.
+
+### [2026-12-21] #010 — Karakter Diam Terlihat Kaku Seperti Patung
+- **Aturan Permanen:**
+  - Bahkan saat karakter diam/berbicara di tempat, **kepala, kedipan mata, arah tatapan, dan tangan/lengan WAJIB bergerak natural layaknya manusia** (mengangguk halus, menoleh, gestur tangan bercerita, bernapas).
+
+### [2026-12-21] #011 — Wajib Buat HTML Director Preview Dulu Sebelum Render MP4 Penuh
+- **Aturan Permanen:**
+  - Sebelum melakukan render MP4 panjang, AI Agent **WAJIB** membuat **HTML Director Preview interaktif** resolusi tajam 9:16 (dengan *timeline scrubber*, tombol loncat antar-scene, subtitle sinkron, dan tombol **Record & Download Video** langsung di browser) agar user bisa review & revisi cepat terlebih dahulu.

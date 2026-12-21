@@ -15,23 +15,18 @@ Gunakan skill ini saat user memberikan **naskah/ide video short** (TikTok, Insta
 ---
 
 ## Workflow 1: User Mengirim Naskah / Prompt Video Baru
-1. **Setup (jika belum):** Pastikan dependensi terpasang (`./setup.sh` jika `edge-tts`, `ffmpeg`, atau `playwright` belum ada).
-2. **Pecah Naskah jadi Storyboard JSON:**
+1. **Pecah Naskah jadi Multi-Scene Cinematic Storyboard:**
    - Buat folder baru `projects/<slug>/storyboard.json`.
-   - Pecah naskah menjadi *scene* pendek (2–5 detik per scene) agar ritme cepat untuk TikTok/Reels.
-   - Pilih aset dari `src/assets/registry.json` (`environment`, `character`, `lighting`, `camera`, `mood`, `voice`).
-   - Suara voice actor Indonesia gratis yang direkomendasikan (`edge-tts`):
-     - Pria natural: `id-ID-ArdiNeural`
-     - Wanita natural: `id-ID-GadisNeural`
-     - Inggris: `en-US-AndrewMultilingualNeural`, `en-US-AvaMultilingualNeural`
+   - **WAJIB variasi scene & aksi nyata:** jangan hanya menatap karakter 2D terus-menerus. Masukkan *establishing shot* (desa/kota/lautan tanpa karakter), *action shot* (aksi sesuai kata kerja naskah), *cutaway B-roll*, dan *character close-up* dengan kaki diam menapak + gerak kepala/tangan manusiawi.
+   - Jaga DoF tetap halus (`aperture: 0.0–0.35`) agar background tetap tajam dan tidak membosankan.
+2. **Buat HTML Director Preview Interaktif Dulu (WAJIB SEBELUM RENDER MP4 PANJANG):**
+   - Buatkan file HTML preview 9:16 resolusi tajam yang bisa langsung ditonton user (lengkap dengan *play/pause*, *timeline scrubber*, tombol loncat scene, subtitle sinkron, dan tombol **Download/Record Video** langsung dari browser) agar user bisa review & revisi cepat.
 3. **Jika Naskah Butuh Aset Baru yang Belum Ada di `registry.json`:**
-   - Buat **1 file komponen modular reusable** di folder yang tepat (`src/assets/environments/`, `src/assets/characters/`, atau `src/assets/props/`) sesuai `STYLE_GUIDE.md` & `LESSONS_LEARNED.md`.
-   - Daftarkan aset baru tersebut ke `src/assets/registry.json` agar bisa dipakai lagi di video-video berikutnya!
-4. **Generate Voice Actor + Render MP4 (1080×1920):**
+   - Buat **1 file komponen modular reusable** di folder yang tepat (`src/assets/environments/`, `src/assets/characters/`, atau `src/assets/props/`) sesuai `STYLE_GUIDE.md` & `LESSONS_LEARNED.md`, lalu daftarkan ke `src/assets/registry.json`.
+4. **Setelah Preview Disetujui -> Render Final Full HD MP4 (1080×1920):**
    ```bash
    ./scripts/build_short.sh projects/<slug>
    ```
-   Output otomatis tersimpan di `projects/<slug>/output/<slug>.mp4` (lengkap dengan animasi 2.5D, suara voice actor, lip-sync, dan subtitle TikTok).
 
 ---
 

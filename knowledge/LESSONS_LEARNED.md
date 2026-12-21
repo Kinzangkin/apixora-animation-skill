@@ -147,3 +147,8 @@
   - Kalimat pertama berisi konflik + angka/objek spesifik. Open loop di detik ≤10, re-hook setiap 15–20 detik, twist utama di ±75% durasi.
   - Kartu prop insert tidak boleh menutupi mata karakter (default `insertPos [0.68, 0.58]`, close-up insert pakai lensa ≤55mm).
   - Kalimat terakhir harus menyambung ke kalimat pertama (loop ending) supaya video ditonton ulang.
+
+### [2026-12-21] #028 — Grup Subtitle Melintasi Pergantian Scene
+- **Gejala:** Saat cut ke scene baru, kata terakhir kalimat sebelumnya masih ikut tampil ("TERSENYUM BIAYA OPERASI").
+- **Akar Masalah:** Grup caption dihitung dari indeks kata global (`floor(idx / n)`), bukan per scene.
+- **Aturan Permanen:** Grup caption dihitung ulang mulai dari kata pertama setiap `sceneIndex` dan tidak boleh berisi kata dari scene lain.

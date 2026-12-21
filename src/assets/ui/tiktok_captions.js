@@ -21,9 +21,14 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   }
   if (activeIdx === -1) return;
 
-  const groupIdx = Math.floor(activeIdx / wordsPerGroup);
-  const groupStart = groupIdx * wordsPerGroup;
-  const group = words.slice(groupStart, groupStart + wordsPerGroup);
+  // Groups never cross a scene boundary (otherwise the previous sentence's tail leaks into a new shot)
+  const sceneOf = (i) => words[i].sceneIndex ?? 0;
+  let sceneStart = activeIdx;
+  while (sceneStart > 0 && sceneOf(sceneStart - 1) === sceneOf(activeIdx)) sceneStart--;
+  const groupStart = sceneStart + Math.floor((activeIdx - sceneStart) / wordsPerGroup) * wordsPerGroup;
+  const group = words
+    .slice(groupStart, groupStart + wordsPerGroup)
+    .filter((w) => (w.sceneIndex ?? 0) === sceneOf(activeIdx));
 
   ctx.save();
   ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;

@@ -39,3 +39,9 @@
 ### [2026-12-21] #005 — Pencegahan Karakter Tembus Dinding / Keluar Trotoar
 - **Aturan Permanen:**
   - Setiap environment 3D baru di `src/assets/environments/` **WAJIB** mengekspor `safeZone` (`xMin, xMax, zMin, zMax`) dan `groundY`, dan renderer wajib memanggil `clampToSafeZone()` untuk semua posisi karakter agar tidak pernah menembus dinding atau melayang di atas jalan raya.
+
+### [2026-12-21] #006 — Optimasi Kecepatan Render Headless di Cloud VM Tanpa GPU (SwiftShader)
+- **Gejala:** Render 1-thread di `720×1280` dengan `2048×2048` shadow map dan 20-tap bokeh berjalan ~1.2 fps di CPU cloud VM (35+ menit untuk video 2 menit).
+- **Aturan Permanen:**
+  - `scripts/render_video.mjs` **WAJIB** menggunakan **multi-worker paralel** (memecah frame ke beberapa worker Chromium sesuai jumlah CPU core, lalu digabung via `ffmpeg -f concat` dengan audio asli).
+  - Gunakan `SHADOW_SIZE = 1024`, 12-tap bokeh, dan render kanvas `540×960` yang di-upscale bersih dengan `scale=1080:1920:flags=lanczos` di FFmpeg untuk kecepatan ~10x lebih cepat dengan hasil tetap tajam.

@@ -8,8 +8,10 @@
 import { mat4 } from './math.js';
 import { LIGHTING_PRESETS } from '../assets/lighting/presets.js';
 import { drawHeroStreetwear } from '../assets/characters/hero_streetwear.js';
+import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
 import { createCityStreetEnvironment, clampToSafeZone } from '../assets/environments/city_street.js';
+import { createLighthouseCoastEnvironment } from '../assets/environments/lighthouse_coast.js';
 
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -129,18 +131,15 @@ export function createStudioRenderer(canvas) {
       if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 0.0;
       float bias = max(0.0020 * (1.0 - dot(N, L)), 0.0006);
       vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
-      const vec2 poisson[16] = vec2[](
-        vec2(-0.942, -0.399), vec2(0.945, -0.768), vec2(-0.094, -0.929), vec2(0.344, 0.293),
-        vec2(-0.915,  0.457), vec2(-0.815,-0.879), vec2(-0.382,  0.276), vec2(0.974, 0.756),
-        vec2(0.443,  -0.975), vec2(0.537, -0.473), vec2(-0.264, -0.418), vec2(0.791, 0.190),
-        vec2(-0.241,  0.997), vec2(-0.814, 0.914), vec2(0.199,   0.786), vec2(0.143, -0.141)
+      const vec2 poisson[4] = vec2[](
+        vec2(-0.942, -0.399), vec2(0.945, -0.768), vec2(-0.094, 0.929), vec2(0.544, 0.493)
       );
       float shadow = 0.0;
-      for (int i = 0; i < 16; i++) {
-        float pcfDepth = texture(uShadowMap, proj.xy + poisson[i] * texel * 2.1).r;
+      for (int i = 0; i < 4; i++) {
+        float pcfDepth = texture(uShadowMap, proj.xy + poisson[i] * texel * 1.8).r;
         shadow += (proj.z - bias > pcfDepth) ? 1.0 : 0.0;
       }
-      return shadow / 16.0;
+      return shadow * 0.25;
     }
 
     void main() {
@@ -353,7 +352,7 @@ export function createStudioRenderer(canvas) {
       float totalW = 1.0;
 
       if (blurRadius > 0.25) {
-        const int SAMPLES = 20;
+        const int SAMPLES = 8;
         const float GOLDEN_ANGLE = 2.39996323;
         for (int i = 1; i <= SAMPLES; i++) {
           float fi = float(i);
@@ -383,7 +382,7 @@ export function createStudioRenderer(canvas) {
   );
 
   // Framebuffers
-  const SHADOW_SIZE = 2048;
+  const SHADOW_SIZE = 1024;
   const shadowTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, shadowTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -420,8 +419,19 @@ export function createStudioRenderer(canvas) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sceneDepthTex, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
-  // Reusable Assets
-  const cityEnv = createCityStreetEnvironment(gl);
+  // Reusable Assets (lazy-initialized on demand)
+  const envCache = {};
+  function getEnvironment(id) {
+    const key = id || 'city_street';
+    if (!envCache[key]) {
+      envCache[key] =
+        key === 'lighthouse_coast'
+          ? createLighthouseCoastEnvironment(gl)
+          : createCityStreetEnvironment(gl);
+    }
+    return envCache[key];
+  }
+
   const heroQuadVAO = makeQuadVAO(gl, 0.76, 2.28);
   const npcQuadVAO = makeQuadVAO(gl, 0.55, 1.85);
   const emptyVAO = gl.createVertexArray();
@@ -453,6 +463,12 @@ export function createStudioRenderer(canvas) {
 
   function renderFrame(opts) {
     const t = opts.time || 0;
+    const envId = opts.environment || 'city_street';
+    const charId = opts.character || 'hero_streetwear';
+    const activeEnv = getEnvironment(envId);
+    const showNpcs = envId === 'city_street';
+    const sceneProps = opts.sceneProps || {};
+
     const preset = LIGHTING_PRESETS[opts.lighting || 'golden_hour'] || LIGHTING_PRESETS.golden_hour;
     const mood = opts.mood || 'talking';
     const trafficSpeed = opts.trafficSpeed ?? 1.0;
@@ -463,22 +479,41 @@ export function createStudioRenderer(canvas) {
     const cameraPreset = opts.camera || 'cinematic_dolly';
     const sceneProgress = opts.sceneProgress ?? 0;
 
-    // Grounded hero position clamped to safeZone (never clips into walls/curbs!)
-    const rawHero = opts.heroPosition || [-0.25, cityEnv.meta.groundY - 0.004, 2.75];
-    const heroPos = clampToSafeZone([rawHero[0], cityEnv.meta.groundY - 0.004, rawHero[2]], cityEnv.meta.safeZone);
+    // Optional deterministic storm lightning flash
+    let flash = 0.0;
+    if (sceneProps.lightning) {
+      const cycle = t % 4.3;
+      if ((cycle > 1.2 && cycle < 1.32) || (cycle > 1.42 && cycle < 1.50)) flash = 1.0;
+    }
 
-    // Update 2D Character & 2D NPC textures
-    drawHeroStreetwear(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    const rawHero = opts.heroPosition || [-0.25, activeEnv.meta.groundY - 0.004, 2.75];
+    const heroPos = clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
+
+    // Update 2D Character texture
+    if (charId === 'elder_keeper') {
+      drawElderKeeper(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    } else {
+      drawHeroStreetwear(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    }
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
 
-    drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
-    gl.bindTexture(gl.TEXTURE_2D, npcTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, npcCanvas);
+    if (showNpcs) {
+      drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
+      gl.bindTexture(gl.TEXTURE_2D, npcTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, npcCanvas);
+    }
 
     // Camera presets
     let camPos, camTarget;
-    if (cameraPreset === 'push_in') {
+    if (cameraPreset === 'beacon_reveal') {
+      camPos = [
+        -0.45 + Math.sin(t * 0.35) * 0.35,
+        1.15 + sceneProgress * 0.28,
+        7.65 - sceneProgress * 0.45,
+      ];
+      camTarget = [0.0, 2.25 + sceneProgress * 0.45, -1.2];
+    } else if (cameraPreset === 'push_in') {
       const z = 7.4 - sceneProgress * 1.45;
       camPos = [-0.15 + Math.sin(t * 0.5) * 0.12, 1.48, z];
       camTarget = [heroPos[0], 1.42, heroPos[2]];
@@ -513,10 +548,12 @@ export function createStudioRenderer(canvas) {
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
     const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
 
-    const activeNpcs = DEFAULT_URBAN_NPCS.map((n) => ({
-      ...n,
-      x: wrap(n.startX + n.speed * n.dir * t * trafficSpeed, -17, 17),
-    }));
+    const activeNpcs = showNpcs
+      ? DEFAULT_URBAN_NPCS.map((n) => ({
+          ...n,
+          x: wrap(n.startX + n.speed * n.dir * t * trafficSpeed, -17, 17),
+        }))
+      : [];
 
     // PASS 1: Shadow Map
     gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
@@ -531,11 +568,11 @@ export function createStudioRenderer(canvas) {
     const shAlphaLoc = gl.getUniformLocation(shadowProg, 'uUseAlphaTex');
     gl.uniform4f(shUvRectLoc, 0, 0, 1, 1);
     gl.uniform1i(shAlphaLoc, 0);
-    cityEnv.render((mesh, model) => {
+    activeEnv.render((mesh, model) => {
       gl.uniformMatrix4fv(shModelLoc, false, model);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
-    }, t, trafficSpeed, true);
+    }, t, trafficSpeed, true, sceneProps);
 
     gl.uniform1i(shAlphaLoc, 1);
     gl.activeTexture(gl.TEXTURE0);
@@ -545,13 +582,15 @@ export function createStudioRenderer(canvas) {
     gl.bindVertexArray(heroQuadVAO);
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
 
-    gl.bindTexture(gl.TEXTURE_2D, npcTex);
-    gl.bindVertexArray(npcQuadVAO);
-    activeNpcs.forEach((n) => {
-      gl.uniform4f(shUvRectLoc, n.styleIdx * 0.25, 0, 0.25, 1);
-      gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(n.x, cityEnv.meta.groundY - 0.004, n.z, sunYaw, n.dir > 0 ? 1 : -1, 1, 1));
-      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
-    });
+    if (showNpcs) {
+      gl.bindTexture(gl.TEXTURE_2D, npcTex);
+      gl.bindVertexArray(npcQuadVAO);
+      activeNpcs.forEach((n) => {
+        gl.uniform4f(shUvRectLoc, n.styleIdx * 0.25, 0, 0.25, 1);
+        gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(n.x, activeEnv.meta.groundY - 0.004, n.z, sunYaw, n.dir > 0 ? 1 : -1, 1, 1));
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
 
     // PASS 2: Main Scene
     gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
@@ -559,11 +598,15 @@ export function createStudioRenderer(canvas) {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+    const sunColor = preset.sunColor.map((c) => c + flash * 1.6);
+    const skyTop = preset.skyTop.map((c) => c + flash * 0.45);
+    const skyHorizon = preset.skyHorizon.map((c) => c + flash * 0.55);
+
     gl.depthMask(false);
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(skyProg);
-    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSkyTop'), preset.skyTop);
-    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSkyHorizon'), preset.skyHorizon);
+    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSkyTop'), skyTop);
+    gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSkyHorizon'), skyHorizon);
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunGlowColor'), preset.sunGlow);
     gl.uniform2fv(gl.getUniformLocation(skyProg, 'uSunScreenPos'), preset.sunScreen);
     gl.uniform1f(gl.getUniformLocation(skyProg, 'uStars'), preset.stars);
@@ -577,25 +620,25 @@ export function createStudioRenderer(canvas) {
     gl.uniformMatrix4fv(gl.getUniformLocation(sceneProg, 'uLightVP'), false, lightVP);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uCamPos'), camPos);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunDir'), sDir);
-    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), preset.sunColor);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyColor'), preset.skyColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uGroundColor'), preset.groundColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uFogDensity'), preset.fogDensity);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uLampGlow'), preset.lampGlow);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uLampColor'), preset.lampColor);
-    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uLampPos'), new Float32Array(cityEnv.meta.lampPositions.flat()));
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uLampPos'), new Float32Array(activeEnv.meta.lampPositions.flat()));
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uHeroPos'), heroPos);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, shadowTex);
     gl.uniform1i(gl.getUniformLocation(sceneProg, 'uShadowMap'), 0);
 
     const scModelLoc = gl.getUniformLocation(sceneProg, 'uModel');
-    cityEnv.render((mesh, model) => {
+    activeEnv.render((mesh, model) => {
       gl.uniformMatrix4fv(scModelLoc, false, model);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
-    }, t, trafficSpeed, false);
+    }, t, trafficSpeed, false, sceneProps);
 
     // 2D Sprites (NPCs + Hero)
     gl.enable(gl.BLEND);
@@ -604,7 +647,7 @@ export function createStudioRenderer(canvas) {
     gl.uniformMatrix4fv(gl.getUniformLocation(spriteProg, 'uVP'), false, vp);
     gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uCamPos'), camPos);
     gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uSunDir'), sDir);
-    gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uSunColor'), preset.sunColor);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uSkyColor'), preset.skyColor);
     gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(spriteProg, 'uFogDensity'), preset.fogDensity);
@@ -617,21 +660,24 @@ export function createStudioRenderer(canvas) {
     const spHeroLoc = gl.getUniformLocation(spriteProg, 'uIsHero');
     const spTexelLoc = gl.getUniformLocation(spriteProg, 'uTexelStep');
 
-    const sortedNpcs = [...activeNpcs].sort(
-      (a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z)
-    );
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, npcTex);
-    gl.uniform1f(spHeroLoc, 0.0);
-    gl.uniform2f(spTexelLoc, 1.0 / 1024, 1.0 / 384);
-    gl.bindVertexArray(npcQuadVAO);
-    sortedNpcs.forEach((n) => {
-      const nyaw = Math.atan2(camPos[0] - n.x, camPos[2] - n.z);
-      gl.uniform4f(spUvRectLoc, n.styleIdx * 0.25, 0, 0.25, 1);
-      gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(n.x, cityEnv.meta.groundY - 0.004, n.z, nyaw, n.dir > 0 ? 1 : -1, 1, 1));
-      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
-    });
+    if (showNpcs) {
+      const sortedNpcs = [...activeNpcs].sort(
+        (a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z)
+      );
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, npcTex);
+      gl.uniform1f(spHeroLoc, 0.0);
+      gl.uniform2f(spTexelLoc, 1.0 / 1024, 1.0 / 384);
+      gl.bindVertexArray(npcQuadVAO);
+      sortedNpcs.forEach((n) => {
+        const nyaw = Math.atan2(camPos[0] - n.x, camPos[2] - n.z);
+        gl.uniform4f(spUvRectLoc, n.styleIdx * 0.25, 0, 0.25, 1);
+        gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(n.x, activeEnv.meta.groundY - 0.004, n.z, nyaw, n.dir > 0 ? 1 : -1, 1, 1));
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
 
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1f(spHeroLoc, 1.0);
     gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
@@ -666,3 +712,4 @@ export function createStudioRenderer(canvas) {
 
   return { renderFrame };
 }
+

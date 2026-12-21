@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
   "environments": [
     {
@@ -7,12 +7,19 @@
       "file": "src/assets/environments/city_street.js",
       "description": "Living 3D stylized urban street with colorful shopfronts, glowing neon signs, rounded swaying trees, glowing streetlamps, crosswalk, moving glossy 3D cars (2 lanes with headlights/taillights), and floating dust motes.",
       "groundY": 0.06,
-      "safeZone": {
-        "x": [-3.2, 3.2],
-        "z": [2.25, 4.4]
-      },
+      "safeZone": { "x": [-3.2, 3.2], "z": [2.25, 4.4] },
       "supportsTraffic": true,
       "supportsNpcs": true
+    },
+    {
+      "id": "lighthouse_coast",
+      "file": "src/assets/environments/lighthouse_coast.js",
+      "description": "Living 3D coastal cliff with striped lighthouse tower, dynamic rotating beacon, animated glossy ocean waves, distant warm village huts, storm rain, and up to 110 glowing fireflies swirling into the lighthouse.",
+      "groundY": 0.06,
+      "safeZone": { "x": [-2.4, 2.4], "z": [1.85, 3.9] },
+      "supportsTraffic": false,
+      "supportsNpcs": false,
+      "sceneProps": ["lampPower", "rainIntensity", "fireflyCount", "fireflyGather"]
     }
   ],
   "characters": [
@@ -20,9 +27,18 @@
       "id": "hero_streetwear",
       "file": "src/assets/characters/hero_streetwear.js",
       "type": "2d_rig",
-      "description": "Expressive 2D illustrated streetwear character (512x768) with cel-shading, dynamic 3D directional lighting, blinking eyes, lip-sync mouth driven by voice amplitude, breathing, swaying scarf/hair, and grounded sneakers (0px bottom padding).",
+      "description": "Expressive 2D illustrated streetwear character (512x768) with cel-shading, dynamic 3D directional lighting, blinking eyes, lip-sync mouth, breathing, swaying scarf/hair, and grounded sneakers (0px bottom padding).",
       "moods": ["talking", "happy", "surprised", "idle"],
       "customizableProps": ["jacketColor", "scarfColor", "pantsColor", "hairColor", "skinColor", "shoeAccent"],
+      "defaultVoice": "id-ID-ArdiNeural"
+    },
+    {
+      "id": "elder_keeper",
+      "file": "src/assets/characters/elder_keeper.js",
+      "type": "2d_rig",
+      "description": "Expressive 2D illustrated elder lighthouse keeper (512x768) with coastal raincoat, flowing crimson scarf, white beard, hand lantern, grounded boots (0px bottom padding), and emotional poses including defeated_sit and wonder_tears.",
+      "moods": ["calm_smile", "talking", "aging_walk", "storm_struggle", "defeated_sit", "wonder_tears"],
+      "customizableProps": ["coatColor", "scarfColor", "pantsColor", "hairColor", "skinColor", "lanternLit"],
       "defaultVoice": "id-ID-ArdiNeural"
     }
   ],
@@ -31,46 +47,25 @@
       "id": "npc_pack_urban",
       "file": "src/assets/characters/npc_pack_urban.js",
       "type": "2d_atlas",
-      "description": "4 smooth 2D illustrated walking urban commuters (blue jacket, pink ponytail, green beanie, purple bob) with backpacks, animated walk cycle, grounded shoes, and sun-facing cast shadows.",
+      "description": "4 smooth 2D illustrated walking urban commuters with backpacks, animated walk cycle, grounded shoes, and sun-facing cast shadows.",
       "count": 4
     }
   ],
   "lightingPresets": [
-    {
-      "id": "golden_hour",
-      "file": "src/assets/lighting/presets.js",
-      "description": "Warm sunset directional sunlight with cool blue-violet shadows, glowing streetlamps, high contrast."
-    },
-    {
-      "id": "neon_night",
-      "file": "src/assets/lighting/presets.js",
-      "description": "Deep indigo starry night with vivid neon signs, bright streetlamp pools, strong rim-light pop."
-    },
-    {
-      "id": "vibrant_day",
-      "file": "src/assets/lighting/presets.js",
-      "description": "Crisp bright daylight with blue sky, clean shadows, and saturated colors."
-    }
+    { "id": "golden_hour", "file": "src/assets/lighting/presets.js", "description": "Warm sunset sunlight with cool blue-violet shadows." },
+    { "id": "neon_night", "file": "src/assets/lighting/presets.js", "description": "Deep indigo starry night with vivid neon signs and bright streetlamps." },
+    { "id": "vibrant_day", "file": "src/assets/lighting/presets.js", "description": "Crisp bright daylight with blue sky and saturated colors." },
+    { "id": "coastal_night", "file": "src/assets/lighting/presets.js", "description": "Moonlit ocean night with warm golden lighthouse beacon glow." },
+    { "id": "storm_night", "file": "src/assets/lighting/presets.js", "description": "Dark stormy coastal night with muted light and storm atmosphere." },
+    { "id": "firefly_climax", "file": "src/assets/lighting/presets.js", "description": "Magical golden-amber firefly illumination across the night coast." }
   ],
   "cameraPresets": [
-    {
-      "id": "cinematic_dolly",
-      "description": "Gentle handheld/dolly motion focused on the hero 2D character with shallow Depth of Field bokeh."
-    },
-    {
-      "id": "push_in",
-      "description": "Slow dramatic push-in toward the hero for hooks or punchlines."
-    },
-    {
-      "id": "side_parallax",
-      "description": "Lateral tracking pan showcasing 3D parallax between foreground character and moving city traffic."
-    }
+    { "id": "cinematic_dolly", "description": "Gentle handheld/dolly motion focused on the hero 2D character." },
+    { "id": "push_in", "description": "Slow dramatic push-in toward the hero for hooks or emotional moments." },
+    { "id": "side_parallax", "description": "Lateral tracking pan showcasing 3D parallax depth." },
+    { "id": "beacon_reveal", "description": "Low-angle upward tilt revealing both the elder character and the towering glowing lighthouse beacon." }
   ],
   "ui": [
-    {
-      "id": "tiktok_captions",
-      "file": "src/assets/ui/tiktok_captions.js",
-      "description": "Dynamic TikTok/Reels word-by-word highlighted subtitles inside the 9:16 safe zone."
-    }
+    { "id": "tiktok_captions", "file": "src/assets/ui/tiktok_captions.js", "description": "Dynamic word-highlighted subtitles inside the 9:16 safe zone." }
   ]
 }

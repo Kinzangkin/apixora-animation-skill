@@ -3,6 +3,14 @@ set -euo pipefail
 
 PROJECT_DIR="${1:-projects/demo-city}"
 echo "=== Building Short Video: ${PROJECT_DIR} ==="
-python3 scripts/generate_voice.py "${PROJECT_DIR}"
+
+if jq -e '.srtFile != null' "${PROJECT_DIR}/storyboard.json" >/dev/null 2>&1; then
+  echo "[Mode] External Audio + SRT-Sync detected"
+  python3 scripts/srt_to_timings.py "${PROJECT_DIR}"
+else
+  echo "[Mode] Auto Voice Actor TTS (edge-tts)"
+  python3 scripts/generate_voice.py "${PROJECT_DIR}"
+fi
+
 node scripts/render_video.mjs "${PROJECT_DIR}"
 echo "=== Finished! Output in ${PROJECT_DIR}/output/ ==="

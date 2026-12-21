@@ -1,0 +1,135 @@
+{
+  "title": "Penjaga Lampu Terakhir",
+  "fps": 18,
+  "resolution": [360, 640],
+  "exportResolution": [720, 1280],
+  "environment": "lighthouse_coast",
+  "character": "elder_keeper",
+  "audioFile": "Narasi_Penjaga_Lampu_Terakhir.mp3",
+  "srtFile": "subtitle.srt",
+  "lighting": "coastal_night",
+  "aperture": 1.05,
+  "saturation": 1.24,
+  "contrast": 1.15,
+  "captions": true,
+  "captionStyle": {
+    "accentColor": "#fde047",
+    "wordsPerGroup": 4
+  },
+  "characterProps": {
+    "coatColor": "#eab308",
+    "scarfColor": "#dc2626"
+  },
+  "scenes": [
+    {
+      "id": "opening_lighthouse",
+      "start": 0.0,
+      "end": 15.8,
+      "lighting": "coastal_night",
+      "camera": "beacon_reveal",
+      "mood": "calm_smile",
+      "idleMood": "calm_smile",
+      "sceneProps": { "lampPower": 1.0, "rainIntensity": 0.0, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": true }
+    },
+    {
+      "id": "villagers_laugh",
+      "start": 15.8,
+      "end": 27.0,
+      "lighting": "coastal_night",
+      "camera": "push_in",
+      "mood": "talking",
+      "idleMood": "calm_smile",
+      "sceneProps": { "lampPower": 1.05, "rainIntensity": 0.0, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": true }
+    },
+    {
+      "id": "years_pass",
+      "start": 27.0,
+      "end": 37.4,
+      "lighting": "coastal_night",
+      "camera": "side_parallax",
+      "mood": "aging_walk",
+      "idleMood": "aging_walk",
+      "sceneProps": { "lampPower": 1.1, "rainIntensity": 0.0, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": true }
+    },
+    {
+      "id": "storm_hits",
+      "start": 37.4,
+      "end": 46.2,
+      "lighting": "storm_night",
+      "camera": "cinematic_dolly",
+      "mood": "storm_struggle",
+      "idleMood": "storm_struggle",
+      "sceneProps": { "lampPower": 0.0, "rainIntensity": 1.0, "lightning": true, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": false }
+    },
+    {
+      "id": "trying_to_light",
+      "start": 46.2,
+      "end": 54.1,
+      "lighting": "storm_night",
+      "camera": "push_in",
+      "mood": "storm_struggle",
+      "idleMood": "storm_struggle",
+      "sceneProps": { "lampPower": 0.0, "rainIntensity": 0.85, "lightning": true, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": false }
+    },
+    {
+      "id": "sits_defeated",
+      "start": 54.1,
+      "end": 64.4,
+      "lighting": "storm_night",
+      "camera": "push_in",
+      "mood": "defeated_sit",
+      "idleMood": "defeated_sit",
+      "sceneProps": { "lampPower": 0.0, "rainIntensity": 0.4, "lightning": false, "fireflyCount": 0, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": false }
+    },
+    {
+      "id": "first_firefly",
+      "start": 64.4,
+      "end": 73.5,
+      "lighting": "coastal_night",
+      "camera": "cinematic_dolly",
+      "mood": "wonder_tears",
+      "idleMood": "wonder_tears",
+      "sceneProps": { "lampPower": 0.0, "rainIntensity": 0.0, "fireflyCount": 1, "fireflyGather": 0.0 },
+      "characterProps": { "lanternLit": false }
+    },
+    {
+      "id": "thousands_arrive",
+      "start": 73.5,
+      "end": 83.0,
+      "lighting": "firefly_climax",
+      "camera": "beacon_reveal",
+      "mood": "wonder_tears",
+      "idleMood": "wonder_tears",
+      "sceneProps": { "lampPower": 0.9, "rainIntensity": 0.0, "fireflyCount": 110, "fireflyGather": 0.65 },
+      "characterProps": { "lanternLit": false }
+    },
+    {
+      "id": "beacon_reborn",
+      "start": 83.0,
+      "end": 105.4,
+      "lighting": "firefly_climax",
+      "camera": "side_parallax",
+      "mood": "wonder_tears",
+      "idleMood": "calm_smile",
+      "sceneProps": { "lampPower": 2.2, "rainIntensity": 0.0, "fireflyCount": 110, "fireflyGather": 0.92 },
+      "characterProps": { "lanternLit": true }
+    },
+    {
+      "id": "ending_message",
+      "start": 105.4,
+      "end": 120.0,
+      "lighting": "firefly_climax",
+      "camera": "beacon_reveal",
+      "mood": "calm_smile",
+      "idleMood": "calm_smile",
+      "sceneProps": { "lampPower": 2.4, "rainIntensity": 0.0, "fireflyCount": 110, "fireflyGather": 1.0 },
+      "characterProps": { "lanternLit": true }
+    }
+  ]
+}

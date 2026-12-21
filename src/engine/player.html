@@ -17,31 +17,39 @@
     }
     #stage {
       position: relative;
-      width: 1080px;
-      height: 1920px;
       transform-origin: center center;
     }
     canvas {
       position: absolute;
       inset: 0;
-      width: 1080px;
-      height: 1920px;
       display: block;
     }
   </style>
 </head>
 <body>
   <div id="stage">
-    <canvas id="gl" width="1080" height="1920"></canvas>
-    <canvas id="ui" width="1080" height="1920"></canvas>
+    <canvas id="gl"></canvas>
+    <canvas id="ui"></canvas>
   </div>
 
   <script type="module">
     import { createStudioRenderer } from './renderer.js';
     import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
 
+    const params = new URLSearchParams(location.search);
+    const W = Number(params.get('w') || 1080);
+    const H = Number(params.get('h') || 1920);
+
+    const stage = document.getElementById('stage');
     const glCanvas = document.getElementById('gl');
     const uiCanvas = document.getElementById('ui');
+    stage.style.width = `${W}px`;
+    stage.style.height = `${H}px`;
+    glCanvas.width = W; glCanvas.height = H;
+    glCanvas.style.width = `${W}px`; glCanvas.style.height = `${H}px`;
+    uiCanvas.width = W; uiCanvas.height = H;
+    uiCanvas.style.width = `${W}px`; uiCanvas.style.height = `${H}px`;
+
     const uiCtx = uiCanvas.getContext('2d');
     const renderer = createStudioRenderer(glCanvas);
 
@@ -49,10 +57,9 @@
     let projectTimings = null;
 
     function fitViewport() {
-      const params = new URLSearchParams(location.search);
       if (params.get('headless') === '1') return;
-      const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
-      document.getElementById('stage').style.transform = `scale(${scale})`;
+      const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+      stage.style.transform = `scale(${scale})`;
     }
     window.addEventListener('resize', fitViewport);
     fitViewport();
@@ -98,36 +105,36 @@
       const allWords = projectTimings?.words || [];
       const speaking = isSpeakingAt(sec, allWords);
 
-      // Natural lip-sync oscillation whenever a word is actively spoken
       const talkAmp = speaking
         ? 0.25 + 0.75 * Math.abs(Math.sin(sec * 18.0) * Math.cos(sec * 7.2))
         : 0.0;
 
       renderer.renderFrame({
         time: sec,
+        environment: sc.environment || projectStoryboard.environment || 'city_street',
+        character: sc.character || projectStoryboard.character || 'hero_streetwear',
         lighting: sc.lighting || projectStoryboard.lighting || 'golden_hour',
-        mood: speaking ? (sc.mood || 'talking') : (sc.idleMood || 'idle'),
+        mood: speaking ? (sc.mood || 'talking') : (sc.idleMood || sc.mood || 'idle'),
         camera: sc.camera || 'cinematic_dolly',
         sceneProgress: active.progress,
+        sceneProps: sc.sceneProps || {},
         trafficSpeed: sc.trafficSpeed ?? 1.0,
         aperture: sc.aperture ?? projectStoryboard.aperture ?? 1.20,
         focusDist: sc.focusDist ?? 4.4,
         saturation: projectStoryboard.saturation ?? 1.28,
         contrast: projectStoryboard.contrast ?? 1.16,
-        characterProps: projectStoryboard.characterProps || {},
+        characterProps: { ...(projectStoryboard.characterProps || {}), ...(sc.characterProps || {}) },
         heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
-        talkAmplitude: sc.mood === 'talking' || speaking ? talkAmp : null,
+        talkAmplitude: sc.mood === 'talking' ? talkAmp : 0.0,
       });
 
       if (projectStoryboard.captions !== false) {
-        drawTikTokCaption(uiCtx, 1080, 1920, allWords, sec, projectStoryboard.captionStyle || {});
+        drawTikTokCaption(uiCtx, W, H, allWords, sec, projectStoryboard.captionStyle || {});
       } else {
-        uiCtx.clearRect(0, 0, 1080, 1920);
+        uiCtx.clearRect(0, 0, W, H);
       }
     };
 
-    // Live preview mode when opened with ?project=projects/demo-city
-    const params = new URLSearchParams(location.search);
     if (params.get('project') && params.get('headless') !== '1') {
       const projPath = params.get('project').replace(/^\/+/, '');
       Promise.all([

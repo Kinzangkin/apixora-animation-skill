@@ -70,3 +70,28 @@
 ### [2026-12-21] #011 — Wajib Buat HTML Director Preview Dulu Sebelum Render MP4 Penuh
 - **Aturan Permanen:**
   - Sebelum melakukan render MP4 panjang, AI Agent **WAJIB** membuat **HTML Director Preview interaktif** resolusi tajam 9:16 (dengan *timeline scrubber*, tombol loncat antar-scene, subtitle sinkron, dan tombol **Record & Download Video** langsung di browser) agar user bisa review & revisi cepat terlebih dahulu.
+
+### [2026-12-21] #012 — Kamera Terlalu Dekat Memotong Konteks Ruang
+- **Aturan Permanen:**
+  - Jaga jarak kamera minimal `z = 6.5–8.2` pada *medium/action shot* agar arsitektur ruangan, lantai, dan latar tetap terlihat utuh dan lega (hindari *crop* terlalu ketat kecuali untuk *extreme close-up* emosional sesaat).
+
+### [2026-12-21] #013 — Bedakan Narasi Orang Ketiga vs Dialog Langsung Karakter
+- **Gejala:** Karakter terus menggerakkan mulut menghadap kamera saat narator bercerita tentang dirinya, sehingga terkesan seperti presenter alih-alih tokoh cerita.
+- **Aturan Permanen:**
+  - Lip-sync bicara **HANYA** boleh aktif pada timestamp kalimat kutipan langsung (`"..."`) milik karakter tersebut. Saat narator berbicara, karakter harus berakting menjalani adegan (melihat objek/laut/aksi), bukan menatap kamera.
+
+### [2026-12-21] #014 — Detail Arsitektur 3D Tidak Boleh Flat / Asal Kotak
+- **Aturan Permanen:**
+  - Bangunan & properti 3D wajib punya siluet berlapis: atap pelana segitiga (prisma), kusen jendela, cerobong asap, perahu layar & tiang dermaga, lensa Fresnel kuningan bertingkat, awan & bulan, serta tekstur lantai yang jelas.
+
+### [2026-12-21] #015 — Ekspresi Karakter 2D Wajib Emosional & Spesifik Adegan
+- **Aturan Permanen:**
+  - Gunakan perubahan alis tajam (tegang, sedih, takjub), variasi ukuran pupil, efek **air mata berkilau** pada adegan haru/sedih, dan gestur bahu/tangan yang kontras antar-emosi.
+
+### [2026-12-21] #016 — Aksi Berulang dalam Narasi Wajib Tersinkron Beat-per-Beat
+- **Aturan Permanen:**
+  - Jika narasi menyebut hitungan aksi (misal *"Sekali. Dua kali. Sepuluh kali."*), animasi tangan, percikan api, dan kilatan cahaya ruangan **WAJIB** memicu *beat* visual berulang tepat pada timestamp kata-kata tersebut lalu padam kembali.
+
+### [2026-12-21] #017 — Perjalanan Waktu (Time-Lapse & Penuaan) Harus Terlihat Secara Visual
+- **Aturan Permanen:**
+  - Jika cerita berlangsung bertahun-tahun, tampilkan progres visual nyata: siklus langit **siang–senja–malam** yang berputar cepat (*time-lapse*) serta perubahan fisik karakter (misal rambut cokelat tua perlahan memutih dan postur sedikit membungkuk seiring usia).

@@ -94,4 +94,18 @@
 
 ### [2026-12-21] #017 — Perjalanan Waktu (Time-Lapse & Penuaan) Harus Terlihat Secara Visual
 - **Aturan Permanen:**
-  - Jika cerita berlangsung bertahun-tahun, tampilkan progres visual nyata: siklus langit **siang–senja–malam** yang berputar cepat (*time-lapse*) serta perubahan fisik karakter (misal rambut cokelat tua perlahan memutih dan postur sedikit membungkuk seiring usia).
+  - Jika cerita berlangsung bertahun-tahun, tampilkan progres visual nyata: kamera ditarik jauh dengan **Matahari & Bulan bergantian mengorbit cepat berkali-kali** (*time-lapse*), serta perubahan fisik karakter (rambut memutih, postur membungkuk, dan adegan berjalan melambat dengan tongkat).
+
+### [2026-12-21] #018 — Adegan "Di Tengah Gelap Muncul 1 Cahaya" Wajib Benar-Benar Gelap
+- **Gejala:** Saat narasi menyebut kegelapan dan muncul 1 titik cahaya kecil, environment masih terlalu terang sehingga titik cahaya tersebut menyatu dengan latar.
+- **Aturan Permanen:**
+  - Gunakan preset **`pitch_dark`** (lampu sekitar padam, ambient sangat rendah) dan pasang **1 point light dinamis tepat di posisi titik cahaya/kunang-kunang** tersebut agar kontras gelap vs cahaya dramatis dan realistis.
+
+### [2026-12-21] #019 — Hindari Partikel Mengambang Tanpa Fungsi Jelas di Dekat Lampu
+- **Gejala:** Bola-bola kuning mengambang perlahan di sekitar lampu saat menyala membingungkan penonton.
+- **Aturan Permanen:**
+  - Saat menyalakan lampu normal, gunakan **transisi nyala lampu & cahaya hangat ruangan** tanpa bola partikel acak. Percikan api (*sparks*) hanya boleh dipakai sesaat (`<0.3s`, kecil, jatuh kena gravitasi) saat adegan menggesek pemantik/korek.
+
+### [2026-12-21] #020 — NPC Latar Wajib Berkualitas Proper & Reusable Setara Karakter Utama
+- **Aturan Permanen:**
+  - Semua NPC 2D wajib menggunakan rig beresolusi penuh (`512×768`) seperti `src/assets/characters/npc_villagers.js` dengan proporsi anatomis wajar, pakaian berlapis (*vest/collar/scarf*), cel-shading, ekspresi wajah jelas, dan sepatu menapak `0px`.

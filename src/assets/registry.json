@@ -49,6 +49,13 @@
       "type": "2d_atlas",
       "description": "4 smooth 2D illustrated walking urban commuters with backpacks, animated walk cycle, grounded shoes, and sun-facing cast shadows.",
       "count": 4
+    },
+    {
+      "id": "npc_villagers",
+      "file": "src/assets/characters/npc_villagers.js",
+      "type": "2d_rig",
+      "description": "3 hero-grade 512x768 reusable 2D villager/townsperson NPCs (fisherman vest, shawl woman, harbor merchant) with layered cel-shaded outfits, expressive faces, natural gestures, and 0px grounded shoes.",
+      "count": 3
     }
   ],
   "lightingPresets": [

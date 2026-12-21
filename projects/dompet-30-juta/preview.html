@@ -115,7 +115,7 @@
     actx = new AudioContext();
     master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
     recDest = actx.createMediaStreamDestination(); master.connect(recDest);
-    sfxBus = actx.createGain(); sfxBus.gain.value = 0.55; sfxBus.connect(master);
+    sfxBus = actx.createGain(); sfxBus.gain.value = 0.4; sfxBus.connect(master);
   }
   function noiseBuf(dur) {
     const b = actx.createBuffer(1, actx.sampleRate * dur, actx.sampleRate);
@@ -190,12 +190,24 @@
 
   // ---------- Narration ----------
   const audioEl = new Audio(); let uploaded = false; let audioSrcNode = null;
+  audioEl.preload = 'auto';
+  function attachAudioGraph() {
+    initAudio();
+    if (!audioSrcNode) { audioSrcNode = actx.createMediaElementSource(audioEl); audioSrcNode.connect(master); }
+  }
+  // Auto-load generated voice actor narration (scripts/generate_voice.py -> output/voice.mp3)
+  const voiceOk = realTimings && (await fetch('./output/voice.mp3', { method: 'HEAD' }).then((r) => r.ok).catch(() => false));
+  if (voiceOk) {
+    audioEl.src = './output/voice.mp3'; uploaded = true;
+    document.getElementById('ttsChk').checked = false;
+    document.getElementById('ttsChk').parentElement.style.display = 'none';
+    document.getElementById('timingNote').textContent += ' Narasi voice actor (edge-tts, Ardi) dimuat otomatis.';
+  }
   document.getElementById('mp3').onchange = (e) => {
     const f = e.target.files[0]; if (!f) return;
     audioEl.src = URL.createObjectURL(f); uploaded = true;
     document.getElementById('ttsChk').checked = false;
-    initAudio();
-    if (!audioSrcNode) { audioSrcNode = actx.createMediaElementSource(audioEl); audioSrcNode.connect(master); }
+    attachAudioGraph();
   };
   let idVoice = null;
   function pickVoice() {
@@ -226,7 +238,7 @@
     if (sec >= TOTAL - 0.05) sec = 0;
     playing = true; t0 = performance.now() - sec * 1000; lastScene = -1;
     playBtn.textContent = 'Pause'; bigPlay.style.display = 'none';
-    if (uploaded) { audioEl.currentTime = sec; audioEl.play(); }
+    if (uploaded) { attachAudioGraph(); audioEl.currentTime = sec; audioEl.play(); }
   }
   function pause() {
     playing = false; playBtn.textContent = 'Play';
@@ -283,7 +295,8 @@
 
   function loop(now) {
     if (playing) {
-      sec = (now - t0) / 1000;
+      // narration audio is the master clock when present (keeps lip-sync & captions locked)
+      sec = uploaded && !audioEl.paused ? audioEl.currentTime : (now - t0) / 1000;
       if (sec >= TOTAL) { sec = TOTAL - 0.01; draw(sec); pause(); if (recorder && recorder.state === 'recording') recorder.stop(); }
     }
     const i = draw(sec);

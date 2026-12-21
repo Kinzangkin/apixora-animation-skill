@@ -8,6 +8,7 @@ Usage:
 """
 
 import asyncio
+import inspect
 import json
 import os
 import subprocess
@@ -37,7 +38,13 @@ def get_audio_duration(path: Path) -> float:
 
 
 async def synth_scene(text: str, voice: str, rate: str, pitch: str, out_mp3: Path):
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+    # aiohttp ignores HTTPS_PROXY by default: pass it explicitly (cloud VMs / corporate proxies)
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or None
+    kwargs = {"proxy": proxy}
+    # edge-tts >= 7 defaults to SentenceBoundary: request per-word timestamps for lip-sync & captions
+    if "boundary" in inspect.signature(edge_tts.Communicate.__init__).parameters:
+        kwargs["boundary"] = "WordBoundary"
+    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch, **kwargs)
     word_events = []
     with open(out_mp3, "wb") as f:
         async for chunk in communicate.stream():

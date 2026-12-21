@@ -13,7 +13,7 @@
   "environment": "city_street",
   "character": "hero_streetwear",
   "voice": "id-ID-ArdiNeural",
-  "voiceRate": "+8%",
+  "voiceRate": "+38%",
   "sceneGapSec": 0.18,
   "lighting": "neon_night",
   "aperture": 0.2,
@@ -305,7 +305,7 @@
       "beat": "Dialog (lip-sync hanya di kutipan)",
       "text": "\"Sebelas kali saya jatuhkan dompet ini di jalan. Sebelas kali, tidak pernah kembali. Kamu yang pertama.\"",
       "voicePitch": "-18Hz",
-      "voiceRate": "-6%",
+      "voiceRate": "+22%",
       "character": "elder_keeper",
       "lighting": "neon_night",
       "mood": "talking",
@@ -344,7 +344,7 @@
       "beat": "Backstory (setup twist)",
       "text": "\"Dua puluh tahun lalu, dompet saya hilang. Isinya uang operasi anak saya. Seorang pemuda mengembalikannya, utuh. Sejak itu, saya mencari orang seperti dia.\"",
       "voicePitch": "-18Hz",
-      "voiceRate": "-6%",
+      "voiceRate": "+22%",
       "character": "elder_keeper",
       "lighting": "golden_hour",
       "mood": "talking",
@@ -405,7 +405,7 @@
       "beat": "Emosi puncak",
       "text": "\"Matamu... sama persis dengan dia.\"",
       "voicePitch": "-18Hz",
-      "voiceRate": "-12%",
+      "voiceRate": "+15%",
       "character": "elder_keeper",
       "lighting": "neon_night",
       "mood": "talking",
@@ -523,5 +523,5 @@
       }
     }
   ],
-  "estimateWordsPerSec": 2.7
+  "estimateWordsPerSec": 1.75
 }

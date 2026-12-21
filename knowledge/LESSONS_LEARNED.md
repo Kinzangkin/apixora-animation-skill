@@ -152,3 +152,10 @@
 - **Gejala:** Saat cut ke scene baru, kata terakhir kalimat sebelumnya masih ikut tampil ("TERSENYUM BIAYA OPERASI").
 - **Akar Masalah:** Grup caption dihitung dari indeks kata global (`floor(idx / n)`), bukan per scene.
 - **Aturan Permanen:** Grup caption dihitung ulang mulai dari kata pertama setiap `sceneIndex` dan tidak boleh berisi kata dari scene lain.
+
+### [2026-12-21] #029 — Voice TTS: Proxy, Word Timestamps & Tempo Narasi
+- **Gejala:** `generate_voice.py` gagal di cloud VM (DNS error), lalu subtitle/lip-sync tidak sinkron (kata dibagi rata), dan narasi 2 menit jadi 2:40.
+- **Akar Masalah:** aiohttp (edge-tts) tidak membaca `HTTPS_PROXY`. edge-tts ≥ 7 default `boundary="SentenceBoundary"` sehingga event `WordBoundary` tidak dikirim. Suara `id-ID-ArdiNeural` hanya ~1.8 kata/detik pada `+8%`.
+- **Aturan Permanen:**
+  - Selalu teruskan `proxy=HTTPS_PROXY` dan `boundary="WordBoundary"` ke `edge_tts.Communicate`. Host `speech.platform.bing.com` harus diizinkan di environment cloud.
+  - Untuk short storytelling, pakai `voiceRate` sekitar `+35–40%` (narator) dan `+15–22%` untuk tokoh tua. Hitung durasi dengan ~2.3 kata/detik setelah tempo dinaikkan (≈290 kata ≈ 2:05).

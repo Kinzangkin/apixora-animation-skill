@@ -159,3 +159,13 @@
 - **Aturan Permanen:**
   - Selalu teruskan `proxy=HTTPS_PROXY` dan `boundary="WordBoundary"` ke `edge_tts.Communicate`. Host `speech.platform.bing.com` harus diizinkan di environment cloud.
   - Untuk short storytelling, pakai `voiceRate` sekitar `+35–40%` (narator) dan `+15–22%` untuk tokoh tua. Hitung durasi dengan ~2.3 kata/detik setelah tempo dinaikkan (≈290 kata ≈ 2:05).
+
+### [2026-12-21] #030 — Kamera Monoton & Aksi Cerita Tidak Divisualkan
+- **Gejala:** Feedback user: "perspektif pengambilan kameranya tidak begitu bagus dan semua action tidak dibuat visualnya". Satu karakter menghadap depan di setiap scene, kamera hanya `telephoto_cu`/`dolly_in`/`orbit_arc`, dan aksi yang dinarasikan (memungut dompet, membaca surat, berjalan di gerimis, pintu terbuka, menyerahkan foto, kasir) hanya muncul sebagai stiker 2D.
+- **Akar Masalah:** Storyboard 1 kalimat = 1 kamera = 1 pose. Rig hero hanya punya tampilan depan tanpa pose aksi, renderer hanya mendukung satu aktor, dan tidak ada set untuk lokasi cerita (rumah, rumah sakit).
+- **Aturan Permanen:**
+  - Setiap kalimat narasi dipecah menjadi `scene.shots[]` (2–4 shot) yang **cut tepat pada kata kunci** (`at: {word}`), dengan variasi jarak (EWS → MS → CU → insert) dan sudut (low, high, top-down, OTS, two-shot, track).
+  - **Setiap kata kerja di narasi harus terlihat di layar:** pose rig (`crouch_pickup` dengan `actionT:'shot'`, `read_note`, `walk`, `give_photo`, `receive_wallet`, `wipe_tear`), prop di tangan (`holding`), dan prop 3D/scene (`groundWallet`, `doorOpen:'shot'`, `rain`).
+  - Dialog dua tokoh memakai shot/reverse-shot OTS dengan `side` yang konsisten (aturan 180°), dan `speaks:true` hanya pada aktor yang berbicara.
+  - Benda yang dibaca/ditunjukkan memakai `insertMode:'cutaway'` (insert layar penuh dengan tangan), bukan kartu stiker di atas wajah.
+  - Lokasi yang disebut narasi harus punya set sendiri (`hadi_house`, `hospital_lobby`). Kilas balik memakai lokasi + palet yang berbeda.

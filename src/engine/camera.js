@@ -39,7 +39,7 @@ export function cameraShake(t, intensity = 0.0) {
  * - Supports Rule of Thirds target offset
  * - Supports Dolly, Truck, Orbit, Crane, Pan/Tilt, Wide, Standard, and Telephoto lenses
  */
-export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0, 1.4, 2.5]) {
+export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0, 1.4, 2.5], actorPositions = []) {
   const p = easeInOutCubic(rawProgress);
   const move = config.move || 'dolly_in';
   const lensMm = config.lensMm || 40;
@@ -49,7 +49,65 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
   let camPos = [0, 1.6, 7.5];
   let camTarget = [subjectPos[0] + thirdsX, subjectPos[1], subjectPos[2]];
 
-  if (move === 'ews_crane') {
+  const ground = [subjectPos[0], 0, subjectPos[2]];
+  const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const actor = (i) => actorPositions[i] || ground;
+
+  if (move === 'path') {
+    // Free keyframed dolly/crane: from {pos,target} -> to {pos,target}; relative:true = offsets from subject ground point
+    const off = config.relative ? ground : [0, 0, 0];
+    const add = (v) => [v[0] + off[0], v[1] + off[1], v[2] + off[2]];
+    const from = config.from || { pos: [0, 1.6, 7.5], target: [0, 1.4, 0] };
+    const to = config.to || from;
+    camPos = lerp3(add(from.pos), add(to.pos), p);
+    camTarget = lerp3(add(from.target), add(to.target), p);
+  } else if (move === 'ots') {
+    // Over-The-Shoulder: camera behind actor `over`, looking at actor `look` (180-degree rule: keep `side` constant)
+    const a = actor(config.over ?? 0);
+    const b = actor(config.look ?? 1);
+    let dx = b[0] - a[0];
+    let dz = b[2] - a[2];
+    const len = Math.hypot(dx, dz) || 1;
+    dx /= len; dz /= len;
+    const side = config.side ?? 1; // +1 = right shoulder
+    const back = (config.back ?? 1.25) - p * (config.push ?? 0.25);
+    camPos = [a[0] - dx * back - dz * side * 0.55, config.height ?? 1.72, a[2] - dz * back + dx * side * 0.55];
+    camTarget = [b[0] + thirdsX, config.lookY ?? 1.5, b[2]];
+  } else if (move === 'two_shot') {
+    // Both actors in one frame, camera perpendicular to the line between them (staging & silhouettes)
+    const a = actor(config.a ?? 0);
+    const b = actor(config.b ?? 1);
+    const mid = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2];
+    const dist = (config.dist ?? 6.6) - p * (config.dollyDist ?? 0.6);
+    const ang = (config.angle ?? 0) + Math.sin(t * 0.3) * 0.02;
+    camPos = [mid[0] + Math.sin(ang) * dist, config.height ?? 1.55, mid[2] + Math.cos(ang) * dist];
+    camTarget = [mid[0] + thirdsX, config.lookY ?? 1.3, mid[2]];
+  } else if (move === 'low_angle') {
+    // Heroic / ominous low angle: lens near the ground looking up at the subject
+    const d = (config.dist ?? 4.2) - p * (config.dollyDist ?? 0.7);
+    const ang = config.angle ?? 0.35;
+    camPos = [subjectPos[0] + Math.sin(ang) * d, config.height ?? 0.32, subjectPos[2] + Math.cos(ang) * d];
+    camTarget = [subjectPos[0] + thirdsX, config.lookY ?? 1.7, subjectPos[2]];
+  } else if (move === 'high_angle') {
+    // Vulnerable high angle: camera above, looking down at the subject (character feels small)
+    const d = config.dist ?? 4.6;
+    const h = (config.height ?? 5.2) + p * (config.rise ?? 0.8);
+    const ang = config.angle ?? -0.3;
+    camPos = [subjectPos[0] + Math.sin(ang) * d, h, subjectPos[2] + Math.cos(ang) * d];
+    camTarget = [subjectPos[0] + thirdsX, config.lookY ?? 0.6, subjectPos[2]];
+  } else if (move === 'top_down') {
+    // Near-overhead insert (object on the ground), slow push down
+    const pt = config.point ? [config.point[0], 0, config.point[1]] : ground;
+    const h = (config.height ?? 1.4) - p * (config.dollyDist ?? 0.35);
+    camPos = [pt[0] + (config.offsetX ?? 0.12), h, pt[2] + h * (config.tilt ?? 0.42)];
+    camTarget = [pt[0], 0.06, pt[2]];
+  } else if (move === 'track_walk') {
+    // Truck alongside a walking actor with lead room in the walking direction (Rule of Thirds)
+    const dir = config.dir ?? 1;
+    const dist = config.dist ?? 5.4;
+    camPos = [subjectPos[0] + dir * (config.lead ?? 0.5), config.height ?? 1.45, subjectPos[2] + dist];
+    camTarget = [subjectPos[0] + dir * (config.lead ?? 0.5) * 1.6, config.lookY ?? 1.2, subjectPos[2]];
+  } else if (move === 'ews_crane') {
     // Extreme Wide Shot with vertical Crane rise
     camPos = [-2.8 + p * 4.2, 1.8 + p * 2.2, 11.5 - p * 2.0];
     camTarget = [subjectPos[0] + thirdsX, subjectPos[1] + 1.2, subjectPos[2] - 4.0];

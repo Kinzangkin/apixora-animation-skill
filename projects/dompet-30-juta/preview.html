@@ -74,6 +74,7 @@
   import { drawTikTokCaption } from '../../src/assets/ui/tiktok_captions.js';
   import { drawRetentionOverlays } from '../../src/assets/ui/retention_overlays.js';
   import { estimateTimings } from '../../src/engine/timing_estimate.js';
+  import { resolveFrame } from '../../src/engine/shot_resolver.js';
 
   const W = 540, H = 960;
   const gl = document.getElementById('gl');
@@ -103,10 +104,7 @@
     return b;
   });
 
-  function sceneIndexAt(sec) {
-    for (let i = 0; i < tm.scenes.length; i++) if (sec >= tm.scenes[i].start && sec < tm.scenes[i].end) return i;
-    return tm.scenes.length - 1;
-  }
+
 
   // ---------- Audio: SFX (WebAudio, procedural) ----------
   let actx = null, master = null, sfxBus = null, padNodes = null, recDest = null;
@@ -255,42 +253,21 @@
   document.getElementById('restartBtn').onclick = () => { seek(0); if (!playing) play(); };
   scrub.oninput = () => seek((scrub.value / 1000) * TOTAL);
 
-  function isSpeakingAt(s) {
-    for (const w of tm.words) if (s >= w.start - 0.03 && s <= w.end + 0.05) return true;
-    return false;
-  }
-
+  let lastShotKey = '';
   function draw(s) {
-    const i = sceneIndexAt(s);
-    const sc = sb.scenes[i];
-    const st = tm.scenes[i];
-    const prog = Math.max(0, Math.min(1, (s - st.start) / Math.max(0.01, st.end - st.start)));
-    const speaking = isSpeakingAt(s);
-    const talkAmp = speaking ? 0.25 + 0.75 * Math.abs(Math.sin(s * 18) * Math.cos(s * 7.2)) : 0;
-    const charId = sc.character || sb.character;
-    renderer.renderFrame({
-      time: s,
-      environment: sc.environment || sb.environment,
-      character: charId,
-      lighting: sc.lighting || sb.lighting,
-      mood: speaking ? sc.mood || 'talking' : sc.idleMood || sc.mood || 'idle',
-      camera: sc.camera || 'cinematic_dolly',
-      cameraConfig: sc.cameraConfig || null,
-      sceneProgress: prog,
-      sceneProps: sc.sceneProps || {},
-      trafficSpeed: sc.trafficSpeed ?? 1.0,
-      aperture: sc.cameraConfig?.aperture ?? sc.aperture ?? sb.aperture ?? 0.2,
-      focusDist: sc.focusDist ?? (sc.cameraConfig?.lensMm >= 80 ? 5.8 : 4.6),
-      saturation: sb.saturation, contrast: sb.contrast,
-      characterProps: { ...(sb.characterProps || {}), ...(charId === 'elder_keeper' ? sb.elderProps || {} : {}), ...(sc.characterProps || {}) },
-      heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
-      talkAmplitude: sc.mood === 'talking' ? talkAmp : 0,
-    });
-    drawTikTokCaption(uiCtx, W, H, tm.words, s, sb.captionStyle || {});
-    drawRetentionOverlays(uiCtx, W, H, s, sc, st.start, st.end, sb, TOTAL);
+    const f = resolveFrame(sb, tm, s);
+    renderer.renderFrame(f.renderOpts);
+    uiCtx.clearRect(0, 0, W, H);
+    // shot-level overlays (insert cutaways, flash cuts) sit under the captions
+    if (f.shot.overlay) drawRetentionOverlays(uiCtx, W, H, s, { overlay: f.shot.overlay }, f.shotStart, f.shotEnd, {}, 0);
+    drawTikTokCaption(uiCtx, W, H, tm.words, s, { ...(sb.captionStyle || {}), noClear: true });
+    drawRetentionOverlays(uiCtx, W, H, s, f.scene, f.sceneStart, f.sceneEnd, sb, TOTAL);
     scrub.value = String(Math.round((s / TOTAL) * 1000));
     timeLbl.textContent = `${fmt(s)} / ${fmt(TOTAL)}`;
-    return i;
+    const key = f.sceneIndex + ':' + f.shotIndex;
+    if (playing && key !== lastShotKey && f.shotIndex > 0 && actx && document.getElementById('sfxChk').checked) whoosh(f.shot.overlay?.flashIn ? 1 : 0.35);
+    lastShotKey = key;
+    return f.sceneIndex;
   }
 
   function loop(now) {

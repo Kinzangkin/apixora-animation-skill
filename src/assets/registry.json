@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "1.3.0",
   "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
   "environments": [
     {
@@ -43,6 +43,42 @@
         "fireflyCount",
         "fireflyGather"
       ]
+    },
+    {
+      "id": "hadi_house",
+      "file": "src/assets/environments/hadi_house.js",
+      "description": "Small Indonesian house with porch: tiled yard, gable roof, swinging front door (sceneProps.doorOpen 0..1 or 'shot'), warm interior glow, shuttered windows, porch lamp, bench, plants, bamboo fences, neighbour houses, optional drizzle (sceneProps.rain).",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -3.6,
+          3.6
+        ],
+        "z": [
+          1.3,
+          5.2
+        ]
+      },
+      "doorPos": [
+        -0.2,
+        1.05
+      ]
+    },
+    {
+      "id": "hospital_lobby",
+      "file": "src/assets/environments/hospital_lobby.js",
+      "description": "Hospital lobby interior: tiled floor, daylight window wall, red cross sign, cashier counter with glass + monitor (x -1.4, z -1.6; place a villager_N cashier at [-1.4,-2.3] with clamp:false), waiting chairs, plants, ceiling panels.",
+      "groundY": 0.0,
+      "safeZone": {
+        "x": [
+          -5,
+          5
+        ],
+        "z": [
+          -0.4,
+          4.6
+        ]
+      }
     }
   ],
   "characters": [
@@ -65,7 +101,28 @@
         "skinColor",
         "shoeAccent"
       ],
-      "defaultVoice": "id-ID-ArdiNeural"
+      "defaultVoice": "id-ID-ArdiNeural",
+      "views": [
+        "front",
+        "side",
+        "back"
+      ],
+      "poses": [
+        "stand",
+        "walk",
+        "crouch_pickup",
+        "hold_wallet",
+        "read_note",
+        "look_down",
+        "shock"
+      ],
+      "actionProps": {
+        "view": "front|side|back",
+        "pose": "see poses",
+        "actionT": "0..1 or 'shot' (crouch_pickup keyframes)",
+        "holding": "wallet|wallet_closed|note|note_folded|photo|parcel",
+        "groundItem": "item on the ground until picked up (side view)"
+      }
     },
     {
       "id": "elder_keeper",
@@ -88,7 +145,26 @@
         "skinColor",
         "lanternLit"
       ],
-      "defaultVoice": "id-ID-ArdiNeural"
+      "defaultVoice": "id-ID-ArdiNeural",
+      "views": [
+        "front",
+        "back"
+      ],
+      "poses": [
+        "stand",
+        "give_photo",
+        "receive_wallet",
+        "wipe_tear"
+      ],
+      "actionProps": {
+        "noLantern": "hide lantern"
+      }
+    },
+    {
+      "id": "held_props",
+      "file": "src/assets/characters/held_props.js",
+      "type": "2d_prop",
+      "description": "Hand-held story props drawn inside 2D rigs: wallet (open with cash / closed), note (open/folded), old photo, parcel. drawHeldItem(ctx,item,x,y,scale,rot)."
     }
   ],
   "npcPacks": [
@@ -159,6 +235,34 @@
     {
       "id": "cameraConfig",
       "description": "Per-scene cinematography rig from src/engine/camera.js (move: dolly_in | truck_follow | orbit_arc | telephoto_cu | ews_crane | pan_tilt_reveal, lensMm, ruleOfThirdsX, shake, aperture). Overrides `camera` when present."
+    },
+    {
+      "id": "path",
+      "description": "Keyframed camera: from/to {pos,target}; relative:true = offsets from subject. Use for tilts, inserts on hands, ECU pushes."
+    },
+    {
+      "id": "ots",
+      "description": "Over-the-shoulder: over=actor idx (back view, foreground), look=actor idx, side ±1 (keep the same side for shot/reverse — 180° rule), back, push, lookY."
+    },
+    {
+      "id": "two_shot",
+      "description": "Both actors in frame (a, b) at dist/angle; for dialogue/handover actions."
+    },
+    {
+      "id": "low_angle",
+      "description": "Camera near the ground looking up (power, hook, foreground prop)."
+    },
+    {
+      "id": "high_angle",
+      "description": "Camera high looking down (isolation, vulnerability, EWS establishing)."
+    },
+    {
+      "id": "top_down",
+      "description": "Bird's-eye on a point [x,z] (insert on ground objects)."
+    },
+    {
+      "id": "track_walk",
+      "description": "Side tracking shot that follows a walking actor with lead room."
     }
   ],
   "ui": [
@@ -170,7 +274,7 @@
     {
       "id": "retention_overlays",
       "file": "src/assets/ui/retention_overlays.js",
-      "description": "Short-video retention layer driven by scene.overlay in storyboard.json: frame-0 hook headline, re-hook tag chips (open loops), ECU insert prop cards (wallet_cash, note_folded, note_open typewriter, hospital_bill, receipt_paid with LUNAS stamp, old_photo / old_photo_reveal), punch-cut flash, fade in/out, and top progress bar."
+      "description": "Short-video retention layer driven by scene.overlay in storyboard.json: frame-0 hook headline, re-hook tag chips (open loops), ECU insert prop cards (wallet_cash, note_folded, note_open typewriter, hospital_bill, receipt_paid with LUNAS stamp, old_photo / old_photo_reveal), punch-cut flash, fade in/out, and top progress bar. insertMode:'cutaway' = full-frame insert shot with hands (use instead of sticker cards)."
     }
   ],
   "engine": [
@@ -178,6 +282,11 @@
       "id": "timing_estimate",
       "file": "src/engine/timing_estimate.js",
       "description": "Offline narration timing estimator (same shape as output/timings.json) so preview/render work before TTS audio exists."
+    },
+    {
+      "id": "shot_resolver",
+      "file": "src/engine/shot_resolver.js",
+      "description": "Per-frame resolver for scene.shots[] (cuts on spoken words via at:{word,occurrence}), multi-actor specs (speaks/actionT:'shot'), per-shot environment/lighting/sceneProps/overlay. Used by preview.html and player.html."
     }
   ]
 }

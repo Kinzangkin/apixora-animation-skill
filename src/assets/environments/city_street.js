@@ -153,15 +153,46 @@ export function createCityStreetEnvironment(gl) {
     ph: i * 1.1,
   }));
 
+  // Story prop: leather wallet with cash lying on the sidewalk (sceneProps.groundWallet = [x, z])
+  const wb = createMeshBuilder(gl);
+  wb.addBox(0, 0.025, 0, 0.2, 0.05, 0.13, [0.45, 0.25, 0.14], [0.55, 0.0, 0.0]);
+  wb.addBox(0, 0.052, -0.03, 0.2, 0.006, 0.07, [0.34, 0.18, 0.1], [0.55, 0.0, 0.0]);
+  wb.addBox(0.02, 0.06, 0.035, 0.17, 0.008, 0.09, [0.95, 0.36, 0.42], [0.6, 0.0, 0.0]);
+  wb.addBox(-0.03, 0.068, 0.05, 0.17, 0.008, 0.09, [0.98, 0.45, 0.5], [0.6, 0.0, 0.0]);
+  wb.addBox(0.05, 0.064, -0.02, 0.05, 0.006, 0.04, [1.0, 0.95, 0.78], [0.6, 0.0, 0.0]);
+  const walletMesh = wb.build();
+
+  // Drizzle streaks (sceneProps.rain 0..1)
+  const rb = createMeshBuilder(gl);
+  rb.addBox(0, 0, 0, 0.012, 0.34, 0.012, [0.75, 0.85, 1.0], [0.1, 0.0, 0.6]);
+  const dropMesh = rb.build();
+  const drops = Array.from({ length: 160 }, (_, i) => ({
+    x: Math.sin(i * 12.9898) * 9,
+    z: -6 + ((Math.cos(i * 4.1414) + 1) / 2) * 12,
+    ph: (i * 0.137) % 1,
+  }));
+
   function wrap(val, min, max) {
     const span = max - min;
     return ((((val - min) % span) + span) % span) + min;
   }
 
-  function render(drawMesh, t, speed, isShadowPass) {
+  function render(drawMesh, t, speed, isShadowPass, sceneProps = {}) {
     drawMesh(cityMesh, mat4.identity());
+    if (sceneProps.groundWallet) {
+      const [wx, wz] = sceneProps.groundWallet;
+      drawMesh(walletMesh, mat4.trs(wx, CITY_STREET_META.groundY, wz, 0.35, 1, 1, 1));
+    }
+    const rain = sceneProps.rain ?? 0;
+    if (!isShadowPass && rain > 0) {
+      const n = Math.floor(drops.length * rain);
+      for (let i = 0; i < n; i++) {
+        const d = drops[i];
+        drawMesh(dropMesh, mat4.trs(d.x, 6 - (((t * 0.9 + d.ph) % 1) * 6.1), d.z, 0, 1, 1, 1));
+      }
+    }
 
-    cars.forEach((c) => {
+    if (!sceneProps.noTraffic) cars.forEach((c) => {
       const x = wrap(c.startX + c.speed * c.dir * t * speed, -24, 24);
       const bounce = Math.sin(t * 14.0 + c.phase) * 0.015;
       const ry = c.dir > 0 ? 0 : Math.PI;

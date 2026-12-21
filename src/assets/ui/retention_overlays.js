@@ -313,11 +313,86 @@ function drawOldPhoto(ctx, reveal, t) {
   ctx.fillText(reveal ? 'Bima, 2006' : '2006', 0, 250);
 }
 
+// Full-frame INSERT SHOT (film cutaway): the prop fills the frame, held by two hands, over a darkened
+// defocused backdrop. Used instead of stickers pasted over the character's face.
+const HALF_W = { wallet_cash: 240, note_folded: 175, note_open: 325, hospital_bill: 265, receipt_paid: 265, old_photo: 255, old_photo_reveal: 255 };
+function drawHand(ctx, x, y, side, skin, sleeve = '#f97316') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(side, 1);
+  ctx.strokeStyle = NAVY;
+  ctx.lineWidth = 7;
+  ctx.lineJoin = 'round';
+  // forearm + sleeve coming in from the bottom corner of the frame
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.moveTo(-34, 10);
+  ctx.lineTo(60, 300);
+  ctx.lineTo(150, 270);
+  ctx.lineTo(40, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = sleeve;
+  ctx.beginPath();
+  ctx.moveTo(10, 150);
+  ctx.lineTo(70, 520);
+  ctx.lineTo(260, 470);
+  ctx.lineTo(118, 120);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // palm behind the edge, fingers wrapping over the front of the prop
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.ellipse(18, -10, 44, 58, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(-22, -52 + i * 30, 24, 13, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawCutaway(ctx, W, H, ov, age, t, instant, s) {
+  const k = instant ? 1 : clamp01(age / 0.18);
+  const bg = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.15, W / 2, H * 0.46, H * 0.7);
+  bg.addColorStop(0, `rgba(44,40,58,${0.97 * k})`);
+  bg.addColorStop(1, `rgba(6,6,14,${k})`);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const shake = ov.shake ? Math.sin(t * 31) * ov.shake * 6 : 0;
+  const push = 1 + clamp01(age / 4) * 0.06; // slow push-in on the insert
+  const sc = (ov.insertScale ?? 1.12) * s * push * (instant ? 1 : 0.92 + 0.08 * easeOutBack(age / 0.3));
+  ctx.translate(W * 0.5 + shake * s, H * 0.45);
+  ctx.scale(sc, sc);
+  ctx.rotate(-0.025 + Math.sin(t * 0.9) * 0.01);
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 50;
+  ctx.shadowOffsetY = 22;
+  drawInsertProp(ctx, ov, age, t, true);
+  ctx.shadowColor = 'transparent';
+  if (ov.hands !== false) {
+    const hw = HALF_W[ov.insert] || 260;
+    const skin = ov.handSkin || '#ffd6ba';
+    const hy = ov.handY ?? 120;
+    drawHand(ctx, -hw, hy, -1, skin, ov.sleeve);
+    drawHand(ctx, hw, hy, 1, skin, ov.sleeve);
+  }
+}
+
 function drawInsert(ctx, W, H, ov, age, t, instant) {
   const pop = instant ? 1 : easeOutBack(age / 0.38, 1.5);
   const float = Math.sin(t * 1.6) * 6;
   const s = W / 1080;
   ctx.save();
+  if (ov.insertMode === 'cutaway') {
+    drawCutaway(ctx, W, H, ov, age, t, instant, s);
+    ctx.restore();
+    return;
+  }
   // soft vignette behind card to separate it from the 3D scene
   const [vx, vy] = ov.insertPos || [0.68, 0.58];
   const vg = ctx.createRadialGradient(W * vx, H * vy, W * 0.1, W * vx, H * vy, W * 0.7);
@@ -335,6 +410,11 @@ function drawInsert(ctx, W, H, ov, age, t, instant) {
   ctx.shadowColor = 'rgba(0,0,0,0.55)';
   ctx.shadowBlur = 40;
   ctx.shadowOffsetY = 18;
+  drawInsertProp(ctx, ov, age, t, instant);
+  ctx.restore();
+}
+
+function drawInsertProp(ctx, ov, age, t, instant) {
   switch (ov.insert) {
     case 'wallet_cash':
       drawWalletCash(ctx, 1.0, t);
@@ -385,7 +465,6 @@ function drawInsert(ctx, W, H, ov, age, t, instant) {
     default:
       break;
   }
-  ctx.restore();
 }
 
 /**

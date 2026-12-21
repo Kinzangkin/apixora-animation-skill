@@ -188,7 +188,19 @@ export function createMeshBuilder(gl) {
     return { vao, count: indices.length };
   }
 
-  return { addBox, addSphere, addCylinder, addQuad, build };
+  // Gable roof / triangular prism (LESSON #014): ridge runs along X, base at cy - sy/2, apex at cy + sy/2
+  function addPrism(cx, cy, cz, sx, sy, sz, col, mat = [0.7, 0.0, 0.0]) {
+    const x0 = cx - sx / 2, x1 = cx + sx / 2, y0 = cy - sy / 2, y1 = cy + sy / 2, z0 = cz - sz / 2, z1 = cz + sz / 2;
+    const slope = Math.hypot(sy, sz / 2);
+    const nF = [0, (sz / 2) / slope, sy / slope];
+    const nB = [0, (sz / 2) / slope, -sy / slope];
+    addQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, cz], [x0, y1, cz], nF, col, mat);
+    addQuad([x1, y0, z0], [x0, y0, z0], [x0, y1, cz], [x1, y1, cz], nB, col, mat);
+    addQuad([x1, y0, z1], [x1, y0, z0], [x1, y1, cz], [x1, y1, cz], [1, 0, 0], col, mat);
+    addQuad([x0, y0, z0], [x0, y0, z1], [x0, y1, cz], [x0, y1, cz], [-1, 0, 0], col, mat);
+  }
+
+  return { addBox, addSphere, addCylinder, addQuad, addPrism, build };
 }
 
 export function roundRect(ctx, x, y, w, h, r, fill, stroke) {

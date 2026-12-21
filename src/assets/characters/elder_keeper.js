@@ -1,8 +1,10 @@
 // Reusable 2D Illustrated Elder Lighthouse Keeper Character Rig (512x768)
 // LESSON #4 ENFORCED: Boots sit flush at y=768 (0px transparent bottom gap) so feet never float!
 // Supports emotional story moods: calm_smile, talking, aging_walk, storm_struggle, defeated_sit, wonder_tears.
+// props.pose: 'give_photo' | 'receive_wallet' | 'wipe_tear' | 'stand'; props.view: 'front' | 'back' (OTS); props.noLantern hides the lantern.
 
 import { roundRect } from '../../engine/math.js';
+import { drawHeldItem } from './held_props.js';
 
 export const DEFAULT_ELDER_PROPS = {
   coatColor: '#eab308',   // Iconic warm coastal yellow raincoat
@@ -32,6 +34,12 @@ export function drawElderKeeper(ctx, t, mood = 'calm_smile', props = {}, talkAmp
 
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
+
+  if (cfg.view === 'back') {
+    drawElderBack(ctx, t, cfg, outline, breath, wind);
+    ctx.restore();
+    return;
+  }
 
   // Special Sitting Pose for the emotional storm climax ("ia duduk di lantai, dan berbisik pelan")
   if (mood === 'defeated_sit') {
@@ -102,13 +110,15 @@ export function drawElderKeeper(ctx, t, mood = 'calm_smile', props = {}, talkAmp
   roundRect(ctx, -24, -10, 42, 134, 20, true, true);
   ctx.fillStyle = cfg.skinColor;
   ctx.beginPath(); ctx.arc(-3, 128, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  drawHandLantern(ctx, -3, 168, cfg.lanternLit !== false, t);
+  if (!cfg.noLantern) drawHandLantern(ctx, -3, 168, cfg.lanternLit !== false, t);
   ctx.restore();
 
-  // Right Arm
+  // Right Arm (drawn in front of the torso for reaching/holding poses)
+  const drawRightArm = () => {
   ctx.save();
   ctx.translate(78, -155);
-  const rightRot =
+  const poseRot = { give_photo: -1.12 + Math.sin(t * 2.0) * 0.03, receive_wallet: 0.62, wipe_tear: 2.55 + Math.sin(t * 3) * 0.06 }[cfg.pose];
+  const rightRot = poseRot !== undefined ? poseRot :
     mood === 'wonder_tears'
       ? -0.62 + Math.sin(t * 2.5) * 0.06
       : mood === 'storm_struggle'
@@ -123,7 +133,19 @@ export function drawElderKeeper(ctx, t, mood = 'calm_smile', props = {}, talkAmp
   roundRect(ctx, 10, -4, 10, 112, 5, true, false);
   ctx.fillStyle = cfg.skinColor;
   ctx.beginPath(); ctx.arc(3, 128, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const handItem = cfg.pose === 'give_photo' ? 'photo' : cfg.pose === 'receive_wallet' ? 'wallet_closed' : null;
+  if (handItem) {
+    ctx.save();
+    ctx.translate(3, 150);
+    ctx.rotate(-rightRot);
+    drawHeldItem(ctx, handItem, handItem === 'photo' ? -18 : 0, -10, handItem === 'photo' ? 0.85 : 1.0, 0);
+    ctx.restore();
+  }
   ctx.restore();
+
+  };
+  const armInFront = cfg.pose === 'receive_wallet' || cfg.pose === 'wipe_tear';
+  if (!armInFront) drawRightArm();
 
   // Coastal Yellow Raincoat Torso
   ctx.fillStyle = cfg.coatColor;
@@ -160,6 +182,7 @@ export function drawElderKeeper(ctx, t, mood = 'calm_smile', props = {}, talkAmp
       ? -0.09 + Math.sin(t * 1.4) * 0.02
       : Math.sin(t * 1.6) * 0.035;
   drawElderHead(ctx, 0, -284, headTilt, mood, blink, talkWave, cfg, outline);
+  if (armInFront) drawRightArm();
 
   ctx.restore();
   ctx.restore();
@@ -304,5 +327,53 @@ function drawHandLantern(ctx, x, y, lit, t) {
   roundRect(ctx, -22, 22, 44, 12, 4, true, true);
   ctx.fillStyle = lit ? '#fde047' : '#334155';
   roundRect(ctx, -16, -18, 32, 40, 6, true, true);
+  ctx.restore();
+}
+
+// Back view for Over-The-Shoulder shots (LESSON #022)
+function drawElderBack(ctx, t, cfg, outline, breath, wind) {
+  ctx.translate(256, 784);
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 8.5;
+  ctx.fillStyle = cfg.pantsColor;
+  roundRect(ctx, -60, -210, 46, 175, 18, true, true);
+  roundRect(ctx, 14, -210, 46, 175, 18, true, true);
+  drawBoot(ctx, -40, -34);
+  drawBoot(ctx, 40, -34);
+  ctx.save();
+  ctx.translate(0, -198 + breath);
+  [-1, 1].forEach((side) => {
+    ctx.save();
+    ctx.translate(78 * side, -155);
+    ctx.rotate(0.16 * side + Math.sin(t * 2) * 0.03);
+    ctx.fillStyle = cfg.coatColor;
+    roundRect(ctx, -21, -10, 42, 134, 20, true, true);
+    ctx.fillStyle = cfg.skinColor;
+    ctx.beginPath(); ctx.arc(0, 128, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  });
+  ctx.fillStyle = cfg.coatColor;
+  roundRect(ctx, -84, -186, 168, 210, 38, true, true);
+  ctx.fillStyle = 'rgba(130, 72, 12, 0.24)';
+  roundRect(ctx, -78, -180, 50, 198, 24, true, false);
+  ctx.fillStyle = cfg.scarfColor;
+  roundRect(ctx, -60, -196, 120, 34, 16, true, true);
+  ctx.beginPath();
+  ctx.moveTo(-20, -172);
+  ctx.quadraticCurveTo(-30 + wind, -120, -22 + wind * 1.4, -80);
+  ctx.lineTo(0 + wind * 1.2, -84);
+  ctx.quadraticCurveTo(-4 + wind * 0.6, -124, 4, -172);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.translate(0, -284);
+  ctx.fillStyle = cfg.skinColor;
+  ctx.beginPath(); ctx.arc(-80, 6, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(80, 6, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = cfg.hairColor;
+  ctx.beginPath(); ctx.ellipse(0, -2, 90, 90, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // navy mariner beanie (matches the front view)
+  ctx.fillStyle = '#1e3a5f';
+  ctx.beginPath(); ctx.ellipse(0, -38, 92, 62, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  roundRect(ctx, -94, -46, 188, 30, 14, true, true);
   ctx.restore();
 }

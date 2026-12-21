@@ -13,6 +13,9 @@ import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
 import { createCityStreetEnvironment, clampToSafeZone } from '../assets/environments/city_street.js';
 import { createLighthouseCoastEnvironment } from '../assets/environments/lighthouse_coast.js';
+import { createHadiHouseEnvironment } from '../assets/environments/hadi_house.js';
+import { createHospitalLobbyEnvironment } from '../assets/environments/hospital_lobby.js';
+import { drawProperNpc } from '../assets/characters/npc_villagers.js';
 
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -425,10 +428,12 @@ export function createStudioRenderer(canvas) {
   function getEnvironment(id) {
     const key = id || 'city_street';
     if (!envCache[key]) {
-      envCache[key] =
-        key === 'lighthouse_coast'
-          ? createLighthouseCoastEnvironment(gl)
-          : createCityStreetEnvironment(gl);
+      const factories = {
+        lighthouse_coast: createLighthouseCoastEnvironment,
+        hadi_house: createHadiHouseEnvironment,
+        hospital_lobby: createHospitalLobbyEnvironment,
+      };
+      envCache[key] = (factories[key] || createCityStreetEnvironment)(gl);
     }
     return envCache[key];
   }
@@ -436,16 +441,6 @@ export function createStudioRenderer(canvas) {
   const heroQuadVAO = makeQuadVAO(gl, 0.76, 2.28);
   const npcQuadVAO = makeQuadVAO(gl, 0.55, 1.85);
   const emptyVAO = gl.createVertexArray();
-
-  const heroCanvas = document.createElement('canvas');
-  heroCanvas.width = 512; heroCanvas.height = 768;
-  const heroCtx = heroCanvas.getContext('2d');
-  const heroTex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, heroTex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
   const npcCanvas = document.createElement('canvas');
   npcCanvas.width = 1024; npcCanvas.height = 384;
@@ -462,19 +457,41 @@ export function createStudioRenderer(canvas) {
     return ((((val - min) % span) + span) % span) + min;
   }
 
+  // Multi-actor staging: every actor gets its own 512x768 rig canvas + texture (lazy pool)
+  const actorPool = [];
+  function getActorSlot(i) {
+    if (!actorPool[i]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 768;
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      actorPool[i] = { canvas, ctx: canvas.getContext('2d'), tex };
+    }
+    return actorPool[i];
+  }
+  function drawActorRig(ctx, character, t, mood, props, talkAmp) {
+    if (character === 'elder_keeper') drawElderKeeper(ctx, t, mood, props, talkAmp);
+    else if (character && character.startsWith('villager_')) drawProperNpc(ctx, t, Number(character.split('_')[1]) || 0, { mood, ...props });
+    else drawHeroStreetwear(ctx, t, mood, props, talkAmp);
+  }
+
   function renderFrame(opts) {
     const t = opts.time || 0;
     const envId = opts.environment || 'city_street';
     const charId = opts.character || 'hero_streetwear';
     const activeEnv = getEnvironment(envId);
-    const showNpcs = envId === 'city_street';
     const sceneProps = opts.sceneProps || {};
+    const showNpcs = envId === 'city_street' && !sceneProps.noNpcs;
 
     const preset = LIGHTING_PRESETS[opts.lighting || 'golden_hour'] || LIGHTING_PRESETS.golden_hour;
     const mood = opts.mood || 'talking';
     const trafficSpeed = opts.trafficSpeed ?? 1.0;
     const aperture = opts.aperture ?? 1.20;
-    const focusDist = opts.focusDist ?? 4.4;
+    let focusDist = opts.focusDist ?? 4.4;
     const saturation = opts.saturation ?? 1.28;
     const contrast = opts.contrast ?? 1.16;
     const cameraPreset = opts.camera || 'cinematic_dolly';
@@ -487,17 +504,27 @@ export function createStudioRenderer(canvas) {
       if ((cycle > 1.2 && cycle < 1.32) || (cycle > 1.42 && cycle < 1.50)) flash = 1.0;
     }
 
-    const rawHero = opts.heroPosition || [-0.25, activeEnv.meta.groundY - 0.004, 2.75];
-    const heroPos = clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
-
-    // Update 2D Character texture
-    if (charId === 'elder_keeper') {
-      drawElderKeeper(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
-    } else {
-      drawHeroStreetwear(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
-    }
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+    // Actors: opts.actors = [{ character, mood, props, pos:[x,z], to:[x,z], facing, clamp, talkAmplitude }]
+    // (legacy single-hero options are mapped to one actor)
+    const groundY = activeEnv.meta.groundY - 0.004;
+    const shotProgress = opts.shotProgress ?? sceneProgress;
+    const specs = opts.actors && opts.actors.length
+      ? opts.actors
+      : [{ character: charId, mood, props: opts.characterProps || {}, pos: opts.heroPosition ? [opts.heroPosition[0], opts.heroPosition[2]] : [-0.25, 2.75], talkAmplitude: opts.talkAmplitude ?? null }];
+    const actors = specs.map((a, i) => {
+      const from = a.pos || [-0.25, 2.75];
+      const to = a.to || from;
+      const k = Math.max(0, Math.min(1, shotProgress));
+      let p = [from[0] + (to[0] - from[0]) * k, groundY, from[1] + (to[1] - from[1]) * k];
+      if (a.clamp !== false) p = clampToSafeZone(p, activeEnv.meta.safeZone);
+      const facing = a.facing === -1 || a.facing === 1 ? a.facing : to[0] < from[0] ? -1 : 1;
+      const slot = getActorSlot(i);
+      drawActorRig(slot.ctx, a.character || charId, t + i * 0.37, a.mood || mood, a.props || {}, a.talkAmplitude ?? null);
+      gl.bindTexture(gl.TEXTURE_2D, slot.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, slot.canvas);
+      return { pos: p, facing, tex: slot.tex };
+    });
+    const heroPos = actors[0].pos;
 
     if (showNpcs) {
       drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
@@ -511,8 +538,10 @@ export function createStudioRenderer(canvas) {
     if (opts.cameraConfig) {
       // Cinematography rig from knowledge/CAMERA_SKILL.md (dolly_in, truck_follow, orbit_arc,
       // telephoto_cu, ews_crane, pan_tilt_reveal) with mm lens, Rule of Thirds & shake.
-      const subject = [heroPos[0], opts.cameraConfig.subjectY ?? 1.38, heroPos[2]];
-      const cam = evaluateCinematicCamera(opts.cameraConfig, t, sceneProgress, subject);
+      const si = opts.cameraConfig.subject ?? 0;
+      const sp = (actors[si] || actors[0]).pos;
+      const subject = [sp[0], opts.cameraConfig.subjectY ?? 1.38, sp[2]];
+      const cam = evaluateCinematicCamera(opts.cameraConfig, t, shotProgress, subject, actors.map((a) => a.pos));
       camPos = cam.camPos;
       camTarget = cam.camTarget;
       fovRad = cam.fovRad;
@@ -540,6 +569,10 @@ export function createStudioRenderer(canvas) {
       camTarget = [-0.20, 1.38, 1.8];
     }
 
+    // Auto-focus: keep the camera target sharp (OTS foreground shoulder falls into soft bokeh)
+    if (opts.focusDist === 'auto' || opts.autoFocus) {
+      focusDist = Math.hypot(camTarget[0] - camPos[0], camTarget[1] - camPos[1], camTarget[2] - camPos[2]);
+    }
     const near = 0.2, far = 65.0;
     const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
@@ -553,10 +586,15 @@ export function createStudioRenderer(canvas) {
       mat4.lookAt(lightEye, [0, 1.0, -2.0], [0, 1, 0])
     );
 
-    const heroYaw = Math.atan2(camPos[0] - heroPos[0], camPos[2] - heroPos[2]);
-    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, 1, 1, 1);
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
-    const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
+    actors.forEach((a) => {
+      const yaw = Math.atan2(camPos[0] - a.pos[0], camPos[2] - a.pos[2]);
+      // side-view rigs face +x; mirror the sprite when the actor faces the other way relative to the camera
+      const camSide = Math.cos(yaw) >= 0 ? 1 : -1;
+      a.model = mat4.trs(a.pos[0], a.pos[1], a.pos[2], yaw, a.facing * camSide, 1, 1);
+      a.shadowModel = mat4.trs(a.pos[0], a.pos[1], a.pos[2], sunYaw, a.facing, 1, 1);
+      a.dist = Math.hypot(camPos[0] - a.pos[0], camPos[2] - a.pos[2]);
+    });
 
     const activeNpcs = showNpcs
       ? DEFAULT_URBAN_NPCS.map((n) => ({
@@ -586,11 +624,13 @@ export function createStudioRenderer(canvas) {
 
     gl.uniform1i(shAlphaLoc, 1);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1i(gl.getUniformLocation(shadowProg, 'uTex'), 0);
-    gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
     gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    actors.forEach((a) => {
+      gl.bindTexture(gl.TEXTURE_2D, a.tex);
+      gl.uniformMatrix4fv(shModelLoc, false, a.shadowModel);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    });
 
     if (showNpcs) {
       gl.bindTexture(gl.TEXTURE_2D, npcTex);
@@ -688,13 +728,15 @@ export function createStudioRenderer(canvas) {
     }
 
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1f(spHeroLoc, 1.0);
     gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
     gl.uniform2f(spTexelLoc, 1.0 / 512, 1.0 / 768);
-    gl.uniformMatrix4fv(spModelLoc, false, heroModel);
     gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    [...actors].sort((a, b) => b.dist - a.dist).forEach((a) => {
+      gl.bindTexture(gl.TEXTURE_2D, a.tex);
+      gl.uniformMatrix4fv(spModelLoc, false, a.model);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    });
     gl.disable(gl.BLEND);
 
     // PASS 3: GPU Depth of Field + Filmic Vibrance/Contrast

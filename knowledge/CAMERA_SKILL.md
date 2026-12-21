@@ -44,3 +44,13 @@ Gunakan helper `lensToFov(mm)` di `src/engine/camera.js` (sensor 35mm full-frame
 - **Rule of Thirds:** Tempatkan subjek utama pada sepertiga kiri/kanan atau sepertiga atas/bawah frame (bukan selalu tepat di tengah mati) agar komposisi dinamis dan seimbang.
 - **180-Degree Rule:** Dalam adegan dialog atau interaksi dua arah, jaga kamera tetap berada di satu sisi garis imajiner agar arah pandang karakter tidak terlihat tertukar.
 - **Staging & Silhouette:** Pastikan sudut kamera membuat siluet karakter terbaca jelas dan tidak tertutup tiang/properti yang tidak perlu (*avoid tangents*).
+
+## 6. Shot Breakdown per Kalimat (wajib, lihat LESSONS #030)
+- Satu kalimat narasi = beberapa shot di `scene.shots[]`. Cut di kata kunci: `"at": {"word": "Tunai"}` (opsional `occurrence`, `lead`).
+- Move yang tersedia di `evaluateCinematicCamera`:
+  - `low_angle`, `high_angle`, `top_down`: sudut kekuatan, isolasi, dan insert benda di tanah.
+  - `ots`, `two_shot`: dialog dan serah-terima benda.
+  - `track_walk`: mengikuti aktor berjalan.
+  - `path`: keyframe bebas, untuk tilt/push ke tangan.
+- Pola dasar: establishing (EWS/high) → aksi (side/track/low) → detail (cutaway insert) → reaksi (CU/OTS). Jangan pakai move yang sama di dua shot berurutan.
+- Fokus otomatis (`focusDist: 'auto'`) mengikuti jarak kamera ke subjek. Subjek dipilih dengan `cameraConfig.subject` (indeks aktor).

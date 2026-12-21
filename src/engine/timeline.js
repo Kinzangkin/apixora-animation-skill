@@ -82,9 +82,25 @@ export function sceneAt(storyboard, timings, sec) {
   return { index: i, scene: scenes[i], start, end, progress: Math.max(0, Math.min(1, (sec - start) / Math.max(0.01, end - start))) };
 }
 
-function isSpeaking(storyboard, timings, scene, sec) {
+/** Resolve optional storyboard.cast aliases: { "kakek": "elder_keeper" } or { "kakek_muda": { "character": "elder_keeper", "age": 0.15 } }. */
+export function resolveCastCharacter(storyboard, id) {
+  const entry = storyboard?.cast && id ? storyboard.cast[id] : null;
+  if (!entry) return { alias: id, character: id, props: {} };
+  if (typeof entry === 'string') return { alias: id, character: entry, props: {} };
+  const { character, ...props } = entry;
+  return { alias: id, character: character || id, props };
+}
+
+function isSpeaking(storyboard, timings, scene, sec, activeAlias, activeChar) {
   // LESSON #013: with a narrator, the mouth only moves inside the character's own quotes.
-  if (storyboard.dialogue) return storyboard.dialogue.some(([a, b]) => sec >= a && sec <= b);
+  // Supports [start, end] (single speaker) or [start, end, speakerAliasOrCharId] (multi-cast).
+  if (storyboard.dialogue) {
+    return storyboard.dialogue.some(([a, b, speaker]) => {
+      if (sec < a || sec > b) return false;
+      if (speaker === undefined || speaker === null || speaker === '') return true;
+      return speaker === activeAlias || speaker === activeChar;
+    });
+  }
   if (scene.mood !== 'talking' && !scene.lipSync) return false;
   return (timings?.words || []).some((w) => sec >= w.start - 0.03 && sec <= w.end + 0.05);
 }
@@ -99,7 +115,9 @@ export function evaluateFrame(storyboard, timings, sec, forceIndex = null) {
   }
   const heroPosition = resolveValue(sc.heroPosition, progress) || [-0.25, 0.056, 2.75];
   const sceneProps = resolveProps(sc.sceneProps, progress);
-  const speaking = isSpeaking(storyboard, timings, sc, sec);
+  const rawChar = sc.character || storyboard.character || 'hero_streetwear';
+  const castSpec = resolveCastCharacter(storyboard, rawChar);
+  const speaking = isSpeaking(storyboard, timings, sc, sec, castSpec.alias, castSpec.character);
   const strike = (sc.strikeBeats || []).reduce((m, b) => {
     const dt = sec - b;
     return dt >= 0 && dt < 0.34 ? Math.max(m, Math.sin((dt / 0.34) * Math.PI)) : m;
@@ -112,14 +130,14 @@ export function evaluateFrame(storyboard, timings, sec, forceIndex = null) {
     focusTarget: sc.focusTarget,
     bloom: sc.bloom ?? storyboard.bloom,
     environment: sc.environment || storyboard.environment || 'city_street',
-    character: sc.character || storyboard.character || 'hero_streetwear',
+    character: castSpec.character,
     showCharacter: sc.showCharacter ?? true,
     lighting: sc.lighting || storyboard.lighting || 'golden_hour',
     camera: sc.camera || 'cinematic_dolly',
     mood: speaking ? sc.mood || 'talking' : sc.idleMood || (sc.mood === 'talking' ? 'idle' : sc.mood) || 'idle',
     talkAmplitude: speaking ? 0.25 + 0.75 * Math.abs(Math.sin(sec * 14.0) * Math.cos(sec * 5.3)) : 0,
     sceneProps: { strike, ...sceneProps },
-    characterProps: { strike, travel: sceneProps.climb !== undefined ? sceneProps.climb * 0.36 : heroPosition[0], acting: sc.acting, ...resolveProps(storyboard.characterProps, progress), ...resolveProps(sc.characterProps, progress) },
+    characterProps: { strike, travel: sceneProps.climb !== undefined ? sceneProps.climb * 0.36 : heroPosition[0], acting: sc.acting, ...resolveProps(castSpec.props, progress), ...resolveProps(storyboard.characterProps, progress), ...resolveProps(sc.characterProps, progress) },
     heroPosition,
     trafficSpeed: sc.trafficSpeed ?? 1,
     aperture: sc.aperture ?? storyboard.aperture,

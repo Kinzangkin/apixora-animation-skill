@@ -16,7 +16,7 @@ Buat tabel ini dulu, baru storyboard:
 - **Durasi shot 1,5-5 detik.** Video 2 menit = 30-40 shot. Lebih dari 6 detik hanya bila ada perubahan besar di dalamnya.
 - **Jangan pakai komposisi yang sama dua kali berturut-turut.** Ganti ukuran (wide, medium, close) atau tempat.
 - **Bagian akhir paling rawan monoton.** Penutup naratif harus tetap punya kejadian baru di tiap kalimat, bukan tokoh diam di depan latar yang sama.
-- **3 detik pertama** menampilkan gambar terkuat atau pertanyaan.
+- **3 detik pertama = hook visual + audio terkuat.** Untuk TikTok/Reels/Shorts, jangan buka dengan layar hitam > 0,35 detik (`black .25` maksimal atau langsung potong) dan beri pancingan suara/SFX di 0,3 detik pertama agar penonton tidak langsung *swipe*.
 
 ## 2. Akting: pose ke pose
 `"acting": "22.6 soft_smile; 22.9 talk_open .5; 24.3 talk_heart .55 look=-.3"` (angka pose apa pun boleh ditimpa)

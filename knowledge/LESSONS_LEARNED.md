@@ -28,3 +28,6 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 **Teknis**
 - #021 Satu engine. `preview.html` hasil build, jangan diedit. #006 Render memakai beberapa worker.
 - #030 Hemat token: baca `catalog` dan `cues`, bukan `registry.json`, `timings.json`, atau source engine.
+- #031 Validasi dulu dengan `npm run -s validate -- projects/<slug>` sebelum `snapshot`.
+- #032 Opening TikTok/Reels: hindari `black` > 0,35 dtk di awal; buka langsung dengan visual + audio hook.
+- #033 Pisahkan shot per world pack (`src/assets/packs/*/shots.js`), dukung `cast` multi-tokoh & `facing` (`front`/`side`/`back`), dan jalankan `npm run -s build-studio` agar `docs/PROMPT_AI.md` tidak basi.

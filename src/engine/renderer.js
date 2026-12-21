@@ -10,7 +10,7 @@ import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
 import { getLighting } from '../assets/lighting/presets.js';
 import { drawHeroStreetwear } from '../assets/characters/hero_streetwear.js';
-import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
+import { drawElderKeeper, ELDER_POSES } from '../assets/characters/elder_keeper.js';
 import { drawProperNpc } from '../assets/characters/npc_villagers.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
 import { createCityStreetEnvironment, clampToSafeZone } from '../assets/environments/city_street.js';
@@ -30,6 +30,9 @@ export const ENVIRONMENTS = {
 export const CHARACTERS = {
   hero_streetwear: drawHeroStreetwear,
   elder_keeper: drawElderKeeper,
+};
+export const CHARACTER_POSES = {
+  elder_keeper: ELDER_POSES,
 };
 function lookup(table, id, kind) {
   if (!table[id]) throw new Error(`Unknown ${kind} "${id}". Available: ${Object.keys(table).join(', ')}`);

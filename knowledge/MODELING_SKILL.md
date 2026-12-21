@@ -39,7 +39,7 @@ Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + 
 - **Gerakkan target tangan/kaki, bukan memutar lengan kaku.** `drawLimb(root, target, { bend })` menghitung siku dan lutut.
 - Cek arah `bend`: siku jatuh ke **bawah/luar** badan, tidak pernah ke atas saat tangan menunjuk.
 - **Bedakan siluet tiap tokoh:** tinggi, lebar badan (`build`), rambut/topi, pakaian, dan pose.
-- **Arah hadap:** isi `look` (-1..1) supaya wajah menoleh ke objek yang diceritakan.
+- **Arah hadap & Multi-Angle (`facing`):** isi `look` (-1..1) untuk 3/4 view, dan dukung `characterProps.facing` (`"front"` | `"side"` | `"back"`) supaya karakter bisa berjalan menyamping (*side profile*) atau membelakangi kamera (*over-the-shoulder*) tanpa tampak datar.
 - Emosi dibaca berurutan dari pose badan, alis, lalu mata dan mulut. Adegan sedih harus terbaca walau wajahnya ditutup.
 - Kaki yang menapak diam total. Sol tepat di `y = 0` rig (dasar canvas).
 

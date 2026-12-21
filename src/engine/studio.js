@@ -1,12 +1,10 @@
 // Phone-friendly front end: paste a storyboard, pick audio + srt, watch it with the real engine.
-import { expandStoryboard, evaluateFrame, totalDuration } from './timeline.js';
-import { ENVIRONMENTS, CHARACTERS } from './renderer.js';
-import { getLighting } from '../assets/lighting/presets.js';
-import { poseAt } from './acting.js';
-import { ELDER_POSES } from '../assets/characters/elder_keeper.js';
+import { totalDuration } from './timeline.js';
+import { validateStoryboard, buildFixPrompt } from './validate.js';
 
 const $ = (id) => document.getElementById(id);
 const PLAYER = globalThis.__APIXORA_PLAYER__; // full player page, embedded by scripts/build_studio.mjs
+let lastFixPrompt = '';
 
 /** Accept chat output as is: code fences, text around the JSON, curly quotes, trailing commas. */
 export function parseStoryboard(text) {
@@ -34,34 +32,43 @@ export function parseSrt(text) {
   return words;
 }
 
-/** Fail early with a message the user can paste back to the AI. */
-function check(sb) {
-  if (!Array.isArray(sb.scenes) || !sb.scenes.length) throw new Error('Storyboard tidak punya "scenes".');
-  const full = expandStoryboard(sb), problems = [];
-  full.scenes.forEach((s, i) => {
-    const say = (m) => problems.push(`Adegan ${i + 1} (${s.id}): ${m}`);
-    if (typeof s.start !== 'number') say('"start" harus angka detik');
-    if (i && s.start <= full.scenes[i - 1].start) say('"start" harus lebih besar dari adegan sebelumnya');
-    try {
-      if (s.environment && !ENVIRONMENTS[s.environment]) say(`environment "${s.environment}" tidak ada`);
-      const ch = s.character || full.character;
-      if (ch && !CHARACTERS[ch]) say(`character "${ch}" tidak ada`);
-      getLighting(s.lighting || full.lighting || 'golden_hour', 0);
-      if (s.acting && ch === 'elder_keeper') s.acting.forEach((k) => poseAt(ELDER_POSES, [k], k.t));
-      evaluateFrame(full, null, (s.start || 0) + 0.01);
-    } catch (e) { say(e.message); }
-  });
-  if (problems.length) throw new Error(`Ada yang perlu diperbaiki. Salin pesan ini ke AI kamu:\n\n${problems.slice(0, 12).join('\n')}`);
-  return full;
-}
-
 let urls = [];
 const audioLength = (url) => new Promise((res) => { const a = new Audio(); a.onloadedmetadata = () => res(Number.isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = url; });
 
+function showError(msg, fixPrompt = '') {
+  $('err').textContent = msg;
+  lastFixPrompt = fixPrompt || buildFixPrompt([msg]);
+  $('copyFix').style.display = 'block';
+  $('copyFix').textContent = 'Salin Prompt Perbaikan untuk AI';
+  $('err').scrollIntoView({ block: 'center' });
+}
+
+$('copyFix').onclick = async () => {
+  if (!lastFixPrompt) return;
+  try {
+    await navigator.clipboard.writeText(lastFixPrompt);
+    $('copyFix').textContent = 'Tersalin! Tempel balik ke ChatGPT / Gemini';
+  } catch {
+    const ta = Object.assign(document.createElement('textarea'), { value: lastFixPrompt });
+    document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    $('copyFix').textContent = 'Tersalin! Tempel balik ke ChatGPT / Gemini';
+  }
+};
+
 $('go').onclick = async () => {
   $('err').textContent = '';
+  $('warn').textContent = '';
+  $('copyFix').style.display = 'none';
+  lastFixPrompt = '';
   try {
-    const sb = parseStoryboard($('sb').value), full = check(sb);
+    const sb = parseStoryboard($('sb').value);
+    const res = validateStoryboard(sb);
+    if (res.warnings.length) $('warn').textContent = `Tips:\n${res.warnings.map((w) => `• ${w}`).join('\n')}`;
+    if (!res.ok) {
+      showError(`Ada ${res.errors.length} kesalahan di storyboard:\n\n${res.errors.slice(0, 12).join('\n')}`, res.fixPrompt);
+      return;
+    }
+    const full = res.full;
     urls.forEach(URL.revokeObjectURL); urls = [];
     const file = $('au').files[0], srt = $('srt').files[0];
     let audio = null, len = 0;
@@ -74,8 +81,8 @@ $('go').onclick = async () => {
     $('view').srcdoc = PLAYER.replace('__PROJECT_DATA__', () => data);
     document.body.classList.add('play');
     try { localStorage.setItem('apixora.sb', $('sb').value); } catch { /* private mode */ }
-  } catch (e) { $('err').textContent = e.message; $('err').scrollIntoView({ block: 'center' }); }
+  } catch (e) { showError(e.message); }
 };
 $('back').onclick = () => { $('view').srcdoc = ''; document.body.classList.remove('play'); };
-$('demo').onclick = () => { $('sb').value = globalThis.__APIXORA_EXAMPLE__; $('err').textContent = ''; };
+$('demo').onclick = () => { $('sb').value = globalThis.__APIXORA_EXAMPLE__; $('err').textContent = ''; $('warn').textContent = ''; $('copyFix').style.display = 'none'; };
 try { $('sb').value = localStorage.getItem('apixora.sb') || ''; } catch { /* private mode */ }

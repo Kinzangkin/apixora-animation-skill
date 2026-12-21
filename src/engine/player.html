@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Apixora 2.5D Studio Player</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      transform-origin: center center;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl" width="1080" height="1920"></canvas>
+    <canvas id="ui" width="1080" height="1920"></canvas>
+  </div>
+
+  <script type="module">
+    import { createStudioRenderer } from './renderer.js';
+    import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
+
+    const glCanvas = document.getElementById('gl');
+    const uiCanvas = document.getElementById('ui');
+    const uiCtx = uiCanvas.getContext('2d');
+    const renderer = createStudioRenderer(glCanvas);
+
+    let projectStoryboard = null;
+    let projectTimings = null;
+
+    function fitViewport() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('headless') === '1') return;
+      const scale = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+      document.getElementById('stage').style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitViewport);
+    fitViewport();
+
+    function getActiveScene(sec) {
+      const scenes = projectTimings?.scenes || projectStoryboard?.scenes || [];
+      for (let i = 0; i < scenes.length; i++) {
+        const s = scenes[i];
+        const start = s.start ?? i * 4;
+        const end = s.end ?? start + (s.duration || 4);
+        if (sec >= start && sec < end) {
+          return {
+            meta: projectStoryboard.scenes[i] || s,
+            start,
+            end,
+            progress: Math.max(0, Math.min(1, (sec - start) / Math.max(0.01, end - start))),
+          };
+        }
+      }
+      const lastIdx = Math.max(0, scenes.length - 1);
+      const last = scenes[lastIdx] || {};
+      return { meta: projectStoryboard?.scenes?.[lastIdx] || last, start: 0, end: 1, progress: 1 };
+    }
+
+    function isSpeakingAt(sec, words) {
+      if (!words || !words.length) return false;
+      for (const w of words) {
+        if (sec >= w.start - 0.03 && sec <= w.end + 0.05) return true;
+      }
+      return false;
+    }
+
+    window.__loadProject = (storyboard, timings) => {
+      projectStoryboard = storyboard;
+      projectTimings = timings;
+      return true;
+    };
+
+    window.__renderAtTime = (sec) => {
+      if (!projectStoryboard) return;
+      const active = getActiveScene(sec);
+      const sc = active.meta;
+      const allWords = projectTimings?.words || [];
+      const speaking = isSpeakingAt(sec, allWords);
+
+      // Natural lip-sync oscillation whenever a word is actively spoken
+      const talkAmp = speaking
+        ? 0.25 + 0.75 * Math.abs(Math.sin(sec * 18.0) * Math.cos(sec * 7.2))
+        : 0.0;
+
+      renderer.renderFrame({
+        time: sec,
+        lighting: sc.lighting || projectStoryboard.lighting || 'golden_hour',
+        mood: speaking ? (sc.mood || 'talking') : (sc.idleMood || 'idle'),
+        camera: sc.camera || 'cinematic_dolly',
+        sceneProgress: active.progress,
+        trafficSpeed: sc.trafficSpeed ?? 1.0,
+        aperture: sc.aperture ?? projectStoryboard.aperture ?? 1.20,
+        focusDist: sc.focusDist ?? 4.4,
+        saturation: projectStoryboard.saturation ?? 1.28,
+        contrast: projectStoryboard.contrast ?? 1.16,
+        characterProps: projectStoryboard.characterProps || {},
+        heroPosition: sc.heroPosition || [-0.25, 0.056, 2.75],
+        talkAmplitude: sc.mood === 'talking' || speaking ? talkAmp : null,
+      });
+
+      if (projectStoryboard.captions !== false) {
+        drawTikTokCaption(uiCtx, 1080, 1920, allWords, sec, projectStoryboard.captionStyle || {});
+      } else {
+        uiCtx.clearRect(0, 0, 1080, 1920);
+      }
+    };
+
+    // Live preview mode when opened with ?project=projects/demo-city
+    const params = new URLSearchParams(location.search);
+    if (params.get('project') && params.get('headless') !== '1') {
+      const projPath = params.get('project').replace(/^\/+/, '');
+      Promise.all([
+        fetch(`/${projPath}/storyboard.json`).then((r) => r.json()),
+        fetch(`/${projPath}/output/timings.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]).then(([sb, tm]) => {
+        window.__loadProject(sb, tm);
+        const total = tm?.totalDuration || sb.scenes.reduce((a, s) => a + (s.duration || 4), 0);
+        const t0 = performance.now();
+        function loop(now) {
+          const sec = ((now - t0) / 1000) % Math.max(1, total);
+          window.__renderAtTime(sec);
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      });
+    }
+
+    window.__studioReady = true;
+  </script>
+</body>
+</html>

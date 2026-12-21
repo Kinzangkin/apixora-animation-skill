@@ -1,0 +1,9 @@
+# CLAUDE.md — Claude Code Instructions (Apixora Animation Studio)
+
+Follow `SKILL.md` and `AGENTS.md` in this repository.
+
+## Key Rules for Claude Code
+- **Never regenerate the 3D/2D animation engine from scratch.** Reuse modular components listed in `src/assets/registry.json` and drive new videos via `projects/<slug>/storyboard.json`.
+- **Always read `knowledge/STYLE_GUIDE.md` and `knowledge/LESSONS_LEARNED.md`** before making visual changes.
+- **One-command render:** Run `./scripts/build_short.sh projects/<slug>` (or `bash setup.sh` first on a fresh cloud VM).
+- **Self-improving memory:** After every user-requested visual fix succeeds, append the root cause and prevention rule to `knowledge/LESSONS_LEARNED.md` and commit/push to GitHub.

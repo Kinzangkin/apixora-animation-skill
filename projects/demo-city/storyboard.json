@@ -1,0 +1,40 @@
+{
+  "title": "Demo Kota 2.5D — Apixora Animation Studio",
+  "fps": 30,
+  "environment": "city_street",
+  "character": "hero_streetwear",
+  "voice": "id-ID-ArdiNeural",
+  "voiceRate": "+6%",
+  "lighting": "golden_hour",
+  "aperture": 1.2,
+  "saturation": 1.28,
+  "contrast": 1.16,
+  "captions": true,
+  "characterProps": {
+    "jacketColor": "#ff5733",
+    "scarfColor": "#ffca28"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "lighting": "golden_hour",
+      "camera": "push_in",
+      "mood": "surprised",
+      "text": "Tau nggak sih, sekarang bikin animasi pendek kayak gini cukup modal naskah doang!"
+    },
+    {
+      "id": "explain",
+      "lighting": "golden_hour",
+      "camera": "side_parallax",
+      "mood": "talking",
+      "text": "Lingkungan tiga dimensinya hidup, mobil dan orang-orang bergerak otomatis, lengkap sama bayangan dan suara."
+    },
+    {
+      "id": "night_showcase",
+      "lighting": "neon_night",
+      "camera": "cinematic_dolly",
+      "mood": "happy",
+      "text": "Mau ganti suasana sore jadi malam penuh lampu neon? Tinggal ubah satu baris saja!"
+    }
+  ]
+}

@@ -10,22 +10,24 @@ Gunakan skill ini saat user memberikan **naskah/ide video short** (TikTok, Insta
 ## Aturan Wajib Sebelum Mulai (WAJIB BACA)
 1. Baca **`knowledge/STYLE_GUIDE.md`** untuk standar visual (2.5D, kontras, rim-pop, DoF, safe zone).
 2. Baca **`knowledge/CAMERA_SKILL.md`** untuk aturan sinematografi kamera 3D (EWS/Wide/MS/CU/ECU, Dolly/Truck/Orbit/Crane, lensa mm, Ease In/Out, Camera Shake, Rule of Thirds, 180-Degree Rule) dan gunakan helper di `src/engine/camera.js`.
-3. Baca **`knowledge/LESSONS_LEARNED.md`** agar tidak mengulang bug lama (seperti karakter melayang, NPC kotak-kotak, bayangan tipis, atau tembus dinding).
-4. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada!
+3. Baca **`knowledge/LESSONS_LEARNED.md`** (termasuk aturan **Studio Look-Dev #021–#024**: True Bloom, Volumetric Beam, Ocean Water Shader, Multi-Angle Rig `front`/`side`/`back_ots`, Pose-to-Pose Keyframes, Fade Transitions, & SFX Ambience) agar tidak mengulang bug lama.
+4. Gunakan **`src/engine/animation.js`** untuk Pose-to-Pose Keyframes & 12 Principles of Animation (Anticipation, Follow-Through, Ease In/Out), dan **`scripts/generate_sfx_mix.py`** untuk mixing SFX & Ambience otomatis ke narasi.
+5. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada!
 
 ---
 
 ## Workflow 1: User Mengirim Naskah / Prompt Video Baru
 1. **Pecah Naskah jadi Multi-Scene Cinematic Storyboard:**
    - Buat folder baru `projects/<slug>/storyboard.json`.
-   - **WAJIB variasi scene & aksi nyata:** jangan hanya menatap karakter 2D terus-menerus. Masukkan *establishing shot* (desa/kota/lautan tanpa karakter), *action shot* (aksi sesuai kata kerja naskah), *cutaway B-roll*, dan *character close-up* dengan kaki diam menapak + gerak kepala/tangan manusiawi.
-   - Jaga DoF tetap halus (`aperture: 0.0–0.35`) agar background tetap tajam dan tidak membosankan.
+   - **WAJIB variasi scene, sudut karakter & aksi nyata:** jangan hanya menatap karakter 2D *front-facing* terus-menerus. Gunakan Multi-Angle 2D Rig (`front`, `side`, `back_ots`), *establishing shot* (desa/kota/lautan), *action shot* dengan Pose-to-Pose Anticipation, *cutaway B-roll*, dan *fade transitions* di pergantian babak emosional.
+   - Jaga DoF tetap halus (`aperture: 0.0–0.22`) dan aktifkan True Bloom + Volumetric Light + Procedural SFX/Ambience agar atmosfer hidup.
 2. **Buat HTML Director Preview Interaktif Dulu (WAJIB SEBELUM RENDER MP4 PANJANG):**
-   - Buatkan file HTML preview 9:16 resolusi tajam yang bisa langsung ditonton user (lengkap dengan *play/pause*, *timeline scrubber*, tombol loncat scene, subtitle sinkron, dan tombol **Download/Record Video** langsung dari browser) agar user bisa review & revisi cepat.
+   - Buatkan file HTML preview 9:16 resolusi tajam yang bisa langsung ditonton user (lengkap dengan *play/pause*, *timeline scrubber*, tombol loncat scene, toggle **SFX & Ambience**, Bloom/DoF slider, upload MP3 narasi lokal, subtitle sinkron, dan tombol **Download/Record Video** langsung dari browser) agar user bisa review & revisi cepat.
 3. **Jika Naskah Butuh Aset Baru yang Belum Ada di `registry.json`:**
    - Buat **1 file komponen modular reusable** di folder yang tepat (`src/assets/environments/`, `src/assets/characters/`, atau `src/assets/props/`) sesuai `STYLE_GUIDE.md` & `LESSONS_LEARNED.md`, lalu daftarkan ke `src/assets/registry.json`.
-4. **Setelah Preview Disetujui -> Render Final Full HD MP4 (1080×1920):**
+4. **Setelah Preview Disetujui -> Mix SFX & Render Final Full HD MP4 (1080×1920):**
    ```bash
+   python3 scripts/generate_sfx_mix.py --narration projects/<slug>/narration.mp3 --out projects/<slug>/mixed_audio.mp3
    ./scripts/build_short.sh projects/<slug>
    ```
 

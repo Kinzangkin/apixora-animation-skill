@@ -109,3 +109,22 @@
 ### [2026-12-21] #020 — NPC Latar Wajib Berkualitas Proper & Reusable Setara Karakter Utama
 - **Aturan Permanen:**
   - Semua NPC 2D wajib menggunakan rig beresolusi penuh (`512×768`) seperti `src/assets/characters/npc_villagers.js` dengan proporsi anatomis wajar, pakaian berlapis (*vest/collar/scarf*), cel-shading, ekspresi wajah jelas, dan sepatu menapak `0px`.
+
+### [2026-12-21] #021 — Volumetric Light Cone Transparan, True Bloom & Water Shader
+- **Aturan Permanen:**
+  - **Jangan pernah** membuat sorot cahaya (mercusuar, senter, lampu sorot) dari balok solid (`box`). Wajib gunakan **transparent additive volumetric cone** dengan *Fresnel edge falloff* dan *distance fade*.
+  - Gunakan **True Bloom** (threshold + blur aditif) agar kunang-kunang, lentera, dan lampu neon berpendar lembut di udara malam.
+  - Permukaan air/laut wajib berupa **continuous vertex-wave water mesh** dengan pantulan cahaya (*specular water path*), bukan lempengan balok terpisah.
+
+### [2026-12-21] #022 — Karakter 2D Wajib Multi-Angle (Front + Side Profile + Back OTS)
+- **Aturan Permanen:**
+  - Hindari karakter selalu *front-facing* di setiap scene. Sediakan minimal 3 sudut (`front`, `side`, `back_ots`) agar adegan berjalan, menyalakan objek, atau shot *Over-the-Shoulder* menatap cakrawala terasa seperti film animasi sungguhan.
+
+### [2026-12-21] #023 — Pose-to-Pose Keyframe Acting (Bukan Loop Sinus Mekanis)
+- **Aturan Permanen:**
+  - Gunakan `src/engine/animation.js` (*Anticipation → Fast Action → Overshoot → Hold*) untuk gerakan aksi penting (seperti menggesek pemantik/menyalakan lampu) agar gerakan terasa memiliki bobot dan emosi manusiawi.
+
+### [2026-12-21] #024 — Transisi Fade & Auto SFX / Ambience Wajib Ada untuk Realisme
+- **Aturan Permanen:**
+  - Gunakan *Fade-in*, *Fade-to-Black* pada jeda emosional, dan *Fade-out* penutup.
+  - Sertakan *ambience & SFX* (ombak, hujan badai, petir, gesekan korek, *magical chimes*, pad musik) lewat `scripts/generate_sfx_mix.py` maupun Web Audio di HTML Director Preview.

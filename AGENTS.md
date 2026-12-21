@@ -6,8 +6,9 @@ This repository is a **Zero-DB, model-agnostic 2.5D Animation Studio** designed 
 Before generating any storyboard, modifying shaders, or creating new 3D/2D assets:
 1. Read `SKILL.md` for the complete production workflow.
 2. Read `knowledge/STYLE_GUIDE.md` for locked-in visual quality rules.
-3. Read `knowledge/LESSONS_LEARNED.md` to avoid repeating previously fixed visual bugs.
-4. Read `src/assets/registry.json` to **reuse existing modular assets** instead of coding from scratch.
+3. Read `knowledge/CAMERA_SKILL.md` for 3D cinematography rules (shot types, camera moves, focal length mm, Ease In/Out, Rule of Thirds, 180-Degree Rule) and reuse `src/engine/camera.js`.
+4. Read `knowledge/LESSONS_LEARNED.md` to avoid repeating previously fixed visual bugs.
+5. Read `src/assets/registry.json` to **reuse existing modular assets** instead of coding from scratch.
 
 ## Quick Commands
 - One-time cloud/local setup: `bash setup.sh`

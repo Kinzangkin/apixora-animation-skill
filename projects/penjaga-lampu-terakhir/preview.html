@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Director Preview v4 — Penjaga Lampu Terakhir (12 Scenes • Realism Upgrade)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    input[type="range"] { accent-color: var(--primary); }
+    .stage-wrap { aspect-ratio: 9 / 16; max-height: 78vh; }
+    canvas#out { width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-4 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold tracking-tight">
+          Director Preview v5 — Penjaga Lampu Terakhir (Cinematography Engine)
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          20mm–95mm Lenses • Ease In/Out • Crane/Orbit/Truck/Dolly • Storm Camera Shake • Rule of Thirds
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:opacity-85 cursor-pointer font-medium">
+          + Muat Audio MP3
+          <input id="audioInput" type="file" accept="audio/*" class="hidden" />
+        </label>
+        <button id="recordBtn" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-medium">
+          Record &amp; Download Video
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Split Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-5 items-start">
+      <!-- 9:16 Cinema Canvas -->
+      <div class="flex flex-col items-center gap-2.5">
+        <div class="stage-wrap relative w-full max-w-[360px] rounded-2xl overflow-hidden border border-[var(--border)] bg-black shadow-xl">
+          <canvas id="out" width="720" height="1280"></canvas>
+          <div class="pointer-events-none absolute top-3 left-3 flex flex-col gap-1 items-start">
+            <div class="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur text-[11px] text-white font-medium flex items-center gap-1.5">
+              <span id="recDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="sceneBadge">Scene 1 • Laut &amp; Mercusuar</span>
+            </div>
+            <div id="camHud" class="px-2.5 py-0.5 rounded-full bg-black/55 backdrop-blur text-[10px] text-amber-300 font-mono">
+              22mm Wide • EWS Crane • Ease In/Out
+            </div>
+          </div>
+          <div id="audioStatus" class="pointer-events-none hidden absolute top-3 right-3 px-2 py-1 rounded-full bg-emerald-500/80 text-[10px] text-white font-semibold">
+            Audio Aktif
+          </div>
+        </div>
+
+        <!-- Playback & Timeline Scrubber -->
+        <div class="w-full max-w-[360px] p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <button id="playBtn" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">
+              Pause
+            </button>
+            <span id="timeReadout" class="font-mono tabular-nums text-[var(--muted-foreground)]">
+              00:00.0 / 01:59.0
+            </span>
+            <button id="restartBtn" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:opacity-80">
+              Ulang
+            </button>
+          </div>
+          <input id="scrub" type="range" min="0" max="119" step="0.1" value="0" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Director Panel -->
+      <div class="space-y-4 min-w-0">
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+              Storyboard — 12 Scene Sinematik (Klik untuk Cek Tiap Revisi)
+            </h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Sinkron 27 Baris SRT</span>
+          </div>
+          <div id="sceneList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3 text-xs">
+          <h2 class="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Kualitas Visual &amp; Ekspor
+          </h2>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1">
+              <span class="text-[var(--muted-foreground)] block">Resolusi Render</span>
+              <select id="resSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="720x1280" selected>720×1280 (HD 9:16 • Cepat)</option>
+                <option value="1080x1920">1080×1920 (Full HD 9:16)</option>
+              </select>
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Depth of Field</span>
+                <span id="dofVal" class="font-mono tabular-nums">0.14 (Tajam)</span>
+              </div>
+              <input id="dofSlider" type="range" min="0" max="0.7" step="0.02" value="0.14" class="w-full mt-1.5" />
+            </label>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            <strong>Cek 5 perbaikan v4:</strong> <strong>Scene 2</strong> (nyala lampu bersih tanpa bola kuning aneh), <strong>Scene 3</strong> (rumah timber-frame detail + 3 NPC proper 512×768), <strong>Scene 5a</strong> (kamera jauh: Matahari &amp; Bulan mengorbit cepat bergantian), <strong>Scene 5b</strong> (kakek jalan melambat pakai tongkat), dan <strong>Scene 9</strong> (gelap gulita + 1 titik kunang-kunang yang benar-benar menyinari gelap).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="narrationAudio" class="hidden" crossorigin="anonymous"></audio>
+
+<script>
+(() => {
+  const SRT_CUES = [
+    [0.000, 4.395, "Sudah tiga puluh tahun, tidak ada satu kapal pun yang lewat di sini."],
+    [4.795, 8.434, "Tapi setiap malam, kakek ini tetap menyalakan lampunya."],
+    [9.714, 15.479, "Seratus dua belas anak tangga. Satu lampu tua. Dan laut yang selalu kosong."],
+    [16.199, 18.416, "Orang-orang desa menertawakannya."],
+    [18.736, 20.476, "\"Untuk siapa lampu itu, Kek?\""],
+    [21.036, 22.631, "Kakek hanya tersenyum."],
+    [22.951, 26.227, "\"Siapa tahu, masih ada yang mencari jalan pulang.\""],
+    [27.507, 32.331, "Tahun demi tahun berlalu. Rambutnya memutih. Langkahnya melambat."],
+    [32.731, 36.834, "Tapi lampu itu tidak pernah padam. Tidak satu malam pun."],
+    [37.954, 40.395, "Sampai suatu malam, badai datang."],
+    [40.875, 45.638, "Angin memecahkan kaca. Hujan masuk. Dan lampu itu mati."],
+    [46.598, 52.196, "Kakek mencoba menyalakannya. Sekali. Dua kali. Sepuluh kali."],
+    [52.676, 53.568, "Tetap gelap."],
+    [54.608, 58.930, "Untuk pertama kalinya, ia duduk di lantai, dan berbisik pelan."],
+    [59.330, 63.352, "\"Maaf. Malam ini, aku tidak bisa menuntun siapa pun.\""],
+    [64.952, 66.739, "Lalu, badai pun reda."],
+    [67.219, 71.059, "Dan di tengah gelap, muncul satu titik cahaya. Kecil sekali."],
+    [71.619, 73.222, "Seekor kunang-kunang."],
+    [73.862, 77.649, "Lalu dua. Lalu seratus. Lalu ribuan."],
+    [78.209, 82.900, "Mereka terbang masuk lewat kaca yang pecah, dan hinggap di lampu tua itu."],
+    [83.380, 89.057, "Satu per satu. Sampai mercusuar itu menyala kembali. Lebih terang dari sebelumnya."],
+    [90.257, 92.184, "Saat itulah kakek mengerti."],
+    [92.664, 96.609, "Selama tiga puluh tahun, memang tidak ada kapal yang lewat."],
+    [97.009, 104.631, "Tapi setiap malam, ribuan cahaya kecil terbang melintasi laut yang gelap, dan menemukan jalan pulang, karena lampunya."],
+    [105.911, 108.515, "Kebaikanmu mungkin tidak pernah terlihat."],
+    [108.915, 112.642, "Tapi bukan berarti, tidak ada yang sampai ke rumah karenanya."],
+    [113.922, 117.786, "Dan malam ini, giliran mereka, yang menyalakan lampu untukmu."]
+  ];
+
+  const ELDER_DIALOGUE_WINDOWS = [[22.95, 26.25], [59.33, 63.35]];
+
+  const WORDS = [];
+  SRT_CUES.forEach(([s, e, text]) => {
+    const toks = text.split(/\s+/);
+    const weights = toks.map(t => Math.max(1, t.replace(/[^\w]/g, '').length));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let cur = s;
+    toks.forEach((word, i) => {
+      const d = (e - s) * (weights[i] / sum);
+      WORDS.push({ word, start: cur, end: cur + d });
+      cur += d;
+    });
+  });
+
+  // ==================== 12 CINEMATIC SCENES ====================
+  const SCENES = [
+    { id: 'ocean_wide',      name: '1. Laut Kosong & Mercusuar',            start: 0.0,   end: 4.6,   world: 'coast',   showHero: false, lighting: 'coastal',    dof: 0.04, lamp: 1.0, rain: 0,   ff: 0,   gather: 0 },
+    { id: 'action_ignite',   name: '2. Menyalakan Lampu (Bersih)',          start: 4.6,   end: 15.8,  world: 'room',    showHero: true,  mood: 'ignite_lamp', lighting: 'room_warm', dof: 0.12, lamp: 1.3, rain: 0, ff: 0, gather: 0 },
+    { id: 'village_cutaway', name: '3. Desa Detail & 3 NPC Proper',         start: 15.8,  end: 20.8,  world: 'village', showHero: false, lighting: 'village',    dof: 0.08, lamp: 1.0, rain: 0,   ff: 0,   gather: 0 },
+    { id: 'elder_dialogue',  name: '4. Senyum & Jawaban Kakek',             start: 20.8,  end: 27.2,  world: 'coast',   showHero: true,  mood: 'warm_smile', lighting: 'coastal',   dof: 0.20, lamp: 1.1, rain: 0,   ff: 0,   gather: 0 },
+    { id: 'years_timelapse', name: '5a. Time-Lapse Jauh: Matahari & Bulan', start: 27.2,  end: 32.4,  world: 'coast',   showHero: false, lighting: 'timelapse',  dof: 0.02, lamp: 1.2, rain: 0,   ff: 0,   gather: 0 },
+    { id: 'slow_walk_cane',  name: '5b. Langkah Melambat (Pakai Tongkat)',  start: 32.4,  end: 37.5,  world: 'coast',   showHero: true,  mood: 'slow_walk',  lighting: 'coastal',   dof: 0.10, lamp: 1.2, rain: 0,   ff: 0,   gather: 0 },
+    { id: 'storm_shatter',   name: '6. Badai, Kaca Pecah & Padam',          start: 37.5,  end: 46.2,  world: 'coast',   showHero: false, lighting: 'storm',      dof: 0.05, lamp: 0.0, rain: 1.0, ff: 0,   gather: 0, lightning: true, shards: true },
+    { id: 'action_relight',  name: '7. Sekali, Dua, Sepuluh Kali',          start: 46.2,  end: 54.1,  world: 'room',    showHero: true,  mood: 'relight_fail',lighting: 'room_dark',dof: 0.12, lamp: 0.0, rain: 0.65,ff: 0,   gather: 0, lightning: true },
+    { id: 'defeated_floor',  name: '8. Duduk Putus Asa & Air Mata',         start: 54.1,  end: 64.5,  world: 'room',    showHero: true,  mood: 'defeated_sit',lighting: 'room_dark',dof: 0.16, lamp: 0.0, rain: 0.15,ff: 0,   gather: 0 },
+    { id: 'single_firefly',  name: '9. Gelap Gulita & 1 Kunang-Kunang',     start: 64.5,  end: 73.6,  world: 'coast',   showHero: true,  mood: 'wonder_tears',lighting: 'pitch_dark',dof: 0.14,lamp: 0.0, rain: 0,   ff: 1,   gather: 0 },
+    { id: 'firefly_swarm',   name: '10. Ribuan Kunang-Kunang Masuk',        start: 73.6,  end: 89.8,  world: 'coast',   showHero: false, lighting: 'firefly',    dof: 0.06, lamp: 1.9, rain: 0,   ff: 130, gather: 0.85 },
+    { id: 'finale_sweep',    name: '11. Lautan Cahaya & Haru Penutup',      start: 89.8,  end: 119.0, world: 'coast',   showHero: true,  mood: 'wonder_tears',lighting: 'firefly',  dof: 0.14, lamp: 2.4, rain: 0,   ff: 130, gather: 0.96 },
+  ];
+
+  // ==================== WEBGL2 SETUP ====================
+  const outCanvas = document.getElementById('out');
+  const outCtx = outCanvas.getContext('2d');
+  const glCanvas = document.createElement('canvas');
+  glCanvas.width = 720; glCanvas.height = 1280;
+  const gl = glCanvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) { alert('WebGL2 tidak didukung browser ini.'); return; }
+
+  const mat4 = {
+    identity() { const m = new Float32Array(16); m[0]=m[5]=m[10]=m[15]=1; return m; },
+    multiply(a, b) {
+      const o = new Float32Array(16);
+      for (let c=0;c<4;c++) for (let r=0;r<4;r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+      return o;
+    },
+    perspective(fov, asp, n, f) {
+      const k = 1/Math.tan(fov/2), nf = 1/(n-f), o = new Float32Array(16);
+      o[0]=k/asp; o[5]=k; o[10]=(f+n)*nf; o[11]=-1; o[14]=2*f*n*nf; return o;
+    },
+    ortho(l,r,b,t,n,f) {
+      const lr=1/(l-r), bt=1/(b-t), nf=1/(n-f), o=new Float32Array(16);
+      o[0]=-2*lr; o[5]=-2*bt; o[10]=2*nf; o[12]=(l+r)*lr; o[13]=(t+b)*bt; o[14]=(f+n)*nf; o[15]=1; return o;
+    },
+    lookAt(e, t, u) {
+      let zx=e[0]-t[0], zy=e[1]-t[1], zz=e[2]-t[2], l=Math.hypot(zx,zy,zz)||1;
+      zx/=l; zy/=l; zz/=l;
+      let xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx;
+      l=Math.hypot(xx,xy,xz)||1; xx/=l; xy/=l; xz/=l;
+      let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+      const o=new Float32Array(16);
+      o[0]=xx; o[1]=yx; o[2]=zx; o[4]=xy; o[5]=yy; o[6]=zy; o[8]=xz; o[9]=yz; o[10]=zz;
+      o[12]=-(xx*e[0]+xy*e[1]+xz*e[2]); o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]); o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]); o[15]=1;
+      return o;
+    },
+    trs(tx,ty,tz,ry,sx,sy,sz) {
+      const c=Math.cos(ry), s=Math.sin(ry), o=new Float32Array(16);
+      o[0]=c*sx; o[2]=-s*sx; o[5]=sy; o[8]=s*sz; o[10]=c*sz; o[12]=tx; o[13]=ty; o[14]=tz; o[15]=1; return o;
+    }
+  };
+
+  function makeProg(vs, fs) {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p);
+    return p;
+  }
+
+  // ==================== SHADERS ====================
+  const shadowProg = makeProg(
+    `#version 300 es
+    layout(location=0) in vec3 aPos; layout(location=2) in vec2 aUv;
+    uniform mat4 uLightVP, uModel; uniform vec4 uUvRect; out vec2 vUv;
+    void main(){ vUv = aUv*uUvRect.zw + uUvRect.xy; gl_Position = uLightVP*uModel*vec4(aPos,1.0); }`,
+    `#version 300 es
+    precision highp float; in vec2 vUv; uniform int uUseAlpha; uniform sampler2D uTex;
+    void main(){ if(uUseAlpha==1 && texture(uTex,vUv).a<0.35) discard; }`
+  );
+
+  const sceneProg = makeProg(
+    `#version 300 es
+    layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNorm;
+    layout(location=3) in vec3 aCol; layout(location=4) in vec3 aMat;
+    uniform mat4 uVP, uModel, uLightVP;
+    out vec3 vW, vN, vC, vM; out vec4 vLS;
+    void main(){
+      vec4 wp = uModel*vec4(aPos,1.0); vW=wp.xyz; vN=normalize(mat3(uModel)*aNorm);
+      vC=aCol; vM=aMat; vLS=uLightVP*wp; gl_Position=uVP*wp;
+    }`,
+    `#version 300 es
+    precision highp float;
+    in vec3 vW, vN, vC, vM; in vec4 vLS;
+    uniform vec3 uCam, uSunDir, uSunCol, uSkyCol, uGndCol, uFogCol, uLampCol, uHeroPos;
+    uniform vec3 uLamps[4];
+    uniform float uFogDen, uLampGlow, uShowHeroAO, uEmisMult;
+    uniform sampler2D uShadow;
+    out vec4 fragColor;
+
+    float sh(vec4 ls, vec3 N, vec3 L){
+      vec3 p = ls.xyz/ls.w*0.5+0.5;
+      if(p.z>1.0||p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0) return 0.0;
+      float b = max(0.002*(1.0-dot(N,L)), 0.0006);
+      vec2 t = 1.0/vec2(textureSize(uShadow,0));
+      const vec2 o[4] = vec2[](vec2(-0.9,-0.4),vec2(0.9,-0.7),vec2(-0.1,0.9),vec2(0.5,0.5));
+      float s=0.0; for(int i=0;i<4;i++) s += (p.z-b > texture(uShadow,p.xy+o[i]*t*1.8).r)?1.0:0.0;
+      return s*0.25;
+    }
+
+    void main(){
+      vec3 N=normalize(vN), V=normalize(uCam-vW), L=normalize(uSunDir);
+      float rough=clamp(vM.x,0.06,1.0), metal=clamp(vM.y,0.0,1.0), emis=vM.z;
+      vec3 base = vC;
+
+      if(N.y > 0.75 && vW.y > -0.05 && vW.y < 0.14){
+        vec2 tile = floor(vW.xz * 1.45);
+        float chk = mod(tile.x + tile.y, 2.0);
+        vec2 frac = fract(vW.xz * 1.45);
+        float grout = (frac.x < 0.045 || frac.y < 0.045) ? 0.66 : 1.0;
+        base *= mix(0.87, 1.09, chk) * grout;
+      }
+
+      vec3 amb = mix(uGndCol, uSkyCol, N.y*0.5+0.5)*base*0.46;
+      float ndl = max(dot(N,L), 0.0);
+      float shadow = sh(vLS, N, L);
+
+      float ao = 1.0;
+      if(uShowHeroAO > 0.5 && N.y > 0.7 && vW.y > -0.05 && vW.y < 0.16){
+        vec2 dL = (vW.xz - (uHeroPos.xz + vec2(-0.15, 0.0))) / vec2(0.26, 0.18);
+        vec2 dR = (vW.xz - (uHeroPos.xz + vec2( 0.15, 0.0))) / vec2(0.26, 0.18);
+        vec2 dC = (vW.xz - uHeroPos.xz) / vec2(0.55, 0.34);
+        float m = max(max(exp(-dot(dL,dL)*2.4)*0.68, exp(-dot(dR,dR)*2.4)*0.68), exp(-dot(dC,dC)*1.8)*0.40);
+        ao = clamp(1.0 - m, 0.24, 1.0);
+      }
+
+      vec3 H = normalize(L+V);
+      float spec = pow(max(dot(N,H),0.0), mix(130.0,12.0,rough))*(mix(1.0,0.08,rough)+metal*0.45);
+      vec3 rim = uSkyCol * pow(1.0-max(dot(N,V),0.0), 3.2) * (0.18+(1.0-rough)*0.36);
+      vec3 direct = (base*ndl + vec3(spec*(0.55+0.45*metal))) * uSunCol * (1.0 - shadow*0.82);
+
+      vec3 pl = vec3(0.0);
+      for(int i=0;i<4;i++){
+        vec3 toL = uLamps[i] - vW; float d = length(toL); vec3 ld = toL/max(d,0.001);
+        float att = 1.0/(1.0 + 0.14*d + 0.065*d*d);
+        float pd = max(dot(N,ld),0.0);
+        float ps = pow(max(dot(N,normalize(ld+V)),0.0), mix(120.0,12.0,rough))*mix(1.1,0.1,rough);
+        pl += uLampCol * (base*pd + ps) * att * uLampGlow;
+      }
+
+      // Emissive > 2.5 (fireflies / beacon) stays blazing even in pitch_dark!
+      float eMult = (emis > 2.5) ? 1.0 : uEmisMult;
+      vec3 col = (amb + direct + pl)*ao + rim + base*emis*2.4*eMult;
+      float dist = length(uCam - vW);
+      float fog = 1.0 - exp(-pow(max(0.0, dist-8.0)*uFogDen, 1.35));
+      col = mix(col, uFogCol, clamp(fog, 0.0, 0.65));
+      fragColor = vec4(col, 1.0);
+    }`
+  );
+
+  const spriteProg = makeProg(
+    `#version 300 es
+    layout(location=0) in vec3 aPos; layout(location=2) in vec2 aUv;
+    uniform mat4 uVP, uModel; uniform vec4 uUvRect;
+    out vec2 vUv, vLoc; out vec3 vW;
+    void main(){ vLoc=aUv; vUv=aUv*uUvRect.zw+uUvRect.xy; vec4 wp=uModel*vec4(aPos,1.0); vW=wp.xyz; gl_Position=uVP*wp; }`,
+    `#version 300 es
+    precision highp float; in vec2 vUv, vLoc; in vec3 vW;
+    uniform sampler2D uTex; uniform vec3 uSunDir, uSunCol, uSkyCol, uPointPos, uPointCol;
+    uniform float uBoost, uRim, uPointGlow; uniform vec2 uStep; out vec4 fragColor;
+    void main(){
+      vec4 t = texture(uTex, vUv); if(t.a < 0.08) discard;
+      vec3 base = pow(t.rgb, vec3(2.12));
+      float nx = clamp((vLoc.x-0.5)*2.4, -0.9, 0.9), ny = clamp((0.45-vLoc.y)*0.7, -0.45, 0.55);
+      vec3 fn = normalize(vec3(nx, ny, sqrt(max(0.08, 1.0-nx*nx*0.85))));
+      float lit = smoothstep(0.26, 0.74, dot(fn, normalize(uSunDir))*0.5+0.5);
+      vec3 col = base * mix(mix(vec3(0.72,0.76,0.92), uSkyCol*0.85+0.25, 0.45), mix(vec3(1.06), uSunCol*0.4+0.72, 0.4), lit) * uBoost;
+
+      // Dynamic local point light (e.g. 1 tiny firefly illuminating the Elder's face in pitch darkness!)
+      if (uPointGlow > 0.01) {
+        float d = length(uPointPos - vW);
+        float att = 1.0 / (1.0 + 0.65*d + 0.55*d*d);
+        col += base * uPointCol * att * uPointGlow;
+      }
+
+      float side = (uSunDir.x >= 0.0) ? 1.0 : -1.0;
+      float aS = texture(uTex, vUv + vec2(uStep.x*3.5*side, 0.0)).a;
+      float aT = texture(uTex, vUv - vec2(0.0, uStep.y*3.0)).a;
+      col += uSunCol * clamp((1.0-aS)+(1.0-aT)*0.8, 0.0, 1.0) * uRim * 0.68;
+      col *= mix(0.65, 1.0, smoothstep(0.0, 0.08, 1.0 - vLoc.y));
+      fragColor = vec4(col, t.a);
+    }`
+  );
+
+  // Dual-Celestial Sky Shader: Renders BOTH orbiting Sun AND Moon discs for Time-Lapse!
+  const skyProg = makeProg(
+    `#version 300 es
+    const vec2 p[3]=vec2[](vec2(-1,-1),vec2(3,-1),vec2(-1,3)); out vec2 vUv;
+    void main(){ vUv=p[gl_VertexID]*0.5+0.5; gl_Position=vec4(p[gl_VertexID],0.9999,1.0); }`,
+    `#version 300 es
+    precision highp float; in vec2 vUv;
+    uniform vec3 uTop, uHor, uSunGlow, uMoonGlow;
+    uniform vec2 uSunPos, uMoonPos;
+    uniform float uStars, uTime, uShowSun, uShowMoon;
+    out vec4 fragColor;
+    void main(){
+      vec3 c = mix(uHor, uTop, clamp(pow(vUv.y,0.6),0.0,1.0));
+      if (uShowSun > 0.01) {
+        float ds = length((vUv-uSunPos)*vec2(0.56,1.0));
+        c += uSunGlow * (exp(-ds*4.2)*0.95 + exp(-ds*16.0)*1.3 + smoothstep(0.062, 0.048, ds)*2.2) * uShowSun;
+      }
+      if (uShowMoon > 0.01) {
+        float dm = length((vUv-uMoonPos)*vec2(0.56,1.0));
+        c += uMoonGlow * (exp(-dm*6.0)*0.65 + smoothstep(0.048, 0.038, dm)*1.9) * uShowMoon;
+      }
+      float cy = smoothstep(0.24, 0.55, vUv.y) * smoothstep(0.88, 0.52, vUv.y);
+      float cw = sin(vUv.x*7.5 + uTime*0.35)*0.5 + sin(vUv.x*15.0 - uTime*0.18)*0.3 + cos(vUv.y*12.0)*0.2;
+      c += mix(uHor, vec3(0.95,0.95,1.0), 0.30) * smoothstep(0.35, 0.85, cw) * cy * 0.16;
+      if(uStars>0.01 && vUv.y>0.30){
+        vec2 g=floor(vUv*vec2(120.0,210.0));
+        if(fract(sin(dot(g,vec2(127.1,311.7)))*43758.5453)>0.991) c+=vec3(0.95,0.97,1.0)*uStars*smoothstep(0.30,0.75,vUv.y);
+      }
+      fragColor = vec4(c,1.0);
+    }`
+  );
+
+  const postProg = makeProg(
+    `#version 300 es
+    const vec2 p[3]=vec2[](vec2(-1,-1),vec2(3,-1),vec2(-1,3)); out vec2 vUv;
+    void main(){ vUv=p[gl_VertexID]*0.5+0.5; gl_Position=vec4(p[gl_VertexID],0.0,1.0); }`,
+    `#version 300 es
+    precision highp float; in vec2 vUv;
+    uniform sampler2D uCol, uDep; uniform vec2 uTexel;
+    uniform float uNear, uFar, uFocus, uAp, uExp; out vec4 fragColor;
+    float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
+    void main(){
+      float cd = lin(texture(uDep, vUv).r);
+      float coc = clamp(abs(cd-uFocus)/(uFocus*0.75+2.5), 0.0, 1.0);
+      float br = pow(coc, 1.2) * uAp * 5.5;
+      vec3 acc = texture(uCol, vUv).rgb; float tw = 1.0;
+      if(br > 0.25){
+        for(int i=1;i<=8;i++){
+          float fi=float(i), r=sqrt(fi/8.0)*br, a=fi*2.39996;
+          vec2 suv=clamp(vUv+vec2(cos(a),sin(a))*r*uTexel, vec2(0.001), vec2(0.999));
+          vec3 sc=texture(uCol,suv).rgb; float w=1.0+smoothstep(0.75,1.5,dot(sc,vec3(0.3,0.59,0.11)))*1.8;
+          acc+=sc*w; tw+=w;
+        }
+      }
+      vec3 col = acc/tw;
+      vec2 q=vUv-0.5; col*=(1.0-dot(q,q)*0.28);
+      col = pow(aces(col*uExp), vec3(1.0/2.2));
+      col = clamp((col-0.5)*1.15+0.5, 0.0, 1.0);
+      float l = dot(col, vec3(0.299,0.587,0.114));
+      col = clamp(mix(vec3(l), col, 1.22), 0.0, 1.0);
+      fragColor = vec4(col, 1.0);
+    }`
+  );
+
+  // ==================== FBO SETUP ====================
+  let fboW = 720, fboH = 1280;
+  let shadowFBO, shadowTex, sceneFBO, sceneColTex, sceneDepTex;
+
+  function setupFBOs(w, h) {
+    fboW = w; fboH = h;
+    glCanvas.width = w; glCanvas.height = h;
+    outCanvas.width = w; outCanvas.height = h;
+
+    if (!shadowTex) {
+      shadowTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, 1024, 1024, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      shadowFBO = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+      gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    }
+
+    if (sceneColTex) { gl.deleteTexture(sceneColTex); gl.deleteTexture(sceneDepTex); gl.deleteFramebuffer(sceneFBO); }
+    sceneColTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, sceneColTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    sceneDepTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, sceneDepTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    sceneFBO = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneColTex, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sceneDepTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  setupFBOs(720, 1280);
+
+  // ==================== GEOMETRY BUILDER ====================
+  function meshBuilder() {
+    const v=[], idx=[]; let n=0;
+    const pv=(x,y,z,nx,ny,nz,u,vv,r,g,b,ro,me,em)=>{ v.push(x,y,z,nx,ny,nz,u,vv,r,g,b,ro,me,em); return n++; };
+    const tri=(a,b,c,col,m)=>{
+      const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2], vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx, l=Math.hypot(nx,ny,nz)||1;
+      nx/=l; ny/=l; nz/=l;
+      const i0=pv(...a,nx,ny,nz,0,0,...col,...m), i1=pv(...b,nx,ny,nz,1,0,...col,...m), i2=pv(...c,nx,ny,nz,0.5,1,...col,...m);
+      idx.push(i0,i1,i2);
+    };
+    const quad=(a,b,c,d,no,col,m)=>{
+      const i0=pv(...a,...no,0,0,...col,...m), i1=pv(...b,...no,1,0,...col,...m), i2=pv(...c,...no,1,1,...col,...m), i3=pv(...d,...no,0,1,...col,...m);
+      idx.push(i0,i1,i2,i0,i2,i3);
+    };
+    const box=(cx,cy,cz,sx,sy,sz,col,m=[0.75,0,0])=>{
+      const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+      quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],col,m);
+      quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],col,m);
+      quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],col,m);
+      quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],col,m);
+      quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],col,m);
+      quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],col,m);
+    };
+    const gableRoof=(cx,by,cz,w,h,d,col,m=[0.60,0,0])=>{
+      const x0=cx-w/2, x1=cx+w/2, z0=cz-d/2, z1=cz+d/2, ty=by+h;
+      tri([x0,by,z1],[x1,by,z1],[cx,ty,z1],col,m);
+      tri([x1,by,z0],[x0,by,z0],[cx,ty,z0],col,m);
+      tri([x0,by,z0],[x0,by,z1],[cx,ty,z1],col,m); tri([x0,by,z0],[cx,ty,z1],[cx,ty,z0],col,m);
+      tri([x1,by,z1],[x1,by,z0],[cx,ty,z0],col,m); tri([x1,by,z1],[cx,ty,z0],[cx,ty,z1],col,m);
+    };
+    const sphere=(cx,cy,cz,rx,ry,rz,col,m=[0.65,0,0],s=12,r=8)=>{
+      const st=n;
+      for(let iy=0;iy<=r;iy++){const ph=iy/r*Math.PI; for(let ix=0;ix<=s;ix++){
+        const th=ix/s*Math.PI*2, nx=Math.sin(ph)*Math.cos(th), ny=Math.cos(ph), nz=Math.sin(ph)*Math.sin(th);
+        pv(cx+nx*rx,cy+ny*ry,cz+nz*rz,nx,ny,nz,ix/s,iy/r,...col,...m);
+      }}
+      for(let iy=0;iy<r;iy++) for(let ix=0;ix<s;ix++){
+        const a=st+iy*(s+1)+ix, b=a+s+1; idx.push(a,a+1,b,a+1,b+1,b);
+      }
+    };
+    const cyl=(cx,cy,cz,rad,len,col,m=[0.5,0.2,0],s=14)=>{
+      const hl=len/2, st=n;
+      for(let i=0;i<=s;i++){
+        const a=i/s*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        pv(cx+ca*rad,cy-hl,cz+sa*rad,ca,0,sa,i/s,0,...col,...m);
+        pv(cx+ca*rad,cy+hl,cz+sa*rad,ca,0,sa,i/s,1,...col,...m);
+      }
+      for(let i=0;i<s;i++){ const p=st+i*2; idx.push(p,p+1,p+2,p+1,p+3,p+2); }
+    };
+    const build=()=>{
+      const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+      const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+      const st=14*4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,st,0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,st,12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,st,24);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,3,gl.FLOAT,false,st,32);
+      gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4,3,gl.FLOAT,false,st,44);
+      const eb=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);
+      gl.bindVertexArray(null); return { vao, count: idx.length };
+    };
+    return { box, gableRoof, tri, sphere, cyl, build };
+  }
+
+  // ==================== 3D WORLDS ====================
+  // WORLD 1: COAST & LIGHTHOUSE
+  const coastB = meshBuilder();
+  coastB.box(0, -1.44, 3.2, 12.0, 3.0, 5.4, [0.30, 0.34, 0.42], [0.76, 0, 0]);
+  for (let x=-5.0; x<=5.0; x+=1.25) coastB.box(x, 0.08, 0.62, 1.15, 0.16, 0.44, [0.42, 0.46, 0.54], [0.68, 0, 0]);
+  for (let x=-4.4; x<=4.4; x+=2.2) coastB.cyl(x, 0.48, 0.65, 0.07, 0.88, [0.40, 0.26, 0.16], [0.78, 0, 0], 10);
+  coastB.box(0, 0.78, 0.65, 9.0, 0.055, 0.055, [0.62, 0.48, 0.30], [0.85, 0, 0]);
+  coastB.box(0, 0.48, 0.65, 9.0, 0.04, 0.04, [0.56, 0.42, 0.26], [0.85, 0, 0]);
+  for (let s=0; s<6; s++) coastB.box(0.3, 0.02 - s*0.03, 0.2 - s*0.42, 1.35, 0.10, 0.32, [0.44, 0.28, 0.16], [0.75, 0, 0]);
+  const lx=0.3, lz=-3.6;
+  coastB.sphere(lx, -1.3, lz, 3.8, 2.2, 3.3, [0.18, 0.22, 0.30], [0.85, 0, 0], 14, 8);
+  coastB.sphere(lx-2.8, -1.5, lz+0.8, 2.0, 1.4, 1.8, [0.16, 0.20, 0.28], [0.88, 0, 0], 12, 8);
+  coastB.cyl(lx, -1.52, lz, 4.3, 0.06, [0.72, 0.84, 0.94], [0.2, 0.1, 0.18], 20);
+  coastB.cyl(lx, 0.85, lz, 1.42, 1.7, [0.34, 0.38, 0.46], [0.72, 0, 0], 18);
+  coastB.cyl(lx, 2.25, lz, 1.24, 1.3, [0.92, 0.92, 0.96], [0.55, 0, 0], 18);
+  coastB.cyl(lx, 3.45, lz, 1.10, 1.2, [0.88, 0.20, 0.22], [0.52, 0, 0], 18);
+  coastB.cyl(lx, 4.55, lz, 0.98, 1.1, [0.92, 0.92, 0.96], [0.55, 0, 0], 18);
+  coastB.cyl(lx, 5.45, lz, 0.90, 0.8, [0.88, 0.20, 0.22], [0.52, 0, 0], 18);
+  coastB.cyl(lx, 5.88, lz, 1.30, 0.18, [0.18, 0.22, 0.30], [0.25, 0.82, 0], 18);
+  coastB.cyl(lx, 6.22, lz, 1.26, 0.05, [0.78, 0.60, 0.24], [0.20, 0.90, 0], 18);
+  for (let i=0; i<8; i++) { const a=i/8*Math.PI*2; coastB.cyl(lx+Math.cos(a)*0.82, 6.48, lz+Math.sin(a)*0.82, 0.04, 1.08, [0.14,0.16,0.22], [0.25,0.85,0], 8); }
+  coastB.sphere(lx, 7.05, lz, 0.96, 0.54, 0.96, [0.16, 0.20, 0.28], [0.24, 0.78, 0], 16, 8);
+  coastB.cyl(lx, 7.68, lz, 0.045, 0.80, [0.80, 0.64, 0.26], [0.18, 0.92, 0], 8);
+  coastB.box(lx, 1.15, lz+1.36, 0.66, 1.05, 0.14, [0.22, 0.24, 0.30], [0.65, 0, 0]);
+  coastB.box(lx, 1.12, lz+1.41, 0.52, 0.92, 0.10, [0.46, 0.28, 0.16], [0.70, 0, 0]);
+  coastB.box(lx-0.12, 3.45, lz+1.08, 0.30, 0.42, 0.08, [1.0, 0.84, 0.42], [0.12, 0.1, 0.85]);
+  coastB.box(lx+0.15, 4.55, lz+0.96, 0.28, 0.38, 0.08, [1.0, 0.84, 0.42], [0.12, 0.1, 0.85]);
+  // Pier Lantern Post (bulb controlled dynamically via uEmisMult so it turns OFF in pitch_dark!)
+  coastB.cyl(-2.5, 1.15, 2.3, 0.075, 2.3, [0.34, 0.22, 0.14], [0.76, 0, 0], 10);
+  coastB.box(-2.22, 2.22, 2.3, 0.60, 0.08, 0.08, [0.24, 0.18, 0.14], [0.75, 0, 0]);
+  coastB.sphere(-2.0, 2.00, 2.3, 0.16, 0.19, 0.16, [1.0, 0.84, 0.42], [0.12, 0, 1.35], 10, 8);
+  const coastMesh = coastB.build();
+
+  // WORLD 2: LANTERN ROOM INTERIOR
+  const roomB = meshBuilder();
+  roomB.box(0, -0.44, 1.8, 10.0, 1.0, 10.0, [0.30, 0.34, 0.42], [0.72, 0, 0]);
+  for (let i=-4; i<=4; i++) {
+    const a = i * 0.36;
+    roomB.cyl(Math.sin(a)*3.8, 2.3, 1.8 - Math.cos(a)*3.8, 0.08, 4.8, [0.16, 0.20, 0.28], [0.24, 0.86, 0], 10);
+  }
+  roomB.box(0, 0.55, -1.8, 8.2, 1.0, 0.36, [0.24, 0.28, 0.36], [0.78, 0, 0]);
+  roomB.box(0, 1.08, -1.8, 8.4, 0.12, 0.46, [0.36, 0.40, 0.48], [0.65, 0, 0]);
+  const rx=1.05, rz=2.25;
+  roomB.cyl(rx, 0.45, rz, 0.56, 0.82, [0.26, 0.22, 0.20], [0.40, 0.72, 0], 16);
+  roomB.cyl(rx, 0.94, rz, 0.64, 0.16, [0.80, 0.60, 0.22], [0.18, 0.92, 0], 16);
+  roomB.cyl(rx, 1.24, rz, 0.42, 0.46, [0.70, 0.52, 0.20], [0.20, 0.88, 0], 16);
+  roomB.cyl(rx, 1.56, rz, 0.52, 0.07, [0.86, 0.66, 0.24], [0.15, 0.94, 0], 16);
+  roomB.cyl(rx, 2.18, rz, 0.52, 0.07, [0.86, 0.66, 0.24], [0.15, 0.94, 0], 16);
+  for (let i=0; i<4; i++) { const a=i/4*Math.PI*2+0.4; roomB.cyl(rx+Math.cos(a)*0.48, 1.87, rz+Math.sin(a)*0.48, 0.03, 0.62, [0.86,0.66,0.24], [0.15,0.94,0], 8); }
+  roomB.sphere(rx, 2.32, rz, 0.44, 0.22, 0.44, [0.76, 0.56, 0.22], [0.20, 0.90, 0], 14, 8);
+  for (let s=0; s<5; s++) roomB.box(-2.6, 0.16 + s*0.24, 1.4 - s*0.34, 1.35, 0.22, 0.42, [0.26, 0.30, 0.38], [0.78, 0, 0]);
+  roomB.box(-2.1, 0.68, 2.9, 1.1, 0.10, 0.65, [0.46, 0.28, 0.16], [0.70, 0, 0]);
+  roomB.cyl(-2.2, 0.92, 2.9, 0.14, 0.38, [0.74, 0.54, 0.20], [0.25, 0.85, 0], 10);
+  const roomMesh = roomB.build();
+
+  // WORLD 3: HIGH-DETAIL TIMBER-FRAMED COASTAL VILLAGE
+  const vilB = meshBuilder();
+  vilB.box(0, -0.94, 2.6, 18.0, 2.0, 7.2, [0.34, 0.36, 0.42], [0.76, 0, 0]);
+  vilB.box(0, 0.08, -1.05, 18.0, 0.16, 0.40, [0.48, 0.50, 0.56], [0.65, 0, 0]);
+  vilB.box(-2.6, -0.35, -2.8, 1.8, 0.12, 3.6, [0.48, 0.32, 0.18], [0.76, 0, 0]);
+  [[-3.4,-1.8],[-1.8,-1.8],[-3.4,-4.2],[-1.8,-4.2]].forEach(([px,pz]) => {
+    vilB.cyl(px, -0.9, pz, 0.10, 1.8, [0.32, 0.20, 0.12], [0.80, 0, 0], 8);
+  });
+  // Detailed Timber-Framed Cottages (Stone foundation + timber beams + porch steps + paned glowing windows + barrels)
+  const cottages = [
+    { x: -3.7, z: 0.1,  w: 2.9, h: 2.4, d: 2.6, col: [0.88, 0.78, 0.64], roof: [0.74, 0.24, 0.20] },
+    { x: 0.1,  z: -0.2, w: 3.4, h: 2.9, d: 2.8, col: [0.90, 0.84, 0.74], roof: [0.20, 0.42, 0.62] },
+    { x: 3.9,  z: 0.2,  w: 2.9, h: 2.3, d: 2.6, col: [0.82, 0.74, 0.62], roof: [0.68, 0.30, 0.22] },
+  ];
+  const timber = [0.30, 0.19, 0.12];
+  cottages.forEach(c => {
+    const fz = c.z + c.d/2;
+    // Stone Foundation Plinth
+    vilB.box(c.x, 0.24, c.z, c.w+0.12, 0.48, c.d+0.12, [0.42, 0.44, 0.48], [0.82, 0, 0]);
+    // Main Stucco Wall
+    vilB.box(c.x, c.h/2+0.15, c.z, c.w, c.h, c.d, c.col, [0.74, 0, 0]);
+    // Timber Framing Beams (vertical corner posts + horizontal crossbeam)
+    [-c.w/2, 0, c.w/2].forEach(bx => vilB.box(c.x+bx, c.h/2+0.15, fz+0.02, 0.14, c.h, 0.08, timber, [0.78, 0, 0]));
+    vilB.box(c.x, 1.95, fz+0.03, c.w+0.08, 0.14, 0.08, timber, [0.78, 0, 0]);
+    // Overhanging Gabled Roof + Eave Trim + Chimney
+    vilB.gableRoof(c.x, c.h+0.12, c.z, c.w+0.55, 1.42, c.d+0.55, c.roof, [0.56, 0, 0]);
+    vilB.box(c.x+c.w*0.28, c.h+1.15, c.z-0.3, 0.42, 0.95, 0.42, [0.44, 0.36, 0.34], [0.80, 0, 0]);
+    // Wooden Porch Step + Arched Door + Paned Warm Windows
+    vilB.box(c.x, 0.14, fz+0.34, 1.15, 0.18, 0.56, [0.46, 0.30, 0.18], [0.76, 0, 0]);
+    vilB.box(c.x, 0.85, fz+0.04, 0.72, 1.36, 0.10, timber, [0.72, 0, 0]);
+    [-0.76, 0.76].forEach(wx => {
+      vilB.box(c.x+wx, 1.38, fz+0.03, 0.76, 0.82, 0.08, timber, [0.72, 0, 0]);
+      vilB.box(c.x+wx, 1.38, fz+0.06, 0.60, 0.66, 0.06, [1.0, 0.84, 0.42], [0.10, 0, 1.35]);
+      // Window cross mullions
+      vilB.box(c.x+wx, 1.38, fz+0.09, 0.62, 0.05, 0.04, timber, [0.75, 0, 0]);
+      vilB.box(c.x+wx, 1.38, fz+0.09, 0.05, 0.68, 0.04, timber, [0.75, 0, 0]);
+    });
+  });
+  // Wooden Harbor Barrels & Crates for lived-in village charm
+  vilB.cyl(-2.1, 0.38, 1.45, 0.24, 0.64, [0.46, 0.28, 0.16], [0.74, 0, 0], 10);
+  vilB.cyl(-1.6, 0.36, 1.62, 0.22, 0.60, [0.42, 0.26, 0.14], [0.74, 0, 0], 10);
+  vilB.box(2.3, 0.34, 1.55, 0.55, 0.55, 0.55, [0.54, 0.36, 0.20], [0.76, 0, 0]);
+  [-1.8, 2.1].forEach(vx => {
+    vilB.cyl(vx, 1.55, 2.0, 0.065, 3.1, [0.18, 0.20, 0.26], [0.25, 0.82, 0], 10);
+    vilB.sphere(vx, 3.15, 2.0, 0.20, 0.22, 0.20, [1.0, 0.86, 0.48], [0.1, 0, 1.65], 10, 8);
+  });
+  for (let i=0; i<7; i++) {
+    const bx = -1.8 + (i/6)*3.9, by = 3.05 - Math.sin((i/6)*Math.PI)*0.32;
+    vilB.sphere(bx, by, 2.0, 0.075, 0.075, 0.075, [1.0, 0.84, 0.42], [0.1, 0, 1.9], 6, 4);
+  }
+  vilB.cyl(-4.6, 3.0, -14.5, 0.75, 6.0, [0.88, 0.26, 0.26], [0.58, 0, 0], 12);
+  vilB.sphere(-4.6, 6.3, -14.5, 0.55, 0.45, 0.55, [1.0, 0.88, 0.46], [0.1, 0, 2.4], 10, 8);
+  const villageMesh = vilB.build();
+
+  // Dynamic Meshes
+  const mkS = (r, c, e) => { const b=meshBuilder(); b.sphere(0,0,0,r,r,r,c,[0.08,0,e],10,8); return b.build(); };
+  const beaconLitMesh = mkS(0.60, [1.0, 0.88, 0.44], 3.0);
+  const beaconOffMesh = mkS(0.54, [0.12, 0.16, 0.24], 0.0);
+  const roomLampLit   = mkS(0.32, [1.0, 0.88, 0.42], 3.4);
+  const roomLampOff   = mkS(0.26, [0.14, 0.18, 0.26], 0.0);
+  const sparkMesh     = mkS(0.036,[1.0, 0.76, 0.20], 3.8);
+  const ffMesh        = mkS(0.056,[1.0, 0.92, 0.34], 4.2);
+
+  const boatB = meshBuilder();
+  boatB.box(0, 0.22, 0, 2.0, 0.38, 0.82, [0.56, 0.32, 0.18], [0.68, 0, 0]);
+  boatB.box(0, 0.44, 0, 1.8, 0.08, 0.76, [0.76, 0.68, 0.56], [0.70, 0, 0]);
+  boatB.cyl(0, 1.2, 0, 0.045, 1.7, [0.38, 0.24, 0.14], [0.72, 0, 0], 8);
+  boatB.tri([0,0.6,0],[0.95,0.6,0],[0,1.95,0], [0.94,0.92,0.86], [0.72,0,0]);
+  boatB.tri([0,1.95,0],[0.95,0.6,0],[0,0.6,0], [0.94,0.92,0.86], [0.72,0,0]);
+  const boatMesh = boatB.build();
+
+  const beamB = meshBuilder();
+  beamB.box(5.5,0,0, 11.0,0.48,0.48, [1.0,0.90,0.52], [0.1,0,2.8]);
+  beamB.box(-5.5,0,0, 11.0,0.48,0.48, [1.0,0.90,0.52], [0.1,0,2.8]);
+  const beamMesh = beamB.build();
+
+  const waveB = meshBuilder(); waveB.box(0,0,0, 56,0.18,2.8, [0.06,0.15,0.30], [0.14,0.55,0]); const waveMesh = waveB.build();
+  const rainB = meshBuilder(); rainB.box(0,0,0, 0.02,0.55,0.02, [0.75,0.86,1.0], [0.1,0,0.95]); const rainMesh = rainB.build();
+  const shardB= meshBuilder(); shardB.box(0,0,0, 0.18,0.22,0.03, [0.80,0.92,1.0], [0.08,0.6,0.85]); const shardMesh = shardB.build();
+
+  const raindrops = Array.from({length:65}, (_,i)=>({ x:((i*37)%100)/10-5, y0:((i*53)%100)/10, z:((i*29)%100)/10-4.5, sp:9+(i%4)*2.2 }));
+  const fireflies = Array.from({length:130}, (_,i)=>({ a0:i*2.39996, rad:0.35+(i%15)*0.42, h:0.4+((i*17)%66)*0.1, sp:0.55+(i%7)*0.16, zb:-1.5+Math.sin(i*3.1)*3.8 }));
+
+  // ==================== QUAD & 2D SPRITE RIGS ====================
+  function makeQuad(hw, h) {
+    const vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+    const d=new Float32Array([-hw,0,0,0,0,1,0,1, hw,0,0,0,0,1,1,1, hw,h,0,0,0,1,1,0, -hw,h,0,0,0,1,0,0]);
+    const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,32,0);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,2,gl.FLOAT,false,32,24);
+    const eb=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,eb); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array([0,1,2,0,2,3]),gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return vao;
+  }
+  const heroQuad = makeQuad(0.76, 2.28);
+  const npcQuad  = makeQuad(0.70, 2.10);
+  const emptyVAO = gl.createVertexArray();
+
+  function mkTex() {
+    const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  const heroCanvas = document.createElement('canvas'); heroCanvas.width=512; heroCanvas.height=768;
+  const hctx = heroCanvas.getContext('2d'); const heroTex = mkTex();
+
+  // PROPER HIGH-RES 512x768 x 3 = 1536x768 VILLAGER ATLAS (matches Hero quality!)
+  const vilCanvas = document.createElement('canvas'); vilCanvas.width=1536; vilCanvas.height=768;
+  const vctx = vilCanvas.getContext('2d'); const vilTex = mkTex();
+
+  function rr(c,x,y,w,h,r,f,s){ c.beginPath(); c.roundRect(x,y,w,h,r); if(f)c.fill(); if(s)c.stroke(); }
+  function lerpHex(a, b, t) {
+    const ah=parseInt(a.slice(1),16), bh=parseInt(b.slice(1),16);
+    const ar=(ah>>16)&255, ag=(ah>>8)&255, ab=ah&255, br=(bh>>16)&255, bg=(bh>>8)&255, bb=bh&255;
+    return `rgb(${Math.round(ar+(br-ar)*t)},${Math.round(ag+(bg-ag)*t)},${Math.round(ab+(bb-ab)*t)})`;
+  }
+
+  function getRelightStrikePulse(sec) {
+    const beats = [48.15, 49.35, 50.35, 50.85, 51.35, 51.85];
+    let pulse = 0;
+    for (const b of beats) {
+      const dt = sec - b;
+      if (dt >= 0 && dt < 0.34) pulse = Math.max(pulse, Math.sin((dt / 0.34) * Math.PI));
+    }
+    return pulse;
+  }
+
+  // ==================== ELDER KEEPER RIG (WITH SLOW CANE WALKING!) ====================
+  function drawElder(sec, mood, elderSpeaking, ageFactor, strikePulse, walkProg = 0) {
+    hctx.clearRect(0,0,512,768);
+    hctx.save();
+    const out = '#131726';
+    const hairCol = lerpHex('#4a3222', '#e6edf5', ageFactor);
+    const browCol = lerpHex('#3a2518', '#f8fafc', ageFactor);
+    const breath = Math.sin(sec*2.1)*3.2;
+    const blink = (sec%4.1 > 3.94 && sec%4.1 < 4.07) ? 0.1 : 1.0;
+    const talk = elderSpeaking ? 0.25 + 0.75*Math.abs(Math.sin(sec*14)*Math.cos(sec*5.3)) : 0;
+    const wind = Math.sin(sec*3.6)*(mood==='relight_fail' ? 14 : 6);
+    hctx.lineJoin='round'; hctx.lineCap='round';
+
+    if (mood === 'defeated_sit') {
+      hctx.translate(256, 782);
+      hctx.fillStyle='#1e293b'; hctx.strokeStyle=out; hctx.lineWidth=8.5;
+      rr(hctx,-98,-96,130,52,22,true,true); rr(hctx,-22,-88,128,52,22,true,true);
+      drawBoot(hctx,-96,-34); drawBoot(hctx,98,-34);
+      hctx.save(); hctx.translate(0, -104 + breath*0.6);
+      hctx.fillStyle='#eab308'; rr(hctx,-84,-172,168,178,42,true,true);
+      hctx.fillStyle='#dc2626'; rr(hctx,-60,-178,120,34,16,true,true);
+      hctx.fillStyle='#eab308'; rr(hctx,-96,-138,40,118,18,true,true); rr(hctx,56,-138,40,118,18,true,true);
+      hctx.fillStyle='#f3c5a2'; hctx.beginPath(); hctx.arc(-74,-16,18,0,Math.PI*2); hctx.fill(); hctx.stroke();
+      hctx.beginPath(); hctx.arc(74,-16,18,0,Math.PI*2); hctx.fill(); hctx.stroke();
+      drawElderHead(hctx, 0, -242, 0.14 + Math.sin(sec*1.1)*0.025, mood, blink, talk, sec, hairCol, browCol, ageFactor);
+      hctx.restore(); hctx.restore();
+      gl.bindTexture(gl.TEXTURE_2D, heroTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+      return;
+    }
+
+    // STANDING OR SLOW CANE WALKING (Scene 5b!)
+    hctx.translate(256, 784);
+    hctx.fillStyle='#1e293b'; hctx.strokeStyle=out; hctx.lineWidth=8.5;
+
+    let walkBob = 0;
+    if (mood === 'slow_walk') {
+      // Decelerating slow tired steps!
+      const stridePhase = sec * (2.6 - walkProg * 1.1);
+      const legAng = Math.sin(stridePhase) * 0.24;
+      walkBob = Math.abs(Math.cos(stridePhase)) * 7;
+      // Left leg stepping
+      hctx.save(); hctx.translate(-34, -210); hctx.rotate(-legAng);
+      rr(hctx, -22, 0, 44, 175, 18, true, true);
+      drawBoot(hctx, 0, 176); hctx.restore();
+      // Right leg stepping
+      hctx.save(); hctx.translate(34, -210); hctx.rotate(legAng);
+      rr(hctx, -22, 0, 44, 175, 18, true, true);
+      drawBoot(hctx, 0, 176); hctx.restore();
+    } else {
+      // Locked stationary feet (ZERO leg movement during dialogue!)
+      rr(hctx,-60,-210,46,175,18,true,true); rr(hctx,14,-210,46,175,18,true,true);
+      drawBoot(hctx,-40,-34); drawBoot(hctx,40,-34);
+    }
+
+    const ageHunch = ageFactor * 16 + (mood==='slow_walk' ? 10 : 0);
+    hctx.save();
+    hctx.translate(0, -198 + breath + ageHunch - walkBob);
+
+    // Left Arm (holds brass hand lantern)
+    hctx.save(); hctx.translate(-78, -155);
+    hctx.rotate(0.16 + Math.sin(sec*1.6)*0.06);
+    hctx.fillStyle='#eab308'; rr(hctx,-24,-10,42,134,20,true,true);
+    hctx.fillStyle='#f3c5a2'; hctx.beginPath(); hctx.arc(-3,128,19,0,Math.PI*2); hctx.fill(); hctx.stroke();
+    drawLantern(hctx, -3, 168, mood!=='relight_fail' && mood!=='wonder_tears', sec);
+    hctx.restore();
+
+    // Right Arm (holds Wooden Walking Cane in Scene 5b, or strikes match in 2/7!)
+    hctx.save(); hctx.translate(78, -155);
+    let rRot = -0.20 + Math.sin(sec*1.4)*0.09;
+    if (mood === 'slow_walk') rRot = -0.45 + Math.sin(sec*2.0)*0.08;
+    else if (mood === 'ignite_lamp') rRot = -1.42 + Math.sin(sec*2.2)*0.10;
+    else if (mood === 'relight_fail') rRot = sec > 52.4 ? -0.10 : (-1.05 - strikePulse * 0.65);
+    else if (mood === 'warm_smile' && elderSpeaking) rRot = -0.58 + Math.sin(sec*3.8)*0.18;
+    else if (mood === 'wonder_tears') rRot = -0.84 + Math.sin(sec*1.8)*0.08;
+    hctx.rotate(rRot);
+    hctx.fillStyle='#eab308'; rr(hctx,-18,-10,42,134,20,true,true);
+    hctx.fillStyle='rgba(255,250,215,0.38)'; rr(hctx,10,-4,10,112,5,true,false);
+    hctx.fillStyle='#f3c5a2'; hctx.beginPath(); hctx.arc(3,128,19,0,Math.PI*2); hctx.fill(); hctx.stroke();
+
+    // Wooden Walking Cane planted down to the ground in Scene 5b!
+    if (mood === 'slow_walk') {
+      hctx.save(); hctx.translate(8, 128); hctx.rotate(-rRot);
+      hctx.strokeStyle='#131726'; hctx.lineWidth=16;
+      hctx.beginPath(); hctx.moveTo(0, -14); hctx.lineTo(18, 200); hctx.stroke();
+      hctx.strokeStyle='#78350f'; hctx.lineWidth=9;
+      hctx.beginPath(); hctx.moveTo(0, -14); hctx.lineTo(18, 200); hctx.stroke();
+      hctx.restore();
+    }
+    if (mood === 'ignite_lamp' || (mood === 'relight_fail' && strikePulse > 0.1)) {
+      const flameR = mood === 'ignite_lamp' ? (10 + Math.sin(sec*16)*2) : (strikePulse * 16);
+      hctx.strokeStyle='#78350f'; hctx.lineWidth=6; hctx.beginPath(); hctx.moveTo(8,128); hctx.lineTo(38,144); hctx.stroke();
+      hctx.fillStyle='#fde047'; hctx.beginPath(); hctx.arc(42,146,flameR,0,Math.PI*2); hctx.fill();
+    }
+    hctx.restore();
+
+    // Coat Torso
+    hctx.fillStyle='#eab308'; rr(hctx,-84,-186,168,210,38,true,true);
+    hctx.fillStyle='rgba(130,72,12,0.24)'; rr(hctx,-78,-180,50,198,24,true,false);
+    hctx.fillStyle='rgba(255,250,215,0.38)'; rr(hctx,44,-176,28,188,14,true,false);
+    hctx.strokeStyle=out; hctx.lineWidth=6; hctx.beginPath(); hctx.moveTo(0,-166); hctx.lineTo(0,20); hctx.stroke();
+
+    // Scarf
+    hctx.fillStyle='#dc2626'; rr(hctx,-60,-196,120,34,16,true,true);
+    hctx.beginPath(); hctx.moveTo(28,-172); hctx.quadraticCurveTo(52+wind,-124,38+wind*1.5,-72);
+    hctx.lineTo(12+wind*1.2,-78); hctx.quadraticCurveTo(22+wind*0.6,-124,8,-172); hctx.closePath(); hctx.fill(); hctx.stroke();
+
+    let headTilt = Math.sin(sec*1.2)*0.05;
+    if (mood === 'ignite_lamp' || mood === 'relight_fail') headTilt = 0.08 + strikePulse * 0.06;
+    else if (mood === 'slow_walk') headTilt = 0.09 + Math.sin(sec*1.5)*0.03;
+    else if (mood === 'wonder_tears') headTilt = -0.14 + Math.sin(sec*1.3)*0.025;
+    drawElderHead(hctx, Math.sin(sec*0.8)*3.5, -284, headTilt, mood, blink, talk, sec, hairCol, browCol, ageFactor);
+
+    hctx.restore(); hctx.restore();
+    gl.bindTexture(gl.TEXTURE_2D, heroTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+  }
+
+  function drawElderHead(c, x, y, tilt, mood, blink, talk, sec, hairCol, browCol, ageFactor) {
+    const out = '#131726';
+    c.save(); c.translate(x, y); c.rotate(tilt);
+    c.fillStyle=hairCol; c.strokeStyle=out; c.lineWidth=8.5;
+    c.beginPath(); c.ellipse(0,-4,92,88,0,0,Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle='#f3c5a2';
+    c.beginPath(); c.arc(-80,6,17,0,Math.PI*2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(80,6,17,0,Math.PI*2); c.fill(); c.stroke();
+    c.beginPath(); c.ellipse(0,4,80,82,0,0,Math.PI*2); c.fill(); c.stroke();
+
+    const beardLen = 84 + ageFactor * 22;
+    c.fillStyle=hairCol;
+    c.beginPath(); c.moveTo(-72,22); c.quadraticCurveTo(-68,beardLen,0,beardLen+8); c.quadraticCurveTo(68,beardLen,72,22);
+    c.quadraticCurveTo(36,48,0,44); c.quadraticCurveTo(-36,48,-72,22); c.closePath(); c.fill(); c.stroke();
+
+    const gazeX = (mood==='ignite_lamp'||mood==='relight_fail'||mood==='slow_walk') ? 10 : Math.sin(sec*0.7)*4;
+    const gazeY = mood==='wonder_tears' ? -7 : (mood==='defeated_sit' ? 6 : 0);
+
+    if (mood === 'warm_smile' && talk < 0.1) {
+      c.strokeStyle=out; c.lineWidth=7.5;
+      c.beginPath(); c.arc(-30,-2,15,Math.PI*1.12,Math.PI*1.88); c.stroke();
+      c.beginPath(); c.arc(30,-2,15,Math.PI*1.12,Math.PI*1.88); c.stroke();
+    } else if (mood === 'defeated_sit') {
+      c.strokeStyle=out; c.lineWidth=7;
+      c.beginPath(); c.arc(-30,-6,14,0.12*Math.PI,0.88*Math.PI); c.stroke();
+      c.beginPath(); c.arc(30,-6,14,0.12*Math.PI,0.88*Math.PI); c.stroke();
+      const ty = (sec * 24) % 28;
+      c.fillStyle='rgba(125, 211, 252, 0.92)';
+      c.beginPath(); c.ellipse(-34, 8 + ty, 4.5, 7, 0, 0, Math.PI*2); c.fill();
+      c.beginPath(); c.ellipse(34, 4 + ((ty+12)%28), 4.5, 7, 0, 0, Math.PI*2); c.fill();
+    } else {
+      const eh = Math.max(2.5, (mood==='wonder_tears' ? 22 : mood==='relight_fail' ? 12 : 16) * blink);
+      [-30,30].forEach(ex => {
+        c.fillStyle=out; c.beginPath(); c.ellipse(ex+gazeX,-2+gazeY,13,eh,0,0,Math.PI*2); c.fill();
+        if (eh > 5) {
+          c.fillStyle = mood==='wonder_tears' ? '#fde047' : '#ffffff';
+          c.beginPath(); c.arc(ex+gazeX+4,-6+gazeY, mood==='wonder_tears'?6.2:4.2, 0, Math.PI*2); c.fill();
+        }
+      });
+      if (mood === 'wonder_tears') {
+        c.fillStyle='rgba(186, 230, 253, 0.9)';
+        c.beginPath(); c.ellipse(-38, 16, 4.5, 6.5, 0, 0, Math.PI*2); c.fill();
+        c.beginPath(); c.ellipse(38, 18, 4.5, 6.5, 0, 0, Math.PI*2); c.fill();
+      }
+    }
+
+    c.strokeStyle=browCol; c.lineWidth=11;
+    if (mood === 'relight_fail') {
+      c.beginPath(); c.moveTo(-48,-30); c.lineTo(-14,-18); c.moveTo(14,-18); c.lineTo(48,-30); c.stroke();
+    } else if (mood === 'defeated_sit') {
+      c.beginPath(); c.moveTo(-48,-18); c.lineTo(-14,-30); c.moveTo(14,-30); c.lineTo(48,-18); c.stroke();
+    } else if (mood === 'wonder_tears') {
+      c.beginPath(); c.moveTo(-50,-32); c.quadraticCurveTo(-30,-44,-12,-32);
+      c.moveTo(12,-32); c.quadraticCurveTo(30,-44,50,-32); c.stroke();
+    } else {
+      c.beginPath(); c.moveTo(-48,-24); c.quadraticCurveTo(-30,-32,-14,-24);
+      c.moveTo(14,-24); c.quadraticCurveTo(30,-32,48,-24); c.stroke();
+    }
+
+    c.strokeStyle=out; c.lineWidth=6;
+    if (talk > 0.15) {
+      c.fillStyle='#7f1d1d'; c.beginPath(); c.ellipse(0,52,15,4+talk*14,0,0,Math.PI*2); c.fill(); c.stroke();
+    } else if (mood === 'relight_fail') {
+      c.fillStyle='#ffffff'; rr(c,-16,46,32,12,4,true,true);
+    } else if (mood === 'defeated_sit') {
+      c.beginPath(); c.arc(0,62,13,Math.PI*1.18,Math.PI*1.82); c.stroke();
+    } else if (mood === 'wonder_tears') {
+      c.fillStyle='#7f1d1d'; c.beginPath(); c.ellipse(0,52,11,9,0,0,Math.PI*2); c.fill(); c.stroke();
+    } else {
+      c.beginPath(); c.arc(0,46,16,0.12*Math.PI,0.88*Math.PI); c.stroke();
+    }
+
+    c.fillStyle='#1e3a5f'; c.lineWidth=8.5;
+    c.beginPath(); c.arc(0,-34,82,Math.PI*1.02,Math.PI*1.98); c.closePath(); c.fill(); c.stroke();
+    rr(c,-84,-46,168,24,12,true,true);
+    c.restore();
+  }
+
+  function drawBoot(c,x,y){
+    c.save(); c.translate(x,y); c.fillStyle='#1e293b'; c.strokeStyle='#131726'; c.lineWidth=7.5;
+    rr(c,-30,-10,60,24,10,true,true); c.fillStyle='#475569'; rr(c,-26,-28,52,22,8,true,true); c.restore();
+  }
+  function drawLantern(c,x,y,lit,t){
+    c.save(); c.translate(x,y);
+    if(lit){
+      const g=c.createRadialGradient(0,0,4,0,0,54);
+      g.addColorStop(0,'rgba(255,225,110,0.75)'); g.addColorStop(1,'rgba(255,180,40,0)');
+      c.fillStyle=g; c.beginPath(); c.arc(0,0,54,0,Math.PI*2); c.fill();
+    }
+    c.strokeStyle='#131726'; c.lineWidth=6; c.fillStyle='#475569';
+    rr(c,-18,-28,36,11,4,true,true); rr(c,-20,20,40,11,4,true,true);
+    c.fillStyle=lit?'#fde047':'#334155'; rr(c,-14,-17,28,37,6,true,true); c.restore();
+  }
+
+  // ==================== PROPER 512x768 REUSABLE VILLAGER NPCS (LESSON #020!) ====================
+  const NPC_PRESETS = [
+    { shirt:'#e2e8f0', vest:'#1d4ed8', scarf:'#f59e0b', pants:'#1e293b', hair:'#2a1f18', skin:'#f0bfa0', hat:'cap',  bun:false, point:true  },
+    { shirt:'#fef3c7', vest:'#be185d', scarf:'#fda4af', pants:'#334155', hair:'#3b2218', skin:'#f7ccb0', hat:'none', bun:true,  point:false },
+    { shirt:'#d1fae5', vest:'#047857', scarf:'#fbbf24', pants:'#1f2937', hair:'#1f2430', skin:'#e6b08a', hat:'none', bun:false, point:false },
+  ];
+
+  function drawProperVillagers(t) {
+    vctx.clearRect(0, 0, 1536, 768);
+    NPC_PRESETS.forEach((cfg, idx) => {
+      const out = '#141726', ph = idx * 1.7;
+      const breath = Math.sin(t*2.4+ph)*3.2, laugh = Math.abs(Math.sin(t*7.2+ph))*4.5;
+      vctx.save();
+      vctx.translate(idx*512 + 256, 784);
+      vctx.lineJoin='round'; vctx.lineCap='round';
+      // Grounded trousers & leather shoes (0px gap!)
+      vctx.fillStyle=cfg.pants; vctx.strokeStyle=out; vctx.lineWidth=8;
+      rr(vctx,-58,-218,44,184,18,true,true); rr(vctx,14,-218,44,184,18,true,true);
+      vctx.fillStyle='rgba(255,255,255,0.12)'; rr(vctx,42,-206,9,155,4,true,false);
+      [-40, 40].forEach(sx => {
+        vctx.save(); vctx.translate(sx,-34);
+        vctx.fillStyle='#3f2e22'; rr(vctx,-28,-10,56,24,10,true,true);
+        vctx.fillStyle='#6b4f3a'; rr(vctx,-24,-26,48,20,8,true,true); vctx.restore();
+      });
+
+      // Upper body
+      vctx.translate(0, -206 + breath - laugh*0.45);
+      vctx.fillStyle=cfg.hair;
+      if (cfg.bun) { vctx.beginPath(); vctx.arc(0,-338,34,0,Math.PI*2); vctx.fill(); vctx.stroke(); }
+      vctx.beginPath(); vctx.ellipse(0,-276,86,86,0,0,Math.PI*2); vctx.fill(); vctx.stroke();
+
+      // Arms
+      vctx.save(); vctx.translate(-74,-152); vctx.rotate(cfg.point ? 1.15+Math.sin(t*4+ph)*0.12 : 0.24+Math.sin(t*2.8+ph)*0.10);
+      vctx.fillStyle=cfg.shirt; rr(vctx,-22,-10,38,130,18,true,true);
+      vctx.fillStyle=cfg.skin; vctx.beginPath(); vctx.arc(-3,124,17,0,Math.PI*2); vctx.fill(); vctx.stroke(); vctx.restore();
+
+      vctx.save(); vctx.translate(74,-152); vctx.rotate(!cfg.point ? -0.68+Math.sin(t*5+ph)*0.22 : -0.26-Math.sin(t*3+ph)*0.10);
+      vctx.fillStyle=cfg.shirt; rr(vctx,-16,-10,38,130,18,true,true);
+      vctx.fillStyle=cfg.skin; vctx.beginPath(); vctx.arc(3,124,17,0,Math.PI*2); vctx.fill(); vctx.stroke(); vctx.restore();
+
+      // Layered Shirt + Vest + Scarf
+      vctx.fillStyle=cfg.shirt; rr(vctx,-74,-178,148,190,32,true,true);
+      vctx.fillStyle=cfg.vest; rr(vctx,-74,-178,56,186,24,true,true); rr(vctx,18,-178,56,186,24,true,true);
+      vctx.fillStyle='rgba(15,23,42,0.22)'; rr(vctx,-70,-172,34,174,16,true,false);
+      vctx.fillStyle='rgba(255,255,255,0.22)'; rr(vctx,46,-170,20,168,10,true,false);
+      vctx.fillStyle=cfg.scarf; rr(vctx,-50,-186,100,28,14,true,true);
+
+      // Detailed Expressive Head
+      vctx.save(); vctx.translate(0,-276); vctx.rotate(Math.sin(t*3.6+ph)*0.08);
+      vctx.fillStyle='#dfa987'; rr(vctx,-16,56,32,36,10,true,true);
+      vctx.fillStyle=cfg.skin; vctx.beginPath(); vctx.arc(-76,4,15,0,Math.PI*2); vctx.fill(); vctx.stroke();
+      vctx.beginPath(); vctx.arc(76,4,15,0,Math.PI*2); vctx.fill(); vctx.stroke();
+      vctx.beginPath(); vctx.ellipse(0,2,76,78,0,0,Math.PI*2); vctx.fill(); vctx.stroke();
+      vctx.fillStyle='rgba(244,114,130,0.32)';
+      vctx.beginPath(); vctx.ellipse(-40,22,14,8,0,0,Math.PI*2); vctx.fill();
+      vctx.beginPath(); vctx.ellipse(40,22,14,8,0,0,Math.PI*2); vctx.fill();
+      // Laughing eyes + brows + open smile with teeth
+      vctx.strokeStyle=out; vctx.lineWidth=7;
+      vctx.beginPath(); vctx.arc(-28,0,14,Math.PI*1.12,Math.PI*1.88); vctx.stroke();
+      vctx.beginPath(); vctx.arc(28,0,14,Math.PI*1.12,Math.PI*1.88); vctx.stroke();
+      vctx.strokeStyle=cfg.hair; vctx.lineWidth=7;
+      vctx.beginPath(); vctx.moveTo(-46,-22); vctx.quadraticCurveTo(-28,-32,-14,-22);
+      vctx.moveTo(14,-22); vctx.quadraticCurveTo(28,-32,46,-22); vctx.stroke();
+      vctx.strokeStyle=out; vctx.lineWidth=6; vctx.fillStyle='#9f1239';
+      vctx.beginPath(); vctx.arc(0,32,20,0.08*Math.PI,0.92*Math.PI); vctx.closePath(); vctx.fill(); vctx.stroke();
+      vctx.fillStyle='#ffffff'; rr(vctx,-14,34,28,7,3,true,false);
+      // Hair bangs
+      vctx.fillStyle=cfg.hair; vctx.lineWidth=8;
+      vctx.beginPath(); vctx.moveTo(-80,-10); vctx.quadraticCurveTo(-78,-88,0,-92); vctx.quadraticCurveTo(80,-88,80,-10);
+      vctx.quadraticCurveTo(46,-42,18,-22); vctx.quadraticCurveTo(-10,-52,-38,-20); vctx.quadraticCurveTo(-60,-40,-80,-10);
+      vctx.closePath(); vctx.fill(); vctx.stroke();
+      if (cfg.hat==='cap') {
+        vctx.fillStyle='#334155'; vctx.beginPath(); vctx.arc(0,-34,78,Math.PI*1.04,Math.PI*1.96); vctx.closePath(); vctx.fill(); vctx.stroke();
+        rr(vctx,-84,-46,174,20,10,true,true);
+      }
+      vctx.restore(); vctx.restore();
+    });
+    gl.bindTexture(gl.TEXTURE_2D, vilTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vilCanvas);
+  }
+
+  // ==================== LIGHTING PRESETS (INCLUDING PITCH_DARK & FAST SUN+MOON TIME-LAPSE!) ====================
+  const LIGHTS = {
+    coastal:    { sDir:[-0.35,0.72,0.55], sCol:[0.62,0.78,1.25], sky:[0.16,0.28,0.58], gnd:[0.08,0.10,0.18], fog:[0.06,0.10,0.22], fDen:0.015, top:[0.02,0.05,0.16], hor:[0.10,0.19,0.38], sGlow:[1.0,0.78,0.34], mGlow:[0.72,0.86,1.0], sun:[0.5,0.1], moon:[0.22,0.78], showSun:0, showMoon:1, stars:1.0, lGlow:2.2, lCol:[1.0,0.80,0.38], exp:1.18, boost:1.12, rim:1.4, emisM:1.0 },
+    day_bright: { sDir:[0.62,0.75,0.52],  sCol:[1.85,1.48,0.92], sky:[0.34,0.62,1.00], gnd:[0.28,0.24,0.26], fog:[0.68,0.82,0.96], fDen:0.011, top:[0.12,0.40,0.88], hor:[0.82,0.88,0.98], sGlow:[1.0,0.92,0.54], mGlow:[0.7,0.8,1.0], sun:[0.5,0.78], moon:[0.5,0.1], showSun:1, showMoon:0, stars:0.0, lGlow:0.2, lCol:[1.0,0.82,0.40], exp:1.02, boost:1.10, rim:1.0, emisM:0.2 },
+    sunset:     { sDir:[0.75,0.32,0.52],  sCol:[1.95,0.92,0.40], sky:[0.36,0.34,0.68], gnd:[0.22,0.14,0.20], fog:[0.96,0.46,0.30], fDen:0.015, top:[0.14,0.18,0.48], hor:[1.00,0.48,0.26], sGlow:[1.0,0.72,0.28], mGlow:[0.7,0.8,1.0], sun:[0.8,0.42], moon:[0.2,0.2], showSun:1, showMoon:0, stars:0.1, lGlow:1.1, lCol:[1.0,0.78,0.34], exp:1.08, boost:1.08, rim:1.4, emisM:0.8 },
+    room_warm:  { sDir:[0.65,0.45,0.55],  sCol:[1.65,1.18,0.52], sky:[0.20,0.28,0.52], gnd:[0.14,0.11,0.14], fog:[0.09,0.11,0.20], fDen:0.010, top:[0.03,0.06,0.18], hor:[0.14,0.16,0.32], sGlow:[1.0,0.80,0.36], mGlow:[0.7,0.85,1.0], sun:[0.68,0.55], moon:[0.25,0.74], showSun:0, showMoon:1, stars:0.8, lGlow:2.8, lCol:[1.0,0.82,0.34], exp:1.14, boost:1.12, rim:1.5, emisM:1.0 },
+    room_dark:  { sDir:[-0.45,0.60,0.45], sCol:[0.30,0.40,0.66], sky:[0.08,0.12,0.24], gnd:[0.04,0.05,0.10], fog:[0.04,0.06,0.12], fDen:0.020, top:[0.01,0.02,0.06], hor:[0.05,0.08,0.15], sGlow:[0.2,0.3,0.5], mGlow:[0.5,0.6,0.8], sun:[0.5,0.1], moon:[0.5,0.85], showSun:0, showMoon:0, stars:0.0, lGlow:0.18,lCol:[0.60,0.75,1.0], exp:1.04, boost:0.88, rim:1.1, emisM:0.15 },
+    village:    { sDir:[0.55,0.52,0.58],  sCol:[1.45,1.02,0.54], sky:[0.20,0.32,0.60], gnd:[0.12,0.10,0.16], fog:[0.08,0.12,0.24], fDen:0.013, top:[0.03,0.07,0.20], hor:[0.18,0.22,0.38], sGlow:[1.0,0.76,0.40], mGlow:[0.75,0.86,1.0], sun:[0.7,0.2], moon:[0.74,0.78], showSun:0, showMoon:1, stars:0.9, lGlow:2.5, lCol:[1.0,0.78,0.36], exp:1.16, boost:1.12, rim:1.3, emisM:1.0 },
+    storm:      { sDir:[-0.55,0.62,0.40], sCol:[0.28,0.38,0.64], sky:[0.08,0.13,0.26], gnd:[0.03,0.05,0.09], fog:[0.04,0.07,0.14], fDen:0.024, top:[0.01,0.02,0.07], hor:[0.06,0.09,0.18], sGlow:[0.2,0.3,0.5], mGlow:[0.5,0.6,0.8], sun:[0.5,0.1], moon:[0.5,0.85], showSun:0, showMoon:0, stars:0.0, lGlow:0.10,lCol:[0.65,0.80,1.0], exp:1.02, boost:0.84, rim:1.0, emisM:0.10 },
+    // LESSON #018: True Pitch-Dark for Scene 9 so 1 tiny firefly light pops dramatically!
+    pitch_dark: { sDir:[-0.30,0.60,0.50], sCol:[0.07,0.10,0.18], sky:[0.03,0.05,0.12], gnd:[0.01,0.02,0.04], fog:[0.01,0.02,0.05], fDen:0.022, top:[0.005,0.008,0.025], hor:[0.015,0.025,0.06], sGlow:[0.2,0.3,0.5], mGlow:[0.4,0.5,0.7], sun:[0.5,0.1], moon:[0.2,0.85], showSun:0, showMoon:0, stars:0.45, lGlow:3.8, lCol:[1.0,0.84,0.30], exp:1.12, boost:0.30, rim:0.35, emisM:0.0 },
+    firefly:    { sDir:[0.25,0.68,0.62],  sCol:[1.60,1.16,0.44], sky:[0.16,0.28,0.58], gnd:[0.14,0.12,0.18], fog:[0.12,0.14,0.26], fDen:0.014, top:[0.03,0.06,0.20], hor:[0.28,0.24,0.38], sGlow:[1.0,0.84,0.34], mGlow:[0.75,0.88,1.0], sun:[0.52,0.68], moon:[0.20,0.82], showSun:0, showMoon:1, stars:1.0, lGlow:3.4, lCol:[1.0,0.82,0.30], exp:1.22, boost:1.14, rim:1.75, emisM:1.0 }
+  };
+
+  function lerpArr(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
+  function getDynamicLighting(key, prog) {
+    if (key !== 'timelapse') return LIGHTS[key];
+    // LESSON #017: Rapid 6-cycle orbiting Sun & Moon across the sky!
+    const ang = prog * Math.PI * 12.0; // 6 full Day-Night revolutions in 5.2 seconds!
+    const sunSin = Math.sin(ang);      // >0 = Sun above horizon, <0 = Moon above horizon
+    const sunCos = Math.cos(ang);
+    const dayW = Math.max(0, sunSin);
+    const sunsetW = Math.exp(-Math.pow((sunSin - 0.12) * 3.5, 2));
+    const nightW = Math.max(0, -sunSin);
+
+    const N = LIGHTS.coastal, D = LIGHTS.day_bright, S = LIGHTS.sunset;
+    let top = lerpArr(N.top, D.top, dayW); top = lerpArr(top, S.top, sunsetW * 0.85);
+    let hor = lerpArr(N.hor, D.hor, dayW); hor = lerpArr(hor, S.hor, sunsetW * 0.95);
+    let sCol = lerpArr(N.sCol, D.sCol, dayW); sCol = lerpArr(sCol, S.sCol, sunsetW * 0.85);
+    let sky = lerpArr(N.sky, D.sky, dayW); sky = lerpArr(sky, S.sky, sunsetW * 0.8);
+    let fog = lerpArr(N.fog, D.fog, dayW); fog = lerpArr(fog, S.fog, sunsetW * 0.85);
+
+    return {
+      sDir: [-sunCos * 0.85, 0.35 + Math.abs(sunSin) * 0.55, 0.52],
+      sCol, sky, gnd: lerpArr(N.gnd, D.gnd, dayW), fog,
+      fDen: 0.013, top, hor,
+      sGlow: [1.0, 0.85 - sunsetW * 0.2, 0.42 - sunsetW * 0.15],
+      mGlow: [0.80, 0.90, 1.0],
+      sun:  [0.5 - sunCos * 0.44, 0.32 + sunSin * 0.52],
+      moon: [0.5 + sunCos * 0.44, 0.32 - sunSin * 0.52],
+      showSun: Math.max(0, Math.min(1, (sunSin + 0.15) * 4.0)),
+      showMoon: Math.max(0, Math.min(1, (-sunSin + 0.15) * 4.0)),
+      stars: nightW,
+      lGlow: 0.3 + nightW * 2.4,
+      lCol: [1.0, 0.80, 0.36],
+      exp: 1.04 + nightW * 0.12,
+      boost: 1.06, rim: 1.3,
+      emisM: 0.25 + nightW * 0.75,
+    };
+  }
+
+  // ==================== CAPTIONS ====================
+  function drawCaptions(ctx, w, h, sec) {
+    let idx = -1;
+    for (let i=0; i<WORDS.length; i++) {
+      if (sec >= WORDS[i].start && sec <= WORDS[i].end + 0.14) { idx = i; break; }
+    }
+    if (idx === -1) return;
+    const per = 4, gi = Math.floor(idx/per)*per, grp = WORDS.slice(gi, gi+per);
+    const fs = Math.round(w * 0.052);
+    ctx.save();
+    ctx.font = `900 ${fs}px system-ui, -apple-system, sans-serif`;
+    ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(7, Math.round(fs*0.22));
+    const sw = ctx.measureText(' ').width;
+    const ws = grp.map(g => ctx.measureText(g.word.toUpperCase()).width);
+    const tot = ws.reduce((a,b)=>a+b, 0) + sw*(grp.length-1);
+    const y = Math.round(h * 0.80);
+    let x = (w - tot)/2;
+    ctx.fillStyle = 'rgba(10, 14, 28, 0.58)';
+    rr(ctx, x-18, y-fs*0.72, tot+36, fs*1.44, 16, true, false);
+    grp.forEach((g, i) => {
+      const txt = g.word.toUpperCase(), act = (gi+i===idx);
+      ctx.save(); ctx.translate(x+ws[i]/2, y); if(act) ctx.scale(1.10,1.10);
+      ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, -ws[i]/2, 0);
+      ctx.fillStyle = act ? '#fde047' : '#ffffff'; ctx.fillText(txt, -ws[i]/2, 0);
+      ctx.restore(); x += ws[i] + sw;
+    });
+    ctx.restore();
+  }
+
+  // ==================== CINEMATOGRAPHY HELPERS (CAMERA_SKILL.md) ====================
+  function easeInOut(x) { const t=Math.max(0,Math.min(1,x)); return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+  function easeOutQ(x)  { const t=Math.max(0,Math.min(1,x)); return 1-Math.pow(1-t,5); }
+  function lensToFov(mm){ const c=Math.max(18,Math.min(135,mm)); return 2*Math.atan(24/(2*c)); }
+  function camShake(t, amt){
+    if(amt<=0.0001) return [0,0,0];
+    return [
+      (Math.sin(t*17.3)*0.5 + Math.sin(t*31.7)*0.3 + Math.cos(t*7.1)*0.2)*amt,
+      (Math.cos(t*19.1)*0.5 + Math.sin(t*27.3)*0.3 + Math.sin(t*5.9)*0.2)*amt,
+      (Math.sin(t*13.7)*0.4 + Math.cos(t*23.9)*0.6)*amt*0.35
+    ];
+  }
+
+  // ==================== MAIN SCENE RENDERER ====================
+  let dofScale = 0.14;
+  function renderAt(sec) {
+    const sc = SCENES.find(s => sec >= s.start && sec < s.end) || SCENES[SCENES.length-1];
+    const prog = Math.max(0, Math.min(1, (sec - sc.start) / Math.max(0.1, sc.end - sc.start)));
+    const ep = easeInOut(prog); // Ease In & Ease Out (NEVER linear!)
+    const eq = easeOutQ(prog);
+    const lp = getDynamicLighting(sc.lighting, prog);
+
+    const elderSpeaking = ELDER_DIALOGUE_WINDOWS.some(([a, b]) => sec >= a && sec <= b);
+    const ageFactor = sec < 27.2 ? 0.08 : sec < 32.4 ? Math.min(1, (sec - 27.2) / 5.2) : 1.0;
+    const strikePulse = sc.id === 'action_relight' ? getRelightStrikePulse(sec) : 0.0;
+
+    let flash = 0;
+    if (sc.lightning) {
+      const cyc = sec % 3.6;
+      if ((cyc > 1.0 && cyc < 1.12) || (cyc > 1.22 && cyc < 1.30)) flash = 1.0;
+    }
+
+    const ff1Pos = [0.46 + Math.sin(sec*1.6)*0.30, 1.56 + Math.cos(sec*2.1)*0.22, 2.38];
+
+    // Full Cinematography Camera Choreography (Focal Length mm, Move, Shake, Rule of Thirds!)
+    let cam, tgt, lensMm = 40, shake = 0.0, camLabel = '40mm Standard • Dolly', heroPos = [-0.25, 0.056, 2.75], lamps;
+    if (sc.id === 'ocean_wide') {
+      // EWS • Crane / Jib Rise • 22mm Wide Lens • Rule of Thirds
+      lensMm = 24; camLabel = '24mm Wide • EWS Crane Rise';
+      cam = [-2.8 + ep*3.6, 1.8 + ep*1.8, 9.6 - ep*1.8];
+      tgt = [0.55, 3.2 + ep*0.4, -3.4];
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else if (sc.id === 'action_ignite') {
+      // Medium Shot • Smooth Dolly In • 45mm Standard • Rule of Thirds (Elder left third, Lamp right third)
+      lensMm = 45; camLabel = '45mm Standard • MS Dolly In';
+      heroPos = [-0.30, 0.056, 2.25];
+      cam = [0.22, 1.62, 7.6 - ep*0.85];
+      tgt = [0.38, 1.50, 2.25];
+      lamps = [[1.05,1.95,2.25], [-1.5,2.4,2.5], [1.8,2.4,1.2], [0.2,1.6,3.2]];
+    } else if (sc.id === 'village_cutaway') {
+      // Wide Shot • Lateral Truck Tracking • 32mm Standard-Wide
+      lensMm = 32; camLabel = '32mm Wide • Truck Tracking';
+      cam = [-3.6 + ep*5.4, 2.05, 8.0 - ep*0.5];
+      tgt = [-0.2 + ep*0.6, 1.48, 1.2];
+      lamps = [[-1.8,3.15,2.0], [2.1,3.15,2.0], [-3.7,1.4,1.4], [3.9,1.4,1.5]];
+    } else if (sc.id === 'elder_dialogue') {
+      // Medium Close-Up • Smooth Dolly In • 55mm Standard • 180-Degree consistent side
+      lensMm = 55; camLabel = '55mm Standard • MCU Dolly In';
+      cam = [-0.15, 1.54, 8.2 - ep*0.95];
+      tgt = [-0.08, 1.48, 2.75]; // Rule of Thirds slight offset!
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else if (sc.id === 'years_timelapse') {
+      // EWS Panoramic • Telephoto Compression (70mm) making orbiting Sun & Moon look majestic!
+      lensMm = 64; camLabel = '64mm Tele • EWS Time-Lapse Tilt';
+      cam = [-1.8 + ep*3.6, 2.8, 16.5];
+      tgt = [0.3, 4.1 + ep*0.7, -3.6];
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else if (sc.id === 'slow_walk_cane') {
+      // Full Shot • Truck Tracking with Follow-Through Lag • 42mm Standard
+      lensMm = 42; camLabel = '42mm Standard • Full Truck Follow';
+      const walkX = -1.65 + (1 - Math.pow(1 - prog, 1.45)) * 2.15;
+      const lagX  = -1.65 + ep * 1.95; // Subtle anticipation/follow-through camera lag!
+      heroPos = [walkX, 0.056, 2.65];
+      cam = [lagX - 0.15, 1.60, 7.8];
+      tgt = [walkX + 0.30, 1.46, 2.0]; // Rule of Thirds lead room ahead of walking Elder!
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else if (sc.id === 'storm_shatter') {
+      // Wide Low-Angle • Pan/Tilt + Intense Storm Camera Shake • 22mm Wide Lens!
+      lensMm = 22; shake = 0.085 + flash*0.12; camLabel = '22mm Wide • Storm Handheld Shake';
+      cam = [-1.2 + ep*2.2, 1.9 + ep*1.3, 5.6 - ep*0.6];
+      tgt = [lx, 6.2, lz];
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else if (sc.id === 'action_relight') {
+      // Medium Shot • Handheld Tension + Strike Impact Shake • 38mm Standard
+      lensMm = 38; shake = 0.025 + strikePulse*0.095; camLabel = '38mm Standard • Handheld Tension';
+      heroPos = [-0.30, 0.056, 2.25];
+      cam = [0.22, 1.62, 7.2 - ep*0.55];
+      tgt = [0.35, 1.50, 2.25];
+      lamps = [[1.05,1.95,2.25], [-1.5,2.4,2.5], [1.8,2.4,1.2], [0.2,1.6,3.2]];
+    } else if (sc.id === 'defeated_floor') {
+      // Emotional Close-Up (CU) • 85mm Telephoto Compression + Gentle Dolly In!
+      lensMm = 82; shake = 0.008; camLabel = '82mm Telephoto • Emotional CU';
+      heroPos = [-0.10, 0.056, 2.35];
+      cam = [-0.20 + ep*0.25, 1.05, 9.6 - ep*1.2];
+      tgt = [-0.04, 0.96, 2.35];
+      lamps = [[1.05,1.95,2.25], [-1.5,2.4,2.5], [1.8,2.4,1.2], [0.2,1.2,3.2]];
+    } else if (sc.id === 'single_firefly') {
+      // ECU on 1 Firefly -> EaseOutQuint Dolly-Out Reveal to Elder • 72mm Telephoto • Pitch Dark!
+      lensMm = 72; camLabel = '72mm Tele • ECU Firefly → Reveal';
+      cam = [ff1Pos[0]*(1-eq) + (-0.15)*eq, 1.54, 5.8 + eq*3.6];
+      tgt = [ff1Pos[0]*(1-eq) + 0.05*eq, 1.50, 2.45];
+      lamps = [ff1Pos, ff1Pos, [99,99,99], [99,99,99]];
+    } else if (sc.id === 'firefly_swarm') {
+      // Dramatic Orbit / Arc + Crane Rise • 26mm Wide Lens!
+      lensMm = 26; camLabel = '26mm Wide • Orbit Arc + Crane';
+      const arcAng = -0.52 + ep * 1.04;
+      const rad = 8.4 - ep * 1.2;
+      cam = [lx + Math.sin(arcAng)*rad, 1.8 + ep*2.2, lz + Math.cos(arcAng)*rad];
+      tgt = [lx, 5.4, lz];
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    } else {
+      // Finale: Smooth Orbit -> Telephoto Emotional Portrait (50mm -> 78mm)
+      lensMm = Math.round(48 + ep*28); camLabel = `${lensMm}mm Tele • Orbit Finale Portrait`;
+      const arc = -0.22 + ep * 0.44;
+      cam = [Math.sin(arc)*9.2, 1.58 + ep*0.18, 2.75 + Math.cos(arc)*6.8];
+      tgt = [-0.08, 1.56, 2.1];
+      lamps = [[lx,6.4,lz], [-2.0,2.0,2.3], [2.4,2.0,2.2], [0,2.2,-1.5]];
+    }
+
+    // Apply organic Camera Shake
+    const [sx, sy, sz] = camShake(sec, shake);
+    cam = [cam[0]+sx, cam[1]+sy, cam[2]+sz];
+    document.getElementById('camHud').textContent = camLabel;
+
+    if (sc.showHero) drawElder(sec, sc.mood || 'warm_smile', elderSpeaking, ageFactor, strikePulse, prog);
+    if (sc.world === 'village') drawProperVillagers(sec);
+
+    const near=0.2, far=72.0;
+    const vp = mat4.multiply(mat4.perspective(lensToFov(lensMm), fboW/fboH, near, far), mat4.lookAt(cam, tgt, [0,1,0]));
+    const sl = Math.hypot(...lp.sDir), sDir = lp.sDir.map(v=>v/sl);
+    const lVP = mat4.multiply(mat4.ortho(-14,14,-12,14,2,55), mat4.lookAt([sDir[0]*22,sDir[1]*22,sDir[2]*22-2],[0,1,-1],[0,1,0]));
+    const sunYaw = Math.atan2(sDir[0], sDir[2]);
+    const heroYaw = Math.atan2(cam[0]-heroPos[0], cam[2]-heroPos[2]);
+
+    const drawWorld = (progId, mLoc, isSh) => {
+      const dm = (mesh, m) => { gl.uniformMatrix4fv(mLoc, false, m); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0); };
+      if (sc.world === 'room') {
+        dm(roomMesh, mat4.identity());
+        // LESSON #019: Clean smooth lamp ignition in Scene 2 (NO weird yellow floating spheres!)
+        const lit = (sc.id === 'action_ignite' && prog > 0.22) || (sc.id === 'action_relight' && strikePulse > 0.45);
+        const lampScale = sc.id === 'action_ignite' ? (0.65 + Math.min(1, (prog - 0.22) * 3.0) * 0.45) : 1.0;
+        dm(lit ? roomLampLit : roomLampOff, mat4.trs(1.05, 1.88, 2.25, 0, lampScale, lampScale, lampScale));
+
+        // Tiny short-lived gravity sparks ONLY during Scene 7 flint strikes!
+        if (!isSh && sc.id === 'action_relight' && strikePulse > 0.12) {
+          for (let i=0; i<10; i++) {
+            const a = (i / 10) * Math.PI * 2 + 0.3;
+            const spread = (1.0 - strikePulse) * 0.55;
+            const drop = spread * spread * 1.4;
+            dm(sparkMesh, mat4.trs(0.76 + Math.cos(a)*spread, 1.88 + Math.sin(a)*spread*0.6 - drop, 2.34, sec, 1,1,1));
+          }
+        }
+      } else if (sc.world === 'village') {
+        dm(villageMesh, mat4.identity());
+        for (let i=0; i<8; i++) dm(waveMesh, mat4.trs(0, -1.35+Math.sin(sec*2+i)*0.12, -3.5-i*2.5, 0, 1,1,1));
+        dm(boatMesh, mat4.trs(-2.4, -1.15+Math.sin(sec*2.2)*0.12, -3.6, 0.25, 1,1,1));
+        dm(boatMesh, mat4.trs(2.6,  -1.15+Math.cos(sec*1.9)*0.12, -4.4, -0.35, 1,1,1));
+      } else {
+        dm(coastMesh, mat4.identity());
+        for (let i=0; i<11; i++) dm(waveMesh, mat4.trs(0, -1.65+Math.sin(sec*2.1+i*0.75)*0.16, -1.8-i*2.5, 0, 1,1,1));
+        let lampOn = sc.lamp > 0.05;
+        if (sc.id === 'storm_shatter') lampOn = prog < 0.45 && (Math.sin(sec*35) > -0.2);
+        if (sc.id === 'years_timelapse') lampOn = lp.stars > 0.2; // Beacon glows every night during time-lapse!
+        if (lampOn) {
+          const s = Math.min(1.45, 0.9 + sc.lamp*0.22);
+          dm(beaconLitMesh, mat4.trs(lx, 6.48, lz, 0, s,s,s));
+          if (!isSh) dm(beamMesh, mat4.trs(lx, 6.48, lz, sec*(sc.id==='years_timelapse'?4.2:0.85), 1, 0.85, 0.85));
+        } else {
+          dm(beaconOffMesh, mat4.trs(lx, 6.48, lz, 0, 1,1,1));
+        }
+        if (!isSh && sc.shards && prog > 0.28 && prog < 0.85) {
+          const sp = (prog - 0.28) / 0.57;
+          for (let i=0; i<14; i++) {
+            const a = i*0.45;
+            dm(shardMesh, mat4.trs(lx + Math.cos(a)*sp*2.8, 6.4 - sp*sp*3.2 + Math.sin(i)*0.5, lz + Math.sin(a)*sp*2.8, sec*6+i, 1,1,1));
+          }
+        }
+      }
+      if (!isSh && sc.rain > 0.05) {
+        const cnt = Math.floor(raindrops.length * sc.rain);
+        for (let i=0; i<cnt; i++) {
+          const r=raindrops[i], y=8.5-((sec*r.sp+r.y0)%10);
+          dm(rainMesh, mat4.trs(r.x-(8.5-y)*0.18, y, r.z, 0, 1,1,1));
+        }
+      }
+      if (!isSh && sc.ff > 0) {
+        const count = sc.id==='firefly_swarm' ? Math.max(2, Math.floor(prog*sc.ff)) : sc.ff;
+        for (let i=0; i<count; i++) {
+          const f=fireflies[i];
+          if (i===0 && count<=3) {
+            const pulse = 1.15 + Math.sin(sec*6.5)*0.25;
+            dm(ffMesh, mat4.trs(ff1Pos[0], ff1Pos[1], ff1Pos[2], sec, pulse, pulse, pulse));
+          } else {
+            const ang=f.a0+sec*f.sp, rad=f.rad*(1-sc.gather*0.76);
+            const tx=lx+Math.cos(ang)*rad, tz=lz+Math.sin(ang)*rad, ty=6.48+Math.sin(ang*2+sec*2)*(0.45+(1-sc.gather)*1.8);
+            const sx=Math.cos(ang)*(2.5+f.rad*0.9), sz=f.zb+Math.sin(ang)*2.2, sy=f.h+Math.sin(sec*2.4+f.a0)*0.35;
+            const s=0.85+0.4*Math.sin(sec*5+i);
+            dm(ffMesh, mat4.trs(sx+(tx-sx)*sc.gather, sy+(ty-sy)*sc.gather, sz+(tz-sz)*sc.gather, sec, s,s,s));
+          }
+        }
+      }
+    };
+
+    // PASS 1: SHADOW MAP
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+    gl.viewport(0,0,1024,1024); gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(shadowProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg,'uLightVP'), false, lVP);
+    const shM = gl.getUniformLocation(shadowProg,'uModel');
+    gl.uniform4f(gl.getUniformLocation(shadowProg,'uUvRect'), 0,0,1,1);
+    gl.uniform1i(gl.getUniformLocation(shadowProg,'uUseAlpha'), 0);
+    drawWorld(shadowProg, shM, true);
+    if (sc.showHero) {
+      gl.uniform1i(gl.getUniformLocation(shadowProg,'uUseAlpha'), 1);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, heroTex);
+      gl.uniform1i(gl.getUniformLocation(shadowProg,'uTex'), 0);
+      gl.uniformMatrix4fv(shM, false, mat4.trs(heroPos[0],heroPos[1],heroPos[2], sunYaw, 1,1,1));
+      gl.bindVertexArray(heroQuad); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // PASS 2: MAIN SCENE
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
+    gl.viewport(0,0,fboW,fboH); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const igniteWarmth = sc.id === 'action_ignite' ? Math.max(0, Math.min(1, (prog - 0.22) * 3.0)) : 1.0;
+    const sCol = [
+      lp.sCol[0] * (sc.id==='action_ignite' ? 0.55 + igniteWarmth*0.45 : 1.0) + flash*1.8 + strikePulse*1.8,
+      lp.sCol[1] * (sc.id==='action_ignite' ? 0.55 + igniteWarmth*0.45 : 1.0) + flash*1.8 + strikePulse*1.1,
+      lp.sCol[2] * (sc.id==='action_ignite' ? 0.55 + igniteWarmth*0.45 : 1.0) + flash*1.8 + strikePulse*0.35
+    ];
+    const dynLampGlow = (sc.id==='action_ignite' ? lp.lGlow*(0.25+igniteWarmth*0.75) : lp.lGlow) + strikePulse * 3.8;
+    const dynLampCol  = strikePulse > 0.05 ? [1.0, 0.72, 0.24] : lp.lCol;
+
+    gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(skyProg);
+    gl.uniform3fv(gl.getUniformLocation(skyProg,'uTop'), lp.top.map(c=>c+flash*0.45));
+    gl.uniform3fv(gl.getUniformLocation(skyProg,'uHor'), lp.hor.map(c=>c+flash*0.55));
+    gl.uniform3fv(gl.getUniformLocation(skyProg,'uSunGlow'), lp.sGlow);
+    gl.uniform3fv(gl.getUniformLocation(skyProg,'uMoonGlow'), lp.mGlow);
+    gl.uniform2fv(gl.getUniformLocation(skyProg,'uSunPos'), lp.sun);
+    gl.uniform2fv(gl.getUniformLocation(skyProg,'uMoonPos'), lp.moon);
+    gl.uniform1f(gl.getUniformLocation(skyProg,'uShowSun'), lp.showSun);
+    gl.uniform1f(gl.getUniformLocation(skyProg,'uShowMoon'), lp.showMoon);
+    gl.uniform1f(gl.getUniformLocation(skyProg,'uStars'), lp.stars);
+    gl.uniform1f(gl.getUniformLocation(skyProg,'uTime'), sc.id==='years_timelapse' ? sec*6.0 : sec);
+    gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+
+    gl.useProgram(sceneProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(sceneProg,'uVP'), false, vp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(sceneProg,'uLightVP'), false, lVP);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uCam'), cam);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uSunDir'), sDir);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uSunCol'), sCol);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uSkyCol'), lp.sky);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uGndCol'), lp.gnd);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uFogCol'), lp.fog);
+    gl.uniform1f(gl.getUniformLocation(sceneProg,'uFogDen'), lp.fDen);
+    gl.uniform1f(gl.getUniformLocation(sceneProg,'uLampGlow'), dynLampGlow);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uLampCol'), dynLampCol);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uLamps'), new Float32Array(lamps.flat()));
+    gl.uniform3fv(gl.getUniformLocation(sceneProg,'uHeroPos'), heroPos);
+    gl.uniform1f(gl.getUniformLocation(sceneProg,'uShowHeroAO'), sc.showHero ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(sceneProg,'uEmisMult'), lp.emisM ?? 1.0);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+    gl.uniform1i(gl.getUniformLocation(sceneProg,'uShadow'), 0);
+    drawWorld(sceneProg, gl.getUniformLocation(sceneProg,'uModel'), false);
+
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(spriteProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(spriteProg,'uVP'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg,'uSunDir'), sDir);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg,'uSunCol'), sCol);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg,'uSkyCol'), lp.sky);
+    gl.uniform1f(gl.getUniformLocation(spriteProg,'uBoost'), lp.boost);
+    gl.uniform1f(gl.getUniformLocation(spriteProg,'uRim'), lp.rim);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg,'uPointPos'), ff1Pos);
+    gl.uniform3fv(gl.getUniformLocation(spriteProg,'uPointCol'), [1.0, 0.86, 0.36]);
+    gl.uniform1f(gl.getUniformLocation(spriteProg,'uPointGlow'), sc.id==='single_firefly' ? 2.4 : 0.0);
+    gl.uniform1i(gl.getUniformLocation(spriteProg,'uTex'), 0);
+    const spM = gl.getUniformLocation(spriteProg,'uModel');
+    const spUv = gl.getUniformLocation(spriteProg,'uUvRect');
+    const spSt = gl.getUniformLocation(spriteProg,'uStep');
+
+    if (sc.world === 'village') {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vilTex);
+      gl.uniform2f(spSt, 1/1536, 1/768);
+      gl.bindVertexArray(npcQuad);
+      [[-1.35, 2.35, 0], [0.05, 2.55, 1], [1.45, 2.25, 2]].forEach(([vx, vz, vi]) => {
+        const vy = Math.atan2(cam[0]-vx, cam[2]-vz);
+        gl.uniform4f(spUv, vi/3, 0, 1/3, 1);
+        gl.uniformMatrix4fv(spM, false, mat4.trs(vx, 0.056, vz, vy, 1,1,1));
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
+    if (sc.showHero) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, heroTex);
+      gl.uniform2f(spSt, 1/512, 1/768);
+      gl.uniform4f(spUv, 0,0,1,1);
+      gl.uniformMatrix4fv(spM, false, mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, 1,1,1));
+      gl.bindVertexArray(heroQuad); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+    gl.disable(gl.BLEND);
+
+    // PASS 3: POST
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0,0,fboW,fboH); gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(postProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneColTex); gl.uniform1i(gl.getUniformLocation(postProg,'uCol'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sceneDepTex); gl.uniform1i(gl.getUniformLocation(postProg,'uDep'), 1);
+    gl.uniform2f(gl.getUniformLocation(postProg,'uTexel'), 1/fboW, 1/fboH);
+    gl.uniform1f(gl.getUniformLocation(postProg,'uNear'), near);
+    gl.uniform1f(gl.getUniformLocation(postProg,'uFar'), far);
+    gl.uniform1f(gl.getUniformLocation(postProg,'uFocus'), Math.hypot(cam[0]-tgt[0], cam[2]-tgt[2]));
+    gl.uniform1f(gl.getUniformLocation(postProg,'uAp'), sc.dof * (dofScale / 0.14));
+    gl.uniform1f(gl.getUniformLocation(postProg,'uExp'), lp.exp);
+    gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    outCtx.drawImage(glCanvas, 0, 0, fboW, fboH);
+    drawCaptions(outCtx, fboW, fboH, sec);
+
+    document.getElementById('sceneBadge').textContent = sc.name;
+    document.querySelectorAll('.sc-btn').forEach(b => {
+      const act = b.dataset.id === sc.id;
+      b.className = `sc-btn text-left px-2.5 py-2 rounded-lg border transition truncate ${
+        act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-medium'
+            : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:opacity-80'
+      }`;
+    });
+  }
+
+  // ==================== UI & DIRECT DOWNLOAD ====================
+  let curSec = 0, playing = true, lastT = performance.now(), hasAudio = false;
+  const audioEl = document.getElementById('narrationAudio');
+  const scrub = document.getElementById('scrub');
+  const sceneList = document.getElementById('sceneList');
+
+  SCENES.forEach(s => {
+    const b = document.createElement('button');
+    b.dataset.id = s.id;
+    b.textContent = `${s.name} (${Math.floor(s.start/60)}:${String(Math.floor(s.start%60)).padStart(2,'0')})`;
+    b.addEventListener('click', () => {
+      curSec = s.start + 0.05;
+      if (hasAudio) audioEl.currentTime = curSec;
+      scrub.value = curSec;
+    });
+    sceneList.appendChild(b);
+  });
+
+  document.getElementById('playBtn').addEventListener('click', e => {
+    playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play';
+    if (hasAudio) playing ? audioEl.play() : audioEl.pause();
+  });
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    curSec = 0; if (hasAudio) { audioEl.currentTime = 0; if (playing) audioEl.play(); }
+  });
+  scrub.addEventListener('input', e => { curSec = parseFloat(e.target.value); if (hasAudio) audioEl.currentTime = curSec; });
+  document.getElementById('dofSlider').addEventListener('input', e => {
+    dofScale = parseFloat(e.target.value);
+    document.getElementById('dofVal').textContent = `${dofScale.toFixed(2)} (${dofScale<0.2?'Tajam':dofScale<0.4?'Halus':'Bokeh'})`;
+  });
+  document.getElementById('resSelect').addEventListener('change', e => {
+    const [w, h] = e.target.value.split('x').map(Number); setupFBOs(w, h);
+  });
+  document.getElementById('audioInput').addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    audioEl.src = URL.createObjectURL(file); hasAudio = true;
+    document.getElementById('audioStatus').classList.remove('hidden');
+    audioEl.currentTime = curSec; if (playing) audioEl.play();
+  });
+
+  let recorder = null, recChunks = [];
+  document.getElementById('recordBtn').addEventListener('click', () => {
+    const btn = document.getElementById('recordBtn'), dot = document.getElementById('recDot');
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop(); btn.textContent = 'Record & Download Video'; dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; return;
+    }
+    const stream = outCanvas.captureStream(30);
+    if (hasAudio && audioEl.captureStream) { try { audioEl.captureStream().getAudioTracks().forEach(t => stream.addTrack(t)); } catch {} }
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5_000_000 });
+    recChunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+    recorder.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(recChunks, { type: 'video/webm' }));
+      a.download = 'Penjaga_Lampu_Terakhir_v4.webm'; a.click();
+    };
+    curSec = 0; if (hasAudio) { audioEl.currentTime = 0; audioEl.play(); }
+    playing = true; document.getElementById('playBtn').textContent = 'Pause';
+    recorder.start(); btn.textContent = 'Stop & Save Video'; dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+  });
+
+  function fmt(s){ return `${String(Math.floor(s/60)).padStart(2,'0')}:${(s%60).toFixed(1).padStart(4,'0')}`; }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - lastT)/1000); lastT = now;
+    if (playing) {
+      curSec = (hasAudio && !audioEl.paused) ? audioEl.currentTime : (curSec + dt) % 119.0;
+      if (recorder && recorder.state === 'recording' && curSec >= 118.5) {
+        recorder.stop(); document.getElementById('recordBtn').textContent = 'Record & Download Video';
+        document.getElementById('recDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      }
+      scrub.value = curSec;
+    }
+    document.getElementById('timeReadout').textContent = `${fmt(curSec)} / 01:59.0`;
+    renderAt(curSec);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

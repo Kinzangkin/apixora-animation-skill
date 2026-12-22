@@ -22,8 +22,52 @@ export function toonGradient() {
   return _grad;
 }
 
+// Painterly toon shading shared by every toon material (the light kit animates these):
+//  - hue-shifted shadows: the dark side is multiplied by a violet tint instead of plain grey
+//  - warm/cool split: lit side tinted by the key colour, so light and shadow differ in HUE
+//  - soft band edge wobble (hand-painted terminator, not a ruler-straight line)
+//  - fresnel rim sheen on silhouettes facing the light (reads round forms on 3D objects)
+//  - ground bounce: faces pointing down pick up a little warm green from the ground
+export const toonUniforms = {
+  uShadeTint: { value: new THREE.Color('#b8aef5') },
+  uLitTint: { value: new THREE.Color('#fff6e6') },
+  uSheen: { value: new THREE.Color('#fff2d0') },
+  uSheenAmt: { value: 0.32 },
+  uBounce: { value: new THREE.Color('#9cc46a') },
+};
+export function stylizeToon(material, { sheen = 1, bounce = 1 } = {}) {
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, r) => {
+    if (prev) prev(shader, r);
+    Object.assign(shader.uniforms, toonUniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uShadeTint, uLitTint, uSheen, uBounce; uniform float uSheenAmt;
+        float tkHash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5453); }`)
+      .replace('#include <opaque_fragment>', `
+        {
+          float alb = max(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), 1e-3);
+          float lum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+          float shade = clamp(lum / alb, 0.0, 1.5);
+          // painterly wobble of the light/shadow terminator
+          float wob = (tkHash(floor(gl_FragCoord.xy / 3.0)) - 0.5) * 0.06;
+          float litK = smoothstep(0.42, 0.9, shade + wob);
+          outgoingLight *= mix(uShadeTint, uLitTint, litK);
+          vec3 Vv = normalize(vViewPosition);
+          float fres = pow(1.0 - clamp(abs(dot(normal, Vv)), 0.0, 1.0), 3.0);
+          outgoingLight += uSheen * fres * litK * uSheenAmt * ${sheen.toFixed(2)} * alb;
+          float down = clamp(-dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.0, 1.0);
+          outgoingLight += uBounce * down * 0.12 * ${bounce.toFixed(2)} * diffuseColor.rgb;
+        }
+        #include <opaque_fragment>`);
+  };
+  material.customProgramCacheKey = () => `stylized-${sheen}-${bounce}`;
+  return material;
+}
+
 export function toon(color, extra = {}) {
-  return new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), ...extra });
+  const { sheen, bounce, ...rest } = extra;
+  return stylizeToon(new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(), ...rest }), { sheen: sheen ?? 1, bounce: bounce ?? 1 });
 }
 
 export const INK = new THREE.Color('#1d1a24');
@@ -68,8 +112,8 @@ export function addOutline(mesh, thickness = 0.03, color = '#1d1a24') {
 }
 
 // Convenience: toon mesh + outline + shadows
-export function inked(geometry, color, { outline = 0.03, cast = true, receive = true } = {}) {
-  const m = new THREE.Mesh(geometry, toon(color));
+export function inked(geometry, color, { outline = 0.03, cast = true, receive = true, map = null } = {}) {
+  const m = new THREE.Mesh(geometry, toon(color, map ? { map } : {}));
   m.castShadow = cast; m.receiveShadow = receive;
   if (outline) addOutline(m, outline);
   return m;

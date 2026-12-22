@@ -9,11 +9,15 @@
 // The character faces +x (like the side view). 'front' view = turned towards the camera.
 import * as THREE from 'three';
 import { toon, addOutline } from '../../three/toon_kit.js';
+import { makeTexture } from '../../three/texture_lib.js';
 import { DARMO_PALETTE as C, createDarmoPaper } from './darmo_paper.js';
 
 const OUT = 0.011;
+const TEX = { [C.sarung]: ['plaid', [3, 2]], [C.shirt]: ['fabric', [3, 3]], [C.shirtShade]: ['fabric', [2, 2]], [C.pants]: ['fabric', [2, 3]],
+  [C.pantsShade]: ['fabric', [2, 1]], [C.hat]: ['thatch', [6, 1]], [C.towel]: ['fabric', [1, 2]], [C.mud]: ['mud', [1, 1]] };
 function part(geo, color, { outline = OUT, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
-  const m = new THREE.Mesh(geo, toon(color));
+  const t = TEX[color];
+  const m = new THREE.Mesh(geo, toon(color, t ? { map: makeTexture(t[0], { repeat: t[1] }) } : {}));
   m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale);
   m.castShadow = true; m.receiveShadow = true;
   if (outline) addOutline(m, outline);

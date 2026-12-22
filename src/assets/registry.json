@@ -414,7 +414,12 @@
     {
       "id": "toon_kit",
       "file": "src/three/toon_kit.js",
-      "description": "Toon toolkit: toonGradient/toon() cel shading, addOutline (inverted-hull ink), inked(), createSky + skyUniforms, createToonWater + waterUniforms (fresnel sky, banded ripples, edge foam, sun/lamp glints), windify (instanced plant wind sway), contactShadow (blob), shadowCatcher (ShadowMaterial for custom-shader surfaces), enableShadows(root), shadowTint/shadowMaterials, tick(t)."
+      "description": "Toon toolkit: toonGradient/toon() cel shading, addOutline (inverted-hull ink), inked(), createSky + skyUniforms, createToonWater + waterUniforms (fresnel sky, banded ripples, edge foam, sun/lamp glints), windify (instanced plant wind sway), contactShadow (blob), shadowCatcher (ShadowMaterial for custom-shader surfaces), enableShadows(root), shadowTint/shadowMaterials, tick(t).",
+      "exports": [
+        "toonUniforms",
+        "stylizeToon(material,{sheen,bounce})"
+      ],
+      "shading": "painterly: hue-shifted violet shadows, warm lit tint, wobbly terminator, fresnel sheen, ground bounce (uniforms driven by light_kit)"
     },
     {
       "id": "paper_puppet",
@@ -445,11 +450,28 @@
     {
       "id": "motion_blur",
       "file": "src/three/motion_blur.js",
-      "description": "Per-part multi-sample shutter motion blur: createMotionBlur(scene, puppets, {samples, shutter, minSpeed, fullSpeed, minSpin, fullSpin, opacity, maxSpeed}) clones each mesh into transparent ghosts (depthWrite off, no shadows) drawn between the current and previous world matrix only when a part moves faster than minSpeed / spins faster than minSpin; teleports (> maxSpeed) are ignored. Returns {group, enabled, update(dt), activeCount()}. Template values: {minSpeed:1.5, fullSpeed:3.4, minSpin:7, fullSpin:16}.",
+      "description": "Motion blur per bagian seperti rana kamera: jejak = kecepatan × shutter (riwayat transform), jumlah salinan sebanding panjang jejak, tanpa ambang on/off.",
       "exports": [
         "createMotionBlur"
       ],
-      "reuseHint": "Fast motion MUST be blurred: call blur.update(dt) after all poses are final, before rendering. Never use full-screen blur (it smears the background when the camera moves)."
+      "reuseHint": "Fast motion MUST be blurred: call blur.update(dt) after all poses are final, before rendering. Never use full-screen blur (it smears the background when the camera moves).",
+      "defaults": {
+        "shutter": 0.024,
+        "samples": 10,
+        "spacing": 0.007
+      }
+    },
+    {
+      "id": "texture_lib",
+      "file": "src/three/texture_lib.js",
+      "type": "procedural_textures",
+      "description": "Tekstur prosedural bergaya lukisan (Canvas 2D, tiling mulus): grass, soil, mud, wood, thatch, bark, leaf, fabric, plaid, paper. Kontras dinaikkan default agar terbaca di jarak kamera.",
+      "exports": [
+        "makeTexture(kind,{size,seed,base,repeat,contrast})",
+        "paintCanvas(kind,ctx,w,h,opts)",
+        "TEXTURE_KINDS"
+      ],
+      "reuseHint": "toon(color,{map: makeTexture('grass',{repeat:[20,10]})}); tile 1–3 m."
     }
   ],
   "fonts": [

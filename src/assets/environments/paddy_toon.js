@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { toon, inked, addOutline, createSky, createToonWater, windify, toonGradient, contactShadow, shadowCatcher, enableShadows } from '../../three/toon_kit.js';
+import { toon, inked, addOutline, createSky, createToonWater, windify, toonGradient, stylizeToon, contactShadow, shadowCatcher, enableShadows } from '../../three/toon_kit.js';
+import { makeTexture } from '../../three/texture_lib.js';
 
 export const PADDY = {
   dikeZ: 0.8, dikeW: 0.62, dikeTop: 0.14,
@@ -52,7 +53,7 @@ export function riceClumpGeometry({ height = 0.55, blades = 7, seed = 1, base = 
 }
 
 function riceMaterial() {
-  return windify(new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonGradient() }), { strength: 0.09 });
+  return stylizeToon(windify(new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonGradient() }), { strength: 0.09 }), { sheen: 0.4, bounce: 0.6 });
 }
 
 function scatterRice(scene, rect, { spacing = 0.26, jitter = 0.05, height = 0.55, seed = 3, legowo = false, avoid = () => false } = {}) {
@@ -79,11 +80,11 @@ function scatterRice(scene, rect, { spacing = 0.26, jitter = 0.05, height = 0.55
 function tree(x, z, s = 1, seed = 1) {
   const r = rand(seed), g = new THREE.Group();
   const cs = contactShadow(0.9 * s, 0.75 * s, 0.5); cs.position.y = 0.01; g.add(cs);
-  const trunk = inked(new THREE.CylinderGeometry(0.09 * s, 0.14 * s, 1.1 * s, 7), '#8a5a3b', { outline: 0.02 });
+  const trunk = inked(new THREE.CylinderGeometry(0.09 * s, 0.14 * s, 1.1 * s, 7), '#a0704c', { outline: 0.02, map: makeTexture('bark', { repeat: [2, 1] }) });
   trunk.position.y = 0.55 * s; g.add(trunk);
   const greens = ['#4caf50', '#5cbf5a', '#3f9e48'];
   for (let i = 0; i < 5; i++) {
-    const b = inked(new THREE.IcosahedronGeometry((0.42 + r() * 0.22) * s, 2), greens[i % 3], { outline: 0.035 });
+    const b = inked(new THREE.IcosahedronGeometry((0.42 + r() * 0.22) * s, 2), greens[i % 3], { outline: 0.035, map: makeTexture('leaf', { repeat: [2, 1] }) });
     b.position.set((r() - 0.5) * 0.7 * s, (1.25 + r() * 0.55) * s, (r() - 0.5) * 0.5 * s);
     b.scale.y = 0.85; g.add(b);
   }
@@ -95,7 +96,7 @@ function palm(x, z, h = 3.2, seed = 2) {
   const r = rand(seed), g = new THREE.Group();
   const cs = contactShadow(0.9, 0.9, 0.4); cs.position.set(0.1, 0.01, 0.05); g.add(cs);
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.15, h * 0.5, 0), new THREE.Vector3(0.05, h, 0.05)]);
-  const trunk = inked(new THREE.TubeGeometry(curve, 10, 0.08, 6), '#9b7650', { outline: 0.02 });
+  const trunk = inked(new THREE.TubeGeometry(curve, 10, 0.08, 6), '#b08a62', { outline: 0.02, map: makeTexture('bark', { repeat: [1, 4] }) });
   g.add(trunk);
   for (let i = 0; i < 7; i++) {
     const leaf = new THREE.Shape();
@@ -115,12 +116,12 @@ function palm(x, z, h = 3.2, seed = 2) {
 function gubuk(x, z) {
   const g = new THREE.Group();
   for (const [px, pz] of [[-0.7, -0.5], [0.7, -0.5], [-0.7, 0.5], [0.7, 0.5]]) {
-    const post = inked(new THREE.CylinderGeometry(0.05, 0.06, 1.4, 6), '#8a5a3b', { outline: 0.018 });
+    const post = inked(new THREE.CylinderGeometry(0.05, 0.06, 1.4, 6), '#a0704c', { outline: 0.018, map: makeTexture('wood', { repeat: [1, 1] }) });
     post.position.set(px, 0.7, pz); g.add(post);
   }
-  const floor = inked(new RoundedBoxGeometry(1.7, 0.08, 1.3, 2, 0.03), '#c49a62', { outline: 0.02 });
+  const floor = inked(new RoundedBoxGeometry(1.7, 0.08, 1.3, 2, 0.03), '#d2a872', { outline: 0.02, map: makeTexture('wood', { repeat: [2, 2] }) });
   floor.position.y = 0.55; g.add(floor);
-  const roof = inked(new THREE.ConeGeometry(1.35, 0.9, 4, 1), '#d7b46a', { outline: 0.03 });
+  const roof = inked(new THREE.ConeGeometry(1.35, 0.9, 4, 1), '#e6c47a', { outline: 0.03, map: makeTexture('thatch', { repeat: [4, 2] }) });
   roof.position.y = 1.78; roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.82); g.add(roof);
   const cs = contactShadow(1.25, 1.0, 0.5); cs.position.y = 0.01; g.add(cs);
   g.position.set(x, 0, z); g.rotation.y = 0.3;
@@ -184,11 +185,11 @@ export function buildPaddyToon(scene) {
   const sunDirRef = sunDir;
 
   // ground: bank in front, mud bed under the plots, land behind
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 30), toon('#8fd16a'));
+  const bank = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 30), toon('#a9e07e', { map: makeTexture('grass', { repeat: [20, 10] }) }));
   bank.position.set(0, -0.5, PADDY.dikeZ + PADDY.dikeW / 2 + 15); bank.receiveShadow = true; scene.add(bank);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), toon('#86c862'));
+  const back = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), toon('#a0d878', { map: makeTexture('grass', { repeat: [20, 20] }) }));
   back.position.set(0, -0.5, -41); // starts behind the far plots (z < -11) so it never covers their water back.receiveShadow = true; scene.add(back);
-  const mud = new THREE.Mesh(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), toon('#7d6244'));
+  const mud = new THREE.Mesh(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), toon('#8f7150', { map: makeTexture('mud', { repeat: [16, 8] }) }));
   mud.position.set(0, PADDY.mudY - 0.04, -4); mud.receiveShadow = true; scene.add(mud);
 
   // water plots
@@ -204,11 +205,11 @@ export function buildPaddyToon(scene) {
   }
 
   // dikes (pematang): earthy rounded boxes with a grassy top strip
-  const dikeMat = toon('#a77b52');
+  const dikeMat = toon('#b98b5e', { map: makeTexture('soil', { repeat: [14, 1] }) });
   const addDike = (x, z, w, d) => {
     const m = new THREE.Mesh(new RoundedBoxGeometry(w, 0.32, d, 3, 0.08), dikeMat);
     m.position.set(x, PADDY.dikeTop - 0.16, z); m.receiveShadow = true; m.castShadow = true; addOutline(m, 0.02);
-    const top = new THREE.Mesh(new RoundedBoxGeometry(w * 0.98, 0.05, d * 0.7, 2, 0.02), toon('#7cc35a'));
+    const top = new THREE.Mesh(new RoundedBoxGeometry(w * 0.98, 0.05, d * 0.7, 2, 0.02), toon('#93d56c', { map: makeTexture('grass', { repeat: [9, 1] }) }));
     top.position.set(x, PADDY.dikeTop - 0.022, z); top.receiveShadow = true; // top surface == dikeTop (feet + contact shadow sit on it)
     scene.add(m, top);
   };
@@ -223,9 +224,9 @@ export function buildPaddyToon(scene) {
   const footprints = [];
   const inPlot = (x, z) => z > -10.4 && z < 0.49 && Math.abs(x) > 0.3 && Math.abs(x) < 12;
   const addPad = (x, z, w, d) => {
-    const pad = new THREE.Mesh(new RoundedBoxGeometry(w, 0.3, d, 3, 0.1), toon('#a77b52'));
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(w, 0.3, d, 3, 0.1), toon('#b98b5e', { map: makeTexture('soil', { repeat: [2, 1] }) }));
     pad.position.set(x, -0.03, z); addOutline(pad, 0.02);
-    const grass = new THREE.Mesh(new RoundedBoxGeometry(w * 0.94, 0.05, d * 0.94, 2, 0.02), toon('#7cc35a'));
+    const grass = new THREE.Mesh(new RoundedBoxGeometry(w * 0.94, 0.05, d * 0.94, 2, 0.02), toon('#93d56c', { map: makeTexture('grass', { repeat: [3, 3] }) }));
     grass.position.set(x, 0.1, z);
     scene.add(pad, grass);
   };
@@ -306,10 +307,10 @@ export function buildPaddyToon(scene) {
   for (const [x, z, h, sd] of SCENERY.palms) scene.add(onPad(palm(x, z, h, sd), x, z));
   // terraces climbing the hill behind
   for (let i = 0; i < 6; i++) {
-    const t = new THREE.Mesh(new RoundedBoxGeometry(34 - i * 3, 0.6, 3, 2, 0.15), toon(i % 2 ? '#7fc35c' : '#93d26a'));
+    const t = new THREE.Mesh(new RoundedBoxGeometry(34 - i * 3, 0.6, 3, 2, 0.15), toon(i % 2 ? '#93d56c' : '#a6e07a', { map: makeTexture('grass', { repeat: [16, 1] }) }));
     t.position.set(0, 0.3 + i * 0.6, -16 - i * 2.6); t.receiveShadow = true; addOutline(t, 0.04); scene.add(t);
   }
-  const hill = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), toon('#6fae58'));
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), toon('#82c066', { map: makeTexture('grass', { repeat: [10, 5] }) }));
   hill.position.set(-14, -18, -48); hill.scale.set(1.4, 1, 0.6); scene.add(hill);
   const volcano = new THREE.Mesh(new THREE.ConeGeometry(26, 22, 32, 1, true), toon('#7d9cc4'));
   volcano.position.set(18, 9, -85); scene.add(volcano);

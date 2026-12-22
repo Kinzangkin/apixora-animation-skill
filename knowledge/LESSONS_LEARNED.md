@@ -269,3 +269,13 @@
   - Di 3D, tampilan depan = badan diputar ke kamera (yaw `-π/2 + 0.55`) + pose lengan tampak depan dikonversi ke bidang frontal (`rotation.x`). Tanpa konversi ini lambaian menutupi wajah.
   - Di 3D, berbalik = putaran badan ber-ease (`inOutBack`), bukan flip kertas.
   - Karakter baru: buat versi paper **dan** versi 3D dari kontrak rig yang sama. Jika gaya tidak jelas, tanyakan user.
+
+### [2026-12-22] #047 — Motion Blur Harus Sebanding Kecepatan (Seperti Rana Kamera)
+- **Gejala:** Blur versi pertama nyala/mati dengan ambang kecepatan: gerak pelan sama sekali tidak blur, lewat ambang langsung muncul beberapa "hantu" yang jelas terpisah — tidak terasa nyata.
+- **Akar Masalah:** Panjang jejak dan jumlah salinan tidak dihitung dari kecepatan, tetapi dari ambang `minSpeed`/`fullSpeed` dan jumlah sampel tetap.
+- **Aturan Permanen:** Pakai model rana: setiap bagian menyimpan riwayat transform singkat; jejak = pose sepanjang interval `[now - shutter, now]` (shutter ≈ 1/42 s, rana 180°). Panjang jejak = kecepatan × shutter (translasi + rotasi × radius), jumlah salinan = panjang / spacing (maks `samples`), opasitas merata dan memudar di ujung, jejak pendek lebih samar. Tidak ada ambang on/off. QA: `__blurStats()` per langkah (contoh terukur: jalan ≤ 11 cm, tanam ≤ 8 cm, lambai/lompat ≈ 33 cm).
+
+### [2026-12-22] #048 — Tekstur & Shading Terasa Kurang (Warna Rata, Bayangan Abu-abu)
+- **Gejala:** Permukaan berwarna polos, bayangan hanya versi gelap dari warna dasar, bentuk 3D kurang terbaca.
+- **Akar Masalah:** `MeshToonMaterial` polos tanpa map; gradient map hanya mengubah kecerahan (bukan hue); tekstur prosedural pertama terlalu halus sehingga hilang oleh mipmap pada jarak kamera normal.
+- **Aturan Permanen:** (1) Semua material toon lewat `toon()`/`stylizeToon()`: bayangan dikalikan `uShadeTint` (ungu), sisi terang `uLitTint` (hangat), tepi terminator bergoyang (kesan dilukis), sheen fresnel pada sisi terang, pantulan tanah dari bawah — warnanya diatur light kit per preset. (2) Setiap permukaan besar wajib punya map dari `texture_lib.js` (`grass`, `soil`, `mud`, `wood`, `thatch`, `bark`, `leaf`, `fabric`, `plaid`, `paper`); ukuran tile 1–3 m dan kontras dinaikkan (`DEFAULT_CONTRAST`) agar tetap terbaca dari jauh, rata-rata kecerahan tetap ~0,85 supaya warna material yang menentukan hue. (3) Boneka kertas: gradasi volume (cahaya kunci + bayangan inti ungu) dan serat kertas di-overlay `source-atop` agar siluet tetap persis. (4) Verifikasi dengan screenshot jarak normal DAN close-up.

@@ -11,6 +11,7 @@
 // Part definition (units: metres, y up, origin = the part's pivot/joint):
 //   { parent, at:[x,y], z, rect:[x0,y0,x1,y1], draw(ctx, state), live, marker:{name:[x,y]} }
 import * as THREE from 'three';
+import { stylizeToon } from './toon_kit.js';
 
 const DEFAULT_PX_PER_M = 640;
 
@@ -189,6 +190,21 @@ function makeCanvas(rect, s) {
   return c;
 }
 
+let paperGrain = null;
+/** optional: a canvas/image multiplied over every drawing (paper fibres). Call before creating puppets. */
+export function setPaperGrain(img) { paperGrain = img; }
+/** turn a light grain canvas (avg ~0.95) into dark fibres with alpha, for source-atop overlay */
+export function grainFromCanvas(src, strength = 2.2) {
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const l = (a[i] * 0.299 + a[i + 1] * 0.587 + a[i + 2] * 0.114) / 255;
+    a[i + 3] = Math.min(255, Math.max(0, (1 - l) * 255 * strength)); a[i] = 70; a[i + 1] = 50; a[i + 2] = 40;
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
 function paint(canvas, rect, s, def, state) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -197,6 +213,20 @@ function paint(canvas, rect, s, def, state) {
   ctx.setTransform(s, 0, 0, -s, -rect[0] * s, rect[3] * s);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   def.draw(ctx, state);
+  // painted volume on top of the flat drawing (only where ink/paint exists: source-atop):
+  // soft key light from the upper front, cool core shadow toward the back edge, plus paper grain
+  const [x0, y0, x1, y1] = rect, w = x1 - x0, h = y1 - y0;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  const g = ctx.createLinearGradient(x0 + w * 0.75, y1, x0 + w * 0.1, y0);
+  g.addColorStop(0, 'rgba(255,246,225,0.16)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(70,40,120,0.18)');
+  ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+  // grain = dark fibres with alpha (see grainFromTexture); source-atop keeps the silhouette exact
+  if (paperGrain) {
+    if (!paperGrain._pat || paperGrain._ctx !== ctx) { paperGrain._pat = ctx.createPattern(paperGrain, 'repeat'); paperGrain._ctx = ctx; paperGrain._pat.setTransform(new DOMMatrix().scale(1 / 900)); }
+    ctx.fillStyle = paperGrain._pat; ctx.fillRect(x0, y0, w, h); // tiled in metres: same fibre size on every part
+  }
+  ctx.restore();
   return ctx;
 }
 
@@ -273,8 +303,8 @@ export function createPaperPuppet({ parts, pxPerM = DEFAULT_PX_PER_M, thickness 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
-    const front = new THREE.MeshToonMaterial({ map: tex, gradientMap: puppetGradient() });
-    const back = new THREE.MeshToonMaterial({ map: tex, gradientMap: puppetGradient(), color: backTint });
+    const front = stylizeToon(new THREE.MeshToonMaterial({ map: tex, gradientMap: puppetGradient() }), { sheen: 0, bounce: 0.5 });
+    const back = stylizeToon(new THREE.MeshToonMaterial({ map: tex, gradientMap: puppetGradient(), color: backTint }), { sheen: 0, bounce: 0.5 });
     const mesh = new THREE.Mesh(buildSlab(def, c, pxPerM, def.thickness ?? thickness), [front, back, edgeMat]);
     mesh.castShadow = true; mesh.receiveShadow = true; // hat shades the face, arms shade the body
     mesh.name = name + '_slab';

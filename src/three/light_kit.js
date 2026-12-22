@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { skyUniforms, waterUniforms, shadowTint, shadowMaterials } from './toon_kit.js';
+import { skyUniforms, waterUniforms, shadowTint, shadowMaterials, toonUniforms } from './toon_kit.js';
 import { rimUniforms } from './paper_puppet.js';
 
 const C = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
@@ -26,6 +26,7 @@ export const LIGHT_PRESETS = {
     skyTop: C('#4f9fe8'), skyHor: C('#d4efff'), skyGround: C('#bfe3c0'), sunColor: C('#fff1c9', 1.8), sunSize: 0.997, stars: 0,
     fog: C('#d4efff'), fogNear: 24, fogFar: 95,
     waterDeep: C('#3d8fb8'), waterShallow: C('#7cc9dd'), waterSky: C('#d6f1ff'), waterSun: C('#fff1c9', 2.2), foam: C('#f4fbff'),
+    shadeTint: C('#b4a6f2'), litTint: C('#fff4e2'), sheen: C('#fff0cc'), sheenAmt: 0.32, bounce: C('#9cc46a'),
     lantern: 0, fireflies: 0,
     bloom: 0.32, bloomRadius: 0.45, bloomThreshold: 0.95,
   },
@@ -38,6 +39,7 @@ export const LIGHT_PRESETS = {
     skyTop: C('#4d3f93'), skyHor: C('#ffb08a'), skyGround: C('#a97a8a'), sunColor: C('#ffb36b', 2.4), sunSize: 0.996, stars: 0,
     fog: C('#e6a48f'), fogNear: 18, fogFar: 85,
     waterDeep: C('#4b4a92'), waterShallow: C('#b57aa6'), waterSky: C('#ffbf9c'), waterSun: C('#ffb36b', 2.8), foam: C('#ffe3d6'),
+    shadeTint: C('#a888d8'), litTint: C('#ffe0c4'), sheen: C('#ffae6a'), sheenAmt: 0.5, bounce: C('#b07a8a'),
     lantern: 0.6, fireflies: 0.5,
     bloom: 0.45, bloomRadius: 0.5, bloomThreshold: 0.92,
   },
@@ -50,6 +52,7 @@ export const LIGHT_PRESETS = {
     skyTop: C('#090d2b'), skyHor: C('#2b3574'), skyGround: C('#1c2040'), sunColor: C('#e9eeff', 1.7), sunSize: 0.9985, stars: 1,
     fog: C('#1e2552'), fogNear: 14, fogFar: 70,
     waterDeep: C('#141a4a'), waterShallow: C('#2b3a7a'), waterSky: C('#3a4a92'), waterSun: C('#cfd8ff', 1.6), foam: C('#8fa0e0'),
+    shadeTint: C('#7f80d8'), litTint: C('#dfe6ff'), sheen: C('#ffad5a'), sheenAmt: 0.55, bounce: C('#40406e'),
     lantern: 1.0, fireflies: 1,
     bloom: 0.55, bloomRadius: 0.5, bloomThreshold: 0.9,
   },
@@ -89,6 +92,8 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
     rim.color.copy(cur.backColor); rim.intensity = cur.backIntensity;
     rim.position.copy(cur.rimDir).multiplyScalar(-10).setY(6); // back light opposite the rim side
     shadowTint.copy(cur.shadow);
+    toonUniforms.uShadeTint.value.copy(cur.shadeTint); toonUniforms.uLitTint.value.copy(cur.litTint);
+    toonUniforms.uSheen.value.copy(cur.sheen); toonUniforms.uSheenAmt.value = cur.sheenAmt; toonUniforms.uBounce.value.copy(cur.bounce);
     shadowMaterials.forEach((m) => { m.color.copy(cur.shadow); if (m.isShadowMaterial) m.opacity = cur.shadowOpacity; });
     rimUniforms.uRimColor.value.copy(cur.rimColor); rimUniforms.uRimBase.value = cur.rimBase; rimUniforms.uRimBack.value = cur.rimBack;
     rimUniforms.uKeyDir.value.copy(cur.rimDir);

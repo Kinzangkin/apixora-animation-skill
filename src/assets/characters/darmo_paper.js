@@ -4,7 +4,15 @@
 // Poses here are pure functions on the joint rotations; grounding / foot-lock live in the actor.
 import * as THREE from 'three';
 import { keys } from '../../three/motion.js';
-import { createPaperPuppet, planeAngle, solveIK2 } from '../../three/paper_puppet.js';
+import { createPaperPuppet, planeAngle, solveIK2, setPaperGrain, grainFromCanvas } from '../../three/paper_puppet.js';
+import { paintCanvas } from '../../three/texture_lib.js';
+let grainReady = false;
+function ensurePaperGrain() {
+  if (grainReady || typeof document === 'undefined') return;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  paintCanvas('paper', c.getContext('2d'), 256, 256, { seed: 7 });
+  setPaperGrain(grainFromCanvas(c, 4)); grainReady = true;
+}
 
 export const DARMO_PALETTE = {
   ink: '#1d1a24', shirt: '#2f6fb0', shirtShade: '#1f4f86', shirtLight: '#5b94cf',
@@ -279,6 +287,7 @@ function sideParts() {
 export const LIMB = { upperArm: 0.28, forearm: 0.245, handTip: 0.115, thigh: 0.4, shin: 0.385 };
 
 export function createDarmoPaper({ thickness = 0.026 } = {}) {
+  ensurePaperGrain();
   const state = { blink: 1, talk: 0, brow: 0 };
   const front = createPaperPuppet({ parts: frontParts(), thickness, state });
   const side = createPaperPuppet({ parts: sideParts(), thickness, state });

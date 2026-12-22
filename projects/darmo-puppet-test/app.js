@@ -65,7 +65,7 @@ function lagJoints(P, view, dt) {
   }
 }
 function resetLag(view) { springs[lagKey(view)] = {}; }
-const BLUR_OPTS = { minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 };
+const BLUR_OPTS = { shutter: 0.024, samples: 10, spacing: 0.007 }; // real shutter: streak = velocity × 1/42 s
 function makeMotion() {
   squash = new SquashStretch(darmo.root, { freq: 3.2, damping: 0.32 });
   if (blur) scene.remove(blur.group);
@@ -87,6 +87,7 @@ function setStyle(next) {
 // 3D: where the body faces for a view (it faces +x when side/facing right)
 function yaw3D(view, facing) { return view === 'front' ? -Math.PI / 2 + 0.55 : facing < 0 ? Math.PI : 0; }
 window.__blur = () => blur.activeCount();
+window.__blurStats = () => blur.stats;
 window.__joints = () => { const P = darmo.active(); const o = { view: darmo.view, flip: darmo.flipper.rotation.y, sq: darmo.root.scale.y, x: actor.x, y: actor.y, z: actor.z }; for (const [n, j] of Object.entries(P.joints)) o[n] = j.rotation.z; return o; };
 
 let kit = null;

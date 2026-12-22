@@ -122,7 +122,7 @@ export const PALUNG = {
       },
       cahaya: (b) => b.at([0, -0.05, 0], { s: [1, 1.15, 0.6] }, () => b.addSphere(0, 0, 0, 0.36, 0.36, 0.36, [0.75, 0.88, 1], [1, 0, 1], 24, 16)),
     },
-    draw(d, m, base, t, k = 1) { const w = 1 + 0.07 * Math.sin(t * 1.7), h = 1 + 0.05 * Math.sin(t * 1.7 + 2); d(m.badan, mat4.multiply(base, xform([0, 0, 0], { rx: Math.sin(t * 0.9) * 0.10, s: [w, h, 2 - w] }))); d(m.cahaya, base, { glow: 0.10 * k }); },
+    draw(d, m, base, t, k = 1) { const w = 1 + 0.07 * Math.sin(t * 1.7), h = 1 + 0.05 * Math.sin(t * 1.7 + 2); d(m.badan, mat4.multiply(base, xform([0, 0, 0], { rx: Math.sin(t * 0.9) * 0.10, s: [w, h, 2 - w] }))); if (k > 0.01) d(m.cahaya, base, { glow: 0.10 * k }); },
   },
 };
 

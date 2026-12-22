@@ -839,16 +839,40 @@
     "penyok": 1
    },
    "sceneProps": {
-    "tekan": 0.7
+    "tekan": 1
+   },
+   "camera": {
+    "from": [
+     0.2,
+     1,
+     5.6
+    ],
+    "to": [
+     0,
+     1,
+     5.4
+    ],
+    "lookFrom": [
+     0,
+     1,
+     0
+    ],
+    "lookTo": [
+     0,
+     1,
+     0
+    ],
+    "lensMm": 36,
+    "aperture": 0.03
    }
   },
   {
    "id": "cairan",
    "start": 79.85,
    "shot": "pl_cairan",
-   "transitionIn": "dissolve .5",
+   "transitionIn": "dissolve .3",
    "sceneProps": {
-    "xray": "0>1 @.03-.2",
+    "xray": "0>1 @0-.1",
     "tekan": ".2>1 @.25-.45",
     "balas": "0>1 @.58-.78"
    }
@@ -977,7 +1001,8 @@
    "acting": "113.19 think; 113.89 determined .3; 115.19 surprised .3",
    "sceneProps": {
     "lampu": ".2>1 @.2-.32",
-    "kantong": ".02>.55 @.4-1"
+    "kantong": ".02>.62 @.3-1",
+    "samar": 1
    }
   },
   {
@@ -992,18 +1017,19 @@
    ],
    "sceneProps": {
     "lampu": 1,
-    "kantong": ".55>.86"
+    "kantong": ".62>.7",
+    "samar": 1
    },
    "camera": {
     "from": [
      0.3,
      1.25,
-     5.2
+     5.8
     ],
     "to": [
      0.35,
      1.2,
-     4.7
+     5.6
     ],
     "lookFrom": [
      0.2,
@@ -1085,19 +1111,19 @@
    "showCharacter": false,
    "sceneProps": {
     "sampah": "0>1 @.1-.95 linear",
-    "kantong": ".45>.9",
+    "kantong": ".7>.9",
     "lampu": 0.75
    },
    "camera": {
     "from": [
      -0.5,
-     0.75,
-     5.0
+     0.85,
+     5.9
     ],
     "to": [
-     0.2,
-     1.0,
-     4.9
+     0.1,
+     1,
+     5.6
     ],
     "lookFrom": [
      0,

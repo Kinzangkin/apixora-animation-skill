@@ -44,7 +44,7 @@ export default {
   freeHeight: true,
   snowFrom: 99,
   safeZone: { xMin: -8, xMax: 11, zMin: -3, zMax: 8 },
-  sceneProps: ['zona', 'turun', 'dangkal', 'ubur', 'ikan', 'siput', 'besar', 'xray', 'tekan', 'balas', 'ceburan', 'lampu', 'debu', 'kantong', 'sampah', 'selam', 'titik', 'gunung', 'mobil'],
+  sceneProps: ['zona', 'turun', 'dangkal', 'ubur', 'ikan', 'siput', 'besar', 'xray', 'tekan', 'balas', 'ceburan', 'lampu', 'debu', 'kantong', 'samar', 'sampah', 'selam', 'titik', 'gunung', 'mobil'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 1), L = p.lampu ?? 1;
     if (z === 0 || z === 4) return [];
@@ -219,16 +219,16 @@ function dasar(c) {
   }
   if (S > 0.01) SAMPAHKU.forEach(([id, x, z, ry, s], i) => { const u = clamp(S * (SAMPAHKU.length + 2) - i * 1.0, 0, 3) / 3, f = S > 0.995 ? 0 : (1 - u) ** 1.6; if (u > 0.001) draw(mesh[id], at(x + Math.sin(f * 7 + i) * 0.25 * f, tanah(x, z) - 0.015 + f * 3.6, z, { ry: ry + f * 4, rx: (rnd(i, 1) - 0.5) * 0.25 + Math.sin(f * 9 + i) * 0.5 * Math.min(1, f * 4), s })); }); // litter sinks one by one while `sampah` rises
   if ((p.selam ?? 0) > 0.01) { draw(mesh.selam, at(-0.95, 0.42 + Math.sin(t * 0.9) * 0.05, -2.1, { ry: 0.42 })); for (const x of [-1.25, -0.35]) for (const e of [[0.16, 0.6], [0.45, 0.10]]) life.halo(draw, x + 0.32, 0.82, -1.35, e[0], e[1], LAMP); draw(mesh.sorot, at(-0.5, 0.85, -1.3, { ry: -0.82, s: [0.62, 0.7, 0.7] }), { glow: 1.1 }); }
-  if (B > 0.01) { const [x, y, z] = bagPos(B, t); PALUNG.kantong.draw(draw, of(mesh, 'kantong', PALUNG.kantong), at(x, y, z, { ry: 0.25 + Math.sin(t * 0.5) * 0.35, rz: Math.sin(t * 0.7) * 0.16, s: 1.25 }), t, ease(0.4, 0.9, B)); }
-  if (D > 0.002) for (let i = 0; i < 44; i++) { const a = i * 2.4, u = clamp(D * 1.15 - rnd(i, 3) * 0.12), r = 0.25 + Math.sqrt(u) * (0.8 + rnd(i, 1) * 1.1); if (u <= 0) continue; life.halo(draw, Math.cos(a) * r, 0.12 + u * (0.25 + rnd(i, 2) * 0.55), 0.25 + Math.sin(a) * r * 0.6, 0.18 + u * 0.55, 0.12 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)), [0.44, 0.35, 0.24]); }
-  if (!shadow) { snowfall(c); if (B > 0.01 && L > 0.77) draw(mesh.sorot, at(-0.72, 1.62, 0.1, { rz: -0.24, ry: -0.05, s: [0.62, 0.62, 0.62] }), { glow: 0.95 * ease(0.76, 0.98, L) }); }
+  if (B > 0.01) { const sm = p.samar ?? 0, [x, y, z] = bagPos(B, t); PALUNG.kantong.draw(sm > 0.01 ? (m, M, o) => draw(m, M, { ...o, tint: [0.10, 0.13, 0.16, 0.92 * sm] }) : draw, of(mesh, 'kantong', PALUNG.kantong), at(x, y, z, { ry: 0.25 + Math.PI * sm + Math.sin(t * 0.5) * 0.35, rz: Math.PI * sm + Math.sin(t * 0.7) * 0.16, s: 1.25 }), t, ease(0.4, 0.9, B)); }
+  if (D > 0.002) for (let i = 0; i < 44; i++) { const a = i * 2.4, u = clamp(D * 1.15 - rnd(i, 3) * 0.12), r = 0.25 + Math.sqrt(u) * (0.8 + rnd(i, 1) * 1.1); if (u <= 0) continue; life.halo(draw, Math.cos(a) * r, 0.22 + u * (0.25 + rnd(i, 2) * 0.55), 0.25 + Math.sin(a) * r * 0.6, 0.18 + u * 0.36, 0.055 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.08)), [0.44, 0.35, 0.24]); }
+  if (!shadow) { snowfall(c); if (B > 0.01 && L > 0.77) draw(mesh.sorot, at(-0.72, 1.24, -0.12, { rz: -0.04, ry: -0.05, s: [0.62, 0.62, 0.62] }), { glow: 0.95 * ease(0.76, 0.98, L) }); }
 }
 
 function potongan({ draw, mesh, life, t, p, at }) {
   const id = mat4.identity(), d = p.titik ?? 0, g = p.gunung ?? 0;
   draw(mesh.palung, id); draw(mesh.garisAir, at(0, Math.sin(t * 1.2) * 0.015, 0)); draw(mesh.kapal, at(0.1, TOP + 0.03 + Math.sin(t * 1.2) * 0.015, -0.6, { s: 0.13, rz: Math.sin(t) * 0.02 }));
   if (d > 0.001) { const y = lerp(TOP - 0.1, 0.35, d); for (let i = 0; i < 40; i++) { const yy = TOP - 0.15 - i * 0.27; if (yy < y) break; life.halo(draw, 0, yy, 0.15, 0.035, 0.9, [1, 0.8, 0.3]); } life.halo(draw, 0, y, 0.2, 0.10, 2.2, [1, 0.95, 0.75]); life.halo(draw, 0, y, 0.2, 0.34 + 0.05 * Math.sin(t * 6), 0.7, [1, 0.75, 0.25]); }
-  if (g > 0.001) { draw(mesh.everest, at(0, -8.95 * (1 - g), 0.95, { s: [0.98, 1, 0.5] })); if (g > 0.97) { const k = 0.5 + 0.3 * Math.sin(t * 3); for (let i = 0; i < 9; i++) life.halo(draw, 0, 9.05 + i * 0.22, 1.2, 0.045, 1.2 + k, PUSH); life.halo(draw, 0, 8.9, 1.2, 0.16, 1.1, PUSH); life.halo(draw, 0, 10.92, 1.2, 0.16, 1.1, PUSH); } }
+  if (g > 0.001) { draw(mesh.everest, at(0, -8.95 * (1 - g), 0.95, { s: [0.98, 1, 0.5] })); if (g > 0.97) { const k = 0.5 + 0.3 * Math.sin(t * 3); for (let i = 0; i < 9; i++) life.halo(draw, 0, 9.05 + i * 0.22, 1.2, 0.085, 1.5 + k, PUSH); life.halo(draw, 0, 8.9, 1.2, 0.26, 1.3, PUSH); life.halo(draw, 0, 10.92, 1.2, 0.26, 1.3, PUSH); } }
 }
 
 function jempolMobil({ draw, mesh, life, t, p, at, shadow }) {

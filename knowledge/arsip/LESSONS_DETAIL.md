@@ -545,3 +545,7 @@
 ### [2026-12-22] #097 — Posisi tokoh tidak berubah
 - Gejala: di shot Titanic, x 8 dan x 9.3 menghasilkan gambar yang sama; lompatan dari kapal jatuh di tempat yang salah.
 - Sebab: `safeZone` xMax 3 menjepit `heroPosition`. Perbaikan: safeZone `palung_laut` dilebarkan.
+
+### [2026-12-22] #098 — Kantong plastik terlihat sebelum "ternyata bukan"
+- Gejala: kantong putih berlabel merah sudah jelas saat narator bertanya "Apakah itu makhluk baru?"; berkas lampu melayang di atas kepala; elips abu-abu muncul sebelum lampu menyala (`glow: 0` digambar sebagai benda padat).
+- Perbaikan: sceneProps `samar` di `palung_laut`, berkas diturunkan ke lampu helm, halo hanya digambar bila k > 0.01.

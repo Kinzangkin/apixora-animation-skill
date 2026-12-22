@@ -226,6 +226,7 @@ function palm(x, z, h = 3.2, seed = 2) {
   const cs = contactShadow(0.9, 0.9, 0.4); cs.position.set(0.1, 0.01, 0.05); g.add(cs);
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.15, h * 0.5, 0), new THREE.Vector3(0.05, h, 0.05)]);
   const trunk = inked(new THREE.TubeGeometry(curve, 10, 0.08, 6), '#b08a62', { outline: 0.02, map: makeTexture('bark', { repeat: [1, 4] }) });
+  trunk.material.userData.photo = 'palm_bark';
   g.add(trunk);
   for (let i = 0; i < 7; i++) {
     const leaf = new THREE.Shape();

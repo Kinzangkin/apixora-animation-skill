@@ -18,6 +18,9 @@ const TEX = { [C.sarung]: ['plaid', [3, 2]], [C.shirt]: ['fabric', [3, 3]], [C.s
 function part(geo, color, { outline = OUT, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
   const t = TEX[color];
   const m = new THREE.Mesh(geo, toon(color, t ? { map: makeTexture(t[0], { repeat: t[1] }) } : {}));
+  const PHOTO = { [C.hat]: 'bamboo', [C.sarung]: null };
+  if (color in PHOTO) m.material.userData.photo = PHOTO[color] || undefined;
+  if (color === C.sarung) m.material.userData.photo = 'none'; // keep the painted plaid pattern
   m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale);
   m.castShadow = true; m.receiveShadow = true;
   if (outline) addOutline(m, outline);

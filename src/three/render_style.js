@@ -3,8 +3,12 @@
 // The same scene/assets are used: materials are swapped in place (and swapped back), keeping
 // colour, textures, vertex colours, transparency and shader patches (wind, sanitizer, bounce).
 import * as THREE from 'three';
+import { photoMaps } from './photo_textures.js';
 
 const ROUGH = { default: 0.88 };
+// how much of the toon colour tints the photo albedo: white/grey photos (cotton) take the full
+// colour, green/brown photos only a hint (otherwise they go muddy/dark)
+const KIND_TINT = { grass: 0.62, fabric: 1, denim: 1, thatch: 0.5, bamboo: 0.35, soil: 0.35, mud: 0.3, wood: 0.3, bark: 0.3, palm_bark: 0.3, planks: 0.3 };
 
 function toStandard(m) {
   if (m.userData.std) return m.userData.std;
@@ -16,6 +20,16 @@ function toStandard(m) {
     polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits,
   });
   s.name = m.name;
+  // photo-scanned PBR maps (Poly Haven) replace the painterly toon texture of the same kind
+  const kind = m.userData.photo || (m.map && m.map.name && m.map.name.startsWith('tex_') ? m.map.name.slice(4) : null);
+  const ph = kind ? photoMaps(kind, m.map ? [m.map.repeat.x, m.map.repeat.y] : [1, 1]) : null;
+  if (ph) {
+    s.map = ph.map; s.normalMap = ph.normalMap; s.roughnessMap = ph.roughnessMap; s.roughness = 1;
+    s.normalScale.set(0.9, 0.9);
+    // the photo already carries the colour: keep only a hint of the toon hue
+    s.color.set(1, 1, 1).lerp(m.color, m.userData.photoTint ?? KIND_TINT[kind] ?? 0.3);
+    s.userData.photoId = ph.id;
+  }
   if (m.onBeforeCompile) s.onBeforeCompile = m.onBeforeCompile;           // wind sway, NaN sanitizer, bounce
   if (m.customProgramCacheKey) s.customProgramCacheKey = () => 'std-' + m.customProgramCacheKey();
   s.userData.toon = m;
@@ -28,7 +42,7 @@ function swapMaterial(mesh, toReal) {
     if (!m) return m;
     if (toReal && m.isMeshToonMaterial) {
       const s = toStandard(m);
-      s.opacity = m.opacity; s.transparent = m.transparent; s.color.copy(m.color); // keep live values (blur ghosts, tints)
+      s.opacity = m.opacity; s.transparent = m.transparent; if (!s.userData.photoId) s.color.copy(m.color); // keep live values (blur ghosts, tints)
       return s;
     }
     if (!toReal && m.isMeshStandardMaterial && m.userData.toon) {

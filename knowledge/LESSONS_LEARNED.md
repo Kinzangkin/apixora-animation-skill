@@ -332,3 +332,15 @@
   - **Tone mapping: pakai `NeutralToneMapping` (exposure ~0.82), JANGAN ACES.** ACES membuat hijau sawah pucat seperti pastel. Lingkungan terlalu terang (`environmentIntensity` > 0.5) juga membuat gambar datar.
   - Boneka kertas otomatis diganti ke karakter 3D di mode realistis.
   - Objek baru (ganti karakter, ghost motion blur) wajib `look.refresh()`.
+
+### [2026-12-22] #053 — Tekstur Foto Poly Haven untuk Mode Realistis
+- **Permintaan:** "Pakai tekstur dari Poly Haven biar lebih nyata".
+- **Aturan Permanen:**
+  - Tekstur foto CC0 disimpan di `src/assets/textures/polyhaven/`, beserta LICENSE.md dan pemetaan jenis tekstur → aset.
+  - Setiap set berisi albedo dan normal OpenGL (`nor_gl`) 512 px, plus roughness 256 px. Totalnya sekitar 1 MB, dan disematkan ke HTML lewat loader esbuild `.jpg: dataurl`.
+  - `src/three/photo_textures.js` → `photoMaps(kind, repeat)`. Kuncinya sama dengan jenis di `texture_lib`, jadi `render_style` menukar tekstur lukis ke tekstur fotonya secara otomatis saat mode realistis. Repeat-nya ikut tekstur asli.
+  - Untuk memilih foto lain per material, isi `material.userData.photo = '<kind>'`. Isi `'none'` untuk mempertahankan tekstur lukis (contoh: motif kotak sarung).
+  - **Warna albedo foto JANGAN dikalikan penuh dengan warna toon.** Foto hijau/cokelat jadi gelap dan butek. Pakai tint sebagian per jenis (`KIND_TINT`: rumput 0.62, tanah 0.35). Foto putih/abu (katun) boleh tint penuh.
+  - Daun pohon tetap memakai tekstur prosedural. Foto daun hutan terlihat seperti lumpur di bola daun.
+  - Unduh hanya dari `api.polyhaven.com` / `dl.polyhaven.org`. Kedua host ini harus diizinkan di environment.
+- **Bug ikutan:** cek tabrakan padi memakai kotak seluruh badan. Akibatnya, pinggiran caping yang melayang jauh di atas ujung padi dianggap menabrak. Sekarang yang dicek hanya pinggul dan kaki.

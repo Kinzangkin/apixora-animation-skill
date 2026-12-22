@@ -369,11 +369,16 @@ function collisionCheck() {
   box.setFromObject(darmo.active().root);
   const hits = [];
   for (const o of world.obstacles) if (box.intersectsBox(o.box)) hits.push(o.name);
-  const b = box.clone().expandByScalar(-0.04);
+  // rice is ~0.55 m tall: test it against the LOWER body only (hips + legs). A top-down check of the
+  // whole body flagged the wide hat brim floating far above the rice tips as a collision.
+  const J = darmo.active().joints, b = new THREE.Box3();
+  for (const n of ['thighN', 'thighF']) if (J[n]) b.union(new THREE.Box3().setFromObject(J[n])); // thigh->shin->foot chain
+  for (const m of J.hips.children) if (m.isMesh) b.union(new THREE.Box3().setFromObject(m));      // hips' own meshes only (not torso/head/hat)
+  b.expandByScalar(-0.04);
   let riceHit = 0;
   for (const p of world.rice) if (p.x > b.min.x - 0.08 && p.x < b.max.x + 0.08 && p.z > b.min.z - 0.08 && p.z < b.max.z + 0.08) riceHit++;
   if (riceHit) hits.push(`padi×${riceHit}`);
-  hits.forEach((h) => hitLog.add(h));
+  hits.forEach((h) => { if (!hitLog.has(h)) (window.__hitInfo = window.__hitInfo || []).push({ h, t: +clockT.toFixed(2), step: STEPS[stepIdx].id, x: +actor.x.toFixed(2), z: +actor.z.toFixed(2), mode: actor.mode, view: darmo.view, box: [b.min.toArray().map((v) => +v.toFixed(2)), b.max.toArray().map((v) => +v.toFixed(2))], rice: world.rice.filter((p) => p.x > b.min.x - 0.08 && p.x < b.max.x + 0.08 && p.z > b.min.z - 0.08 && p.z < b.max.z + 0.08).map((p) => [+p.x.toFixed(2), +p.z.toFixed(2)]) }); hitLog.add(h); });
   return hits;
 }
 

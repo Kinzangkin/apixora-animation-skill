@@ -515,6 +515,18 @@
         "createRenderStyle({renderer, scene, kit}) -> {set(mode, instant), refresh(), mode}"
       ],
       "reuseHint": "look.set('realistic'); panggil look.refresh() setelah menambah objek. Lihat LESSONS #052."
+    },
+    {
+      "id": "photo_textures",
+      "file": "src/three/photo_textures.js",
+      "type": "texture_photo",
+      "description": "Tekstur foto PBR Poly Haven (CC0): grass, soil, mud, wood(bambu), thatch, bark, palm_bark, fabric, planks, bamboo. Albedo+normal+roughness, disematkan sebagai dataurl.",
+      "exports": [
+        "photoMaps(kind, repeat) -> {map, normalMap, roughnessMap, id}",
+        "PHOTO_SETS"
+      ],
+      "assets": "src/assets/textures/polyhaven/ (LICENSE.md)",
+      "reuseHint": "Otomatis dipakai render_style mode realistic. Override per material: material.userData.photo. Lihat LESSONS #053."
     }
   ],
   "fonts": [

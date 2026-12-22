@@ -74,8 +74,11 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 3. Salin template `projects/darmo-puppet-test/` ke `projects/<slug>/`, lalu atur adegan, pose, dan preset cahaya (`day`/`dusk`/`night`). Template sudah punya toggle gaya (📄 Kertas / 🧊 3D, `?style=3d`, `window.__style(s)`).
 4. Karakter baru = bagian tubuh 2D (`rect`, pivot, `draw`) + daftar `parts` untuk `createPaperPuppet`; tebal, sendi, rim, dan bayangan otomatis. **Buat juga versi 3D** dengan kontrak rig yang sama (nama sendi, marker, alias front non-enumerable) seperti `darmo_3d.js`.
 5. **Lapisan gerak WAJIB (`src/three/motion.js`) — tidak ada gerak linear:** `PoseBlender` saat ganti aksi, `keys()` dengan easing per segmen (antisipasi `inBack`, overshoot `outBack`, slow-in/out), `Spring` untuk bagian sekunder (handuk, kepala, topi, bibit), `SquashStretch` saat lompat/mendarat, `travelSpeed` untuk ramp jalan (LESSONS #044).
-6. **Motion blur WAJIB untuk gerak cepat (`src/three/motion_blur.js`):** `createMotionBlur(scene, puppets, { minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 })`, `blur.update(dt)` setelah pose final sebelum render; blur per bagian, bukan blur layar penuh (LESSONS #045).
+6. **Motion blur WAJIB untuk gerak cepat (`src/three/motion_blur.js`):** model rana kamera. Panjang streak = kecepatan × `shutter` (default halus `{ shutter: 0.012, samples: 6, spacing: 0.008, opacity: 0.32 }`), tanpa ambang on/off. Blur per bagian, bukan blur layar penuh. Panggil `blur.update(dt)` setelah pose final sebelum render (LESSONS #045, #047, #050).
 7. Properti baru: daftarkan footprint, beri `contactShadow`, dan pastikan `enableShadows(scene)` mencakupnya.
+7a. **Pilih gaya render:** `toon` (cel + tinta) atau `realistic` lewat `createRenderStyle({ renderer, scene, kit }).set(mode)` (`src/three/render_style.js`). Mode realistis memakai PBR `MeshStandardMaterial`, `NeutralToneMapping` (jangan ACES), cahaya langit PMREM, GTAO, tekstur foto Poly Haven (`photo_textures.js`), dan karakter detail `createDarmo({ style: 'real' })`. **Jika user tidak menyebutkan gaya, tanyakan dulu.** Panggil `look.refresh()` setelah menambah objek (LESSONS #052–#054).
+7b. **Padi:** `riceClumpGeometry` membuat rumpun anakan: pangkal rapat, daun melengkung dan terlipat di tengah, warna bervariasi, 3 varian per petak. Pangkal daun di y=0 supaya angin tetap bekerja (LESSONS #055).
+7c. **Performa WAJIB:** `mergeRigMeshes(rig)` di akhir setiap konstruktor rig (bagian animasi diberi `userData.dynamic`), `mergeStaticGroup(g)` untuk properti diam, dan `createPerfGovernor` di loop render. Ukur `renderer.info` sebelum dan sesudah optimasi (LESSONS #056).
 8. Bundel: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html`.
 
 ### QA Wajib (Workflow 4)
@@ -83,6 +86,7 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 2. HUD tabrakan (Box3 puppet vs obstacles & padi) harus nol; tangan/kaki IK diverifikasi numerik.
 3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
 4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
-5. Lihat LESSONS #035–#046.
+5. Screenshot close-up: set `window.__frozen = true` dulu (loop real-time berhenti), lalu `__advance` → `__cam` → screenshot. Uji kedua gaya render (`window.__look('toon'|'realistic')`) dan catat `renderer.info.render.calls` dan `triangles`.
+6. Lihat LESSONS #035–#056.
 
 - **Lokomotif = Mixamo (LESSONS #049):** jalan/idle/lari memakai klip Mixamo yang di-retarget (`mixamo_retarget.js`) + foot-lock; gerak khusus (tanam, lambai, lompat) boleh keyframe `keys()` sampai user menyediakan FBX Mixamo-nya. Motion blur default halus: `shutter 0.012` (LESSONS #050).

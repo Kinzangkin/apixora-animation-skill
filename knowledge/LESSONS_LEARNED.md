@@ -345,6 +345,23 @@
   - Unduh hanya dari `api.polyhaven.com` / `dl.polyhaven.org`. Kedua host ini harus diizinkan di environment.
 - **Bug ikutan:** cek tabrakan padi memakai kotak seluruh badan. Akibatnya, pinggiran caping yang melayang jauh di atas ujung padi dianggap menabrak. Sekarang yang dicek hanya pinggul dan kaki.
 
+### [2026-12-22] #054 — Model Karakter Detail untuk Mode Realistis (`darmo_real`)
+- **Gejala:** User ingin model karakter lebih detail dan realistis. Model 3D toon hanya kapsul, bola, dan kerucut dengan kepala besar.
+- **Akar Masalah:** shading PBR menonjolkan bentuk. Primitif polos dan proporsi kartun langsung terlihat "mainan".
+- **Aturan Permanen:**
+  - Mode realistis memakai `createDarmo({ style: 'real' })` (`src/assets/characters/darmo_real.js`). Mode kartun tetap memakai `darmo_3d` (toon) atau boneka kertas. Jangan menimpa model toon.
+  - Kontrak rig WAJIB sama: nama dan posisi joint, marker sole/toe/tip, alias, `state`, dan `redraw()`. Dengan begitu pose, IK, foot-lock, retarget Mixamo, spring, dan blur tetap jalan tanpa perubahan.
+  - Detail dibuat prosedural:
+    - **Kepala:** sphere yang di-*sculpt* dengan fungsi `headShape(dir)`: lekuk mata, tulang alis, tulang pipi, rahang, dan dagu. Pakai fungsi yang sama untuk menempatkan mata, hidung, bibir, dan telinga (`headPoint`) supaya semuanya menempel di wajah.
+    - **Badan dan anggota tubuh:** lathe dengan profil anatomi (dada, betis, otot lengan bawah) plus lipatan kain (`folds`).
+    - **Warna kulit:** vertex color untuk pipi kemerahan, bayangan janggut tipis, garis dahi, dan lumpur di telapak kaki.
+    - **Wajah:** kelopak mata berupa tutup setengah bola yang berputar untuk berkedip. Jangan men-scale bola mata.
+  - **Proporsi realistis:** kepala sekitar 23 cm (sekitar 1/7,5 tinggi badan), leher pendek, bahu miring ke leher.
+  - **Ujung lathe yang terbuka (lengan baju) wajib ditutup kubah**, karena potongan rata terlihat seperti kotak.
+  - **Warna kulit kartun (#d9965c) terlihat seperti plastik oranye di bawah PBR.** Pakai sawo matang yang lebih netral (#c4855a).
+  - `smoothSeams()` meratakan normal di jahitan UV lathe dan sphere supaya tidak ada garis.
+- **QA:** `window.__frozen = true` menghentikan loop real-time, supaya `__cam` + screenshot menangkap frame yang sama. Tanpa ini karakter terus berjalan keluar bingkai di swiftshader yang lambat.
+
 ### [2026-12-22] #055 — Padi Lebih Natural
 - **Gejala:** "Padi nya juga kurang enak di lihat". Setiap rumpun hanya ~7 helai plane datar yang seragam di grid sempurna. Hasilnya seperti strip/sisir rumput hijau, kaku, satu warna, tanpa struktur rumpun.
 - **Akar Masalah:** `riceClumpGeometry` memakai `PlaneGeometry` 1 kolom (penampang datar), panjang dan lengkung hampir sama, warna hanya gradasi pangkal→ujung. Satu geometri yang sama di-instance ribuan kali dengan tint yang hampir sama.
@@ -369,19 +386,25 @@
   - Pangkal tetap di y=0 agar `windify` (lentur ∝ y²) bekerja. Mode realistis: `userData.roughness = 0.62` (daun berlilin).
   - Opsi baru `riceClumpGeometry`: `segments`, `droop` (0 = rumput tegak, 1 = padi merunduk), `spread`, `dry`. Rumput tepian/bibit/ikatan bibit memakai droop rendah.
 
-### [2026-12-22] #054 — Model Karakter Detail untuk Mode Realistis (`darmo_real`)
-- **Gejala:** User ingin model karakter lebih detail dan realistis. Model 3D toon hanya kapsul, bola, dan kerucut dengan kepala besar.
-- **Akar Masalah:** shading PBR menonjolkan bentuk. Primitif polos dan proporsi kartun langsung terlihat "mainan".
+### [2026-12-22] #056 — Optimasi Engine 3D (Draw Call, Segitiga, Kualitas Adaptif)
+- **Gejala:** mode Realistis butuh sekitar 1.700 draw call dan 2,8 juta segitiga per frame. Karakter detail terdiri dari 147 potongan mesh. Setiap potongan digambar ulang di pass utama, pass bayangan, dan pass normal AO, lalu dikloning lagi oleh motion blur.
+- **Ukur dulu sebelum mengoptimasi:** `renderer.info` dengan `autoReset = false`, lalu `info.reset()` → `kit.render()` → baca `render.calls` dan `render.triangles`. Lalu rinci per objek tingkat atas scene: jumlah mesh terlihat, yang memberi bayangan, dan jumlah segitiga. Dari situ terlihat sumber bebannya.
 - **Aturan Permanen:**
-  - Mode realistis memakai `createDarmo({ style: 'real' })` (`src/assets/characters/darmo_real.js`). Mode kartun tetap memakai `darmo_3d` (toon) atau boneka kertas. Jangan menimpa model toon.
-  - Kontrak rig WAJIB sama: nama dan posisi joint, marker sole/toe/tip, alias, `state`, dan `redraw()`. Dengan begitu pose, IK, foot-lock, retarget Mixamo, spring, dan blur tetap jalan tanpa perubahan.
-  - Detail dibuat prosedural:
-    - **Kepala:** sphere yang di-*sculpt* dengan fungsi `headShape(dir)`: lekuk mata, tulang alis, tulang pipi, rahang, dan dagu. Pakai fungsi yang sama untuk menempatkan mata, hidung, bibir, dan telinga (`headPoint`) supaya semuanya menempel di wajah.
-    - **Badan dan anggota tubuh:** lathe dengan profil anatomi (dada, betis, otot lengan bawah) plus lipatan kain (`folds`).
-    - **Warna kulit:** vertex color untuk pipi kemerahan, bayangan janggut tipis, garis dahi, dan lumpur di telapak kaki.
-    - **Wajah:** kelopak mata berupa tutup setengah bola yang berputar untuk berkedip. Jangan men-scale bola mata.
-  - **Proporsi realistis:** kepala sekitar 23 cm (sekitar 1/7,5 tinggi badan), leher pendek, bahu miring ke leher.
-  - **Ujung lathe yang terbuka (lengan baju) wajib ditutup kubah**, karena potongan rata terlihat seperti kotak.
-  - **Warna kulit kartun (#d9965c) terlihat seperti plastik oranye di bawah PBR.** Pakai sawo matang yang lebih netral (#c4855a).
-  - `smoothSeams()` meratakan normal di jahitan UV lathe dan sphere supaya tidak ada garis.
-- **QA:** `window.__frozen = true` menghentikan loop real-time, supaya `__cam` + screenshot menangkap frame yang sama. Tanpa ini karakter terus berjalan keluar bingkai di swiftshader yang lambat.
+  - Rig karakter WAJIB memanggil `mergeRigMeshes(rig)` (`src/three/optimize.js`) di akhir konstruktor. Potongan yang diam relatif terhadap joint-nya digabung jadi satu mesh per (joint, material). Joint tetap ada, jadi pose dan IK aman. `rig.meshes` diganti supaya blur ikut hemat.
+  - Bagian yang dianimasikan di `redraw()` (kelopak mata, bibir bawah, mulut, alis) WAJIB diberi `userData.dynamic = true` supaya tidak ikut digabung.
+  - Hull tinta ikut digabung terpisah dan tetap ber-flag `isHull`.
+  - Properti statis (pohon, gubuk, awan, bangau) → `return mergeStaticGroup(g)`.
+  - Material ber-angin (`windify` → `userData.wind`), InstancedMesh, dan Points tidak boleh digabung, karena goyangan angin membaca `position.y` lokal.
+  - Objek yang dirujuk langsung oleh kode (misal `lantern.mesh` untuk `getWorldPosition`) WAJIB `userData.dynamic = true`. Kalau tidak, referensinya terlepas dari scene.
+  - **Bayangan:** shadow map 2048 (3072 = 2,25× fill tanpa beda terlihat). Petak padi jauh `castShadow = false`.
+  - **Detail tanah:** grid sekitar 0,18 m di dekat kamera, lebih kasar di luar.
+  - **Detail padi:** daun dekat 6 segmen, daun jauh 4 segmen.
+  - **Light kit:** lerp dan dorongan uniform penuh hanya jalan selama transisi preset atau realism (`busy` sekitar 5 detik). Saat diam, hanya update arah kamera dan posisi lentera.
+  - **HUD:** `innerHTML` hanya ditulis saat teksnya berubah, supaya tidak ada DOM churn tiap frame.
+  - **Kualitas adaptif:** `createPerfGovernor({ levels, targetFps: 50, apply })`. Kalau FPS < 44 selama jendela 1,5 detik, kualitas turun satu level (resolusi `dpr`, AO, ukuran shadow map). Kalau FPS > 58 selama 3 jendela berturut-turut, kualitas naik lagi. Ada cool-down supaya tidak berkedip. `?quality=low` memaksa level rendah, `window.__quality(n)` dipakai untuk QA, dan HUD menampilkan `Q<n>`.
+- **Hasil (mode Realistis):**
+  - draw call 1.701 → 1.041
+  - segitiga 2,78 juta → 2,50 juta
+  - mesh karakter 147 → 58
+  - mesh karakter toon 109 → 79
+  - Visual tidak berubah, dan tetap tidak ada tabrakan.

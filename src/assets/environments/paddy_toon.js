@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toon, inked, addOutline, createSky, createToonWater, windify, toonGradient, stylizeToon, contactShadow, shadowCatcher, enableShadows } from '../../three/toon_kit.js';
 import { makeTexture } from '../../three/texture_lib.js';
+import { mergeStaticGroup } from '../../three/optimize.js';
 import { fbm, noise1, valueNoise, smoothstep, samples, heightfieldGeometry, paramGridGeometry, drapeDecal } from '../../three/terrain.js';
 
 export const PADDY = {
@@ -283,7 +284,7 @@ function scatterRice(scene, rect, { spacing = 0.26, jitter = 0.05, height = 0.55
   const r = rand(seed), r2 = rand(seed * 31 + 7), mats = [];
   const far = rect.z1 < -5;
   const variants = [0, 1, 2].map((k) => riceClumpGeometry({
-    height, seed: seed * 10 + k, blades: far ? 14 : 13 + k, segments: far ? 4 : 7,
+    height, seed: seed * 10 + k, blades: far ? 14 : 13 + k, segments: far ? 4 : 6,
     width: far ? 0.026 : 0.022, droop: [1, 0.8, 1.15][k], spread: [1, 0.85, 1.1][k],
     base: ['#2f8f3a', '#2c8640', '#37943a'][k], tip: ['#b6e36a', '#a9dc6c', '#c2e870'][k],
   }));
@@ -314,7 +315,8 @@ function scatterRice(scene, rect, { spacing = 0.26, jitter = 0.05, height = 0.55
       const hk = r2() - 0.5, br = 0.88 + r2() * 0.2;
       inst.setColorAt(j, c.setRGB(br * (1 + hk * 0.12), br, br * (1 - hk * 0.18)));
     });
-    inst.castShadow = true; inst.receiveShadow = true;
+    // far plots: no shadow casting (sub-pixel there, but ~45% of all rice triangles drawn twice)
+    inst.castShadow = !far; inst.receiveShadow = true;
     inst.computeBoundingSphere();
     scene.add(inst); insts.push(inst);
   });
@@ -333,7 +335,7 @@ function tree(x, z, s = 1, seed = 1) {
     b.scale.y = 0.85; g.add(b);
   }
   g.position.set(x, 0, z); g.userData.cs = cs;
-  return g;
+  return mergeStaticGroup(g); // static prop: one draw call per material
 }
 
 function palm(x, z, h = 3.2, seed = 2) {
@@ -355,7 +357,7 @@ function palm(x, z, h = 3.2, seed = 2) {
     g.add(m);
   }
   g.position.set(x, 0, z); g.userData.cs = cs;
-  return g;
+  return mergeStaticGroup(g); // static prop: one draw call per material
 }
 
 function gubuk(x, z) {
@@ -370,7 +372,7 @@ function gubuk(x, z) {
   roof.position.y = 1.78; roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.82); g.add(roof);
   const cs = contactShadow(1.25, 1.0, 0.5); cs.position.y = 0.01; g.add(cs);
   g.position.set(x, 0, z); g.rotation.y = 0.3; g.userData.cs = cs;
-  return g;
+  return mergeStaticGroup(g); // static prop: one draw call per material
 }
 
 function cloud(x, y, z, s, seed) {
@@ -381,7 +383,7 @@ function cloud(x, y, z, s, seed) {
     p.scale.y = 0.7; addOutline(p, 0.06 * s, '#7a93b5'); g.add(p);
   }
   g.position.set(x, y, z);
-  return g;
+  return mergeStaticGroup(g); // static prop: one draw call per material
 }
 
 function egret(x, z, yaw = 0) {
@@ -394,7 +396,7 @@ function egret(x, z, yaw = 0) {
   for (const dz of [-0.03, 0.03]) { const leg = inked(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 4), '#2b2b2b', { outline: 0 }); leg.position.set(0, 0.18, dz); g.add(leg); }
   const cs = contactShadow(0.2, 0.14, 0.45); cs.position.y = 0.004; g.add(cs);
   g.position.set(x, PADDY.waterY, z); g.rotation.y = yaw;
-  return g;
+  return mergeStaticGroup(g); // static prop: one draw call per material
 }
 
 /**
@@ -418,7 +420,7 @@ export function buildPaddyToon(scene) {
   sun.castShadow = true;
   // one fixed shadow map covering the whole playable set: every object casts a real shadow
   const SHADOW_CENTER = new THREE.Vector3(0, 0, -3);
-  sun.shadow.mapSize.set(3072, 3072);
+  sun.shadow.mapSize.set(2048, 2048); // 3072 cost 2.25x the fill for no visible gain with PCF soft
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
   sun.target.position.copy(SHADOW_CENTER);
@@ -435,8 +437,9 @@ export function buildPaddyToon(scene) {
 
   // ground: ONE organic terrain mesh (land everywhere outside the paddy block; inside the
   // block it drops out of sight under the mud, the switch happens hidden inside the dikes)
-  const xs = samples([[-60, -30, 3], [-30, -13, 0.4], [-13, -7, 0.25], [-7, 7, 0.14], [7, 13, 0.25], [13, 30, 0.4], [30, 60, 3]], [-12.35, -12.45, 12.35, 12.45]);
-  const zs = samples([[-110, -45, 3], [-45, -32, 0.5], [-32, -13, 0.13], [-13, -10.9, 0.2], [-10.8, 0.9, 0.6], [1.0, 8, 0.14], [8, 14, 0.35], [14, 40, 1.5]], [-10.8, -10.9, 0.9, 1.0]);
+  // grid density tuned for perf: ~0.18 m where the camera is close, coarser outside (was 162k tris)
+  const xs = samples([[-60, -30, 3], [-30, -13, 0.6], [-13, -7, 0.32], [-7, 7, 0.18], [7, 13, 0.32], [13, 30, 0.6], [30, 60, 3]], [-12.35, -12.45, 12.35, 12.45]);
+  const zs = samples([[-110, -45, 3], [-45, -32, 0.7], [-32, -13, 0.17], [-13, -10.9, 0.25], [-10.8, 0.9, 0.9], [1.0, 8, 0.18], [8, 14, 0.45], [14, 40, 2]], [-10.8, -10.9, 0.9, 1.0]);
   const terrainH = (x, z) => (Math.abs(x) < 12.35 && z > -10.8 && z < 0.9 ? -0.4 : landHeight(x, z));
   const terrainGeo = heightfieldGeometry(xs, zs, terrainH, { tile: 3 });
   { // vertex tint: dips a bit darker/greener, crests sun-bleached -> bumps read even in flat light
@@ -569,7 +572,7 @@ export function buildPaddyToon(scene) {
   // hanging lantern (emissive HDR colour -> glow keeps its colour) + warm point light
   const lanternGlass = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.15, 0.05) });
   const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 10), lanternGlass);
-  lantern.position.set(0.55, 1.05, 0.45); lantern.userData.noShadow = true; hut.add(lantern);
+  lantern.position.set(0.55, 1.05, 0.45); lantern.userData.noShadow = true; lantern.userData.dynamic = true; hut.add(lantern);
   const lanternCap = inked(new THREE.CylinderGeometry(0.05, 0.08, 0.05, 8), '#3b2a1a', { outline: 0.01 }); lanternCap.position.set(0.55, 1.15, 0.45); hut.add(lanternCap);
   const lanternLight = new THREE.PointLight('#ffad4d', 0, 9, 1.6);
   lanternLight.position.set(0.55, 1.0, 0.6); hut.add(lanternLight);

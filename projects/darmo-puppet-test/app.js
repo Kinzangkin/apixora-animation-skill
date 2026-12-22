@@ -5,6 +5,7 @@ import fontUrl from '../../src/assets/fonts/baloo2-800-latin.woff2';
 import { tick, contactShadow, enableShadows } from '../../src/three/toon_kit.js';
 import { createLightKit } from '../../src/three/light_kit.js';
 import { createRenderStyle } from '../../src/three/render_style.js';
+import { createPerfGovernor } from '../../src/three/optimize.js';
 import { ease, keys, Spring, PoseBlender, SquashStretch, travelSpeed } from '../../src/three/motion.js';
 import { createMotionBlur } from '../../src/three/motion_blur.js';
 import { planeAngle } from '../../src/three/paper_puppet.js';
@@ -109,6 +110,26 @@ kit = createLightKit({ renderer, scene, camera, world }); window.__kit = kit; wi
 // render style: 'toon' (cel + ink) or 'realistic' (PBR + ACES + sky light + AO)
 const look = createRenderStyle({ renderer, scene, kit });
 resize();
+// adaptive quality: steps resolution / AO / shadow map down when the device can't hold ~50 fps
+const DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+const QUALITY = [
+  { dpr: DPR, ao: true, shadow: 2048 },
+  { dpr: Math.min(DPR, 1.4), ao: true, shadow: 2048 },
+  { dpr: Math.min(DPR, 1.2), ao: false, shadow: 1536 },
+  { dpr: 1, ao: false, shadow: 1024 },
+  { dpr: 0.8, ao: false, shadow: 1024 },
+];
+const qParam = new URLSearchParams(location.search).get('quality');
+const governor = createPerfGovernor({
+  levels: QUALITY, targetFps: 50, start: qParam === 'low' ? 3 : 0,
+  apply(q) {
+    if (renderer.getPixelRatio() !== q.dpr) { renderer.setPixelRatio(q.dpr); kit.composer.setPixelRatio(q.dpr); resize(); }
+    kit.setAO(q.ao);
+    const sh = world.sun.shadow;
+    if (sh.mapSize.x !== q.shadow) { sh.mapSize.set(q.shadow, q.shadow); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+  },
+});
+window.__quality = (l) => governor.force(l); window.__gov = governor;
 
 /* ------------------------------ sound (synthesised, timed to events) ------------------------------ */
 let ac = null, soundOn = true;
@@ -418,6 +439,7 @@ window.addEventListener('pointerdown', () => audio(), { once: true });
 let last = performance.now(), chirpAt = 3;
 startStep(0);
 camera.position.set(-2.3, 1.9, 6.4); camTarget.set(actor.x, 1, actor.z);
+let hudLast = '';
 function frame(now) {
   if (window.__frozen) { last = now; requestAnimationFrame(frame); return; } // QA: hold the frame for screenshots
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -431,10 +453,11 @@ function frame(now) {
   kit.update(dt);
   kit.render();
   if (clockT > chirpAt) { SFX.chirp(); chirpAt = clockT + 3 + Math.random() * 5; }
+  if (!qParam) governor.frame(dt);
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
   const hits = collisionCheck();
-  hud.innerHTML = `${hits.length ? `⚠️ Tabrakan: ${hits.join(', ')}` : '✅ Tanpa tabrakan'} · ${fps} fps`;
-  hud.classList.toggle('bad', hits.length > 0);
+  const hudText = `${hits.length ? `⚠️ Tabrakan: ${hits.join(', ')}` : '✅ Tanpa tabrakan'} · ${fps} fps · Q${governor.level}`;
+  if (hudText !== hudLast) { hud.innerHTML = hudText; hud.classList.toggle('bad', hits.length > 0); hudLast = hudText; } // no DOM churn every frame
   window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
   requestAnimationFrame(frame);
 }

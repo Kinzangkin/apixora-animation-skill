@@ -11,6 +11,7 @@
 // No ink outlines: this model is meant for render_style 'realistic' (toon look → darmo_3d).
 import * as THREE from 'three';
 import { toon } from '../../three/toon_kit.js';
+import { mergeRigMeshes } from '../../three/optimize.js';
 import { makeTexture } from '../../three/texture_lib.js';
 import { DARMO_PALETTE as C } from './darmo_paper.js';
 
@@ -266,6 +267,7 @@ export function createDarmoRealRig({ state = { blink: 1, talk: 0, brow: 0 } } = 
   const lipL = part(new THREE.CapsuleGeometry(0.0062, 0.024, 4, 10), LIP, { pos: [mp.x, mp.y - 0.006, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.8], rough: ROUGH.lip });
   const mouthIn = part(new THREE.SphereGeometry(1, 12, 8), '#3b1612', { pos: [mp.x - 0.003, mp.y - 0.001, 0], scale: [0.006, 0.002, 0.016], rough: 1 });
   joints.head.add(lipU, lipL, mouthIn);
+  lipL.userData.dynamic = mouthIn.userData.dynamic = true; // animated in redraw(): not merged
   const stache = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.004, -0.01, -0.026), new THREE.Vector3(0.002, 0.0, -0.012), new THREE.Vector3(0.004, 0.003, 0),
     new THREE.Vector3(0.002, 0.0, 0.012), new THREE.Vector3(-0.004, -0.01, 0.026)]), 20, 0.0042, 8);
@@ -278,10 +280,11 @@ export function createDarmoRealRig({ state = { blink: 1, talk: 0, brow: 0 } } = 
   }
   // eyes: eyeball, iris, pupil, blinking upper lid, lower lid, brows
   const eyes = [], lids = [], brows = new THREE.Group();
+  brows.userData.dynamic = true;
   joints.head.add(brows);
   for (const s of [-1, 1]) {
     const c = headPoint(0.82, 0.12, s * 0.38); c.x -= 0.009;
-    const eye = new THREE.Group(); eye.position.copy(c); joints.head.add(eye);
+    const eye = new THREE.Group(); eye.position.copy(c); eye.userData.dynamic = true; joints.head.add(eye);
     eye.add(part(new THREE.SphereGeometry(0.0125, 20, 16), '#f1ebe1', { rough: ROUGH.eye }));
     eye.add(part(new THREE.SphereGeometry(0.0062, 16, 12), '#4b2d1b', { pos: [0.0105, 0, 0], scale: [0.4, 1, 1], rough: ROUGH.eye }));
     eye.add(part(new THREE.SphereGeometry(0.003, 10, 8), '#0d0a08', { pos: [0.0125, 0, 0], scale: [0.4, 1, 1], rough: ROUGH.eye }));
@@ -384,7 +387,7 @@ export function createDarmoRealRig({ state = { blink: 1, talk: 0, brow: 0 } } = 
   const tmp = new THREE.Vector3();
   const ARM = [['armN', -1], ['foreN', -1], ['handN', -1], ['armF', 1], ['foreF', 1], ['handF', 1]];
   const lipLY = lipL.position.y, inY = mouthIn.position.y;
-  return {
+  const rig = {
     root, joints, meshes, markers, state, is3D: true, realistic: true,
     frontView: false,
     redraw() {
@@ -400,6 +403,8 @@ export function createDarmoRealRig({ state = { blink: 1, talk: 0, brow: 0 } } = 
     worldOf(name) { root.updateMatrixWorld(true); return markers[name].getWorldPosition(new THREE.Vector3()); },
     skull,
   };
+  mergeRigMeshes(rig); // ~150 parts -> one mesh per joint & material (draw calls, shadow + blur passes)
+  return rig;
 }
 
 /** wrapper with the same API as createDarmo3D() */

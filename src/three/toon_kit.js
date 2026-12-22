@@ -226,6 +226,7 @@ export function createToonWater(width, depth, { foamEdge = 0.35 } = {}) {
 
 // Wind sway for instanced plants. Bends proportional to height^2, phase from instance position.
 export function windify(material, { strength = 0.08 } = {}) {
+  material.userData.wind = true; // optimize.js must not bake these into merged meshes
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = shared.uTime;
     shader.vertexShader = shader.vertexShader

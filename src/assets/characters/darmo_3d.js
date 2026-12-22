@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { toon, addOutline } from '../../three/toon_kit.js';
 import { makeTexture } from '../../three/texture_lib.js';
+import { mergeRigMeshes } from '../../three/optimize.js';
 import { DARMO_PALETTE as C, createDarmoPaper } from './darmo_paper.js';
 import { createDarmoReal } from './darmo_real.js';
 
@@ -74,15 +75,15 @@ export function createDarmo3DRig({ state = { blink: 1, talk: 0, brow: 0 } } = {}
   for (const s of [-1, 1]) add('head', part(sphere(0.04, 10, 8), C.skin, { outline: 0.006, pos: [-0.01, 0.19, s * 0.165], scale: [0.7, 1, 0.5] })); // ears
   const eyes = [], brows = [];
   for (const s of [-1, 1]) {
-    const eye = new THREE.Group(); eye.position.set(0.14, 0.235, s * 0.065); joints.head.add(eye);
+    const eye = new THREE.Group(); eye.position.set(0.14, 0.235, s * 0.065); eye.userData.dynamic = true; joints.head.add(eye);
     eye.add(part(sphere(0.036, 12, 10), '#ffffff', { outline: 0.006, scale: [0.6, 1, 1] }));
     eye.add(part(sphere(0.019, 10, 8), C.ink, { outline: 0, pos: [0.018, -0.002, 0] }));
     eyes.push(eye);
     const brow = part(new THREE.BoxGeometry(0.02, 0.014, 0.06), C.hair, { outline: 0, pos: [0.155, 0.29, s * 0.065], rot: [s * 0.15, 0, 0] });
-    joints.head.add(brow); brows.push(brow);
+    brow.userData.dynamic = true; joints.head.add(brow); brows.push(brow);
   }
   const mouth = part(capsule(0.012, 0.05, 6), '#7a2a2a', { outline: 0.004, pos: [0.165, 0.115, 0], rot: [Math.PI / 2, 0, 0] });
-  joints.head.add(mouth);
+  mouth.userData.dynamic = true; joints.head.add(mouth);
   add('head', part(new THREE.CylinderGeometry(0.003, 0.003, 0.36, 4), C.hatLine, { outline: 0, pos: [0.06, 0.13, 0], rot: [0, 0, -0.35] })); // chin strap
   J('hat', 'head', [0, 0.3]);
   add('hat', part(new THREE.ConeGeometry(0.4, 0.2, 28, 1, true), C.hat, { outline: 0.012, pos: [0, 0.07, 0] }));
@@ -124,7 +125,7 @@ export function createDarmo3DRig({ state = { blink: 1, talk: 0, brow: 0 } } = {}
 
   const tmp = new THREE.Vector3();
   const ARM = [['armN', -1], ['foreN', -1], ['handN', -1], ['armF', 1], ['foreF', 1], ['handF', 1]];
-  return {
+  const rig = {
     root, joints, meshes, markers, state, is3D: true,
     frontView: false,
     redraw() {
@@ -141,6 +142,8 @@ export function createDarmo3DRig({ state = { blink: 1, talk: 0, brow: 0 } } = {}
     worldOf(name) { root.updateMatrixWorld(true); return markers[name].getWorldPosition(new THREE.Vector3()); },
     skull,
   };
+  mergeRigMeshes(rig); // ~110 parts + ink hulls -> one mesh per joint & material
+  return rig;
 }
 
 /**

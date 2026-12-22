@@ -136,21 +136,32 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
     waterUniforms.uLampColor.value.setRGB(2.4, 1.2, 0.35).multiplyScalar(cur.lantern);
     fireflies.opacity = cur.fireflies;
     bloom.strength = cur.bloom * (1 - 0.45 * r); bloom.radius = cur.bloomRadius; bloom.threshold = cur.bloomThreshold + 0.3 * r;
-    gtao.enabled = r > 0.5;
+    gtao.enabled = r > 0.5 && aoAllowed;
   }
   push();
+  // the full lerp + uniform push only runs while a preset/realism change is settling
+  let busy = 0, aoAllowed = true;
+  const camDir = new THREE.Vector3();
 
   return {
     composer, bloom,
     get preset() { return name; },
     apply(presetName, instant = false) {
-      name = presetName; target = LIGHT_PRESETS[presetName]; envDirty = true; envTimer = 0;
+      name = presetName; target = LIGHT_PRESETS[presetName]; envDirty = true; envTimer = 0; busy = 5;
       if (instant) { cur = clonePreset(target); if (realismTarget > 0) rebuildEnv(); push(); }
     },
     /** 0..1: toon -> realistic (PBR + env light + AO, neutral shadows) */
-    setRealism(v, instant = false) { realismTarget = v; envDirty = true; if (instant) { realism = v; if (v > 0) rebuildEnv(); push(); } },
+    setRealism(v, instant = false) { realismTarget = v; envDirty = true; busy = 5; if (instant) { realism = v; if (v > 0) rebuildEnv(); push(); } },
     get realism() { return realismTarget; },
+    /** quality governor: allow/forbid ambient occlusion */
+    setAO(on) { aoAllowed = on; gtao.enabled = realism > 0.5 && aoAllowed; },
     update(dt) {
+      rimUniforms.uCamDir.value.copy(camera.getWorldDirection(camDir).negate());
+      if (busy <= 0) { // settled: only the per-frame bits (swinging lantern glint)
+        world.lantern.mesh.getWorldPosition(lanternWorld); waterUniforms.uLampPos.value.copy(lanternWorld);
+        return;
+      }
+      busy -= dt;
       const k = Math.min(1, dt * 2.2);
       for (const key of Object.keys(cur)) cur[key] = lerpValue(cur[key], target[key], k);
       realism += (realismTarget - realism) * Math.min(1, dt * 3);
@@ -158,7 +169,6 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
       // the sky changes while a preset lerps: re-bake the environment light now and then
       envTimer += dt;
       if (realismTarget > 0 && envDirty && envTimer > 0.4) { rebuildEnv(); envTimer = 0; envDirty = cur.keyIntensity !== target.keyIntensity && Math.abs(cur.keyIntensity - target.keyIntensity) > 0.01; }
-      rimUniforms.uCamDir.value.copy(camera.getWorldDirection(new THREE.Vector3()).negate());
       push();
     },
     setSize(w, h) { composer.setSize(w, h); bloom.setSize(w / 2, h / 2); gtao.setSize(w, h); },

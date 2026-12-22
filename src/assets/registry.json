@@ -444,7 +444,8 @@
       "status": "stable",
       "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour).",
       "exports": [
-        "setRealism(v, instant)"
+        "setRealism(v, instant)",
+        "setAO(on)"
       ]
     },
     {
@@ -539,6 +540,18 @@
       ],
       "assets": "src/assets/textures/polyhaven/ (LICENSE.md)",
       "reuseHint": "Otomatis dipakai render_style mode realistic. Override per material: material.userData.photo. Lihat LESSONS #053."
+    },
+    {
+      "id": "optimize",
+      "file": "src/three/optimize.js",
+      "type": "performance",
+      "description": "mergeRigMeshes(rig): gabung potongan statis per joint+material (draw call turun, rig & pose tetap). mergeStaticGroup(group): untuk properti statis. createPerfGovernor({levels, targetFps, apply}): kualitas adaptif (dpr, AO, shadow map).",
+      "exports": [
+        "mergeRigMeshes(rig)",
+        "mergeStaticGroup(group)",
+        "createPerfGovernor({levels, targetFps, start, apply}) -> {frame(dt), force(level), level, fps}"
+      ],
+      "reuseHint": "Panggil mergeRigMeshes di akhir setiap konstruktor rig; tandai bagian animasi userData.dynamic. Lihat LESSONS #056."
     }
   ],
   "fonts": [

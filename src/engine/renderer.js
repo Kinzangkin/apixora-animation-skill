@@ -10,6 +10,7 @@ import { SURFACE_GLSL, WIND_GLSL } from './surfaces.js';
 import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
 import { getLighting } from '../assets/lighting/presets.js';
+import { drawBori, BORI_POSES } from '../assets/characters/bori.js';
 import { PEOPLE } from '../assets/characters/people.js';
 import { drawPerson, PERSON_DEFAULTS, PERSON_POSES } from '../assets/characters/person_rig.js';
 import { drawElderKeeper, ELDER_POSES } from '../assets/characters/elder_keeper.js';
@@ -39,10 +40,12 @@ export const CHARACTERS = {
   elder_keeper: drawElderKeeper,
   ...Object.fromEntries(Object.entries(PEOPLE).map(([id, look]) => [id, (ctx, t, mood, props, talk) => drawPerson(ctx, t, mood, { ...look, ...props }, talk)])),
   farmer_darmo: drawFarmer,
+  bori: drawBori,
 };
 export const CHARACTER_POSES = {
   elder_keeper: ELDER_POSES,
   ...Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, PERSON_POSES])),
+  bori: BORI_POSES,
 };
 /** sceneProps every environment understands, and the extra ones each environment reads. The validator rejects anything else. */
 export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind'];
@@ -840,7 +843,7 @@ export function createStudioRenderer(canvas) {
     // and stand on the terrain height (groundAt) when the environment has one (rice dikes, slopes)
     const onPath = activeEnv.path && sceneProps.climb !== undefined ? activeEnv.path(sceneProps.climb) : null;
     const heroXZ = clampToSafeZone([rawHero[0], 0, rawHero[2]], activeEnv.meta.safeZone);
-    const heroPos = onPath ? onPath.pos : [heroXZ[0], groundYAt(activeEnv, heroXZ[0], heroXZ[2]) - 0.004, heroXZ[2]];
+    const heroPos = onPath ? onPath.pos : [heroXZ[0], activeEnv.meta.freeHeight ? rawHero[1] : groundYAt(activeEnv, heroXZ[0], heroXZ[2]) - 0.004, heroXZ[2]]; // freeHeight worlds (shafts, water, space) let the storyboard set y
     const heroFacing = opts.heroFacing ?? 1; // side-view profile direction (+1 = screen right)
 
     // Update 2D Character texture

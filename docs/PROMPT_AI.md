@@ -29,6 +29,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 ```
 - `format` (opsional, di tingkat atas): `"9:16"` (bawaan, TikTok/Reels/Shorts), `"16:9"` (YouTube), `"1:1"`, `"4:5"`.
 - Subtitle otomatis menghindari tokoh. Kalau perlu memaksa: `"caption": "atas"` atau `"bawah"` di adegan itu.
+- Penghitung kedalaman di kiri atas (opsional): `"kedalaman": "10>30"` di adegan, dalam meter.
 - HP lambat: `"detail": "ringan"` di tingkat atas mematikan tekstur dan bayangan celah.
 - `start` = detik absolut, selalu naik. `end` hanya di adegan terakhir.
 - `acting` = `"detik pose durasi kanal=nilai"`, dipisah `;`. Detiknya absolut dan harus di dalam adegan itu. Durasi: .3 kaget, .6 normal, 1.2 sedih. Kanal opsional: `look` (-1 kiri..1 kanan), `lookY` (-1 atas..1 bawah), `tilt`, `tear` (0..1), `joy` (0..1).
@@ -44,6 +45,9 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - bunker_proyek: `tahap`, `cor`, `gali`, `fase`, `mesin`, `eks`, `truk`, `molen`, `crane`, `debu`, `rain`, `pintu`
   - bunker_dalam: `pintu`, `power`, `alarm`, `getar`, `kipas`
   - bunker_potongan: `power`, `lapis`, `awan`, `rad`, `pintu`, `mendung`
+  - bor_lubang: `zona`, `turun`, `gali`, `serpih`, `air`, `pipa`, `panas`, `es`, `terowongan`, `jepit`, `redup`, `gempa`, `gelombang`, `lampuY`, `cacing`
+  - bumi_belah: `ruang`, `buka`, `arah`, `lapis`, `gelombang`, `titik`, `target`, `apel`, `kilau`
+  - menara_salju: `salju`, `asap`, `tua`, `aurora`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -179,6 +183,54 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `bc_masuk`: sedang; pintu baja di permukaan tanah dan lorong tangga di bawahnya, pintu menutup
 - `bc_beton`: detail; penampang beton tebal: besi tulangan, kerikil, pelat baja, tanah
 
+### Lubang Bor
+**penampang tanah dengan lubang bor terbuka ke kamera, empat kedalaman lewat `zona`: 0 permukaan, akar, cacing; 1 air tanah dan pipa baja; 2 batu keras berurat emas dan terowongan tambang; 3 batu lunak membara yang menjepit, gempa, gelombang**
+- `bl_lompat` (ada tokoh): bergerak; pembuka: Bori melompat dari permukaan ke dalam lubang, kamera ikut meluncur turun lewat lapisan tanah
+- `bl_akar` (ada tokoh): sedang; 10 meter: Bori mengebor melewati akar, batu, fosil
+- `bl_akar_cu` (ada tokoh): dekat; Bori menyapa cacing yang keluar dari liangnya
+- `bl_banjir` (ada tokoh): sedang; 30 meter: air menyembur dari dinding, Bori terapung
+- `bl_pipa` (ada tokoh): sedang; pipa baja turun bersusun, semburan berhenti, air surut, Bori mengebor lagi
+- `bl_panas` (ada tokoh): jauh; 4 km: batu berurat emas, terowongan tambang terdalam di samping lubang, dua penambang melihat Bori lewat
+- `bl_panas_ms` (ada tokoh): sedang; dinding membara, uap, Bori kepanasan
+- `bl_es` (ada tokoh): sedang; bubur es dituang dari selang, dinding membeku, kabut dingin
+- `bl_macet` (ada tokoh): sedang; 12 km: bor berhenti di batu merah lunak
+- `bl_jepit` (ada tokoh): sedang; batu lunak mengembang dan menutup lubang di atas dan di sekitar Bori
+- `bl_buntu` (ada tokoh): jauh; Bori kecil dan sendirian di kantong gelap, lubangnya sudah tertutup
+- `bl_mandor` (ada tokoh): sedang; Mandor cemas di meja kendali dalam tenda, monitor di belakangnya
+- `bl_gempa` (ada tokoh): sedang; tanah bergetar, debu dan kerikil berjatuhan, Bori kaget
+- `bl_dengar` (ada tokoh): dekat; tenang dan ajaib: Bori mendengarkan, gelombang bercahaya melewati batu di sekitarnya
+- `bl_kaki` (ada tokoh): bergerak; penutup: kamera melesat naik dari dalam tanah, menembus rumput, berhenti di sepasang kaki orang biasa
+- `bl_ms` (ada tokoh): sedang; Bori bicara di lubang batu
+- `bl_cu` (ada tokoh): dekat; wajah Bori di lubang
+
+### Bumi Terbelah
+**planet bumi yang dibuka: kerak, mantel yang mengalir, inti luar besi cair, inti dalam menyala; gelombang gempa, perbandingan apel, dan tiga ruang di dalam bumi**
+- `be_misi`: jauh; bumi berputar dari Indonesia, terbuka seperti kubah, garis tujuan turun sampai ke inti
+- `be_jarak`: dari titik kecil di permukaan mundur sampai seluruh jarak ke inti terlihat
+- `be_apel`: bumi berubah menjadi apel; lubang bor hanya goresan kecil di kulitnya, kamera mendekat ke goresan
+- `be_gelombang`: jauh; bumi terbuka penuh dan gelap, gelombang gempa merambat, berbelok di inti, satu jenis hilang
+- `be_nyala`: jauh; bagian dalam yang gelap menyala lapis demi lapis dari luar ke dalam
+- `be_mantel`: di dalam mantel; arus batu raksasa yang membara bergerak pelan naik dan turun
+- `be_inti_luar`: inti luar; lautan besi cair dengan pusaran dan garis medan magnet
+- `be_inti_dalam`: inti dalam; bola logam raksasa berkristal menyala putih keemasan
+- `be_temu` (ada tokoh): sedang; Bori melayang dan tersenyum di depan cahaya inti (bayangannya sendiri)
+- `be_wide`: jauh; seluruh bumi terbelah dengan semua lapisan menyala. Gambar utama
+- `be_cu`: dekat; inti dalam, pusaran besi cair, dan tepi mantel pada bidang potong
+- `be_ms` (ada tokoh): sedang; Bori melayang di depan bumi yang terbelah
+- `be_bola`: jauh; bumi utuh berputar pelan dengan Indonesia di depan
+
+### Menara Bor di Salju
+**menara bor raksasa tahun 1970-an di dataran salju kutub saat senja, dari proyek yang sibuk sampai ditinggalkan dan berkarat; tutup besi kecil di atas lubang terdalam**
+- `ms_wide`: jauh; menara bor menjulang di dataran salju saat senja, jendela menyala, pekerja dan truk
+- `ms_menara`: rendah; menatap ke puncak menara dari bawah
+- `ms_waktu`: time-lapse; puluhan tahun lewat: dari proyek sibuk sampai ditinggalkan, berkarat, dan tertimbun salju
+- `ms_tutup`: detail; tutup besi kecil berkarat di atas lubang bor selebar 23 cm, menara tua di belakang
+- `ms_ms` (ada tokoh): sedang; tokoh bicara di depan menara
+- `ms_cu` (ada tokoh): dekat; wajah tokoh
+- `ms_jalan`: jauh; pekerja lalu-lalang di antara pipa, truk, dan pintu menara
+- `ms_malam`: jauh; malam kutub, menara menyala di bawah aurora
+- `ms_sepi`: jauh; menara tua yang ditinggalkan dalam kabut salju
+
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)
 - `hero_streetwear`: anak muda kota: jaket oranye, syal kuning, rambut acak
@@ -200,6 +252,10 @@ Pose tokoh umum:
 **elder_keeper** (penjaga mercusuar, pose khusus)
 - Berdiri: `calm_smile`, `neutral`, `talking`, `talk_open`, `talk_heart`, `hear_insult`, `soft_smile`, `gaze_sea`, `look_up`, `slow_walk`, `aging_walk`, `climb`, `match_prep`, `ignite_lamp`, `lamp_glow`, `relight_fail`, `relight_push`, `give_up`, `storm_struggle`, `wonder`, `wonder_tears`, `offer_palm`, `grateful`
 - Duduk: `defeated_sit`, `sit_whisper`, `sit_notice`, `sit_awe`
+
+**bori** (robot bor kecil, pose khusus. Properti 0..1: `panas`, `basah`, `es`, `lampu`)
+- Berdiri: `idle`, `neutral`, `talking`, `happy`, `cheer`, `wave`, `surprised`, `scared`, `sad`, `think`, `determined`, `look_up`, `look_down`, `proud`, `drill`, `stuck`, `float`, `hot`, `tired`, `cool`, `listen`, `wonder`, `shy`
+- Duduk: 
 
 ## Batasan
 Kalau cerita user butuh tokoh atau tempat yang belum ada di daftar di atas, katakan terus terang dan tawarkan 2 pilihan: (A) sesuaikan cerita ke set/tokoh yang tersedia, atau (B) buat aset baru di repo Apixora. Jangan mengarang nama shot atau pose.

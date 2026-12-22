@@ -1,0 +1,709 @@
+{
+ "title": "Robot Ini Disuruh Menggali Sampai Inti Bumi",
+ "character": "bori",
+ "voice": "id-ID-ArdiNeural",
+ "voiceRate": "+17%",
+ "sound": {
+  "music": [
+   [
+    0,
+    "ceria",
+    0.8
+   ],
+   [
+    17.06,
+    "aksi",
+    0.75
+   ],
+   [
+    28.57,
+    "misteri",
+    0.75
+   ],
+   [
+    45.9,
+    "hening",
+    0.02
+   ],
+   [
+    48.4,
+    "sepi",
+    0.8
+   ],
+   [
+    55.02,
+    "misteri",
+    0.6
+   ],
+   [
+    69.64,
+    "sepi",
+    0.8
+   ],
+   [
+    80.7,
+    "harapan",
+    0.75
+   ],
+   [
+    95.1,
+    "puncak",
+    0.8
+   ],
+   [
+    109.1,
+    "penutup",
+    0.85
+   ]
+  ],
+  "ambience": {
+   "birds": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1.6,
+     0.5
+    ],
+    [
+     2.4,
+     0
+    ],
+    [
+     69.6,
+     0
+    ],
+    [
+     69.8,
+     0.25
+    ],
+    [
+     76,
+     0.25
+    ],
+    [
+     76.1,
+     0
+    ],
+    [
+     115,
+     0
+    ],
+    [
+     115.9,
+     0.6
+    ]
+   ],
+   "bor": [
+    [
+     0,
+     0
+    ],
+    [
+     2.2,
+     0
+    ],
+    [
+     2.6,
+     0.8
+    ],
+    [
+     4.7,
+     0.8
+    ],
+    [
+     4.85,
+     0
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     10.2,
+     0.9
+    ],
+    [
+     13.6,
+     0.9
+    ],
+    [
+     13.8,
+     0
+    ],
+    [
+     17,
+     0
+    ],
+    [
+     17.1,
+     0.9
+    ],
+    [
+     19.5,
+     0.9
+    ],
+    [
+     19.7,
+     0
+    ],
+    [
+     26.7,
+     0
+    ],
+    [
+     27,
+     0.8
+    ],
+    [
+     32.9,
+     0.9
+    ],
+    [
+     33.2,
+     0.4
+    ],
+    [
+     36.9,
+     0.3
+    ],
+    [
+     37.1,
+     0
+    ],
+    [
+     41.3,
+     0
+    ],
+    [
+     41.5,
+     1
+    ],
+    [
+     45.85,
+     1
+    ],
+    [
+     45.9,
+     0
+    ]
+   ],
+   "air": [
+    [
+     19.6,
+     0
+    ],
+    [
+     19.9,
+     1
+    ],
+    [
+     24,
+     1
+    ],
+    [
+     27,
+     0
+    ]
+   ],
+   "gemuruh": [
+    [
+     28.5,
+     0
+    ],
+    [
+     29.5,
+     0.5
+    ],
+    [
+     45.85,
+     0.6
+    ],
+    [
+     45.9,
+     0
+    ],
+    [
+     48.2,
+     0
+    ],
+    [
+     48.8,
+     0.6
+    ],
+    [
+     55,
+     0.4
+    ],
+    [
+     55.1,
+     0
+    ],
+    [
+     98.3,
+     0
+    ],
+    [
+     98.7,
+     0.7
+    ],
+    [
+     104,
+     0.7
+    ],
+    [
+     104.4,
+     0.3
+    ],
+    [
+     109,
+     0
+    ]
+   ],
+   "wind": [
+    [
+     55,
+     0
+    ],
+    [
+     55.2,
+     0.9
+    ],
+    [
+     62.9,
+     0.8
+    ],
+    [
+     63.1,
+     0
+    ]
+   ],
+   "angkasa": [
+    [
+     4.8,
+     0
+    ],
+    [
+     5.3,
+     0.9
+    ],
+    [
+     9.9,
+     0.9
+    ],
+    [
+     10.1,
+     0
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     63.4,
+     0.8
+    ],
+    [
+     69.5,
+     0.8
+    ],
+    [
+     69.7,
+     0
+    ],
+    [
+     85,
+     0
+    ],
+    [
+     86.5,
+     0.7
+    ],
+    [
+     98,
+     0.8
+    ],
+    [
+     98.4,
+     0.3
+    ],
+    [
+     109,
+     0.6
+    ],
+    [
+     113.8,
+     0.5
+    ],
+    [
+     114.4,
+     0
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    0.3,
+    "whoosh",
+    0.7
+   ],
+   [
+    4.75,
+    "whoosh",
+    0.5
+   ],
+   [
+    14.6,
+    "pop",
+    0.6
+   ],
+   [
+    19.6,
+    "semburan"
+   ],
+   [
+    20.5,
+    "plung",
+    0.7
+   ],
+   [
+    23.2,
+    "dentang",
+    0.6
+   ],
+   [
+    24.2,
+    "dentang",
+    0.6
+   ],
+   [
+    25.2,
+    "dentang",
+    0.7
+   ],
+   [
+    34,
+    "uap",
+    0.8
+   ],
+   [
+    35.7,
+    "uap",
+    0.7
+   ],
+   [
+    38.6,
+    "semburan",
+    0.4
+   ],
+   [
+    39.2,
+    "beku"
+   ],
+   [
+    40.3,
+    "uap",
+    0.6
+   ],
+   [
+    45.85,
+    "macet"
+   ],
+   [
+    50.2,
+    "retak",
+    0.7
+   ],
+   [
+    53.2,
+    "retak",
+    0.9
+   ],
+   [
+    54.2,
+    "boom",
+    0.4
+   ],
+   [
+    65.2,
+    "whoosh",
+    0.6
+   ],
+   [
+    66,
+    "pop",
+    0.6
+   ],
+   [
+    72.3,
+    "dentang",
+    0.3
+   ],
+   [
+    74.9,
+    "dentang",
+    0.3
+   ],
+   [
+    79.3,
+    "gempa"
+   ],
+   [
+    87.8,
+    "sonar",
+    0.8
+   ],
+   [
+    89.6,
+    "sonar",
+    0.6
+   ],
+   [
+    91.3,
+    "sonar",
+    0.9
+   ],
+   [
+    93.6,
+    "sonar",
+    0.4
+   ],
+   [
+    95.6,
+    "sparkle",
+    0.7
+   ],
+   [
+    98.2,
+    "whoosh",
+    0.5
+   ],
+   [
+    101.4,
+    "whoosh",
+    0.5
+   ],
+   [
+    104.3,
+    "boom",
+    0.5
+   ],
+   [
+    111.6,
+    "chime",
+    0.8
+   ],
+   [
+    113.9,
+    "whoosh",
+    0.9
+   ],
+   [
+    116.1,
+    "pop",
+    0.6
+   ],
+   [
+    116.5,
+    "chime",
+    0.6
+   ]
+  ]
+ },
+ "cast": {
+  "bori": "bori",
+  "mandor": "mandor"
+ },
+ "scenes": [
+  {
+   "id": "misi",
+   "shot": "bl_lompat",
+   "text": "Robot ini punya satu misi: menggali lurus ke bawah, sampai ke inti bumi.",
+   "kedalaman": "0>10 @.35-1"
+  },
+  {
+   "id": "jarak",
+   "shot": "be_jarak",
+   "text": "Jaraknya enam ribu tiga ratus kilometer. Dan belum pernah ada yang berhasil."
+  },
+  {
+   "id": "akar",
+   "shot": "bl_akar",
+   "text": "Sepuluh meter. Masih mudah.",
+   "kedalaman": "8>11"
+  },
+  {
+   "id": "cacing",
+   "shot": "bl_akar_cu",
+   "text": "Cuma akar, batu, dan cacing.",
+   "kedalaman": 12,
+   "acting": "+0 look_down; +.8 wave"
+  },
+  {
+   "id": "banjir",
+   "shot": "bl_banjir",
+   "text": "Tiga puluh meter. Air! Lubangnya kebanjiran.",
+   "kedalaman": 30,
+   "acting": "+0 drill; +2.3 surprised; +3.4 float",
+   "heroPosition": {
+    "from": [
+     0,
+     0,
+     -0.3
+    ],
+    "to": [
+     0,
+     0.95,
+     -0.3
+    ],
+    "start": 0.56,
+    "end": 1
+   },
+   "sceneProps": {
+    "air": "0>1 @.44-1"
+   },
+   "characterProps": {
+    "basah": "0>1 @.46-.6"
+   }
+  },
+  {
+   "id": "pipa",
+   "shot": "bl_pipa",
+   "text": "Solusinya, dinding lubang dilapisi pipa baja. Air tertahan, Bori turun lagi.",
+   "kedalaman": "30>60 @.75-1",
+   "acting": "+0 float; +2.8 proud; +4.8 drill"
+  },
+  {
+   "id": "panas",
+   "shot": "bl_panas",
+   "text": "Empat kilometer. Sedalam tambang terdalam di dunia.",
+   "kedalaman": "3400>4000 @0-.5"
+  },
+  {
+   "id": "panas2",
+   "shot": "bl_panas_ms",
+   "text": "Batunya sekitar enam puluh derajat, dan Bori mulai kepanasan.",
+   "kedalaman": 4000
+  },
+  {
+   "id": "es",
+   "shot": "bl_es",
+   "text": "Tapi penambang punya triknya: bubur es, dipompa dari atas.",
+   "kedalaman": 4000,
+   "acting": "+0 hot; +2.2 surprised; +3 cool",
+   "sceneProps": {
+    "es": "0>1 @.3-.9"
+   },
+   "characterProps": {
+    "panas": "1>0 @.45-.8",
+    "es": "0>1 @.6-1"
+   }
+  },
+  {
+   "id": "macet",
+   "shot": "bl_macet",
+   "text": "Dua belas kilometer. Seratus delapan puluh derajat. Tiba-tiba, bornya berhenti.",
+   "kedalaman": "11200>12200 @0-.68",
+   "acting": "+0 drill; +4.5 stuck .2",
+   "sceneProps": {
+    "turun": "0>.3 @0-.65 linear",
+    "serpih": "1>0 @.6-.67",
+    "jepit": "0>.12 @.66-1"
+   }
+  },
+  {
+   "id": "jepit",
+   "shot": "bl_jepit",
+   "text": "Batu di sini sangat panas, sampai melunak seperti plastisin. Setiap digali, lubangnya menutup lagi.",
+   "kedalaman": 12200
+  },
+  {
+   "id": "menara",
+   "shot": "ms_waktu",
+   "text": "Ini sungguhan. Di Rusia, manusia mengebor sekitar dua puluh tahun,"
+  },
+  {
+   "id": "tutup",
+   "shot": "ms_tutup",
+   "text": "dan berhenti di kedalaman ini.",
+   "kedalaman": 12200
+  },
+  {
+   "id": "apel",
+   "shot": "be_apel",
+   "text": "Padahal, itu belum satu persen perjalanan. Kalau bumi sebuah apel, kulitnya saja belum tembus."
+  },
+  {
+   "id": "gagal",
+   "shot": "bl_mandor",
+   "text": "Bor lebih kuat? Gagal. Lebih dingin? Gagal.",
+   "speaker": "mandor",
+   "voice": "id-ID-GadisNeural"
+  },
+  {
+   "id": "buntu",
+   "shot": "bl_buntu",
+   "text": "Terus, bagaimana caranya?",
+   "kedalaman": 12200,
+   "speaker": "narator",
+   "voice": "id-ID-GadisNeural"
+  },
+  {
+   "id": "gempa",
+   "shot": "bl_gempa",
+   "text": "Lalu, tanah bergetar. Jawabannya datang dari hal yang kita takuti: gempa.",
+   "kedalaman": 12200,
+   "acting": "+0 sad; +.9 surprised; +3.6 look_up; +4.9 wonder"
+  },
+  {
+   "id": "dengar",
+   "shot": "bl_dengar",
+   "text": "Getaran gempa menembus seluruh bumi. Jadi Bori berhenti menggali, dan mulai mendengarkan.",
+   "kedalaman": 12200,
+   "acting": "+0 wonder; +2.4 listen"
+  },
+  {
+   "id": "gelombang",
+   "shot": "be_gelombang",
+   "text": "Ada getaran yang berbelok. Ada yang hilang.",
+   "sceneProps": {
+    "lapis": 0
+   }
+  },
+  {
+   "id": "nyala",
+   "shot": "be_nyala",
+   "text": "Dari situ, isi bumi mulai terlihat."
+  },
+  {
+   "id": "mantel",
+   "shot": "be_mantel",
+   "text": "Mantel, batu panas yang bergerak pelan.",
+   "kedalaman": "1000000>2800000"
+  },
+  {
+   "id": "inti_luar",
+   "shot": "be_inti_luar",
+   "text": "Inti luar, lautan besi cair.",
+   "kedalaman": "2900000>5000000"
+  },
+  {
+   "id": "inti_dalam",
+   "shot": "be_inti_dalam",
+   "text": "Dan di tengahnya, bola logam padat, hampir sepanas permukaan matahari.",
+   "kedalaman": "5000000>5150000 @0-.4"
+  },
+  {
+   "id": "temu",
+   "shot": "be_temu",
+   "text": "Bori tidak pernah sampai ke sana. Tapi dia berhasil menemukannya.",
+   "acting": "+0 wonder; +2.6 happy"
+  },
+  {
+   "id": "kaki",
+   "shot": "bl_kaki",
+   "text": "Dan semua itu, sekarang, ada tepat di bawah kakimu."
+  }
+ ]
+}

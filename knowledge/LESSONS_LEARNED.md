@@ -69,3 +69,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #082 Penjelasan = visual, bukan hanya teks: tiap konsep yang dinarasikan (pola tanam, takaran, tahap) punya benda/sorotan/label 3D yang muncul tepat di kata narasinya. Kamera film menjaga tokoh muat lebar (≤70%) dan tinggi, dengan cut per kata (`shots`).
 - #083 Benturan (pintu, crane, ember) dicek dengan `snapshot --at` rapat: bunyi harus jatuh di detik benda benar-benar bersentuhan. Teks dipindah (`caption`) bila menutupi titik kerja mesin.
 - #084 Pratinjau HTML bisa bisu di penampil file aplikasi chat: `player.js` kini punya cadangan Web Audio. Saat mengirim pratinjau, kirim juga `voice.mp3` dan ingatkan tombol Putar.
+- #085 Billboard tokoh membuang alpha di bawah 0,08: cahaya lembut yang lebar di rig 2D menjadi kubah bertepi keras. Buat glow kecil di dalam badan; cahaya besar dibuat di dunia (`life.halo`).
+- #086 Tokoh yang harus melayang, terapung, atau turun: `freeHeight: true` di dunia, lalu `heroPosition` [x, y, z]. Kamera boleh diberi `start`/`end` agar berhenti sebelum adegan habis.

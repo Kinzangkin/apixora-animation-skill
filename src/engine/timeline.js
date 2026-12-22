@@ -35,6 +35,7 @@ export function expandStoryboard(sb) {
     const { desc, ...base } = shot ? SHOTS[shot] : {};
     const out = { id: shot || `scene_${i}`, ...base, ...own };
     for (const k of ['sceneProps', 'characterProps']) if (base[k] || own[k]) out[k] = { ...base[k], ...ramps(own[k]) };
+    if (out.kedalaman !== undefined) out.kedalaman = parseRamp(out.kedalaman);
     if (out.acting) out.acting = parseActing(out.acting);
     if (Array.isArray(out.extras)) out.extras = out.extras.map((e) => (e && typeof e === 'object' ? { ...e, ...(e.acting && { acting: parseActing(e.acting) }), ...(e.props && { props: ramps(e.props) }) } : e));
     if (typeof out.transitionIn === 'string') { const [type, dur] = out.transitionIn.split(/\s+/); out.transitionIn = { type, dur: dur ? num(dur) : 0.5 }; }
@@ -153,6 +154,7 @@ export function evaluateFrame(storyboard, timings, sec, forceIndex = null) {
     sceneProgress: progress,
     sceneTime: sec - start,
     focusTarget: sc.focusTarget,
+    depth: sc.kedalaman === undefined ? null : resolveValue(sc.kedalaman, progress),
     bloom: sc.bloom ?? storyboard.bloom,
     environment: sc.environment || storyboard.environment || 'city_street',
     character: castSpec.character,

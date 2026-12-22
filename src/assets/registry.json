@@ -234,6 +234,7 @@
         "sit_awe"
       ]
     },
+    {"id": "bori", "file": "src/assets/characters/bori.js", "type": "2d_rig", "description": "Robot bor kecil yang gigih: wajah layar dengan mata besar, antena, dua tangan, dan mata bor berputar sebagai kaki", "customizableProps": ["panas", "basah", "es", "putar", "lampu", "warna", "look", "facing", "dir"], "defaultVoice": "id-ID-ArdiNeural", "reuseHint": "Robot pekerja atau maskot bor. Kecepatan bor diubah lewat pose di acting, jangan menjalankan putar dari>ke di dalam adegan."},
     {
       "id": "farmer_darmo",
       "file": "src/assets/characters/farmer_darmo.js",

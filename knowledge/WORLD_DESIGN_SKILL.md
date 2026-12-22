@@ -85,6 +85,7 @@ Properti bertanda **baru** harus dimodel kalau belum ada di perpustakaan.
 | Luar angkasa | kawah, modul bulat, planet besar di langit | modul pangkalan | roket (**baru**), piringan antena | abu bulan, putih, hitam + oranye | penjelajah, robot | debu, robot, satelit | futuristik; hum |
 | Bawah laut | karang bercabang, gelembung, kapal karam | kapal karam (**baru**) | karang, rumput laut | biru tua, toska, pasir + koral | penyelam | gelembung, ikan, rumput laut | misteri; hum |
 | Bunker (sudah jadi: `bunker_proyek`, `bunker_dalam`, `bunker_potongan`) | pintu baja beroda, lubang berlapis tanah, dinding beton tebal | potongan rumah bawah tanah | ekskavator, dump truck, molen, crane, isi bunker | beton, tanah, kuning alat + lampu hangat | mandor, pekerja proyek | gali, tuang, crane, debu | aksi, misteri; mesin, hum |
+| Perut bumi (sudah jadi: `bor_lubang`, `bumi_belah`, `menara_salju`) | lubang bor terbelah, bumi berlapis, menara bor bersalju | menara bor | pipa baja, terowongan tambang, fosil, cacing | tanah, merah bara, emas + toska | bori, mandor | air, es, gelombang gempa, serpih | misteri; bor, angkasa |
 | Kerajaan kuno | gerbang besar, atap bertumpuk, patung | gerbang istana (**baru**) | obor, patung, tangga batu | batu, merah tua, kayu + emas | raja, prajurit | api obor, panji, burung | puncak; wind |
 | Padang salju | cemara bersalju, kabin berasap, gunung putih | kabin kayu | cemara putih, manusia salju (**baru**) | putih kebiruan, kayu, hijau tua + oranye jendela | anak berkupluk, kakek | salju turun, asap, awan | harapan; wind |
 

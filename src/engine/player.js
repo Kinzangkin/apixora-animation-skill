@@ -3,6 +3,7 @@ import { createStudioRenderer } from './renderer.js';
 import { expandStoryboard, evaluateFrame, sceneAt, totalDuration, transitionAt } from './timeline.js';
 import { formatOf } from './format.js';
 import { createCaptionPlacer } from './caption_place.js';
+import { drawDepthMeter } from '../assets/ui/depth_meter.js';
 import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -46,7 +47,8 @@ window.__renderAtTime = (sec) => {
     renderer.renderFrame(evaluateFrame(storyboard, timings, sec, tr.from));
     holdCtx.drawImage($('gl'), 0, 0);
   }
-  renderer.renderFrame(evaluateFrame(storyboard, timings, sec));
+  const frame = evaluateFrame(storyboard, timings, sec);
+  renderer.renderFrame(frame);
   uiCtx.clearRect(0, 0, W, H);
   if (tr) {
     const k = Math.max(0, Math.min(1, tr.k));
@@ -55,6 +57,7 @@ window.__renderAtTime = (sec) => {
     else { uiCtx.fillStyle = tr.type === 'white' ? '#fff3d6' : '#000'; uiCtx.fillRect(0, 0, W, H); }
     uiCtx.globalAlpha = 1;
   }
+  if (Number.isFinite(frame.depth)) drawDepthMeter(uiCtx, W, H, frame.depth, sec * 2);
   if (storyboard.captions !== false && timings?.words?.length) drawTikTokCaption(uiCtx, W, H, timings.words, sec, { ...storyboard.captionStyle, y: placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index).y });
 };
 

@@ -11,7 +11,7 @@ const VALID_FACING = new Set(['front', 'side', 'back']);
 const COMMON_MOODS = ['idle', 'talking', 'happy', 'surprised'];
 const MAX_EXTRAS = 3;
 const SCENE_FIELDS = ['id', 'name', 'desc', 'shot', 'start', 'end', 'duration', 'text', 'voice', 'voiceRate', 'voicePitch', 'speaker', 'environment', 'lighting', 'camera', 'character', 'showCharacter',
-  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed', 'caption'];
+  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed', 'caption', 'kedalaman'];
 const EXTRA_FIELDS = ['character', 'position', 'mood', 'idleMood', 'acting', 'facing', 'props'];
 
 function distance(a, b) {

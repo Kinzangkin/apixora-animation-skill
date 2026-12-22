@@ -514,3 +514,12 @@
 - **Gejala:** file HTML berisi suara, tetapi user tidak mendengarnya.
 - **Dugaan sebab:** penampil file memblokir `<audio>` bawaan (`media-src`); diuji dengan memblokirnya, bukan di HP user.
 - **Aturan Permanen:** `createSound` mencoba `<audio>`, lalu Web Audio, lalu menulis pesan yang jelas. Jangan kembali ke `new Audio` polos.
+
+### [2026-12-22] #085 — Kubah padat di belakang helm robot
+- **Gejala:** cahaya lampu kepala Bori tampak seperti piringan cokelat padat di belakang kepalanya.
+- **Akar Masalah:** shader billboard melakukan `discard` untuk alpha < 0,08, jadi gradasi lebar terpotong menjadi tepi keras.
+- **Aturan Permanen:** glow di rig 2D tetap kecil dan di dalam siluet. Cahaya yang keluar badan memakai `life.halo` atau lampu dunia.
+
+### [2026-12-22] #086 — Tokoh di ketinggian bebas dan akhir gerak kamera
+- **Gejala:** tokoh selalu berdiri di `groundY`; gambar kaki di penutup baru terlihat di detik terakhir.
+- **Aturan Permanen:** dunia lubang, air, atau ruang angkasa memakai `freeHeight: true`. Kamera `from/to` menerima `start` dan `end` (0..1) supaya gambar akhir sempat terbaca.

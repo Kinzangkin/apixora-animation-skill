@@ -443,3 +443,8 @@
 - **Akar Masalah:** (1) kamera follow membingkai tokoh hampir setinggi layar, jadi tidak ada ruang bebas di atas maupun bawah; (2) kotak teks dengan `left:50%` dibatasi setengah lebar stage, jadi patah 3 baris dan menjulang; (3) ukuran tokoh diukur dari satu Box3 dunia (termasuk bagian tersembunyi), terlalu kasar.
 - **Aturan Permanen:** (a) kamera film memanggil `frameForCaptions(dt)` di dalam `simStep`: tokoh dijaga di `SUBJECT_ZONE` per orientasi (9:16 y 0,10–0,665; 16:9 0,05–0,79; 1:1 0,05–0,71) dengan `camera.setViewOffset` (lens shift) dan dolly mundur bila terlalu tinggi; (b) `planCaptions()` mensimulasikan film sekali dan untuk setiap kalimat memilih slot (`CAPTION_SLOTS`, semua di luar zona UI aplikasi) yang paling sedikit menutupi tokoh, diukur per mesh yang terlihat (`screenRect`); dijalankan ulang saat format berganti; (c) `width: max-content; max-width: 86%` untuk kotak teks; (d) QA: `window.__captionQA` (cover per kalimat) dan `__liveCover()` harus ≈0 di semua format; `render_three.mjs` memberi WARNING bila > 3%.
 
+
+### [2026-12-22] #069 — Lens shift merusak rasio kamera; film narasi penuh
+- **Gejala:** di film Rahasia Sawah 9:16, Pak Darmo terlalu besar dan kepalanya tertutup judul; `camera.aspect` terbaca 1.
+- **Akar Masalah:** `camera.setViewOffset(1, 1, 0, shift, 1, 1)` juga menyetel `aspect = fullWidth/fullHeight` = 1, jadi framing dihitung untuk layar persegi.
+- **Aturan Permanen:** panggil `setViewOffset(stageW, stageH, 0, shift * stageH, stageW, stageH)`. Zona subjek atas ≥ 0,27 (9:16) / 0,29 (16:9) bila ada judul/chip. Film panjang: satu adegan per span `timings.json`, `createFilm({segments})` supaya seek hanya mensimulasi dari awal adegan (~0,3 s/lompatan).

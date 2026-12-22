@@ -155,7 +155,7 @@ export function groundAt(x, z) {
   return h;
 }
 
-function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+export function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 /** smooth 0..1 ramp (local helper for the rice leaf profile) */
 const ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -268,7 +268,7 @@ export function riceClumpGeometry({ height = 0.55, blades = 14, seed = 1, base =
   return g;
 }
 
-function riceMaterial() {
+export function riceMaterial() {
   const m = stylizeToon(windify(new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonGradient() }), { strength: 0.09 }), { sheen: 0.55, bounce: 0.7 });
   m.userData.roughness = 0.62;   // realistic mode: waxy leaf surface, a soft specular glint
   return m;
@@ -400,9 +400,11 @@ function egret(x, z, yaw = 0) {
 }
 
 /**
- * buildPaddyToon(scene) -> { update(t), obstacles:[{box, name}], rice:[positions], seedlings, plantSeedling(pos), clearSeedlings() }
+ * buildPaddyToon(scene, opts) -> { update(t), obstacles:[{box, name}], rice:[positions], seedlings, plantSeedling(pos), clearSeedlings(), waters }
+ *   opts.riceL = false: leave the left front plot empty (a film grows its own rice there)
+ *   opts.bundles = false: no seedling bundles on the dike
  */
-export function buildPaddyToon(scene) {
+export function buildPaddyToon(scene, { riceL = true, bundles = true } = {}) {
   scene.background = new THREE.Color('#cfeeff');
   scene.fog = new THREE.Fog('#d4efff', 24, 95);
   // lower, side-on sun: long shadows that fall sideways/back where the camera can see them
@@ -467,6 +469,7 @@ export function buildPaddyToon(scene) {
   // water plots
   const plots = [PADDY.plotR, PADDY.plotL, { x0: -12, x1: -6.8, z0: -4.6, z1: 0.49 }, { x0: 6.8, x1: 12, z0: -4.6, z1: 0.49 },
     { x0: -12, x1: -0.3, z0: -10.4, z1: -5.2 }, { x0: 0.3, x1: 12, z0: -10.4, z1: -5.2 }];
+  const waters = [];
   for (const p of plots) {
     const w = createToonWater(p.x1 - p.x0, p.z1 - p.z0);
     w.position.set((p.x0 + p.x1) / 2, PADDY.waterY, (p.z0 + p.z1) / 2);
@@ -474,6 +477,7 @@ export function buildPaddyToon(scene) {
     const sc = shadowCatcher(p.x1 - p.x0, p.z1 - p.z0); // water shader can't receive shadows itself
     sc.position.set(w.position.x, PADDY.waterY + 0.003, w.position.z);
     scene.add(w, sc);
+    waters.push({ rect: p, mesh: w, catcher: sc });
   }
 
   // dikes (pematang): rounded trapezoid section, wavy top, wobbly line; grass on the top
@@ -525,7 +529,7 @@ export function buildPaddyToon(scene) {
   // rice: mature legowo plot on the left, far plots; the right plot is where Darmo plants
   const rice = [];
   const keepClear = (x, z) => Math.abs(x) < 0.45 || z > 0.35 || blocked(x, z);
-  rice.push(...scatterRice(scene, PADDY.plotL, { height: 0.62, legowo: true, seed: 11, avoid: keepClear }).positions);
+  if (riceL) rice.push(...scatterRice(scene, PADDY.plotL, { height: 0.62, legowo: true, seed: 11, avoid: keepClear }).positions);
   rice.push(...scatterRice(scene, { x0: -12, x1: -0.3, z0: -10.4, z1: -5.2 }, { spacing: 0.32, height: 0.7, seed: 12, avoid: blocked }).positions);
   rice.push(...scatterRice(scene, { x0: 0.3, x1: 12, z0: -10.4, z1: -5.2 }, { spacing: 0.32, height: 0.66, seed: 13, avoid: blocked }).positions);
   rice.push(...scatterRice(scene, { x0: -12, x1: -6.8, z0: -4.6, z1: 0.49 }, { spacing: 0.3, height: 0.6, seed: 14, avoid: blocked }).positions);
@@ -556,7 +560,7 @@ export function buildPaddyToon(scene) {
 
   // seedling bundles waiting on the dike
   const obstacles = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < (bundles ? 3 : 0); i++) {
     const b = new THREE.Group();
     const roots = inked(new THREE.CylinderGeometry(0.06, 0.07, 0.07, 8), '#c9a97a', { outline: 0.01 }); roots.position.y = 0.035; b.add(roots);
     const blades = new THREE.Mesh(riceClumpGeometry({ height: 0.28, blades: 12, seed: 40 + i, base: '#3f9e48', tip: '#c5ec7a', segments: 5, droop: 0.45, spread: 0.6, dry: 0.05 }), riceMaterial()); blades.position.y = 0.05; b.add(blades);
@@ -595,9 +599,9 @@ export function buildPaddyToon(scene) {
   const cap = new THREE.Mesh(new THREE.ConeGeometry(6.5, 5.5, 32, 1, true), toon('#e9f2ff'));
   cap.position.set(18, 17.4, -85); scene.add(cap);
   const clouds = [cloud(-12, 11, -40, 1.6, 1), cloud(6, 13, -50, 2, 2), cloud(20, 9, -35, 1.4, 3), cloud(-25, 14, -60, 2.2, 4)];
-  clouds.forEach((c) => scene.add(c));
+  clouds.forEach((c) => { c.userData.x0 = c.position.x; scene.add(c); });
   const birds = SCENERY.egrets.map(([x, z, yaw]) => egret(x, z, yaw));
-  birds.forEach((b) => scene.add(b));
+  birds.forEach((b) => { b.userData.yaw0 = b.rotation.y; scene.add(b); });
   obstacles.push({ name: 'gubuk', box: new THREE.Box3().setFromObject(hut) });
   for (const b of birds) obstacles.push({ name: 'kuntul', box: new THREE.Box3().setFromObject(b) });
 
@@ -607,7 +611,7 @@ export function buildPaddyToon(scene) {
   const tmpM = new THREE.Matrix4(), q = new THREE.Quaternion();
   return {
     sun, hemi, rim, sunDir: sunDirRef, lantern: { mesh: lantern, glass: lanternGlass, light: lanternLight }, fireflies: ffMat,
-    obstacles, rice,
+    obstacles, rice, waters,
     seedlingPositions: () => seedBorn.map((s) => s.pos),
     plantSeedling(pos, t) {
       if (seedlings.count >= 256) return;
@@ -624,8 +628,9 @@ export function buildPaddyToon(scene) {
         ffGeo.attributes.position.needsUpdate = true;
         ffMat.size = 0.07 + 0.03 * Math.sin(t * 4);
       }
-      clouds.forEach((c, i) => { c.position.x += 0.004 * (1 + i * 0.3); if (c.position.x > 40) c.position.x = -40; });
-      birds.forEach((b, i) => { b.rotation.y += Math.sin(t * 0.7 + i) * 0.002; });
+      // pure functions of t (film seek must give the same sky): drift and wrap
+      clouds.forEach((c, i) => { c.position.x = ((c.userData.x0 + 40 + t * 0.24 * (1 + i * 0.3)) % 80 + 80) % 80 - 40; });
+      birds.forEach((b, i) => { b.rotation.y = b.userData.yaw0 + Math.sin(t * 0.25 + i) * 0.3; });
       seedBorn.forEach((s, i) => {
         const g = Math.min(1, (t - s.t) / 0.35);
         const pop = g < 1 ? g * (1 + 0.25 * Math.sin(g * Math.PI)) : 1; // grow-in with a little overshoot

@@ -15,47 +15,67 @@ export function seededRandom(seed = 1) {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-export function createFilm({ duration, fps = 30, reset, step, render, onTime = null, simRate = 60 }) {
+export function createFilm({ duration, fps = 30, reset, step, render, onTime = null, simRate = 60, segments = [0] }) {
+  // segments: start times of hard cuts (scenes). reset(k) puts the state at the start of segment k, so a
+  // seek only simulates from the start of its scene (fast scrubbing in long films) and playback calls
+  // the same reset(k) when it crosses the cut: preview, seek and MP4 stay identical.
   const sub = Math.max(1, Math.ceil(simRate / fps));
   const dt = 1 / (fps * sub);      // sim step: an exact divisor of one video frame
-  let n = 0;                       // sim steps done since reset
+  let n = 0;                       // sim steps done since t = 0
   let playing = false, last = 0, acc = 0, fastForward = false;
   const total = () => Math.round(duration * fps * sub);
-
+  let segStep = [0];
+  const setSegments = (list) => { segStep = [...new Set([0, ...list.map((t) => Math.round(t / dt))])].sort((a, b) => a - b); };
+  setSegments(segments);
+  const segOf = (k) => { let i = 0; while (i + 1 < segStep.length && segStep[i + 1] <= k) i++; return i; };
+  function stepOnce() {
+    n++;
+    const k = segStep.indexOf(n);
+    if (k > 0) reset(k); else step(dt, n * dt);
+  }
   function advanceTo(target) {
     target = Math.max(0, Math.min(total(), target));
-    if (target < n) { reset(); n = 0; }
+    const sT = segOf(target);
+    if (target < n || sT !== segOf(n)) { reset(sT); n = segStep[sT]; }
     fastForward = target - n > sub;     // skipping ahead: the app can mute sounds, skip HUD work…
-    while (n < target) { n++; step(dt, n * dt); }
+    while (n < target) stepOnce();
     fastForward = false;
   }
   const api = {
     get duration() { return duration; }, set duration(v) { duration = v; },
-    fps, dt,
+    fps, dt, setSegments,
+    get segments() { return segStep.map((k) => k * dt); },
     get t() { return n * dt; },
     get playing() { return playing; },
     get fastForward() { return fastForward; },
+    /** optional master clock during playback (e.g. () => audio.currentTime): the film follows it */
+    clock: null,
     seek(t) { advanceTo(Math.round(t / dt)); render(); onTime && onTime(api.t); return api.t; },
     frame(i) { advanceTo(i * sub); render(); onTime && onTime(api.t); return api.t; },
     frames: () => Math.ceil(duration * fps),
     /** state was changed outside the clock (e.g. a dry run to measure the story): start over */
-    restart() { reset(); n = 0; render(); onTime && onTime(0); },
+    restart() { reset(0); n = 0; render(); onTime && onTime(0); },
     play() { if (n >= total()) api.seek(0); playing = true; last = performance.now(); acc = 0; },
     pause() { playing = false; },
     toggle() { playing ? api.pause() : api.play(); },
     // real-time playback: call from requestAnimationFrame; advances in the same fixed steps
     tick(now) {
       if (!playing) return;
-      acc += Math.min(0.1, (now - last) / 1000); last = now;
-      const steps = Math.floor(acc / dt);
-      if (steps <= 0) return;
-      acc -= steps * dt;
-      for (let i = 0; i < steps && n < total(); i++) { n++; step(dt, n * dt); }
-      render(); onTime && onTime(api.t);
+      if (api.clock) {
+        const target = Math.min(total(), Math.round(api.clock() / dt));
+        if (target !== n) { if (target < n - sub * 2 || target > n + sub * 30) advanceTo(target); else { fastForward = target - n > sub * 3; while (n < target) stepOnce(); fastForward = false; } render(); onTime && onTime(api.t); }
+      } else {
+        acc += Math.min(0.1, (now - last) / 1000); last = now;
+        const steps = Math.floor(acc / dt);
+        if (steps <= 0) return;
+        acc -= steps * dt;
+        for (let i = 0; i < steps && n < total(); i++) stepOnce();
+        render(); onTime && onTime(api.t);
+      }
       if (n >= total()) playing = false;
     },
   };
-  reset();
+  reset(0);
   window.__film = api;
   return api;
 }

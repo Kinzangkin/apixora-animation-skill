@@ -53,3 +53,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #056 Performa: `mergeRigMeshes` / `mergeStaticGroup`, governor kualitas adaptif; ukur `renderer.info` sebelum dan sesudah.
 - #067 Film three.js: satu halaman = pratinjau HTML = sumber MP4. Simulasi dt tetap + `resetFilm()` + seeded random; revisi di HTML, render sekali (`render-three`).
 - #068 Teks tidak boleh menutupi tokoh: kamera menjaga tokoh di zona bebas teks (lens shift + mundur, `frameForCaptions`), `caption_layout.js` memilih slot per kalimat, QA `__captionQA` harus 0. Kotak teks `width: max-content` (bukan dibatasi `left:50%`).
+- #069 `camera.setViewOffset(1,1,…)` mengubah `camera.aspect` jadi 1 (tokoh terpotong/kebesaran di 9:16). Pakai ukuran stage: `setViewOffset(W, H, 0, shift*H, W, H)`. Film panjang: satu adegan per span narasi, film `segments` supaya seek cepat.

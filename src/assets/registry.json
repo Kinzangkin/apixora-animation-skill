@@ -745,6 +745,39 @@
       "usedBy": [
         "projects/darmo-puppet-test"
       ]
+    },
+    {
+      "id": "rice_plot",
+      "file": "src/assets/environments/rice_plot.js",
+      "type": "environment",
+      "description": "Petak padi yang dikendalikan per adegan (tumbuh, menguning, rebah, ditanam/dipanen per posisi) + kendali air dan pemandu lorong legowo.",
+      "exports": [
+        "createRicePlot(scene, rect, opts) -> {set, positions, corridors, clumpCount, group}",
+        "createWaterControl(water, opts) -> {set({level})}",
+        "legowoCorridorGuides(plot) -> Group.update(t,{amount})"
+      ]
+    },
+    {
+      "id": "farm_props",
+      "file": "src/assets/props/farm_props.js",
+      "type": "props",
+      "description": "Properti sawah dengan update(t, opts) murni (deterministik untuk film).",
+      "exports": [
+        "createSeedBasin",
+        "createSeedbed",
+        "createHandTractor",
+        "createClodField",
+        "createSickle",
+        "createSprayerTank",
+        "createDragonflies",
+        "createSpiderWebs",
+        "createRiceSheaves",
+        "createRain",
+        "createPelletThrow",
+        "createMist",
+        "createSwarm",
+        "createSparkle"
+      ]
     }
   ],
   "fonts": [

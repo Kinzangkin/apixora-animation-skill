@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahasia Sawah Pak Darmo — Film</title>
+<style>
+  :root { --ink: #1d1a24; --cream: #fff8e7; --yellow: #ffd54a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #15131b; font-family: 'Baloo 2', 'Nunito', 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
+  #stage { position: fixed; inset: 0; background: #000; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* all overlay sizes follow --u (1% of the video's short side) */
+  #cap { position: absolute; left: 50%; bottom: 21%; transform: translateX(-50%); width: max-content; max-width: 88%; text-align: center;
+    font-size: calc(var(--u) * 7.4); line-height: 1.12; font-weight: 800; color: #fff; letter-spacing: .01em;
+    -webkit-text-stroke: calc(var(--u) * .55) var(--ink); paint-order: stroke fill; text-shadow: 0 calc(var(--u) * .7) 0 var(--ink); visibility: hidden; }
+  #cap span { display: inline-block; transition: none; margin: 0 .13em; }
+  #cap span.on { color: var(--yellow); transform: scale(1.08); }
+  #title { position: absolute; left: 50%; top: 9.5%; transform: translateX(-50%) scale(.6); opacity: 0; width: max-content; max-width: 90%; text-align: center;
+    background: var(--cream); border: calc(var(--u) * .8) solid var(--ink); border-radius: calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 1.2) 0 var(--ink);
+    padding: calc(var(--u) * 1.6) calc(var(--u) * 4.4) calc(var(--u) * 1.1); }
+  #title.show { opacity: 1; transform: translateX(-50%) scale(1); animation: pop .4s cubic-bezier(.3,1.6,.5,1); }
+  #title b { display: block; font-size: calc(var(--u) * 6.4); line-height: 1.02; }
+  #title.big b { font-size: calc(var(--u) * 8.2); color: #c2410c; }
+  #title.danger { background: #ffe1dc; } #title.danger b { color: #b91c1c; }
+  #title span { display: block; font-size: calc(var(--u) * 4.2); opacity: .8; margin-top: calc(var(--u) * .4); }
+  #info { position: absolute; left: 50%; top: 9.5%; transform: translateX(-50%); width: max-content; max-width: 90%; opacity: 0;
+    background: #fff; border: calc(var(--u) * .6) solid var(--ink); border-radius: calc(var(--u) * 3); padding: calc(var(--u) * 1) calc(var(--u) * 3) calc(var(--u) * .6);
+    font-size: calc(var(--u) * 4.6); box-shadow: 0 calc(var(--u) * .9) 0 var(--ink); }
+  #info.show { opacity: 1; animation: pop .35s cubic-bezier(.3,1.6,.5,1); } #info.danger { background: #ffe1dc; color: #991b1b; }
+  #checks { position: absolute; left: 50%; top: 8.5%; transform: translateX(-50%); display: none; width: max-content; }
+  #checks.show { display: block; } #checks div { background: var(--cream); border: calc(var(--u) * .6) solid var(--ink); border-radius: calc(var(--u) * 3);
+    font-size: calc(var(--u) * 5.4); padding: calc(var(--u) * .8) calc(var(--u) * 3.2) calc(var(--u) * .4); margin-top: calc(var(--u) * 1.6); box-shadow: 0 calc(var(--u) * .9) 0 var(--ink); animation: pop .35s cubic-bezier(.3,1.6,.5,1); }
+  #stage[data-orient=landscape] #cap { bottom: 7%; font-size: calc(var(--u) * 6.4); }
+  #stage[data-orient=landscape] #checks { bottom: auto; top: 22%; left: 74%; }
+  #stage[data-orient=square] #cap { bottom: 8%; }
+  #stage[data-orient=square] #checks { bottom: auto; top: 20%; left: 72%; }
+  body.capture #title.show, body.capture #info.show, body.capture #checks div { animation: none; }
+  @keyframes pop { from { transform: translateX(-50%) scale(.6); } to { transform: translateX(-50%) scale(1); } }
+  #checks div { animation-name: popc; } @keyframes popc { from { transform: scale(.6); } to { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><div id="title"></div><div id="info"></div><div id="checks"></div><div id="cap"></div></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

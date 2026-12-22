@@ -1,0 +1,1473 @@
+{
+ "total": 131.676,
+ "source": "narasi_asli.mp3",
+ "spans": [
+  {
+   "speechStart": 0.333,
+   "speechEnd": 4.524,
+   "words": [
+    {
+     "word": "Sawah",
+     "start": 0.333,
+     "end": 0.689
+    },
+    {
+     "word": "mereka",
+     "start": 0.72,
+     "end": 1.126
+    },
+    {
+     "word": "bersebelahan.",
+     "start": 1.161,
+     "end": 1.872
+    },
+    {
+     "word": "Bibitnya",
+     "start": 2.143,
+     "end": 2.756
+    },
+    {
+     "word": "sama.",
+     "start": 2.81,
+     "end": 3.178
+    },
+    {
+     "word": "Hujannya",
+     "start": 3.419,
+     "end": 4.054
+    },
+    {
+     "word": "sama.",
+     "start": 4.11,
+     "end": 4.491
+    }
+   ],
+   "start": 0.0,
+   "end": 4.824
+  },
+  {
+   "speechStart": 4.952,
+   "speechEnd": 9.143,
+   "words": [
+    {
+     "word": "Tapi",
+     "start": 4.952,
+     "end": 5.318
+    },
+    {
+     "word": "kenapa...",
+     "start": 5.349,
+     "end": 5.837
+    },
+    {
+     "word": "panen",
+     "start": 5.879,
+     "end": 6.498
+    },
+    {
+     "word": "Pak",
+     "start": 6.552,
+     "end": 6.856
+    },
+    {
+     "word": "Darmo",
+     "start": 6.883,
+     "end": 7.309
+    },
+    {
+     "word": "selalu",
+     "start": 7.346,
+     "end": 7.903
+    },
+    {
+     "word": "dua",
+     "start": 7.952,
+     "end": 8.256
+    },
+    {
+     "word": "kali",
+     "start": 8.282,
+     "end": 8.648
+    },
+    {
+     "word": "lipat?",
+     "start": 8.68,
+     "end": 9.106
+    }
+   ],
+   "start": 4.824,
+   "end": 9.443
+  },
+  {
+   "speechStart": 9.571,
+   "speechEnd": 12.429,
+   "words": [
+    {
+     "word": "Hari",
+     "start": 9.571,
+     "end": 9.954
+    },
+    {
+     "word": "ini,",
+     "start": 9.987,
+     "end": 10.306
+    },
+    {
+     "word": "Pak",
+     "start": 10.543,
+     "end": 10.806
+    },
+    {
+     "word": "Darmo",
+     "start": 10.829,
+     "end": 11.197
+    },
+    {
+     "word": "membuka",
+     "start": 11.229,
+     "end": 11.702
+    },
+    {
+     "word": "rahasianya.",
+     "start": 11.743,
+     "end": 12.374
+    }
+   ],
+   "start": 9.443,
+   "end": 12.729
+  },
+  {
+   "speechStart": 12.857,
+   "speechEnd": 16.495,
+   "words": [
+    {
+     "word": "Rahasia",
+     "start": 12.857,
+     "end": 13.312
+    },
+    {
+     "word": "pertama",
+     "start": 13.352,
+     "end": 13.807
+    },
+    {
+     "word": "dimulai,",
+     "start": 13.846,
+     "end": 14.301
+    },
+    {
+     "word": "sebelum",
+     "start": 14.341,
+     "end": 14.989
+    },
+    {
+     "word": "benih",
+     "start": 15.045,
+     "end": 15.399
+    },
+    {
+     "word": "menyentuh",
+     "start": 15.43,
+     "end": 16.056
+    },
+    {
+     "word": "tanah.",
+     "start": 16.111,
+     "end": 16.464
+    }
+   ],
+   "start": 12.729,
+   "end": 16.795
+  },
+  {
+   "speechStart": 16.924,
+   "speechEnd": 22.543,
+   "words": [
+    {
+     "word": "Pak",
+     "start": 16.924,
+     "end": 17.152
+    },
+    {
+     "word": "Darmo",
+     "start": 17.171,
+     "end": 17.49
+    },
+    {
+     "word": "merendam",
+     "start": 17.518,
+     "end": 17.974
+    },
+    {
+     "word": "benih",
+     "start": 18.013,
+     "end": 18.332
+    },
+    {
+     "word": "di",
+     "start": 18.36,
+     "end": 18.542
+    },
+    {
+     "word": "air",
+     "start": 18.558,
+     "end": 18.786
+    },
+    {
+     "word": "garam.",
+     "start": 18.806,
+     "end": 19.125
+    },
+    {
+     "word": "Benih",
+     "start": 19.362,
+     "end": 19.685
+    },
+    {
+     "word": "yang",
+     "start": 19.713,
+     "end": 19.991
+    },
+    {
+     "word": "mengapung",
+     "start": 20.015,
+     "end": 20.523
+    },
+    {
+     "word": "dibuang,",
+     "start": 20.567,
+     "end": 20.983
+    },
+    {
+     "word": "karena",
+     "start": 21.229,
+     "end": 21.632
+    },
+    {
+     "word": "isinya",
+     "start": 21.667,
+     "end": 22.07
+    },
+    {
+     "word": "kosong.",
+     "start": 22.105,
+     "end": 22.508
+    }
+   ],
+   "start": 16.795,
+   "end": 22.843
+  },
+  {
+   "speechStart": 22.971,
+   "speechEnd": 25.886,
+   "words": [
+    {
+     "word": "Yang",
+     "start": 22.971,
+     "end": 23.293
+    },
+    {
+     "word": "tenggelam...",
+     "start": 23.321,
+     "end": 23.911
+    },
+    {
+     "word": "itulah",
+     "start": 24.171,
+     "end": 24.622
+    },
+    {
+     "word": "calon",
+     "start": 24.661,
+     "end": 25.055
+    },
+    {
+     "word": "padi",
+     "start": 25.09,
+     "end": 25.428
+    },
+    {
+     "word": "juara.",
+     "start": 25.457,
+     "end": 25.851
+    }
+   ],
+   "start": 22.843,
+   "end": 26.186
+  },
+  {
+   "speechStart": 26.314,
+   "speechEnd": 29.476,
+   "words": [
+    {
+     "word": "Benih",
+     "start": 26.314,
+     "end": 26.693
+    },
+    {
+     "word": "disemai",
+     "start": 26.726,
+     "end": 27.214
+    },
+    {
+     "word": "dulu,",
+     "start": 27.256,
+     "end": 27.581
+    },
+    {
+     "word": "dua",
+     "start": 27.819,
+     "end": 28.101
+    },
+    {
+     "word": "sampai",
+     "start": 28.126,
+     "end": 28.578
+    },
+    {
+     "word": "tiga",
+     "start": 28.617,
+     "end": 28.956
+    },
+    {
+     "word": "minggu.",
+     "start": 28.985,
+     "end": 29.437
+    }
+   ],
+   "start": 26.186,
+   "end": 29.776
+  },
+  {
+   "speechStart": 29.905,
+   "speechEnd": 36.4,
+   "words": [
+    {
+     "word": "Sementara",
+     "start": 29.905,
+     "end": 30.531
+    },
+    {
+     "word": "itu,",
+     "start": 30.586,
+     "end": 30.87
+    },
+    {
+     "word": "tanah",
+     "start": 31.105,
+     "end": 31.488
+    },
+    {
+     "word": "dibajak,",
+     "start": 31.521,
+     "end": 32.014
+    },
+    {
+     "word": "digaru,",
+     "start": 32.267,
+     "end": 32.968
+    },
+    {
+     "word": "dan",
+     "start": 33.238,
+     "end": 33.539
+    },
+    {
+     "word": "diratakan,",
+     "start": 33.565,
+     "end": 34.228
+    },
+    {
+     "word": "sampai",
+     "start": 34.495,
+     "end": 34.933
+    },
+    {
+     "word": "lembut",
+     "start": 34.971,
+     "end": 35.41
+    },
+    {
+     "word": "seperti",
+     "start": 35.448,
+     "end": 35.94
+    },
+    {
+     "word": "bubur.",
+     "start": 35.983,
+     "end": 36.367
+    }
+   ],
+   "start": 29.776,
+   "end": 36.7
+  },
+  {
+   "speechStart": 36.829,
+   "speechEnd": 40.219,
+   "words": [
+    {
+     "word": "Tanah",
+     "start": 36.829,
+     "end": 37.15
+    },
+    {
+     "word": "yang",
+     "start": 37.178,
+     "end": 37.453
+    },
+    {
+     "word": "rata",
+     "start": 37.477,
+     "end": 37.752
+    },
+    {
+     "word": "membuat",
+     "start": 37.776,
+     "end": 38.189
+    },
+    {
+     "word": "air",
+     "start": 38.225,
+     "end": 38.454
+    },
+    {
+     "word": "terbagi",
+     "start": 38.474,
+     "end": 38.887
+    },
+    {
+     "word": "sama",
+     "start": 38.923,
+     "end": 39.198
+    },
+    {
+     "word": "ke",
+     "start": 39.222,
+     "end": 39.405
+    },
+    {
+     "word": "seluruh",
+     "start": 39.421,
+     "end": 39.834
+    },
+    {
+     "word": "petak.",
+     "start": 39.87,
+     "end": 40.191
+    }
+   ],
+   "start": 36.7,
+   "end": 40.519
+  },
+  {
+   "speechStart": 40.648,
+   "speechEnd": 43.733,
+   "words": [
+    {
+     "word": "Lalu,",
+     "start": 40.648,
+     "end": 41.243
+    },
+    {
+     "word": "rahasia",
+     "start": 41.505,
+     "end": 42.037
+    },
+    {
+     "word": "kedua:",
+     "start": 42.083,
+     "end": 42.497
+    },
+    {
+     "word": "cara",
+     "start": 42.743,
+     "end": 43.107
+    },
+    {
+     "word": "menanam.",
+     "start": 43.139,
+     "end": 43.686
+    }
+   ],
+   "start": 40.519,
+   "end": 44.033
+  },
+  {
+   "speechStart": 44.162,
+   "speechEnd": 51.667,
+   "words": [
+    {
+     "word": "Pak",
+     "start": 44.162,
+     "end": 44.396
+    },
+    {
+     "word": "Darmo",
+     "start": 44.417,
+     "end": 44.745
+    },
+    {
+     "word": "tidak",
+     "start": 44.773,
+     "end": 45.101
+    },
+    {
+     "word": "menanam",
+     "start": 45.13,
+     "end": 45.552
+    },
+    {
+     "word": "rapat-rapat.",
+     "start": 45.589,
+     "end": 46.151
+    },
+    {
+     "word": "Ia",
+     "start": 46.41,
+     "end": 46.63
+    },
+    {
+     "word": "memakai",
+     "start": 46.649,
+     "end": 47.146
+    },
+    {
+     "word": "pola",
+     "start": 47.189,
+     "end": 47.52
+    },
+    {
+     "word": "jajar",
+     "start": 47.548,
+     "end": 47.935
+    },
+    {
+     "word": "legowo.",
+     "start": 47.968,
+     "end": 48.409
+    },
+    {
+     "word": "Dua",
+     "start": 48.657,
+     "end": 48.928
+    },
+    {
+     "word": "baris",
+     "start": 48.952,
+     "end": 49.332
+    },
+    {
+     "word": "tanaman,",
+     "start": 49.365,
+     "end": 49.853
+    },
+    {
+     "word": "lalu",
+     "start": 50.105,
+     "end": 50.413
+    },
+    {
+     "word": "satu",
+     "start": 50.439,
+     "end": 50.747
+    },
+    {
+     "word": "lorong",
+     "start": 50.774,
+     "end": 51.185
+    },
+    {
+     "word": "kosong.",
+     "start": 51.22,
+     "end": 51.631
+    }
+   ],
+   "start": 44.033,
+   "end": 51.967
+  },
+  {
+   "speechStart": 52.095,
+   "speechEnd": 60.305,
+   "words": [
+    {
+     "word": "Setiap",
+     "start": 52.095,
+     "end": 52.493
+    },
+    {
+     "word": "rumpun",
+     "start": 52.528,
+     "end": 52.926
+    },
+    {
+     "word": "cukup",
+     "start": 52.961,
+     "end": 53.309
+    },
+    {
+     "word": "diisi",
+     "start": 53.339,
+     "end": 53.687
+    },
+    {
+     "word": "dua",
+     "start": 53.718,
+     "end": 53.966
+    },
+    {
+     "word": "sampai",
+     "start": 53.988,
+     "end": 54.386
+    },
+    {
+     "word": "tiga",
+     "start": 54.421,
+     "end": 54.719
+    },
+    {
+     "word": "bibit.",
+     "start": 54.745,
+     "end": 55.094
+    },
+    {
+     "word": "Dengan",
+     "start": 55.333,
+     "end": 55.763
+    },
+    {
+     "word": "begitu,",
+     "start": 55.8,
+     "end": 56.229
+    },
+    {
+     "word": "semua",
+     "start": 56.476,
+     "end": 56.832
+    },
+    {
+     "word": "padi",
+     "start": 56.863,
+     "end": 57.168
+    },
+    {
+     "word": "mendapat",
+     "start": 57.194,
+     "end": 57.703
+    },
+    {
+     "word": "sinar",
+     "start": 57.747,
+     "end": 58.102
+    },
+    {
+     "word": "matahari,",
+     "start": 58.133,
+     "end": 58.642
+    },
+    {
+     "word": "dan",
+     "start": 58.895,
+     "end": 59.127
+    },
+    {
+     "word": "lebih",
+     "start": 59.147,
+     "end": 59.471
+    },
+    {
+     "word": "mudah",
+     "start": 59.499,
+     "end": 59.824
+    },
+    {
+     "word": "dirawat.",
+     "start": 59.852,
+     "end": 60.269
+    }
+   ],
+   "start": 51.967,
+   "end": 60.605
+  },
+  {
+   "speechStart": 60.733,
+   "speechEnd": 64.448,
+   "words": [
+    {
+     "word": "Rahasia",
+     "start": 60.733,
+     "end": 61.271
+    },
+    {
+     "word": "ketiga:",
+     "start": 61.318,
+     "end": 61.797
+    },
+    {
+     "word": "jangan",
+     "start": 62.048,
+     "end": 62.449
+    },
+    {
+     "word": "menenggelamkan",
+     "start": 62.484,
+     "end": 63.287
+    },
+    {
+     "word": "padi",
+     "start": 63.357,
+     "end": 63.658
+    },
+    {
+     "word": "terus-menerus.",
+     "start": 63.684,
+     "end": 64.387
+    }
+   ],
+   "start": 60.605,
+   "end": 64.748
+  },
+  {
+   "speechStart": 64.876,
+   "speechEnd": 70.781,
+   "words": [
+    {
+     "word": "Cukup",
+     "start": 64.876,
+     "end": 65.268
+    },
+    {
+     "word": "basah,",
+     "start": 65.302,
+     "end": 65.693
+    },
+    {
+     "word": "macak-macak.",
+     "start": 65.727,
+     "end": 66.573
+    },
+    {
+     "word": "Sesekali",
+     "start": 66.647,
+     "end": 67.399
+    },
+    {
+     "word": "dikeringkan,",
+     "start": 67.464,
+     "end": 68.191
+    },
+    {
+     "word": "supaya",
+     "start": 68.254,
+     "end": 68.894
+    },
+    {
+     "word": "akarnya",
+     "start": 68.95,
+     "end": 69.453
+    },
+    {
+     "word": "kuat",
+     "start": 69.497,
+     "end": 70.007
+    },
+    {
+     "word": "dan",
+     "start": 70.052,
+     "end": 70.331
+    },
+    {
+     "word": "dalam.",
+     "start": 70.356,
+     "end": 70.747
+    }
+   ],
+   "start": 64.748,
+   "end": 71.081
+  },
+  {
+   "speechStart": 71.21,
+   "speechEnd": 82.143,
+   "words": [
+    {
+     "word": "Pupuk",
+     "start": 71.21,
+     "end": 71.537
+    },
+    {
+     "word": "diberikan",
+     "start": 71.565,
+     "end": 72.079
+    },
+    {
+     "word": "sedikit",
+     "start": 72.124,
+     "end": 72.544
+    },
+    {
+     "word": "demi",
+     "start": 72.581,
+     "end": 72.861
+    },
+    {
+     "word": "sedikit,",
+     "start": 72.886,
+     "end": 73.306
+    },
+    {
+     "word": "tiga",
+     "start": 73.552,
+     "end": 73.903
+    },
+    {
+     "word": "kali,",
+     "start": 73.933,
+     "end": 74.284
+    },
+    {
+     "word": "sesuai",
+     "start": 74.524,
+     "end": 75.018
+    },
+    {
+     "word": "umur",
+     "start": 75.06,
+     "end": 75.431
+    },
+    {
+     "word": "tanaman.",
+     "start": 75.463,
+     "end": 76.018
+    },
+    {
+     "word": "Pupuk",
+     "start": 76.276,
+     "end": 76.616
+    },
+    {
+     "word": "kandang",
+     "start": 76.645,
+     "end": 77.082
+    },
+    {
+     "word": "di",
+     "start": 77.12,
+     "end": 77.314
+    },
+    {
+     "word": "awal,",
+     "start": 77.331,
+     "end": 77.622
+    },
+    {
+     "word": "lalu",
+     "start": 77.857,
+     "end": 78.287
+    },
+    {
+     "word": "urea,",
+     "start": 78.324,
+     "end": 78.753
+    },
+    {
+     "word": "S",
+     "start": 79.0,
+     "end": 79.177
+    },
+    {
+     "word": "P",
+     "start": 79.192,
+     "end": 79.368
+    },
+    {
+     "word": "tiga",
+     "start": 79.384,
+     "end": 79.649
+    },
+    {
+     "word": "puluh",
+     "start": 79.672,
+     "end": 79.981
+    },
+    {
+     "word": "enam,",
+     "start": 80.007,
+     "end": 80.272
+    },
+    {
+     "word": "dan",
+     "start": 80.505,
+     "end": 80.765
+    },
+    {
+     "word": "K",
+     "start": 80.787,
+     "end": 80.995
+    },
+    {
+     "word": "C",
+     "start": 81.013,
+     "end": 81.221
+    },
+    {
+     "word": "L",
+     "start": 81.239,
+     "end": 81.447
+    },
+    {
+     "word": "secukupnya.",
+     "start": 81.465,
+     "end": 82.089
+    }
+   ],
+   "start": 71.081,
+   "end": 82.443
+  },
+  {
+   "speechStart": 82.571,
+   "speechEnd": 87.333,
+   "words": [
+    {
+     "word": "Kalau",
+     "start": 82.571,
+     "end": 82.931
+    },
+    {
+     "word": "pupuknya",
+     "start": 82.962,
+     "end": 83.476
+    },
+    {
+     "word": "berlebihan,",
+     "start": 83.521,
+     "end": 84.137
+    },
+    {
+     "word": "padi",
+     "start": 84.4,
+     "end": 84.685
+    },
+    {
+     "word": "justru",
+     "start": 84.71,
+     "end": 85.091
+    },
+    {
+     "word": "mudah",
+     "start": 85.124,
+     "end": 85.457
+    },
+    {
+     "word": "rebah,",
+     "start": 85.486,
+     "end": 85.819
+    },
+    {
+     "word": "dan",
+     "start": 86.057,
+     "end": 86.351
+    },
+    {
+     "word": "disukai",
+     "start": 86.376,
+     "end": 86.905
+    },
+    {
+     "word": "hama.",
+     "start": 86.951,
+     "end": 87.303
+    }
+   ],
+   "start": 82.443,
+   "end": 87.633
+  },
+  {
+   "speechStart": 87.762,
+   "speechEnd": 93.514,
+   "words": [
+    {
+     "word": "Suatu",
+     "start": 87.762,
+     "end": 88.235
+    },
+    {
+     "word": "malam...",
+     "start": 88.276,
+     "end": 88.749
+    },
+    {
+     "word": "wereng",
+     "start": 89.0,
+     "end": 89.438
+    },
+    {
+     "word": "datang.",
+     "start": 89.476,
+     "end": 89.914
+    },
+    {
+     "word": "Tetangga",
+     "start": 90.162,
+     "end": 90.646
+    },
+    {
+     "word": "panik,",
+     "start": 90.689,
+     "end": 91.028
+    },
+    {
+     "word": "dan",
+     "start": 91.267,
+     "end": 91.507
+    },
+    {
+     "word": "menyemprot",
+     "start": 91.528,
+     "end": 92.105
+    },
+    {
+     "word": "racun",
+     "start": 92.155,
+     "end": 92.492
+    },
+    {
+     "word": "sebanyak-banyaknya.",
+     "start": 92.521,
+     "end": 93.435
+    }
+   ],
+   "start": 87.633,
+   "end": 93.814
+  },
+  {
+   "speechStart": 93.943,
+   "speechEnd": 102.571,
+   "words": [
+    {
+     "word": "Pak",
+     "start": 93.943,
+     "end": 94.167
+    },
+    {
+     "word": "Darmo",
+     "start": 94.186,
+     "end": 94.5
+    },
+    {
+     "word": "justru",
+     "start": 94.528,
+     "end": 94.886
+    },
+    {
+     "word": "turun",
+     "start": 94.917,
+     "end": 95.231
+    },
+    {
+     "word": "ke",
+     "start": 95.258,
+     "end": 95.438
+    },
+    {
+     "word": "sawah",
+     "start": 95.453,
+     "end": 95.767
+    },
+    {
+     "word": "setiap",
+     "start": 95.794,
+     "end": 96.153
+    },
+    {
+     "word": "pagi.",
+     "start": 96.184,
+     "end": 96.453
+    },
+    {
+     "word": "Mengamati,",
+     "start": 96.686,
+     "end": 97.457
+    },
+    {
+     "word": "mencabut",
+     "start": 97.733,
+     "end": 98.29
+    },
+    {
+     "word": "gulma,",
+     "start": 98.338,
+     "end": 98.728
+    },
+    {
+     "word": "dan",
+     "start": 98.971,
+     "end": 99.228
+    },
+    {
+     "word": "menjaga",
+     "start": 99.25,
+     "end": 99.712
+    },
+    {
+     "word": "musuh",
+     "start": 99.752,
+     "end": 100.112
+    },
+    {
+     "word": "alami,",
+     "start": 100.143,
+     "end": 100.502
+    },
+    {
+     "word": "seperti",
+     "start": 100.743,
+     "end": 101.216
+    },
+    {
+     "word": "laba-laba",
+     "start": 101.257,
+     "end": 101.783
+    },
+    {
+     "word": "dan",
+     "start": 101.829,
+     "end": 102.091
+    },
+    {
+     "word": "capung.",
+     "start": 102.114,
+     "end": 102.535
+    }
+   ],
+   "start": 93.814,
+   "end": 102.871
+  },
+  {
+   "speechStart": 103.0,
+   "speechEnd": 106.124,
+   "words": [
+    {
+     "word": "Racun,",
+     "start": 103.0,
+     "end": 103.631
+    },
+    {
+     "word": "ia",
+     "start": 103.895,
+     "end": 104.082
+    },
+    {
+     "word": "pakai",
+     "start": 104.098,
+     "end": 104.424
+    },
+    {
+     "word": "hanya",
+     "start": 104.452,
+     "end": 104.779
+    },
+    {
+     "word": "kalau",
+     "start": 104.807,
+     "end": 105.133
+    },
+    {
+     "word": "benar-benar",
+     "start": 105.162,
+     "end": 105.721
+    },
+    {
+     "word": "perlu.",
+     "start": 105.769,
+     "end": 106.095
+    }
+   ],
+   "start": 102.871,
+   "end": 106.424
+  },
+  {
+   "speechStart": 106.552,
+   "speechEnd": 112.438,
+   "words": [
+    {
+     "word": "Seratus",
+     "start": 106.552,
+     "end": 107.032
+    },
+    {
+     "word": "hari",
+     "start": 107.074,
+     "end": 107.393
+    },
+    {
+     "word": "kemudian,",
+     "start": 107.421,
+     "end": 107.954
+    },
+    {
+     "word": "saat",
+     "start": 108.21,
+     "end": 108.461
+    },
+    {
+     "word": "sembilan",
+     "start": 108.483,
+     "end": 108.902
+    },
+    {
+     "word": "puluh",
+     "start": 108.939,
+     "end": 109.232
+    },
+    {
+     "word": "persen",
+     "start": 109.258,
+     "end": 109.593
+    },
+    {
+     "word": "bulir",
+     "start": 109.622,
+     "end": 109.916
+    },
+    {
+     "word": "sudah",
+     "start": 109.942,
+     "end": 110.235
+    },
+    {
+     "word": "menguning,",
+     "start": 110.261,
+     "end": 110.722
+    },
+    {
+     "word": "sabit",
+     "start": 110.971,
+     "end": 111.382
+    },
+    {
+     "word": "pun",
+     "start": 111.418,
+     "end": 111.711
+    },
+    {
+     "word": "diayunkan.",
+     "start": 111.737,
+     "end": 112.382
+    }
+   ],
+   "start": 106.424,
+   "end": 112.738
+  },
+  {
+   "speechStart": 112.867,
+   "speechEnd": 115.381,
+   "words": [
+    {
+     "word": "Ternyata,",
+     "start": 112.867,
+     "end": 113.603
+    },
+    {
+     "word": "rahasianya",
+     "start": 113.876,
+     "end": 114.515
+    },
+    {
+     "word": "bukan",
+     "start": 114.571,
+     "end": 114.943
+    },
+    {
+     "word": "sihir.",
+     "start": 114.976,
+     "end": 115.349
+    }
+   ],
+   "start": 112.738,
+   "end": 115.681
+  },
+  {
+   "speechStart": 115.81,
+   "speechEnd": 120.705,
+   "words": [
+    {
+     "word": "Benih",
+     "start": 115.81,
+     "end": 116.239
+    },
+    {
+     "word": "pilihan.",
+     "start": 116.276,
+     "end": 116.828
+    },
+    {
+     "word": "Jarak",
+     "start": 117.086,
+     "end": 117.39
+    },
+    {
+     "word": "tanam",
+     "start": 117.417,
+     "end": 117.721
+    },
+    {
+     "word": "yang",
+     "start": 117.747,
+     "end": 118.008
+    },
+    {
+     "word": "tepat.",
+     "start": 118.031,
+     "end": 118.335
+    },
+    {
+     "word": "Air",
+     "start": 118.571,
+     "end": 118.815
+    },
+    {
+     "word": "yang",
+     "start": 118.836,
+     "end": 119.128
+    },
+    {
+     "word": "bijak.",
+     "start": 119.153,
+     "end": 119.494
+    },
+    {
+     "word": "Pupuk",
+     "start": 119.733,
+     "end": 120.081
+    },
+    {
+     "word": "yang",
+     "start": 120.111,
+     "end": 120.409
+    },
+    {
+     "word": "pas.",
+     "start": 120.435,
+     "end": 120.683
+    }
+   ],
+   "start": 115.681,
+   "end": 121.005
+  },
+  {
+   "speechStart": 121.133,
+   "speechEnd": 123.838,
+   "words": [
+    {
+     "word": "Dan",
+     "start": 121.133,
+     "end": 121.457
+    },
+    {
+     "word": "petani,",
+     "start": 121.485,
+     "end": 122.003
+    },
+    {
+     "word": "yang",
+     "start": 122.257,
+     "end": 122.522
+    },
+    {
+     "word": "mau",
+     "start": 122.545,
+     "end": 122.765
+    },
+    {
+     "word": "datang",
+     "start": 122.784,
+     "end": 123.137
+    },
+    {
+     "word": "setiap",
+     "start": 123.167,
+     "end": 123.52
+    },
+    {
+     "word": "hari.",
+     "start": 123.551,
+     "end": 123.815
+    }
+   ],
+   "start": 121.005,
+   "end": 124.138
+  },
+  {
+   "speechStart": 124.267,
+   "speechEnd": 130.152,
+   "words": [
+    {
+     "word": "Simpan",
+     "start": 124.267,
+     "end": 124.624
+    },
+    {
+     "word": "video",
+     "start": 124.655,
+     "end": 124.967
+    },
+    {
+     "word": "ini",
+     "start": 124.994,
+     "end": 125.217
+    },
+    {
+     "word": "sebelum",
+     "start": 125.236,
+     "end": 125.638
+    },
+    {
+     "word": "musim",
+     "start": 125.673,
+     "end": 125.985
+    },
+    {
+     "word": "tanam",
+     "start": 126.012,
+     "end": 126.324
+    },
+    {
+     "word": "berikutnya.",
+     "start": 126.352,
+     "end": 126.887
+    },
+    {
+     "word": "Siapa",
+     "start": 127.143,
+     "end": 127.7
+    },
+    {
+     "word": "tahu...",
+     "start": 127.748,
+     "end": 128.225
+    },
+    {
+     "word": "sawahmu",
+     "start": 128.476,
+     "end": 128.972
+    },
+    {
+     "word": "yang",
+     "start": 129.015,
+     "end": 129.345
+    },
+    {
+     "word": "jadi",
+     "start": 129.374,
+     "end": 129.705
+    },
+    {
+     "word": "juara!",
+     "start": 129.733,
+     "end": 130.119
+    }
+   ],
+   "start": 124.138,
+   "end": 131.676
+  }
+ ]
+}

@@ -69,3 +69,6 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #082 Penjelasan = visual, bukan hanya teks: tiap konsep yang dinarasikan (pola tanam, takaran, tahap) punya benda/sorotan/label 3D yang muncul tepat di kata narasinya. Kamera film menjaga tokoh muat lebar (≤70%) dan tinggi, dengan cut per kata (`shots`).
 - #083 Benturan (pintu, crane, ember) dicek dengan `snapshot --at` rapat: bunyi harus jatuh di detik benda benar-benar bersentuhan. Teks dipindah (`caption`) bila menutupi titik kerja mesin.
 - #084 Pratinjau HTML bisa bisu di penampil file aplikasi chat: `player.js` kini punya cadangan Web Audio. Saat mengirim pratinjau, kirim juga `voice.mp3` dan ingatkan tombol Putar.
+- #085 `sceneProps` global `dark` (matahari padam), `snow` (salju dan es), `emissiveScale` (mati lampu) jalan di semua dunia: ubah suasana lewat ini, jangan membuat dunia versi malam atau beku. Dunia bawah tanah mengisi `snowFrom`.
+- #086 Naskah: tanpa bagian "makna" yang menggurui untuk short; ganti dengan kejadian atau twist. Hook = kalimat judul.
+- #087 Suara otomatis cerita panjang: `scripts/narrate.py` (satu tarikan per paragraf + SRT kata asli), bukan satu klip per adegan. Kilatan warna satu frame = nilai interpolasi meluap; `clamp` di shader.

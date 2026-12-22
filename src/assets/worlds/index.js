@@ -4,12 +4,20 @@ import future_village from './future_village.js';
 import bunker_proyek from './bunker_proyek.js';
 import bunker_dalam from './bunker_dalam.js';
 import bunker_potongan from './bunker_potongan.js';
+import angkasa from './angkasa.js';
+import desa_tropis from './desa_tropis.js';
+import kota_raya from './kota_raya.js';
+import dasar_laut from './dasar_laut.js';
 
 export const WORLDS = [
   future_village,
   bunker_proyek,
   bunker_dalam,
   bunker_potongan,
+  angkasa,
+  desa_tropis,
+  kota_raya,
+  dasar_laut,
 ];
 
 /** Shots inherit the world's id as environment, so a world file never repeats it. */

@@ -9,7 +9,7 @@
 import { SURFACE_GLSL, WIND_GLSL } from './surfaces.js';
 import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
-import { getLighting } from '../assets/lighting/presets.js';
+import { getLighting, withoutSun } from '../assets/lighting/presets.js';
 import { PEOPLE } from '../assets/characters/people.js';
 import { drawPerson, PERSON_DEFAULTS, PERSON_POSES } from '../assets/characters/person_rig.js';
 import { drawElderKeeper, ELDER_POSES } from '../assets/characters/elder_keeper.js';
@@ -45,7 +45,7 @@ export const CHARACTER_POSES = {
   ...Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, PERSON_POSES])),
 };
 /** sceneProps every environment understands, and the extra ones each environment reads. The validator rejects anything else. */
-export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind'];
+export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind', 'dark', 'snow', 'emissiveScale'];
 const COAST = ['lampPower', 'rainIntensity', 'fireflyCount', 'fireflyGather', 'fly', 'shards'];
 export const ENV_SCENE_PROPS = {
   city_street: [],
@@ -169,6 +169,8 @@ export function createStudioRenderer(canvas) {
     in vec3 vSurfPos;
     flat in int vSurf;
     uniform float uDetail;
+    uniform float uSnowFrom; // snow only settles above this height (rooms under the ground stay dry)
+    uniform float uSnow; // 0 none .. 1 everything facing up is white, water is ice
     uniform vec3 uCamPos;
     uniform vec3 uSunDir;
     uniform vec3 uSunColor;
@@ -211,18 +213,20 @@ export function createStudioRenderer(canvas) {
     }
 
     void main() {
+      // At grazing edges the interpolated values can overshoot and flash for one frame: keep them in range
+      vec3 albedo = clamp(vColor, 0.0, 1.0), matl = clamp(vMat, 0.0, 8.0);
       vec3 N = normalize(vNormal);
       vec3 V = normalize(uCamPos - vWorldPos);
       if (uGlow > 0.0) { // additive light volumes: beams and halos, soft at the silhouette
-        fragColor = vec4(vColor * vMat.z * uGlow * pow(abs(dot(N, V)), mix(2.2, 5.0, vMat.y)), 1.0);
+        fragColor = vec4(albedo * matl.z * uGlow * pow(abs(dot(N, V)), mix(2.2, 5.0, matl.y)), 1.0);
         return;
       }
       vec3 L = normalize(uSunDir);
-      float rough = clamp(vMat.x, 0.06, 1.0);
-      float metal = clamp(vMat.y, 0.0, 1.0);
-      float emissive = vMat.z;
+      float rough = clamp(matl.x, 0.06, 1.0);
+      float metal = clamp(matl.y, 0.0, 1.0);
+      float emissive = matl.z;
 
-      vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
+      vec3 baseCol = mix(albedo, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
       // Surface texture: small colour variation plus a height that bends the normal, so light catches it
       vec3 spx = dFdx(vSurfPos), spy = dFdy(vSurfPos), wpx = dFdx(vWorldPos), wpy = dFdy(vWorldPos);
       bool leaf = vSurf == 20;
@@ -236,7 +240,7 @@ export function createStudioRenderer(canvas) {
         if (dot(bent, bent) > 1e-20) N = normalize(mix(N, normalize(bent), 0.85));
       }
       // Water material (very smooth + reflective, facing up): animated ripples + Fresnel sky reflection
-      bool isWater = vMat.x < 0.1 && vMat.y > 0.45 && vNormal.y > 0.9;
+      bool isWater = matl.x < 0.1 && matl.y > 0.45 && vNormal.y > 0.9;
       if (isWater) {
         vec2 q = vWorldPos.xz;
         float tt = uTime;
@@ -248,10 +252,25 @@ export function createStudioRenderer(canvas) {
         vec3 skyRef = mix(uSkyHorizonRef, uSkyTopRef, pow(clamp(R.y, 0.0, 1.0), 0.55));
         float fres = 0.1 + 0.9 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
         baseCol = mix(baseCol, skyRef * 1.1, clamp(fres + 0.2, 0.0, 0.88) * (1.0 - uTint.a * 0.8));
+        if (uSnow > 0.0) { // ice grows in patches, with pale cracks and snow drifts
+          float patch1 = sNoise(vec3(q * 0.8, 3.0)) * 0.65 + sNoise(vec3(q * 3.1, 9.0)) * 0.35, ice = smoothstep(patch1 - 0.10, patch1 + 0.04, uSnow * 1.25 - 0.1);
+          float ridge = abs(sNoise(vec3(q * 1.7 + sNoise(vec3(q * 3.0, 1.0)) * 0.5, 5.0)) - 0.5), crack = 1.0 - smoothstep(0.006, 0.03, ridge);
+          vec3 iceCol = mix(vec3(0.20, 0.36, 0.50), vec3(0.62, 0.74, 0.86), clamp(crack * 0.8 + smoothstep(0.5, 0.8, sNoise(vec3(q * 1.3, 7.0))) * 0.8, 0.0, 1.0));
+          baseCol = mix(baseCol, mix(iceCol, skyRef, fres * 0.3), ice); N = normalize(mix(N, vec3(0.0, 1.0, 0.0), ice)); rough = mix(rough, 0.22, ice); metal *= 1.0 - ice;
+        }
       }
       if (!isWater && vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
         float grain = fract(sin(dot(floor(vWorldPos.xz * 28.0), vec2(12.9898, 78.233))) * 43758.5453);
         baseCol *= (0.93 + grain * 0.14);
+      }
+
+      if (uSnow > 0.0 && !isWater && emissive < 0.3 && vWorldPos.y > uSnowFrom) { // frost first, then snow that settles on whatever faces up
+        float nz = sNoise(vWorldPos * 2.3) * 0.6 + sNoise(vWorldPos * 9.0) * 0.4, edge = 1.25 - uSnow * 0.95;
+        float cover = smoothstep(edge - 0.10, edge + 0.16, normalize(vNormal).y + (nz - 0.5) * 0.55);
+        baseCol = mix(baseCol, vec3(dot(baseCol, vec3(0.33))) * vec3(0.85, 0.98, 1.15) + vec3(0.05, 0.065, 0.085), uSnow * 0.55);
+        baseCol = mix(baseCol, vec3(0.70, 0.77, 0.86) * (0.90 + nz * 0.2), cover);
+        rough = mix(rough, 0.85, cover); metal *= 1.0 - cover;
+        N = normalize(mix(N, normalize(vNormal + vec3(0.0, 0.35, 0.0)), cover * 0.7));
       }
 
       float hemi = N.y * 0.5 + 0.5;
@@ -817,7 +836,7 @@ export function createStudioRenderer(canvas) {
     const sceneProps = { ...(opts.sceneProps || {}) };
     const npcSpots = sceneProps.villagers === false ? [] : activeEnv.meta.villagerSpots || [];
 
-    const preset = getLighting(opts.lighting || 'golden_hour', opts.sceneProgress ?? 0);
+    const preset = withoutSun(getLighting(opts.lighting || 'golden_hour', opts.sceneProgress ?? 0), opts.sceneProps?.dark ?? 0);
     // Time-lapse: the beacon only burns at night
     if (preset.night !== undefined) sceneProps.lampPower = (sceneProps.lampPower ?? 1) * Math.min(1, preset.night * 3);
     const mood = opts.mood || 'talking';
@@ -934,6 +953,7 @@ export function createStudioRenderer(canvas) {
       camTarget = [-0.20, 1.38, 1.8];
     }
 
+    sceneProps.camPos = camPos; // worlds may place glows relative to the viewer
     // Focus on the character when visible, otherwise on whatever the camera looks at
     const focusPoint = showHero && !opts.focusTarget ? [heroPos[0], heroPos[1] + 1.35, heroPos[2]] : camTarget;
     const focusDist = opts.focusDist ?? Math.hypot(...camPos.map((v, i) => v - focusPoint[i]));
@@ -1089,7 +1109,9 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uFogDensity'), preset.fogDensity);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uLampGlow'), lampGlow);
-    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uEmissive'), preset.emissive ?? 1);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uEmissive'), (preset.emissive ?? 1) * (sceneProps.emissiveScale ?? 1));
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uSnow'), sceneProps.snow ?? 0);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uSnowFrom'), activeEnv.meta.snowFrom ?? -1000);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uHeroVisible'), showHero ? 1 : 0);
     const glowLoc = gl.getUniformLocation(sceneProg, 'uGlow');
     gl.uniform1f(glowLoc, 0);

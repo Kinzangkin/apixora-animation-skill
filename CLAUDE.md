@@ -7,3 +7,4 @@ Follow `SKILL.md` and `AGENTS.md` in this repository.
 - **Always read `knowledge/STYLE_GUIDE.md`, `knowledge/CAMERA_SKILL.md`, and `knowledge/LESSONS_LEARNED.md`** before making visual or camera changes.
 - **One-command render:** Run `./scripts/build_short.sh projects/<slug>` (or `bash setup.sh` first on a fresh cloud VM).
 - **Self-improving memory:** After every user-requested visual fix succeeds, append the root cause and prevention rule to `knowledge/LESSONS_LEARNED.md` and commit/push to GitHub.
+- **Approved style (2026-12-22):** the user approved the three.js toon renderer + paper puppet characters for new cartoon projects. Reuse `src/three/*` and the `darmo_paper` / `paddy_toon` assets (SKILL.md Workflow 4); never rebuild them from scratch.

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
   "environments": [
     {
@@ -86,6 +86,22 @@
         "lanternLit"
       ],
       "reuseHint": "Any agriculture/village topic (rice, irrigation, pests, harvest, village life). Drive everything via sceneProps; add new props here instead of a new environment."
+    },
+    {
+      "id": "paddy_toon",
+      "file": "src/assets/environments/paddy_toon.js",
+      "engine": "three",
+      "description": "three.js toon paddy world (cel shading + ink outline): pematang dikes, toon water plots (fresnel sky, banded ripples, edge foam, glints), instanced jajar-legowo rice with wind sway, runtime seedling planting, gubuk hut on an earth pad with lantern, trees, palms, terraces, volcano, clouds, egrets, fireflies. Props register footprints so plants never grow through them; groundAt(x,z) gives surface height.",
+      "exports": [
+        "buildPaddyToon",
+        "groundAt",
+        "PADDY",
+        "riceClumpGeometry"
+      ],
+      "uses": [
+        "toon_kit"
+      ],
+      "reuseHint": "Agriculture/village topics in the three.js toon style. Extend buildPaddyToon (new props register a footprint + contactShadow) instead of creating a new environment."
     }
   ],
   "characters": [
@@ -174,6 +190,38 @@
       ],
       "extentsFile": "src/assets/characters/rig_extents.json",
       "reuseHint": "Any farmer/villager: change variant + colors via characterProps (shirtColor, hatColor, sarungColor ...) instead of drawing a new character."
+    },
+    {
+      "id": "darmo_paper",
+      "file": "src/assets/characters/darmo_paper.js",
+      "type": "paper_puppet",
+      "engine": "three",
+      "description": "Pak Darmo as a paper puppet: body parts drawn in Canvas JS, silhouettes traced and extruded into thin slabs (~2.6 cm), in-plane wayang joints, 2-bone IK, rim light outside the ink. Front + side views swapped with a paper flip; live face (blink/talk/brow).",
+      "exports": [
+        "createDarmoPaper",
+        "restPose",
+        "poseIdleFront",
+        "poseWaveFront",
+        "poseWalkSide",
+        "posePlantSide",
+        "plantReach",
+        "LIMB",
+        "DARMO_PALETTE"
+      ],
+      "views": [
+        "front",
+        "side"
+      ],
+      "poses": [
+        "idle_front",
+        "wave_front",
+        "walk_side (returns stance foot)",
+        "plant_side (+ plantReach: IK hand to mud)"
+      ],
+      "uses": [
+        "paper_puppet"
+      ],
+      "reuseHint": "Any farmer/villager in the toon world: change DARMO_PALETTE / part draw functions or add pose functions here instead of a new character file."
     }
   ],
   "npcPacks": [
@@ -271,6 +319,37 @@
       "id": "html_live_player",
       "file": "scripts/build_html_short.mjs",
       "description": "Bundles projects/<slug>/app.js into a single offline HTML video player (narration embedded, auto-sync, SFX, record & download)."
+    },
+    {
+      "id": "darmo_puppet_test",
+      "file": "projects/darmo-puppet-test/app.js",
+      "description": "Prototype/template page for the three.js toon world + paper puppet (walk, paper flip, wave, planting with IK, collision HUD, __advance QA hook). Build: node scripts/build_html_short.mjs projects/darmo-puppet-test."
+    }
+  ],
+  "three": [
+    {
+      "id": "toon_kit",
+      "file": "src/three/toon_kit.js",
+      "description": "Toon toolkit: toonGradient/toon() cel shading, addOutline (inverted-hull ink), inked(), createSky + skyUniforms, createToonWater + waterUniforms (fresnel sky, banded ripples, edge foam, sun/lamp glints), windify (instanced plant wind sway), contactShadow (blob), shadowCatcher (ShadowMaterial for custom-shader surfaces), enableShadows(root), shadowTint/shadowMaterials, tick(t)."
+    },
+    {
+      "id": "paper_puppet",
+      "file": "src/three/paper_puppet.js",
+      "description": "Paper puppet rig: createPaperPuppet({parts}) where each part = {parent, at, z, rect, draw(ctx,state), live, markers}; traceSilhouette (Moore neighbour), rdpClosed, chaikin, buildSlab (thin extrusion), rim ring (rimUniforms, rimMaterial: rim light outside the ink), solveIK2, planeAngle, markers named 'part.marker'."
+    },
+    {
+      "id": "light_kit",
+      "file": "src/three/light_kit.js",
+      "status": "new",
+      "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour)."
+    }
+  ],
+  "fonts": [
+    {
+      "id": "baloo2_800",
+      "file": "src/assets/fonts/baloo2-800-latin.woff2",
+      "license": "OFL-1.1",
+      "description": "Baloo 2 ExtraBold (latin) cartoon UI font. Import via esbuild loader .woff2 -> dataurl (configured in scripts/build_html_short.mjs) and register with FontFace."
     }
   ]
 }

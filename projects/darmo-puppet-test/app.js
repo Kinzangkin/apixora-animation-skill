@@ -1,0 +1,312 @@
+// Uji coba: Pak Darmo sebagai boneka kertas 3D (three.js) di sawah bergaya toon.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import fontUrl from '../../src/assets/fonts/baloo2-800-latin.woff2';
+import { tick, contactShadow } from '../../src/three/toon_kit.js';
+import { createLightKit } from '../../src/three/light_kit.js';
+import { buildPaddyToon, groundAt, PADDY } from '../../src/assets/environments/paddy_toon.js';
+import {
+  createDarmoPaper, poseIdleFront, poseWaveFront, poseWalkSide, posePlantSide, plantReach,
+} from '../../src/assets/characters/darmo_paper.js';
+
+new FontFace('Baloo 2', `url(${fontUrl})`, { weight: '800' }).load().then((f) => document.fonts.add(f)).catch(() => {});
+
+/* ------------------------------ renderer ------------------------------ */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping; // keep flat cartoon colours
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 800);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 1.6; controls.maxDistance = 16;
+let userCamUntil = 0;
+controls.addEventListener('start', () => { userCamUntil = performance.now() + 9000; });
+
+const world = buildPaddyToon(scene);
+const darmo = createDarmoPaper({ thickness: 0.026 });
+scene.add(darmo.root);
+// soft contact shadow under the feet (on the dike or on the water surface)
+const darmoBlob = contactShadow(0.38, 0.22, 0.6);
+scene.add(darmoBlob);
+
+let kit = null;
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (kit) kit.setSize(w, h);
+}
+window.addEventListener('resize', resize); resize();
+kit = createLightKit({ renderer, scene, camera, world }); window.__kit = kit; window.__scene = scene;
+resize();
+
+/* ------------------------------ sound (synthesised, timed to events) ------------------------------ */
+let ac = null, soundOn = true;
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; } }
+  if (ac && ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function noiseBurst({ dur = 0.08, f = 800, q = 1, type = 'bandpass', gain = 0.3, sweep = 0 } = {}) {
+  if (!soundOn || !ac || ac.state !== 'running') return;
+  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const flt = ac.createBiquadFilter(); flt.type = type; flt.frequency.value = f; flt.Q.value = q;
+  if (sweep) flt.frequency.exponentialRampToValueAtTime(f * sweep, ac.currentTime + dur);
+  const g = ac.createGain(); g.gain.value = gain;
+  src.connect(flt).connect(g).connect(ac.destination); src.start();
+}
+function tone({ f0 = 300, f1 = 120, dur = 0.1, gain = 0.25, type = 'sine' } = {}) {
+  if (!soundOn || !ac || ac.state !== 'running') return;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, ac.currentTime); o.frequency.exponentialRampToValueAtTime(f1, ac.currentTime + dur);
+  g.gain.setValueAtTime(gain, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur + 0.02);
+}
+const SFX = {
+  stepDry: () => { noiseBurst({ dur: 0.06, f: 500, q: 0.7, gain: 0.22 }); tone({ f0: 110, f1: 60, dur: 0.07, gain: 0.18 }); },
+  stepWet: () => { noiseBurst({ dur: 0.16, f: 1400, q: 1.2, gain: 0.2, sweep: 0.5 }); tone({ f0: 200, f1: 90, dur: 0.08, gain: 0.08 }); },
+  plant: () => { tone({ f0: 620, f1: 180, dur: 0.09, gain: 0.22 }); noiseBurst({ dur: 0.12, f: 1800, q: 1.5, gain: 0.15, sweep: 0.6 }); },
+  flip: () => noiseBurst({ dur: 0.14, f: 2500, q: 0.6, type: 'highpass', gain: 0.12, sweep: 2 }),
+  hop: () => tone({ f0: 300, f1: 640, dur: 0.18, gain: 0.12, type: 'triangle' }),
+  splash: () => { noiseBurst({ dur: 0.3, f: 1200, q: 0.8, gain: 0.3, sweep: 0.4 }); tone({ f0: 180, f1: 70, dur: 0.15, gain: 0.15 }); },
+  chirp: () => { tone({ f0: 2800, f1: 3800, dur: 0.07, gain: 0.04, type: 'sine' }); setTimeout(() => tone({ f0: 3000, f1: 4200, dur: 0.06, gain: 0.035 }), 110); },
+};
+
+/* ------------------------------ actor ------------------------------ */
+const actor = {
+  x: -3.4, z: PADDY.dikeZ, y: PADDY.dikeTop, facing: 1, mode: 'idle', phase: 0, stance: null, lastStanceX: null,
+  carry: true, plantK: 0, planted: false, plantsDone: 0, plantTarget: 0, hopT: 0, hopFrom: null, hopTo: null,
+  spinUntil: 0, flip: null, talkUntil: 0,
+};
+const WALK_FREQ = 1.55; // rad/s of phase per... (cycle = 2π)
+
+function setView(view, facing = actor.facing) {
+  if (darmo.view === view && facing === actor.facing) return;
+  actor.flip = { t: 0, view, facing };
+  SFX.flip();
+}
+
+function groundPuppet(p) {
+  const J = p.joints;
+  const soles = Object.keys(p.markers).filter((k) => k.endsWith('.sole') || k.endsWith('.toe'));
+  let minY = Infinity;
+  for (const k of soles) minY = Math.min(minY, p.markerLocal(k).y);
+  J.hips.position.y -= minY;
+}
+
+function updateActor(t, dt) {
+  const p = darmo.active();
+  const st = darmo.state;
+  // blink + talk
+  const bc = t % 3.7; st.blink = bc > 3.55 && bc < 3.66 ? 0.12 : 1;
+  st.talk = t < actor.talkUntil ? Math.abs(Math.sin(t * 11)) * (0.6 + 0.4 * Math.sin(t * 3.1)) : 0;
+  st.brow = actor.mode === 'wave' ? 0.01 : 0;
+
+  // paper flip (spin 90°, swap drawing / direction, spin back)
+  if (actor.flip) {
+    actor.flip.t += dt / 0.34;
+    const f = actor.flip.t;
+    if (f >= 0.5 && !actor.flip.swapped) { darmo.setView(actor.flip.view); actor.facing = actor.flip.facing; actor.flip.swapped = true; }
+    darmo.flipper.rotation.y = f < 0.5 ? (f / 0.5) * Math.PI / 2 : (1 - (f - 0.5) / 0.5) * -Math.PI / 2;
+    if (f >= 1) { darmo.flipper.rotation.y = 0; actor.flip = null; }
+  }
+  darmo.flipper.scale.x = darmo.view === 'side' ? actor.facing : 1;
+
+  const P = darmo.active();
+  P.joints.hips.position.y = P.joints.hips.userData.rest.y;
+  if (darmo.view === 'front') {
+    if (actor.mode === 'wave') poseWaveFront(P, t); else poseIdleFront(P, t);
+    groundPuppet(P);
+  } else if (actor.mode === 'walk' || actor.mode === 'hop') {
+    if (actor.mode === 'walk') actor.phase += dt * WALK_FREQ * Math.PI * 2 * 0.55;
+    const stance = poseWalkSide(P, actor.phase, t, { carry: actor.carry });
+    if (actor.mode === 'hop') {
+      // tuck legs for the hop
+      P.joints.thighN.rotation.z = 0.7; P.joints.shinN.rotation.z = -1.1; P.joints.thighF.rotation.z = 0.2; P.joints.shinF.rotation.z = -0.9;
+    }
+    groundPuppet(P);
+    if (actor.mode === 'walk') {
+      // foot lock: the stance foot stays planted, the body moves over it (no sliding)
+      const key = stance === 'N' ? 'footN.sole' : 'footF.sole';
+      const sx = P.markerLocal(key).x;
+      if (actor.stance === stance && actor.lastStanceX !== null) actor.x += -(sx - actor.lastStanceX) * actor.facing;
+      else if (actor.stance !== null) { (groundAt(actor.x, actor.z) < 0 ? SFX.stepWet : SFX.stepDry)(); }
+      actor.stance = stance; actor.lastStanceX = sx;
+    }
+  } else if (actor.mode === 'plant') {
+    posePlantSide(P, actor.plantK);
+    groundPuppet(P);
+    const targetLocal = { x: 0.55, y: PADDY.waterY - PADDY.mudY - 0.01 }; // hand dips just under the water surface
+    const r = plantReach(P, actor.plantK, targetLocal);
+    if (r.planted && !actor.planted) {
+      actor.planted = true;
+      const tip = P.worldOf('handN.tip');
+      world.plantSeedling(new THREE.Vector3(tip.x, 0, actor.z - 0.02), t);
+      SFX.plant();
+    }
+    P.joints.pinch.visible = actor.plantK > 0.22 && actor.plantK < 0.5;
+    // step backwards after each seedling (tandur = mundur)
+    if (actor.plantK > 0.72) {
+      const s = (actor.plantK - 0.72) / 0.28;
+      actor.x -= dt * (0.26 / (0.28 * PLANT_PERIOD)) * actor.facing;
+      P.joints.thighF.rotation.z += Math.sin(s * Math.PI) * -0.25;
+      if (!actor.stepSfx && s > 0.5) { SFX.stepWet(); actor.stepSfx = true; }
+    }
+  }
+  P.joints.bundle && (P.joints.bundle.visible = darmo.view === 'side' && actor.carry);
+  P.redraw();
+
+  // world placement
+  let y = groundAt(actor.x, actor.z);
+  if (actor.mode === 'hop') {
+    const h = actor.hopT;
+    actor.z = THREE.MathUtils.lerp(actor.hopFrom.z, actor.hopTo.z, h);
+    y = THREE.MathUtils.lerp(actor.hopFrom.y, actor.hopTo.y, h) + Math.sin(h * Math.PI) * 0.35;
+  }
+  actor.y = y;
+  darmo.root.position.set(actor.x, actor.y, actor.z);
+  const surf = Math.max(groundAt(actor.x, actor.z), PADDY.waterY) + 0.004;
+  const lift = Math.max(0, actor.y - groundAt(actor.x, actor.z));
+  darmoBlob.position.set(actor.x + (actor.mode === 'plant' ? 0.12 * actor.facing : 0), surf, actor.z);
+  darmoBlob.scale.setScalar(Math.max(0.45, 1 - lift * 1.4) * (actor.mode === 'plant' ? 1.35 : 1));
+  darmoBlob.material.opacity = 0.6 * Math.max(0.3, 1 - lift * 1.6);
+  // face the camera a little so the paper never shows its edge (unless spinning to show thickness)
+  if (t < actor.spinUntil) darmo.root.rotation.y += dt * 1.6;
+  else {
+    const camYaw = Math.atan2(camera.position.x - actor.x, camera.position.z - actor.z);
+    const want = THREE.MathUtils.clamp(camYaw, -0.6, 0.6);
+    darmo.root.rotation.y += (want - darmo.root.rotation.y) * Math.min(1, dt * 4);
+  }
+}
+const PLANT_PERIOD = 1.9;
+
+/* ------------------------------ demo timeline ------------------------------ */
+const say = (txt) => { const b = document.getElementById('bubble'); b.textContent = txt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+const STEPS = [
+  { id: 'walk', enter() { Object.assign(actor, { x: -3.4, z: PADDY.dikeZ, mode: 'walk', carry: true, stance: null }); world.clearSeedlings(); darmo.setView('side'); actor.facing = 1; say('Pak Darmo berjalan di pematang…'); },
+    run() { return actor.x >= 3.4; } },
+  { id: 'greet', enter() { actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2.4; say('"Ayo, kita tanam padi!"'); }, dur: 3.0 },
+  { id: 'hop', enter() { setView('side', 1); actor.mode = 'hop'; actor.hopT = 0; actor.hopFrom = { z: actor.z, y: PADDY.dikeTop }; actor.hopTo = { z: -0.25, y: PADDY.mudY }; SFX.hop(); say('Turun ke petak sawah'); },
+    run(dt) { actor.hopT = Math.min(1, actor.hopT + dt / 0.7); if (actor.hopT >= 1) { SFX.splash(); return true; } return false; } },
+  { id: 'plant', enter() { actor.mode = 'plant'; actor.plantK = 0; actor.plantsDone = 0; actor.planted = false; say('Menanam mundur: tandur = "tanam mundur"'); },
+    run(dt) {
+      actor.plantK += dt / PLANT_PERIOD;
+      if (actor.plantK >= 1) { actor.plantK -= 1; actor.planted = false; actor.stepSfx = false; actor.plantsDone++; }
+      return actor.plantsDone >= 7;
+    } },
+  { id: 'proud', enter() { actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2; say('"Rapi kan? Jajar legowo!"'); }, dur: 3.2 },
+];
+let stepIdx = 0, stepT = 0, clockT = 0, demoOn = true;
+function startStep(i) { stepIdx = i % STEPS.length; stepT = 0; STEPS[stepIdx].enter(); }
+function runTimeline(dt) {
+  if (!demoOn) return;
+  stepT += dt;
+  const s = STEPS[stepIdx];
+  const done = s.run ? s.run(dt) : stepT >= s.dur;
+  if (done) startStep(stepIdx + 1);
+}
+
+/* ------------------------------ camera ------------------------------ */
+const camTarget = new THREE.Vector3(), camPos = new THREE.Vector3();
+function autoCamera(dt) {
+  const portrait = camera.aspect < 1;
+  const k = portrait ? 1.45 : 1;
+  const plant = actor.mode === 'plant';
+  const off = plant ? new THREE.Vector3(0.55, 1.0, 3.7) : new THREE.Vector3(1.1, 1.0, 4.4);
+  // plant: frame the bowing body + the hands + the fresh row in front of him
+  const want = new THREE.Vector3(actor.x + (plant ? 0.3 * actor.facing : 0), actor.y + (plant ? 0.55 : 0.85), actor.z);
+  camTarget.lerp(want, Math.min(1, dt * 3));
+  if (userCamUntil !== Infinity) controls.target.copy(camTarget);
+  if (performance.now() > userCamUntil) {
+    camPos.copy(want).add(off.multiplyScalar(k));
+    camera.position.lerp(camPos, Math.min(1, dt * 2));
+  }
+}
+
+/* ------------------------------ collision QA (live) ------------------------------ */
+const hud = document.getElementById('hud');
+const box = new THREE.Box3();
+let hitLog = new Set(), fpsAcc = 0, fpsN = 0, fps = 60;
+function collisionCheck() {
+  box.setFromObject(darmo.active().root);
+  const hits = [];
+  for (const o of world.obstacles) if (box.intersectsBox(o.box)) hits.push(o.name);
+  const b = box.clone().expandByScalar(-0.04);
+  let riceHit = 0;
+  for (const p of world.rice) if (p.x > b.min.x - 0.08 && p.x < b.max.x + 0.08 && p.z > b.min.z - 0.08 && p.z < b.max.z + 0.08) riceHit++;
+  if (riceHit) hits.push(`padi×${riceHit}`);
+  hits.forEach((h) => hitLog.add(h));
+  return hits;
+}
+
+/* ------------------------------ UI ------------------------------ */
+const LIGHT_SAY = { day: 'Siang: cahaya hangat, bayangan ungu', dusk: 'Senja: sinar rendah & rim oranye', night: 'Malam: lentera di belakang, rim menyala' };
+for (const [id, preset] of [['dayBtn', 'day'], ['duskBtn', 'dusk'], ['nightBtn', 'night']]) {
+  document.getElementById(id).onclick = () => { audio(); kit.apply(preset); say(LIGHT_SAY[preset]); document.querySelectorAll('.light').forEach((b) => b.classList.toggle('on', b.id === id)); };
+}
+window.__light = (preset) => { kit.apply(preset, true); kit.update(1); kit.render(); };
+document.getElementById('demoBtn').onclick = () => { audio(); demoOn = true; startStep(0); userCamUntil = 0; };
+document.getElementById('waveBtn').onclick = () => { audio(); demoOn = false; actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2.5; say('"Halo! Saya Pak Darmo."'); };
+document.getElementById('spinBtn').onclick = () => { audio(); actor.spinUntil = clockT + 4; say('Lihat: badannya tipis seperti kertas tebal'); };
+document.getElementById('plantBtn').onclick = () => { audio(); demoOn = true; Object.assign(actor, { x: 3.4, z: -0.25 }); darmo.setView('side'); actor.facing = 1; startStep(3); };
+const sndBtn = document.getElementById('sndBtn');
+sndBtn.onclick = () => { audio(); soundOn = !soundOn; sndBtn.textContent = soundOn ? '🔊' : '🔇'; };
+const thick = document.getElementById('thick'), thickVal = document.getElementById('thickVal');
+thick.oninput = () => { const t = Number(thick.value) / 100; darmo.setThickness(t); thickVal.textContent = `${(t * 100).toFixed(1)} cm`; };
+window.addEventListener('pointerdown', () => audio(), { once: true });
+
+/* ------------------------------ loop ------------------------------ */
+let last = performance.now(), chirpAt = 3;
+startStep(0);
+camera.position.set(-2.3, 1.9, 6.4); camTarget.set(actor.x, 1, actor.z);
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  clockT += dt; tick(clockT);
+  runTimeline(dt);
+  updateActor(clockT, dt);
+  world.update(clockT);
+  autoCamera(dt);
+  controls.update();
+  kit.update(dt);
+  kit.render();
+  if (clockT > chirpAt) { SFX.chirp(); chirpAt = clockT + 3 + Math.random() * 5; }
+  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  const hits = collisionCheck();
+  hud.innerHTML = `${hits.length ? `⚠️ Tabrakan: ${hits.join(', ')}` : '✅ Tanpa tabrakan'} · ${fps} fps`;
+  hud.classList.toggle('bad', hits.length > 0);
+  window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// test hook: jump the demo to a step and advance simulated time deterministically
+window.__cam = (pos, tgt) => { userCamUntil = Infinity; camera.position.set(...pos); controls.target.set(...tgt); camTarget.set(...tgt); controls.update(); kit.update(0.016); kit.render(); };
+window.__reach = () => { const P = darmo.active(); const tip = P.markerLocal('handN.tip'); const sh = P.root.worldToLocal(P.joints.armN.getWorldPosition(new THREE.Vector3())); return { tip: tip.toArray(), shoulder: sh.toArray(), k: actor.plantK }; };
+window.__debug = () => {
+  const P = darmo.active(); const b = new THREE.Box3().setFromObject(P.root);
+  return { root: darmo.root.position.toArray(), hipsY: P.joints.hips.position.y, view: darmo.view, box: [b.min.toArray(), b.max.toArray()],
+    cam: camera.position.toArray(), tgt: controls.target.toArray(), markers: Object.keys(P.markers), visible: P.root.visible,
+    bad: Object.entries(P.meshes).filter(([n, m]) => { const a = m.geometry.attributes.position.array; return a.some(Number.isNaN) || !m.geometry.boundingBox || Number.isNaN(m.geometry.boundingBox.min.x); }).map(([n, m]) => n + ':' + m.geometry.attributes.position.count + ':' + JSON.stringify(m.geometry.boundingBox)),
+    mw: (P.root.updateMatrixWorld(true), [darmo.root.matrixWorld.elements.slice(12), darmo.flipper.matrixWorld.elements.slice(0,4), P.meshes.torso.matrixWorld.elements.slice(12)]), rootRot: darmo.root.rotation.toArray(), flipRot: darmo.flipper.rotation.toArray(),
+    counts: Object.entries(P.meshes).map(([n, m]) => n + ':' + m.geometry.attributes.position.count + ':' + JSON.stringify(m.geometry.userData.dbg)).slice(0,4),
+    nanJoint: Object.entries(P.joints).filter(([n, j]) => [j.position.x, j.position.y, j.position.z, j.rotation.z].some(Number.isNaN)).map(([n]) => n), flip: darmo.flipper.scale.toArray() };
+};
+window.__advance = (sec, fromStep) => {
+  if (fromStep != null) {
+    const i = STEPS.findIndex((s) => s.id === fromStep);
+    if (fromStep === 'plant') Object.assign(actor, { x: 3.4, z: -0.25 }), darmo.setView('side'), actor.facing = 1;
+    if (fromStep === 'greet') Object.assign(actor, { x: 3.4, z: PADDY.dikeZ, mode: 'walk' });
+    startStep(i);
+  }
+  const step = 1 / 60;
+  for (let s = 0; s < sec; s += step) { clockT += step; tick(clockT); runTimeline(step); updateActor(clockT, step); world.update(clockT); autoCamera(step); kit.update(step); }
+  controls.update(); kit.render();
+  window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
+  return window.__state;
+};

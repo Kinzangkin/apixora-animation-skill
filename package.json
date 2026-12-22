@@ -11,7 +11,8 @@
     "build-short": "bash scripts/build_short.sh"
   },
   "dependencies": {
-    "playwright": "^1.50.0"
+    "playwright": "^1.50.0",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "esbuild": "^0.24.2"

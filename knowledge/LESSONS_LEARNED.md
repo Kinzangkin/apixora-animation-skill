@@ -179,3 +179,65 @@
 
 ### [2026-12-21] #034 — Air Sawah Datar Seperti Plastik & Ikatan Padi Seperti Jamur
 - **Aturan Permanen:** Material air (mat.x < 0,1, mat.y > 0,45, normal ke atas) diberi riak normal + pantulan langit Fresnel di shader. Ikatan padi dibuat dari quad jerami + malai merunduk + tali, bukan bola/silinder. Pakai ulang aset & props lewat `knowledge/ASSET_LIBRARY.md`; jangan membuat dari nol.
+
+### [2026-12-22] #035 — Gaya 2D-di-3D: Karakter = Paper Puppet, Bukan Billboard Datar
+- **Gejala:** Karakter billboard 2D datar tembus objek (padi, gubuk), bayangannya berbentuk kotak, kaki tampak melayang, dan kanvas sprite memotong tangan saat pose lebar.
+- **Akar Masalah:** Billboard adalah satu quad tanpa ketebalan dan tanpa siluet nyata; bayangan, tabrakan, dan ukuran mengikuti persegi kanvas, bukan bentuk tubuh.
+- **Aturan Permanen:**
+  - Karakter kartun baru dibuat sebagai **paper puppet** (`src/three/paper_puppet.js`): tiap bagian tubuh digambar 2D dengan JavaScript (Canvas), siluetnya ditelusuri dari alpha lalu diekstrusi tipis (±2,6 cm). Sendi berputar di bidang boneka seperti wayang, tangan/kaki memakai IK 2 tulang.
+  - Hasilnya: bayangan mengikuti siluet, bagian tubuh bisa saling menutupi, Box3 bisa dipakai untuk tabrakan, dan tidak ada kanvas yang terpotong.
+  - Karakter selalu sedikit menghadap kamera (yaw di-clamp ±0,6 rad) agar tidak terlihat seperti kertas tipis dari samping. Pergantian tampilan depan/samping memakai **"paper flip"** (putar 90°, tukar gambar, putar balik ±0,34 detik + SFX).
+
+### [2026-12-22] #036 — Karakter Tak Terlihat: RDP pada Kontur Tertutup & Bevel NaN
+- **Gejala:** Puppet tidak muncul sama sekali, atau console menampilkan geometri dengan posisi NaN.
+- **Akar Masalah:** Algoritma Ramer–Douglas–Peucker dijalankan pada kontur tertutup (titik awal == titik akhir). Garis acuannya bertitik nol, sehingga semua titik "dekat garis" dan dibuang → geometri kosong. Selain itu, titik duplikat yang sangat berdekatan membuat bevel `ExtrudeGeometry` menghasilkan NaN.
+- **Aturan Permanen:** Kontur tertutup wajib disederhanakan dengan `rdpClosed` (bagi kontur di titik terjauh dari titik awal, jalankan RDP per separuh). Buang titik yang jaraknya < 0,35 px dari tetangganya. Bila geometri hasil bevel mengandung NaN, bangun ulang tanpa bevel (fallback).
+
+### [2026-12-22] #037 — Bibit yang Ditanam Tidak Pernah Muncul (InstancedMesh Ter-cull)
+- **Gejala:** Animasi tandur berjalan, tetapi bibit baru tidak pernah tampil.
+- **Akar Masalah:** `InstancedMesh` bibit dibuat dengan `count = 0`. Bounding sphere dihitung saat masih kosong, sehingga mesh dianggap di luar frustum untuk selamanya.
+- **Aturan Permanen:** InstancedMesh yang isinya bertambah saat runtime wajib `frustumCulled = false`, atau panggil `computeBoundingSphere()` ulang setiap kali `count`/matriks berubah.
+
+### [2026-12-22] #038 — Tangan Tak Sampai Lumpur saat Tandur (Jangkauan IK)
+- **Gejala:** Pada pose menanam, tangan Pak Darmo menggantung di udara, jauh di atas lumpur.
+- **Akar Masalah:** Bahu berada ±1,02 m di atas tanah, sedangkan panjang lengan hanya ±0,64 m. Hanya membungkuk sampai horizontal tidak cukup agar IK mencapai target.
+- **Aturan Permanen:** Pose tandur yang benar: badan menunjuk ke bawah **melewati horizontal** (kepala lebih rendah dari pinggul), kaki agak lurus. Hitung sudut absolut tiap tulang lalu konversi ke rotasi relatif terhadap parent (`planeAngle`, `solveIK2`). Selalu verifikasi posisi ujung tangan (`marker`) vs target secara numerik, bukan dengan mata saja.
+
+### [2026-12-22] #039 — "Setiap Object Wajib Ada Shadow" (Gambar Masih Datar)
+- **Gejala:** Screenshot dunia toon tampak datar; banyak objek (air, padi, gubuk, karakter) tidak punya bayangan yang terlihat.
+- **Akar Masalah:** Ambient/hemisphere terlalu terang menghapus kontras; matahari terlalu tinggi sehingga bayangan jatuh tepat di bawah objek; shader kustom (air) tidak menerima bayangan; beberapa mesh tidak cast/receive.
+- **Aturan Permanen:**
+  - Kurangi ambient/hemisphere; matahari lebih rendah dan menyamping agar bayangan terlihat dari kamera.
+  - Satu shadow map tetap menutup seluruh set (3072 px, frustum ±17 m) agar tidak ada objek di luar area bayangan.
+  - Permukaan dengan shader kustom (air) diberi `shadowCatcher` (ShadowMaterial) di atasnya.
+  - `contactShadow` (blob) di bawah **setiap** objek dan karakter agar tidak ada yang melayang.
+  - `enableShadows(scene)` → cast + receive untuk semua mesh kecuali hull outline, langit, dan decal (`userData.noShadow`). Puppet juga `receiveShadow` (topi membayangi wajah).
+
+### [2026-12-22] #040 — Objek Menembus Sawah & Padi Tumbuh Menembus Lantai Gubuk
+- **Gejala:** Pohon, gubuk, dan kelapa berdiri di tengah petak air; padi muncul menembus lantai gubuk; kotak tanah belakang menutupi air petak yang jauh.
+- **Akar Masalah:** Scatter tanaman dan penempatan properti tidak saling tahu posisi masing-masing.
+- **Aturan Permanen:** Setiap properti mendaftarkan **footprint**; scatter tanaman (padi, rumput) wajib menghindari semua footprint. Properti yang berdiri di petak sawah diberi gundukan tanah (pad). Kotak tanah/latar belakang tidak boleh menutupi air petak jauh. Gunakan `groundAt(x, z)` untuk menaruh objek tepat di permukaan.
+
+### [2026-12-22] #041 — Light Kit ala Referensi "Three Wishes"
+- **Gejala:** Lighting terasa kurang: karakter tidak "menyala", bayangan abu-abu kusam, glow memutih.
+- **Akar Masalah:** Cahaya hanya putih netral, bayangan memakai warna hitam/abu, dan bloom diterapkan pada warna yang sudah jenuh ke putih.
+- **Aturan Permanen:** `src/three/light_kit.js` wajib dipakai untuk dunia toon:
+  - (a) Cahaya kunci mewarnai **seluruh** karakter + **rim berwarna di luar garis tinta** (cincin di luar siluet, makin kuat saat cahaya dari belakang).
+  - (b) Bayangan **ungu**, bukan abu-abu (fill hemisphere ungu; warna shadow catcher dan blob ungu, `shadowTint`).
+  - (c) Glow yang tetap berwarna: bloom (UnrealBloomPass) pada warna HDR, bukan putih.
+  - (d) Permukaan memantulkan cahaya (kilau matahari/lentera di air).
+  - Preset waktu: `day` (siang), `dusk` (senja: cahaya pink/oranye rendah), `night` (malam: lampu di belakang = rim oranye kuat + fill ungu, bintang, kunang-kunang).
+
+### [2026-12-22] #042 — QA Wajib untuk Halaman three.js
+- **Gejala:** Bug (karakter hilang, tembus padi, NaN) baru ketahuan setelah user menonton video.
+- **Akar Masalah:** Tidak ada cara deterministik untuk memajukan waktu dan memotret adegan three.js secara otomatis.
+- **Aturan Permanen:**
+  - Setiap halaman three.js menyediakan hook `window.__advance(detik, step)` yang deterministik.
+  - Ambil screenshot Playwright (Chromium swiftshader) di beberapa langkah waktu, lalu periksa dengan mata.
+  - Tampilkan HUD tabrakan langsung (Box3 puppet vs obstacles & posisi padi) dan pastikan nol tabrakan.
+  - Periksa console: tidak boleh ada geometri NaN atau error shader.
+
+### [2026-12-22] #043 — Bloom membuat seluruh layar hitam (NaN dari helai padi)
+- **Gejala:** Setelah EffectComposer + UnrealBloomPass dipasang, frame jadi hitam total; tanpa bloom gambar normal.
+- **Akar Masalah:** Helai padi instanced yang tipis/meruncing menghasilkan beberapa piksel NaN (normal degenerate). Di render 8-bit biasa tidak terlihat, tetapi bloom mem-blur NaN itu ke semua mip → seluruh layar NaN → hitam. Juga: `gl.readPixels` setelah composer tanpa `preserveDrawingBuffer` selalu 0, jadi jangan dipakai untuk debug.
+- **Aturan Permanen:** Setiap material dengan geometri tipis (windify) wajib menyaring `isnan/isinf` di akhir fragment shader. Debug layar hitam dengan bisection `scene.children` + baca piksel lewat `drawImage` kanvas di task yang sama dengan render. Preset malam: bloom ≤ 0.55, threshold ≥ 0.9, lentera aksen kecil — jangan sampai karakter "menyala".

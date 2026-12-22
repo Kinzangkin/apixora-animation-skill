@@ -39,3 +39,30 @@ per karakter diatur di `SPRITE_SIZES` (`src/engine/renderer.js`). Rig harus meng
 ## QA Sebelum Kirim
 - `node scripts/qa_framing.mjs projects/<slug>`: karakter tidak boleh terpotong tepi frame (tanpa render).
 - Screenshot setiap scene dijadikan contact sheet, lalu periksa dengan mata (lihat LESSONS_LEARNED #029–#034).
+
+## Dunia Toon three.js + Karakter Paper Puppet (disetujui user 2026-12-22)
+Gaya visual baru untuk proyek kartun: dunia **three.js toon** (cel shading, garis tinta, bayangan ungu,
+bloom berwarna) dengan karakter **paper puppet**: bagian tubuh 2D digambar dengan JavaScript, lalu
+diekstrusi tipis (±2,6 cm) sehingga tetap terlihat 2D tetapi punya bayangan, ketebalan, dan tabrakan nyata.
+Engine WebGL 2.5D lama (`src/engine/`) **tetap dipakai** untuk proyek yang sudah ada (mis. `padi-subur`).
+
+| Jenis | id / file | Isi |
+|---|---|---|
+| Toolkit | `toon_kit` — `src/three/toon_kit.js` | `toon()`/`toonGradient` cel shading, `addOutline`/`inked` (tinta inverted hull), `createSky`, `createToonWater` (Fresnel langit, riak berpita, buih tepi, kilau matahari/lentera), `windify` (goyang angin tanaman instanced), `contactShadow` (blob), `shadowCatcher`, `enableShadows(root)`, `shadowTint` |
+| Toolkit | `paper_puppet` — `src/three/paper_puppet.js` | `createPaperPuppet`, `traceSilhouette` (Moore neighbour), `rdpClosed`, `chaikin`, `buildSlab`, cincin rim (`rimUniforms`, `rimMaterial`), `solveIK2`, `planeAngle`, marker `'part.marker'` |
+| Toolkit | `light_kit` — `src/three/light_kit.js` (baru) | preset waktu `day`/`dusk`/`night` (key hangat + fill ungu, bayangan ungu, warna rim, langit/air, lentera, kunang-kunang, bintang) + EffectComposer + UnrealBloomPass (glow tetap berwarna) |
+| Karakter puppet | `darmo_paper` — `src/assets/characters/darmo_paper.js` | Pak Darmo tampak depan + samping; `poseIdleFront`, `poseWaveFront`, `poseWalkSide` (mengembalikan kaki tumpu), `posePlantSide` + `plantReach` (IK tangan ke lumpur) |
+| Environment toon | `paddy_toon` — `src/assets/environments/paddy_toon.js` | pematang, petak air, padi legowo instanced, tanam bibit, gubuk di atas gundukan + lentera, pohon, kelapa, terasering, gunung, awan, kuntul, kunang-kunang, footprint (padi tidak tembus properti), `groundAt()` |
+| Font | `baloo2_800` — `src/assets/fonts/baloo2-800-latin.woff2` | font UI kartun (OFL), di-bundel sebagai dataurl oleh `scripts/build_html_short.mjs` |
+
+### Aturan Karakter Baru (Paper Puppet)
+**Karakter baru = gambar bagian tubuh (`rect`, pivot, `draw`) + daftar `parts`; tebal, sendi, rim, bayangan otomatis.**
+- Tiap part: `{ parent, at:[x,y], z, rect:[x0,y0,x1,y1], draw(ctx, state), live?, markers? }` (meter, y ke atas, origin = pivot sendi).
+- Wajah/mulut yang berubah diberi `live: true` lalu panggil `redraw()`; siluet tetap hasil trace saat build.
+- Pose = fungsi yang memutar `joints[...].rotation.z` (lihat `darmo_paper.js`). Untuk meraih target pakai `solveIK2` dan verifikasi posisi marker secara numerik (LESSONS #038).
+- Properti baru di dunia toon wajib: footprint, `contactShadow`, ikut `enableShadows` (LESSONS #039–#040).
+
+### Build & Uji Prototipe
+- Template: `projects/darmo-puppet-test/` (`index.html` + `app.js`).
+- Bundel: `node scripts/build_html_short.mjs projects/darmo-puppet-test` → `projects/darmo-puppet-test/dist/darmo-puppet-test.html` (1 file offline).
+- QA: hook `window.__advance(detik, step)` + screenshot Playwright (swiftshader) di beberapa langkah, HUD tabrakan harus nol, console tanpa NaN (LESSONS #042).

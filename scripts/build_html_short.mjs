@@ -22,7 +22,7 @@ const res = await build({
   minify: true,
   write: false,
   target: ['chrome100', 'safari16', 'firefox110'],
-  loader: { '.json': 'json' },
+  loader: { '.json': 'json', '.woff2': 'dataurl' },
 });
 let js = res.outputFiles[0].text;
 

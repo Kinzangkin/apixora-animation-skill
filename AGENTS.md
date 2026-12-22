@@ -20,3 +20,6 @@ Whenever the user reports a visual/layout/lighting/collision issue and you fix i
 1. Document the root cause and permanent prevention rule in `knowledge/LESSONS_LEARNED.md`.
 2. If you added a new reusable asset, register it in `src/assets/registry.json`.
 3. Commit and push the updated code + `knowledge/` files to GitHub so all future sessions and devices benefit automatically.
+
+## Approved Visual Direction (2026-12-22)
+- The user approved the **three.js toon renderer + paper puppet characters** for new cartoon projects. Reuse `src/three/*` (`toon_kit.js`, `paper_puppet.js`, `light_kit.js`) and the `darmo_paper` / `paddy_toon` assets; never rebuild them from scratch. The old 2.5D WebGL engine stays for existing projects (e.g. `padi-subur`). See SKILL.md Workflow 4.

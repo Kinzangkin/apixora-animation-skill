@@ -74,3 +74,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #087 Suara otomatis cerita panjang: `scripts/narrate.py` (satu tarikan per paragraf + SRT kata asli), bukan satu klip per adegan. Kilatan warna satu frame = nilai interpolasi meluap; `clamp` di shader.
 - #088 Narasi otomatis terasa datar bila dibaca satu nada: beri `[mood]` dan `(jeda)` per kalimat di `narasi.txt` (lihat `scripts/narrate.py`). Ganti rekaman = simpan `timings.json` lama, lalu `scripts/retime.py` menggeser semua adegan. Batas suara gratis tetap ada; untuk emosi penuh pakai ElevenLabs (`ELEVENLABS.txt`).
 - #089 Naskah untuk ElevenLabs: satu paragraf utuh tanpa enter; jeda lewat `...` dan tanda emosi.
+- #090 Rekaman ElevenLabs tanpa SRT, naskah sama: `scripts/align.py` (cari waktu kata) → `srt_to_timings.py` → `retime.py`. Cocokkan awal frasa dengan jeda di `silencedetect`.

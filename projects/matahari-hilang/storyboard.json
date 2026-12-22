@@ -16,37 +16,37 @@
   },
   {
    "id": "bumi_hidup",
-   "start": 3.18,
+   "start": 2.9,
    "shot": "as_hidup",
    "transitionIn": "dissolve .3"
   },
   {
    "id": "belum_tahu",
-   "start": 4.81,
+   "start": 4.16,
    "shot": "dt_anak"
   },
   {
    "id": "langit_biru",
-   "start": 7.34,
+   "start": 6.53,
    "shot": "dt_wide"
   },
   {
    "id": "burung",
-   "start": 8.6,
+   "start": 7.8,
    "shot": "dt_burung"
   },
   {
    "id": "belum_sadar",
-   "start": 10.16,
+   "start": 9.35,
    "shot": "dt_keluarga",
-   "acting": "10.16 happy; 11.65 look_up .5; 13.34 wonder .5",
+   "acting": "9.35 happy; 10.77 look_up .5; 11.69 wonder .5",
    "sceneProps": {
     "dark": 0
    }
   },
   {
    "id": "cahaya",
-   "start": 14.3,
+   "start": 12.38,
    "shot": "as_cahaya",
    "sceneProps": {
     "cahaya": "0.08>0.97 linear"
@@ -54,7 +54,7 @@
   },
   {
    "id": "gelap",
-   "start": 18.65,
+   "start": 16.45,
    "shot": "dt_gelap_wide",
    "sceneProps": {
     "dark": "0>1 @.72-.86",
@@ -63,17 +63,17 @@
   },
   {
    "id": "bulan",
-   "start": 23.02,
+   "start": 19.4,
    "shot": "as_bulan"
   },
   {
    "id": "padam_bumi",
-   "start": 25.47,
+   "start": 21.34,
    "shot": "as_gelap"
   },
   {
    "id": "orbit",
-   "start": 27.33,
+   "start": 23.07,
    "shot": "as_orbit",
    "sceneProps": {
     "orbit": "0>2 @0-1 linear"
@@ -81,38 +81,38 @@
   },
   {
    "id": "melesat",
-   "start": 31.32,
+   "start": 27.08,
    "shot": "as_laju"
   },
   {
    "id": "hari1",
-   "start": 33.74,
+   "start": 29.34,
    "shot": "dt_anak",
    "sceneProps": {
     "dark": 1,
     "burung": 0
    },
-   "acting": "33.74 look_up; 35.62 scared .6"
+   "acting": "29.34 look_up; 30.37 scared .6"
   },
   {
    "id": "jam12",
-   "start": 37.25,
+   "start": 31.78,
    "shot": "dt_jam12"
   },
   {
    "id": "listrik",
-   "start": 40.44,
+   "start": 34.51,
    "shot": "kr_gelap_wide"
   },
   {
    "id": "berharap",
-   "start": 42.01,
+   "start": 35.91,
    "shot": "kr_orang",
-   "acting": "42.01 look_up; 43.27 shrug .5"
+   "acting": "35.91 look_up; 37.11 shrug .5"
   },
   {
    "id": "hari2",
-   "start": 44.7,
+   "start": 38.41,
    "shot": "dt_sawah",
    "sceneProps": {
     "dark": 1,
@@ -121,7 +121,7 @@
   },
   {
    "id": "hutan",
-   "start": 48.6,
+   "start": 41.12,
    "shot": "dt_pohon",
    "sceneProps": {
     "dark": 1,
@@ -130,13 +130,13 @@
   },
   {
    "id": "oksigen",
-   "start": 51.05,
+   "start": 43.73,
    "shot": "kr_hp",
-   "acting": "51.05 surprised; 52.3 idle .5"
+   "acting": "43.73 surprised; 44.66 idle .5"
   },
   {
    "id": "cadangan",
-   "start": 53.4,
+   "start": 45.29,
    "shot": "as_hidup",
    "sceneProps": {
     "lightScale": 0.12,
@@ -145,12 +145,12 @@
   },
   {
    "id": "bukan_udara",
-   "start": 55.98,
+   "start": 48.03,
    "shot": "kr_jendela"
   },
   {
    "id": "panas",
-   "start": 58.17,
+   "start": 49.65,
    "shot": "dt_petani_cu",
    "sceneProps": {
     "dark": 1,
@@ -160,7 +160,7 @@
   },
   {
    "id": "hari3",
-   "start": 60.28,
+   "start": 50.92,
    "shot": "dt_keluarga",
    "sceneProps": {
     "dark": 1,
@@ -168,7 +168,7 @@
     "napas": 1,
     "burung": 0
    },
-   "acting": "60.28 idle; 61.0 sad .5",
+   "acting": "50.92 idle; 51.26 sad .5",
    "extras": [
     {
      "character": "bocah_sekolah",
@@ -190,7 +190,7 @@
   },
   {
    "id": "nol",
-   "start": 62.04,
+   "start": 51.87,
    "shot": "as_beku",
    "sceneProps": {
     "es": "0.05>0.42 linear"
@@ -198,7 +198,7 @@
   },
   {
    "id": "desa_salju",
-   "start": 64.72,
+   "start": 54.31,
    "shot": "dt_beku_wide",
    "sceneProps": {
     "dark": 1,
@@ -207,12 +207,12 @@
   },
   {
    "id": "embun",
-   "start": 67.43,
+   "start": 56.53,
    "shot": "dt_embun"
   },
   {
    "id": "danau",
-   "start": 69.75,
+   "start": 58.22,
    "shot": "dt_kolam",
    "sceneProps": {
     "dark": 1,
@@ -221,28 +221,28 @@
   },
   {
    "id": "sepi",
-   "start": 73.06,
+   "start": 60.67,
    "shot": "kr_sepi"
   },
   {
    "id": "berebut",
-   "start": 74.81,
+   "start": 62.07,
    "shot": "kr_api_wide"
   },
   {
    "id": "hangat",
-   "start": 77.11,
+   "start": 64.48,
    "shot": "kr_api_cu",
-   "acting": "77.11 sad; 78.7 hold_item .5"
+   "acting": "64.48 sad; 65.63 hold_item .5"
   },
   {
    "id": "hari7",
-   "start": 79.74,
+   "start": 66.17,
    "shot": "kr_padam"
   },
   {
    "id": "minus18",
-   "start": 82.1,
+   "start": 67.81,
    "shot": "kr_mobil",
    "sceneProps": {
     "emissiveScale": 0.12,
@@ -251,7 +251,7 @@
   },
   {
    "id": "tak_kembali",
-   "start": 84.26,
+   "start": 69.83,
    "shot": "as_terbit",
    "sceneProps": {
     "matahari": 0,
@@ -260,7 +260,7 @@
   },
   {
    "id": "minus70",
-   "start": 86.6,
+   "start": 71.69,
    "shot": "as_beku",
    "sceneProps": {
     "es": "0.4>1 linear"
@@ -268,32 +268,32 @@
   },
   {
    "id": "laut_es",
-   "start": 90.61,
+   "start": 74.74,
    "shot": "dl_es_wide"
   },
   {
    "id": "berakhir",
-   "start": 93.57,
+   "start": 77.03,
    "shot": "kr_beku_jauh"
   },
   {
    "id": "belum",
-   "start": 95.69,
+   "start": 78.36,
    "shot": "dt_api"
   },
   {
    "id": "bawah_kaki",
-   "start": 97.05,
+   "start": 79.32,
    "shot": "as_potong"
   },
   {
    "id": "inti",
-   "start": 98.76,
+   "start": 81.05,
    "shot": "as_inti"
   },
   {
    "id": "turun_bunker",
-   "start": 100.67,
+   "start": 83.19,
    "shot": "bc_turun",
    "sceneProps": {
     "dark": 0.75,
@@ -302,22 +302,22 @@
   },
   {
    "id": "hidup_bunker",
-   "start": 102.58,
+   "start": 85.18,
    "shot": "bd_keluarga"
   },
   {
    "id": "dasar_laut",
-   "start": 104.42,
+   "start": 86.82,
    "shot": "dl_turun"
   },
   {
    "id": "makhluk",
-   "start": 106.55,
+   "start": 88.39,
    "shot": "dl_ikan"
   },
   {
    "id": "hari8",
-   "start": 109.61,
+   "start": 91.29,
    "shot": "dt_beku_wide",
    "sceneProps": {
     "dark": 1,
@@ -327,7 +327,7 @@
   },
   {
    "id": "menyala",
-   "start": 111.47,
+   "start": 92.59,
    "shot": "as_terbit",
    "sceneProps": {
     "matahari": "0>1 @.2-.55",
@@ -336,12 +336,12 @@
   },
   {
    "id": "selamat",
-   "start": 114.23,
+   "start": 94.62,
    "shot": "dt_matahari_kembali"
   },
   {
    "id": "belum_tentu",
-   "start": 115.71,
+   "start": 95.65,
    "shot": "dt_keluarga",
    "sceneProps": {
     "dark": 0,
@@ -350,7 +350,7 @@
     "burung": 0
    },
    "lighting": "dt_pagi",
-   "acting": "115.71 cheer; 116.31 surprised .4",
+   "acting": "95.65 cheer; 95.97 surprised .4",
    "extras": [
     {
      "character": "bocah_sekolah",
@@ -372,27 +372,27 @@
   },
   {
    "id": "delapan_belas",
-   "start": 117.27,
+   "start": 96.58,
    "shot": "as_jauh"
   },
   {
    "id": "putih",
-   "start": 119.79,
+   "start": 99.22,
    "shot": "dt_pantul"
   },
   {
    "id": "pantul",
-   "start": 121.85,
+   "start": 101.56,
    "shot": "as_pantul"
   },
   {
    "id": "pulang",
-   "start": 123.6,
+   "start": 103.52,
    "shot": "kr_pagi"
   },
   {
    "id": "dingin",
-   "start": 125.47,
+   "start": 105.01,
    "shot": "dt_petani_cu",
    "sceneProps": {
     "dark": 0,
@@ -400,16 +400,16 @@
     "napas": 1
    },
    "lighting": "dt_pagi",
-   "acting": "125.47 look_up; 126.45 sad .5"
+   "acting": "105.01 look_up; 105.74 sad .5"
   },
   {
    "id": "oh_ya",
-   "start": 127.87,
+   "start": 106.55,
    "shot": "dt_langit_pagi"
   },
   {
    "id": "berangkat",
-   "start": 131.1,
+   "start": 109.11,
    "shot": "as_cahaya",
    "sceneProps": {
     "matahari": 1,
@@ -418,21 +418,21 @@
   },
   {
    "id": "jadi",
-   "start": 132.91,
+   "start": 110.94,
    "shot": "dt_anak",
-   "acting": "132.91 look_up; 133.47 think .4",
+   "acting": "110.94 look_up; 111.45 think .4",
    "sceneProps": {
     "burung": 0
    }
   },
   {
    "id": "yakin",
-   "start": 134.36,
+   "start": 111.92,
    "shot": "dt_langit",
    "sceneProps": {
     "dark": "0>1 @.80-.93"
    },
-   "end": 137.9
+   "end": 114.8
   }
  ],
  "sound": {
@@ -443,62 +443,62 @@
     0.9
    ],
    [
-    18.65,
+    16.45,
     "hening",
     0
    ],
    [
-    21.78,
+    18.81,
     "badai",
     0.7
    ],
    [
-    33.74,
+    29.34,
     "sepi",
     0.8
    ],
    [
-    60.28,
+    50.92,
     "misteri",
     0.85
    ],
    [
-    79.74,
+    66.17,
     "badai",
     0.6
    ],
    [
-    94.99,
+    77.96,
     "hening",
     0
    ],
    [
-    97.05,
+    79.32,
     "harapan",
     0.8
    ],
    [
-    109.61,
+    91.29,
     "hening",
     0
    ],
    [
-    111.93,
+    92.95,
     "puncak",
     0.85
    ],
    [
-    117.27,
+    96.58,
     "misteri",
     0.75
    ],
    [
-    127.87,
+    106.55,
     "harapan",
     0.7
    ],
    [
-    134.2,
+    111.92,
     "hening",
     0
    ]
@@ -510,67 +510,67 @@
      0
     ],
     [
-     7.24,
+     6.43,
      0
     ],
     [
-     7.44,
+     6.64,
      0.8
     ],
     [
-     14.2,
+     12.31,
      0.6
     ],
     [
-     14.41,
+     12.45,
      0
     ],
     [
-     18.65,
+     16.45,
      0
     ],
     [
-     18.77,
+     16.55,
      0.7
     ],
     [
-     20.63,
+     18.25,
      0.6
     ],
     [
-     21.78,
+     18.81,
      0
     ],
     [
-     127.73,
+     106.49,
      0
     ],
     [
-     128.0,
+     106.59,
      0.7
     ],
     [
-     131.0,
+     108.98,
      0.5
     ],
     [
-     131.2,
+     109.23,
      0
     ],
     [
-     132.91,
+     110.94,
      0
     ],
     [
-     133.04,
+     111.02,
      0.6
     ],
     [
-     136.95,
+     113.86,
      0.5
     ],
     [
-     137.26,
+     114.16,
      0
     ]
    ],
@@ -580,75 +580,75 @@
      0.8
     ],
     [
-     4.7,
+     4.06,
      0.5
     ],
     [
-     4.91,
+     4.26,
      0
     ],
     [
-     14.3,
+     12.38,
      0.7
     ],
     [
-     18.53,
+     16.35,
      0.5
     ],
     [
-     18.65,
+     16.45,
      0
     ],
     [
-     22.91,
+     19.36,
      0.7
     ],
     [
-     33.61,
+     29.34,
      0.6
     ],
     [
-     33.86,
+     29.34,
      0
     ],
     [
-     62.04,
+     51.87,
      0.5
     ],
     [
-     64.62,
+     54.24,
      0
     ],
     [
-     86.6,
+     71.69,
      0.6
     ],
     [
-     90.61,
+     74.74,
      0
     ],
     [
-     97.05,
+     79.32,
      0.8
     ],
     [
-     103.92,
+     86.39,
      0.5
     ],
     [
-     109.34,
+     91.18,
      0.5
     ],
     [
-     109.61,
+     91.29,
      0
     ],
     [
-     117.27,
+     96.58,
      0.5
     ],
     [
-     119.69,
+     99.14,
      0
     ]
    ],
@@ -658,47 +658,47 @@
      0
     ],
     [
-     60.03,
+     50.83,
      0
     ],
     [
-     60.65,
+     51.08,
      0.4
     ],
     [
-     69.75,
+     58.22,
      0.6
     ],
     [
-     84.87,
+     70.29,
      0.9
     ],
     [
-     96.4,
+     78.8,
      0.6
     ],
     [
-     97.16,
+     79.43,
      0
     ],
     [
-     109.61,
+     91.29,
      0.5
     ],
     [
-     114.23,
+     94.62,
      0.3
     ],
     [
-     123.6,
+     103.52,
      0.4
     ],
     [
-     127.73,
+     106.49,
      0.2
     ],
     [
-     128.0,
+     106.59,
      0
     ]
    ],
@@ -708,19 +708,19 @@
      0
     ],
     [
-     40.34,
+     34.42,
      0
     ],
     [
-     40.55,
+     34.62,
      0.5
     ],
     [
-     44.58,
+     38.41,
      0.4
     ],
     [
-     44.83,
+     38.41,
      0
     ]
    ],
@@ -730,31 +730,31 @@
      0
     ],
     [
-     33.74,
+     29.34,
      0
     ],
     [
-     34.21,
+     29.52,
      0.5
     ],
     [
-     40.34,
+     34.42,
      0.4
     ],
     [
-     40.55,
+     34.62,
      0
     ],
     [
-     44.7,
+     38.41,
      0.3
     ],
     [
-     50.95,
+     43.72,
      0.2
     ],
     [
-     51.15,
+     43.74,
      0
     ]
    ],
@@ -764,35 +764,35 @@
      0.5
     ],
     [
-     2.28,
+     2.05,
      0
     ],
     [
-     27.33,
+     23.07,
      0
     ],
     [
-     29.1,
+     24.72,
      0.7
     ],
     [
-     33.61,
+     29.34,
      0.5
     ],
     [
-     33.86,
+     29.34,
      0
     ],
     [
-     98.31,
+     80.8,
      0
     ],
     [
-     98.76,
+     81.05,
      0.7
     ],
     [
-     100.57,
+     83.11,
      0
     ]
    ],
@@ -802,19 +802,19 @@
      0
     ],
     [
-     90.61,
+     74.74,
      0
     ],
     [
-     90.81,
+     74.9,
      0.6
     ],
     [
-     93.43,
+     76.98,
      0.4
     ],
     [
-     93.7,
+     77.07,
      0
     ]
    ]
@@ -826,104 +826,104 @@
     0.8
    ],
    [
-    1.52,
+    1.28,
     "lampoff"
    ],
    [
-    1.7,
+    1.43,
     "boom"
    ],
    [
-    14.3,
+    12.38,
     "whoosh",
     0.5
    ],
    [
-    21.63,
+    18.73,
     "lampoff"
    ],
    [
-    21.7,
+    18.77,
     "boom"
    ],
    [
-    24.56,
+    20.7,
     "lampoff",
     0.4
    ],
    [
-    29.56,
+    25.25,
     "whoosh"
    ],
    [
-    31.32,
+    27.08,
     "whoosh",
     0.7
    ],
    [
-    58.52,
+    49.82,
     "whoosh",
     0.4
    ],
    [
-    68.41,
+    57.38,
     "sparkle",
     0.6
    ],
    [
-    71.77,
+    59.53,
     "glass",
     0.4
    ],
    [
-    80.81,
+    66.98,
     "lampoff"
    ],
    [
-    80.93,
+    67.08,
     "boom",
     0.5
    ],
    [
-    92.13,
+    76.07,
     "glass",
     0.3
    ],
    [
-    102.97,
+    85.46,
     "pintu",
     0.5
    ],
    [
-    112.01,
+    93.01,
     "ignite"
    ],
    [
-    112.14,
+    93.07,
     "boom",
     0.8
    ],
    [
-    114.23,
+    94.62,
     "sparkle",
     0.6
    ],
    [
-    121.85,
+    101.56,
     "sparkle",
     0.6
    ],
    [
-    134.2,
+    111.92,
     "whoosh",
     0.3
    ],
    [
-    137.37,
+    114.27,
     "lampoff"
    ],
    [
-    137.42,
+    114.32,
     "boom",
     0.8
    ]

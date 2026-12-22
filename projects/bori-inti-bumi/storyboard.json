@@ -1,6 +1,11 @@
 {
  "title": "Robot Ini Disuruh Menggali Sampai Inti Bumi",
  "character": "bori",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
  "voice": "id-ID-ArdiNeural",
  "voiceRate": "+17%",
  "sound": {

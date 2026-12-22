@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
 One continuous automatic narration for the SRT track: narasi.txt -> narasi.mp3 + subtitle.srt with real word times.
-Paragraphs are spoken in one breath, so it sounds far less chopped than one clip per scene.
+Without marks, paragraphs are spoken in one breath. For a performance instead of a reading, direct every sentence:
+  [berat] Hari pertama. (0.4) [bisik] Langit penuh bintang.      [mood] before a phrase, (seconds) of silence after it
+Moods: biasa, berat, pelan, bisik, tegang, cepat, tanya, cerah, kaget. New take, same words: scripts/retime.py moves every scene and sound.
 
   python3 scripts/narrate.py projects/<slug> [--voice id-ID-ArdiNeural] [--rate +0%] [--gap 0.55]
 Then: python3 scripts/srt_to_timings.py projects/<slug>
@@ -24,29 +26,44 @@ a = ap.parse_args()
 proj = Path(a.project).resolve()
 paras = [p.strip() for p in re.split(r"\n\s*\n", (proj / "narasi.txt").read_text(encoding="utf-8")) if p.strip()]
 parts = proj / "output" / "narasi_parts"; parts.mkdir(parents=True, exist_ok=True)
-slots = asyncio.Semaphore(3)
+slots = asyncio.Semaphore(1)  # one at a time: parallel requests make the free service stall
 sh = lambda *c: subprocess.run(c, check=True, capture_output=True, text=True).stdout
 key = lambda w: re.sub(r"[\W_]", "", w).lower()
 
 
-async def speak(text, tries=6):
+# rate %, pitch Hz, volume dB relative to --rate / --pitch
+MOODS = {"biasa": (0, 0, 0), "berat": (-15, -13, 1.5), "pelan": (-13, -4, -1), "bisik": (-10, -9, -4.5), "tegang": (9, 5, 1), "cepat": (13, 3, 0), "tanya": (-3, 13, 0.5), "cerah": (4, 15, 0.5), "kaget": (10, 22, 2.5)}
+num = lambda v: float(re.sub(r"[^-+.\d]", "", v))
+
+
+def takes(p):
+    """'[mood] text (pause)' ... -> [(mood, text, pause)]"""
+    out = []
+    for mood, text, pause in re.findall(r"\[(\w+)\]\s*([^\[(]+?)\s*(?:\(([\d.]+)\))?\s*(?=\[|$)", p):
+        if mood not in MOODS: raise SystemExit(f"Mood [{mood}] tidak ada. Pilihan: {', '.join(MOODS)}")
+        out.append((mood, text, float(pause) if pause else 0.28 if re.search(r"[.!?…]$", text) else 0.10))
+    return out
+
+
+async def speak(text, tries=12, mood="biasa"):
     """Finished paragraphs are kept, so a retry or a small text change only records what is new."""
-    f = parts / (hashlib.sha1(f"{a.voice}{a.rate}{a.pitch}{text}".encode()).hexdigest()[:16] + ".mp3"); j = f.with_suffix(".json")
+    f = parts / (hashlib.sha1(f"{a.voice}{a.rate}{a.pitch}{'' if mood == 'biasa' else mood + str(MOODS[mood][:2])}{text}".encode()).hexdigest()[:16] + ".mp3"); j = f.with_suffix(".json")
     if j.exists(): return f, json.loads(j.read_text())
     for n in range(tries):
         try:
-            async with slots: ev = await asyncio.wait_for(speak_once(text, f), 25)
+            async with slots: ev = await asyncio.wait_for(speak_once(text, f, mood), 6)
             j.write_text(json.dumps(ev)); return f, ev
         except Exception as e:  # the free service drops a connection now and then
             print(f"  suara gagal ({type(e).__name__}), coba lagi", flush=True)
             if n == tries - 1: raise
-            await asyncio.sleep(2 + n)
+            await asyncio.sleep(min(4, 0.5 + n))
 
 
-async def speak_once(text, out):
+async def speak_once(text, out, mood):
+    r, p, _ = MOODS[mood]
     ev = []
     with open(out, "wb") as f:
-        async for c in edge_tts.Communicate(text, a.voice, rate=a.rate, pitch=a.pitch, boundary="WordBoundary").stream():
+        async for c in edge_tts.Communicate(text, a.voice, rate=f"{num(a.rate) + r:+.0f}%", pitch=f"{num(a.pitch) + p:+.0f}Hz", boundary="WordBoundary").stream():
             if c["type"] == "audio": f.write(c["data"])
             elif c["type"] == "WordBoundary": ev.append((c["text"], c["offset"] / 1e7, (c["offset"] + c["duration"]) / 1e7))
     return ev
@@ -66,7 +83,36 @@ def align(text, ev):
 def stamp(t): ms = round(t * 1000); return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 
 
+def write(words, total):
+    cues, cur = [], []
+    for w in words:
+        cur.append(w)
+        if re.search(r"[.,!?:…]$", w[0]) or len(cur) >= 5: cues.append(cur); cur = []
+    if cur: cues.append(cur)
+    (proj / "subtitle.srt").write_text("\n".join(f"{i + 1}\n{stamp(c[0][1])} --> {stamp(c[-1][2])}\n{' '.join(w[0] for w in c)}\n" for i, c in enumerate(cues)), encoding="utf-8")
+    print(f"narasi.mp3 + subtitle.srt: {total:.1f} dtk, {len(words)} kata, {len(cues)} baris")
+
+
+async def perform(plan):
+    clips = await asyncio.gather(*(speak(t, mood=m) for m, t, _ in plan))
+    sr, words, out, n = 44100, [], [], 0
+    with tempfile.TemporaryDirectory() as td:
+        for (mood, text, pause), (mp3, ev) in zip(plan, clips):
+            wav = f"{td}/x.wav"; sh("ffmpeg", "-y", "-i", str(mp3), "-ar", str(sr), "-ac", "1", wav)
+            x = wavfile.read(wav)[1].astype(np.float32) / 32768; marks = align(text, ev)
+            i0, i1 = max(0, int((marks[0][1] - 0.05) * sr)), min(len(x), int((marks[-1][2] + 0.10) * sr)); y = x[i0:i1].copy()
+            voiced = np.abs(y) > 0.02; y *= 0.085 / max(1e-4, np.sqrt(np.mean(y[voiced] ** 2)) if voiced.any() else 1) * 10 ** (MOODS[mood][2] / 20)
+            f = int(0.03 * sr); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
+            words += [[w, s - i0 / sr + n / sr, e - i0 / sr + n / sr] for w, s, e in marks]
+            gap = np.zeros(int(pause * sr), np.float32); out += [y, gap]; n += len(y) + len(gap)
+        full = f"{td}/full.wav"; wavfile.write(full, sr, np.concatenate(out + [np.zeros(int(0.5 * sr), np.float32)]))
+        # close, warm narrator sound: low body, a little air, gentle levelling, a hint of room
+        sh("ffmpeg", "-y", "-i", full, "-af", "highpass=f=65,equalizer=f=150:t=q:w=0.9:g=3,equalizer=f=380:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.2:attack=12:release=160:makeup=2,aecho=0.9:0.5:23|41:0.07|0.045,alimiter=limit=0.89:level=0", "-b:a", "160k", str(proj / "narasi.mp3"))
+    write(words, n / sr + 0.5)
+
+
 async def main():
+    if any(takes(p) for p in paras): return await perform([t for p in paras for t in takes(p)])
     words, cursor = [], 0.0
     clips = await asyncio.gather(*(speak(p) for p in paras))
     with tempfile.TemporaryDirectory() as td:
@@ -86,12 +132,6 @@ async def main():
             wavs.append(wav)
         lst = Path(td) / "l.txt"; lst.write_text("".join(f"file '{w}'\n" for w in wavs))
         sh("ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-b:a", "160k", str(proj / "narasi.mp3"))
-    cues, cur = [], []
-    for w in words:
-        cur.append(w)
-        if re.search(r"[.,!?:…]$", w[0]) or len(cur) >= 5: cues.append(cur); cur = []
-    if cur: cues.append(cur)
-    (proj / "subtitle.srt").write_text("\n".join(f"{i + 1}\n{stamp(c[0][1])} --> {stamp(c[-1][2])}\n{' '.join(w[0] for w in c)}\n" for i, c in enumerate(cues)), encoding="utf-8")
-    print(f"narasi.mp3 + subtitle.srt: {cursor:.1f} dtk, {len(words)} kata, {len(cues)} baris")
+    write(words, cursor)
 
 asyncio.run(main())

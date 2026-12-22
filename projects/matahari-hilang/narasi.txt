@@ -1,19 +1,21 @@
-Bagaimana jika matahari hilang selama tujuh hari? Anehnya, saat itu terjadi, kamu tidak akan langsung tahu. Langit masih biru, burung masih bernyanyi. Kamu baru akan sadar... delapan menit kemudian.
+[berat] Bagaimana jika matahari hilang selama tujuh hari? (0.5) [biasa] Anehnya, saat itu terjadi, kamu tidak akan langsung tahu. [cerah] Langit masih biru, burung masih bernyanyi. (0.45) [bisik] Kamu baru akan sadar... (0.35) [berat] delapan menit kemudian. (0.6)
 
-Kenapa? Karena cahaya matahari butuh delapan menit untuk sampai ke bumi. Lalu, tepat setelah itu... gelap. Bulan ikut lenyap, karena ia hanya memantulkan cahaya matahari. Dan bumi, yang kehilangan pegangannya, melesat lurus ke angkasa. Tiga puluh kilometer setiap detik.
+[tanya] Kenapa? [cepat] Karena cahaya matahari butuh delapan menit untuk sampai ke bumi. (0.35) [tegang] Lalu, tepat setelah itu... (0.75) [berat] gelap. (0.8)
 
-Hari pertama. Siang tidak pernah datang. Jam dua belas siang, langit penuh bintang. Listrik masih menyala, dan orang-orang masih berharap ini cuma sementara.
+[bisik] Bulan ikut lenyap, [biasa] karena ia hanya memantulkan cahaya matahari. [tegang] Dan bumi, yang kehilangan pegangannya, melesat lurus ke angkasa. (0.25) [kaget] Tiga puluh kilometer setiap detik. (0.7)
 
-Hari kedua. Tumbuhan berhenti membuat makanan. Sawah dan hutan mulai kelaparan dalam gelap. Oksigen? Tenang. Cadangannya masih cukup untuk waktu yang sangat lama. Yang habis duluan bukan udara. Tapi panas.
+[berat] Hari pertama. (0.35) [biasa] Siang tidak pernah datang. [bisik] Jam dua belas siang, langit penuh bintang. [cerah] Listrik masih menyala, dan orang-orang masih berharap ini cuma sementara. (0.7)
 
-Hari ketiga. Suhu rata-rata bumi mendekati nol derajat. Di desa yang tak pernah mengenal salju, embun berubah menjadi es.
+[berat] Hari kedua. (0.35) [biasa] Tumbuhan berhenti membuat makanan. [tegang] Sawah dan hutan mulai kelaparan dalam gelap. [kaget] Oksigen? [pelan] Tenang. (0.25) [cepat] Cadangannya masih cukup untuk waktu yang sangat lama. (0.35) [biasa] Yang habis duluan bukan udara. (0.6) [berat] Tapi panas. (0.75)
 
-Hari kelima. Danau mulai membeku. Jalanan kota sepi. Semua orang berebut satu hal yang dulu gratis setiap pagi: kehangatan.
+[berat] Hari ketiga. (0.35) [biasa] Suhu rata-rata bumi mendekati nol derajat. [pelan] Di desa yang tak pernah mengenal salju, [bisik] embun berubah menjadi es. (0.7)
 
-Hari ketujuh. Minus delapan belas derajat, dan terus turun. Dan kalau matahari tak pernah kembali? Dalam setahun, bisa lebih dingin dari minus tujuh puluh. Permukaan laut perlahan menjadi es.
+[berat] Hari kelima. (0.3) [biasa] Danau mulai membeku. [bisik] Jalanan kota sepi. [tegang] Semua orang berebut satu hal yang dulu gratis setiap pagi: (0.45) [pelan] kehangatan. (0.75)
 
-Apakah semua berakhir? Belum. Jauh di bawah kaki kita, inti bumi masih sepanas permukaan matahari. Manusia yang selamat turun ke bawah tanah, hidup dari panas bumi. Dan di dasar laut yang gelap, ada makhluk yang bahkan tak sadar matahari sudah tiada.
+[berat] Hari ketujuh. (0.35) [tegang] Minus delapan belas derajat, dan terus turun. [tanya] Dan kalau matahari tak pernah kembali? (0.45) [berat] Dalam setahun, bisa lebih dingin dari minus tujuh puluh. [bisik] Permukaan laut perlahan menjadi es. (0.8)
 
-Lalu, di hari kedelapan... matahari menyala lagi. Selamat? Belum tentu. Bumi sudah melesat delapan belas juta kilometer. Dan daratan yang memutih oleh es kini memantulkan cahaya kembali ke angkasa. Matahari pulang, tapi hangatnya tidak langsung ikut.
+[tanya] Apakah semua berakhir? (0.6) [cerah] Belum. (0.35) [cepat] Jauh di bawah kaki kita, inti bumi masih sepanas permukaan matahari. [cerah] Manusia yang selamat turun ke bawah tanah, hidup dari panas bumi. [bisik] Dan di dasar laut yang gelap, [tegang] ada makhluk yang bahkan tak sadar matahari sudah tiada. (0.8)
 
-Oh ya. Cahaya matahari yang kamu lihat hari ini berangkat delapan menit yang lalu. Jadi... apa kamu yakin, dia masih ada?
+[bisik] Lalu, di hari kedelapan... (0.6) [kaget] matahari menyala lagi. (0.45) [cerah] Selamat? (0.4) [berat] Belum tentu. (0.4) [cepat] Bumi sudah melesat delapan belas juta kilometer. [tegang] Dan daratan yang memutih oleh es kini memantulkan cahaya kembali ke angkasa. (0.35) [pelan] Matahari pulang, [berat] tapi hangatnya tidak langsung ikut. (0.8)
+
+[cerah] Oh ya. (0.3) [biasa] Cahaya matahari yang kamu lihat hari ini berangkat delapan menit yang lalu. (0.4) [bisik] Jadi... (0.5) [berat] apa kamu yakin, dia masih ada?

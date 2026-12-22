@@ -29,7 +29,8 @@ test('bori: every pose exists, numeric, with known channels only', () => {
 });
 
 test('bori: draws every pose, facing and prop level, also in the middle of a movement', () => {
-  for (const id of NEEDED) for (const facing of ['front', 'side', 'back']) for (const k of [0, 0.5, 1]) for (const t of [0, 1.37, 58.2]) draw(t, id, { facing, panas: k, basah: k, es: k, putar: k, lampu: k }, k);
+  for (const id of NEEDED) for (const facing of ['front', 'side', 'back']) for (const k of [0, 0.5, 1]) for (const t of [0, 1.37, 58.2]) draw(t, id, { facing, panas: k, basah: k, es: k, putar: k, lampu: k, penyok: k, potong: k, isi: k }, k);
+  for (const id of NEEDED) for (const facing of ['front', 'side', 'back']) for (const kayuh of [0, 0.5, 1]) for (const t of [0, 1.37]) draw(t, id, { facing, bentuk: 'selam', kayuh, penyok: kayuh, potong: kayuh }, 0);
   for (const id of NEEDED) for (let t = 5; t < 6; t += 0.09) draw(t, 'idle', { acting: [{ t: 2, pose: 'cheer' }, { t: 5, pose: id, dur: 0.4 }] }, 0.4);
 });
 

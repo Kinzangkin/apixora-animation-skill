@@ -52,6 +52,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - desa_tropis: `burung`, `embun`, `es`, `napas`, `saljuTurun`, `api`
   - kota_raya: `lalu`, `api`, `napas`, `saljuTurun`, `tumpukan`, `hp`
   - dasar_laut: `asap`, `makhluk`, `panas`, `ikan`, `permukaan`, `gunung`
+  - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -298,6 +299,42 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `dl_turun`: jauh; kamera tenggelam dari air gelap menuju cahaya cerobong
 - `dl_es_wide`: jauh; permukaan laut membeku di bawah bintang, gunung es muncul, perahu terjebak
 - `dl_es_dekat`: dekat; dari tepi air, es merambat mendekati kamera
+
+### Palung Laut
+**dari kapal riset di permukaan sampai dasar palung terdalam lewat `zona`: 0 permukaan, 1 kolom air (ikan, paus, pemangsa berumpan, ikan siput, panah tekanan), 2 bangkai Titanic, 3 dasar palung (lampu, kantong plastik, sampah, kapal selam), 4 potongan palung berskala dengan Gunung Everest, 5 mobil di atas kuku jempol**
+- `pl_kapal` (ada tokoh): jauh; Bori di buritan kapal riset, laut siang terbuka
+- `pl_kapal_cu` (ada tokoh): dekat; Bori di geladak, siap menyelam
+- `pl_lompat` (ada tokoh): sedang; Bori melompat dari buritan dan tercebur
+- `pl_masuk` (ada tokoh): sedang; Bori baru masuk air biru terang: ikan perak, sinar matahari
+- `pl_paus` (ada tokoh): jauh; Bori kecil di samping paus bungkuk
+- `pl_pudar` (ada tokoh): sedang; cahaya memudar, ubur-ubur mulai menyala
+- `pl_gelap_wide` (ada tokoh): jauh; Bori titik cahaya kecil di kegelapan total
+- `pl_turun` (ada tokoh): sedang; Bori turun di air gelap, serpihan naik melewatinya
+- `pl_umpan_jauh` (ada tokoh): dari belakang Bori; satu cahaya kecil jauh di kegelapan
+- `pl_umpan_dekat` (ada tokoh): sedang; Bori mendekati cahaya umpan dengan kagum
+- `pl_umpan_kaget` (ada tokoh): sedang; kepala ikan pemangsa muncul, mulut menganga di atas Bori
+- `pl_kabur` (ada tokoh): bergerak; Bori melesat turun dari kejaran
+- `pl_tekan` (ada tokoh): sedang; panah tekanan mendorong Bori dari segala arah, badannya penyok
+- `pl_beban` (ada tokoh): jauh; tiang air makin tinggi menindih Bori dari atas
+- `pl_kosong` (ada tokoh): dekat; potongan badan Bori: di dalamnya hanya udara
+- `pl_penyok` (ada tokoh): dekat; badan Bori penyok mendadak
+- `pl_minyak` (ada tokoh): dekat; badan kosong Bori terisi minyak, penyoknya pulih
+- `pl_tahan` (ada tokoh): sedang; tekanan dari luar ditahan cairan dari dalam, Bori bertahan
+- `pl_siput` (ada tokoh): sedang; ikan siput pucat berenang santai di depan Bori yang penyok
+- `pl_siput_cu`: dekat; wajah ikan siput yang lembek seperti jeli
+- `pl_cairan`: dekat; tubuh ikan penuh cairan yang menahan tekanan dari dalam
+- `pl_titanic` (ada tokoh): jauh; haluan Titanic menjulang, Bori kecil lewat dengan lampunya
+- `pl_titanic_dekat`: sedang; pagar haluan berkarat penuh untaian besi
+- `pl_ukur`: jauh; potongan palung, titik cahaya turun dari permukaan sampai dasar
+- `pl_everest`: sangat jauh; Gunung Everest di dalam palung, puncaknya masih dua kilometer di bawah permukaan
+- `pl_mendarat` (ada tokoh): jauh; Bori menyentuh dasar palung, lumpur mengepul
+- `pl_sunyi` (ada tokoh): sangat jauh; Bori sendirian di dasar palung yang luas dan gelap
+- `pl_sorot` (ada tokoh): sedang; lampu Bori menyala, sesuatu bergerak pelan di tepi cahaya
+- `pl_kantong`: dekat; ternyata kantong plastik
+- `pl_kantong_bori` (ada tokoh): sedang; Bori sedih menatap kantong plastik
+- `pl_selam`: jauh; kapal selam penjelajah menyorot kantong plastik di dasar palung
+- `pl_sampah` (ada tokoh): jauh; kamera naik, dasar palung ternyata penuh sampah di sekeliling Bori
+- `pl_jempol`: dekat; mobil merah jatuh dan menindih kuku jempol raksasa
 
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)

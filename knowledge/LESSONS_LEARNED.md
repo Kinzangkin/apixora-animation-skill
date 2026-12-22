@@ -80,3 +80,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #093 Naskah untuk ElevenLabs: satu paragraf utuh tanpa enter; jeda lewat `...` dan tanda emosi.
 - #094 Rekaman ElevenLabs tanpa SRT, naskah sama: `scripts/align.py` (cari waktu kata) → `srt_to_timings.py` → `retime.py`. Cocokkan awal frasa dengan jeda di `silencedetect`.
 - #095 Naskah harus mengalir: tiap kalimat disambung sebab-akibat atau waktu (jadi, tapi, akibatnya, lalu, ternyata), bukan potongan fakta. Hook langsung menyebut tokoh, misi, dan bahayanya; tiap kejadian (mis. badan penyok) dijelaskan sebabnya sebelum terjadi.
+- #096 Wujud tokoh harus cocok dengan tempatnya dan naskahnya: Bori di laut memakai `characterProps.bentuk: "selam"` (kaki bersirip, baling-baling; `kayuh` 0 berdiri, 1 berenang), bukan mata bor. Cek juga ikon di layar (penghitung kedalaman).
+- #097 Tokoh menempel di tepi frame padahal `heroPosition` sudah digeser = posisinya dijepit `safeZone` dunia. Lebarkan `safeZone` untuk dunia yang luas atau `freeHeight`.

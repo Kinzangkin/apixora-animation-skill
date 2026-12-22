@@ -11,6 +11,7 @@ import angkasa from './angkasa.js';
 import desa_tropis from './desa_tropis.js';
 import kota_raya from './kota_raya.js';
 import dasar_laut from './dasar_laut.js';
+import palung_laut from './palung_laut.js';
 
 export const WORLDS = [
   future_village,
@@ -24,6 +25,7 @@ export const WORLDS = [
   desa_tropis,
   kota_raya,
   dasar_laut,
+  palung_laut,
 ];
 
 /** Shots inherit the world's id as environment, so a world file never repeats it. */

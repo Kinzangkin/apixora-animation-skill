@@ -12,6 +12,9 @@ import { drawElderKeeper } from '../assets/characters/elder_keeper.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
 import { createCityStreetEnvironment, clampToSafeZone } from '../assets/environments/city_street.js';
 import { createLighthouseCoastEnvironment } from '../assets/environments/lighthouse_coast.js';
+import { createRicePaddyEnvironment } from '../assets/environments/rice_paddy.js';
+import { drawFarmer, farmerViewForMood } from '../assets/characters/farmer_darmo.js';
+import { evaluateCinematicCamera } from './camera.js';
 
 function compileShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -123,6 +126,7 @@ export function createStudioRenderer(canvas) {
     uniform vec3 uLampPos[4];
     uniform vec3 uLampColor;
     uniform vec3 uHeroPos;
+    uniform vec4 uTint; // per-draw material tint (rgb, amount) e.g. rice ripening green -> gold
     out vec4 fragColor;
 
     float calcShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
@@ -150,7 +154,7 @@ export function createStudioRenderer(canvas) {
       float metal = clamp(vMat.y, 0.0, 1.0);
       float emissive = vMat.z;
 
-      vec3 baseCol = vColor;
+      vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
       if (vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
         float grain = fract(sin(dot(floor(vWorldPos.xz * 28.0), vec2(12.9898, 78.233))) * 43758.5453);
         baseCol *= (0.93 + grain * 0.14);
@@ -333,6 +337,7 @@ export function createStudioRenderer(canvas) {
     uniform float uExposure;
     uniform float uSaturation;
     uniform float uContrast;
+    uniform float uFade;
     out vec4 fragColor;
 
     float linearizeDepth(float d) {
@@ -377,7 +382,7 @@ export function createStudioRenderer(canvas) {
       col = clamp((col - 0.5) * uContrast + 0.5, 0.0, 1.0);
       float luma = dot(col, vec3(0.299, 0.587, 0.114));
       col = clamp(mix(vec3(luma), col, uSaturation), 0.0, 1.0);
-      fragColor = vec4(col, 1.0);
+      fragColor = vec4(col * uFade, 1.0);
     }`
   );
 
@@ -427,7 +432,9 @@ export function createStudioRenderer(canvas) {
       envCache[key] =
         key === 'lighthouse_coast'
           ? createLighthouseCoastEnvironment(gl)
-          : createCityStreetEnvironment(gl);
+          : key === 'rice_paddy'
+            ? createRicePaddyEnvironment(gl)
+            : createCityStreetEnvironment(gl);
     }
     return envCache[key];
   }
@@ -445,6 +452,26 @@ export function createStudioRenderer(canvas) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  // Optional supporting character (second 2D rig, e.g. neighbour farmer)
+  const compCanvas = document.createElement('canvas');
+  compCanvas.width = 512; compCanvas.height = 768;
+  const compCtx = compCanvas.getContext('2d');
+  const compTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, compTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  function drawCharacter(ctx2d, id, t, mood, props, talk) {
+    if (id === 'elder_keeper') drawElderKeeper(ctx2d, t, mood, props, talk);
+    else if (id === 'farmer_darmo') drawFarmer(ctx2d, t, mood, props, talk);
+    else drawHeroStreetwear(ctx2d, t, mood, props, talk);
+  }
+  function groundYAt(env, x, z) {
+    return env.meta.groundAt ? env.meta.groundAt(x, z) : env.meta.groundY;
+  }
 
   const npcCanvas = document.createElement('canvas');
   npcCanvas.width = 1024; npcCanvas.height = 384;
@@ -487,16 +514,28 @@ export function createStudioRenderer(canvas) {
     }
 
     const rawHero = opts.heroPosition || [-0.25, activeEnv.meta.groundY - 0.004, 2.75];
-    const heroPos = clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
+    const heroXZ = clampToSafeZone([rawHero[0], 0, rawHero[2]], activeEnv.meta.safeZone);
+    const heroPos = [heroXZ[0], groundYAt(activeEnv, heroXZ[0], heroXZ[2]) - 0.004, heroXZ[2]];
+    const showHero = opts.showHero !== false;
+    const heroFacing = opts.heroFacing ?? 1; // side-view profile direction (+1 = screen right)
 
     // Update 2D Character texture
-    if (charId === 'elder_keeper') {
-      drawElderKeeper(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
-    } else {
-      drawHeroStreetwear(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    if (showHero) {
+      drawCharacter(heroCtx, charId, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+      gl.bindTexture(gl.TEXTURE_2D, heroTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
     }
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+
+    // Supporting character
+    const comp = opts.companion || null;
+    let compPos = null;
+    if (comp) {
+      const cxz = clampToSafeZone([comp.position[0], 0, comp.position[1]], activeEnv.meta.safeZone);
+      compPos = [cxz[0], groundYAt(activeEnv, cxz[0], cxz[2]) - 0.004, cxz[2]];
+      drawCharacter(compCtx, comp.character || charId, t + 0.9, comp.mood || 'calm_smile', comp.props || {}, null);
+      gl.bindTexture(gl.TEXTURE_2D, compTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, compCanvas);
+    }
 
     if (showNpcs) {
       drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
@@ -506,7 +545,15 @@ export function createStudioRenderer(canvas) {
 
     // Camera presets
     let camPos, camTarget;
-    if (cameraPreset === 'beacon_reveal') {
+    let fovRad = (42 * Math.PI) / 180;
+    if (opts.cameraRig) {
+      // Cinematography rig from knowledge/CAMERA_SKILL.md (eased moves, lens mm, shake, thirds)
+      const subj = opts.cameraRig.subject || [heroPos[0], 1.25, heroPos[2]];
+      const pose = evaluateCinematicCamera(opts.cameraRig, t, sceneProgress, subj);
+      camPos = pose.camPos;
+      camTarget = pose.camTarget;
+      fovRad = pose.fovRad;
+    } else if (cameraPreset === 'beacon_reveal') {
       camPos = [
         -0.45 + Math.sin(t * 0.35) * 0.35,
         1.15 + sceneProgress * 0.28,
@@ -531,7 +578,7 @@ export function createStudioRenderer(canvas) {
     }
 
     const near = 0.2, far = 65.0;
-    const proj = mat4.perspective((42 * Math.PI) / 180, W / H, near, far);
+    const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
     const vp = mat4.multiply(proj, view);
 
@@ -544,7 +591,10 @@ export function createStudioRenderer(canvas) {
     );
 
     const heroYaw = Math.atan2(camPos[0] - heroPos[0], camPos[2] - heroPos[2]);
-    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, 1, 1, 1);
+    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, heroFacing, 1, 1);
+    const compModel = compPos
+      ? mat4.trs(compPos[0], compPos[1], compPos[2], Math.atan2(camPos[0] - compPos[0], camPos[2] - compPos[2]), comp.facing ?? 1, 1, 1)
+      : null;
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
     const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
 
@@ -578,9 +628,17 @@ export function createStudioRenderer(canvas) {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1i(gl.getUniformLocation(shadowProg, 'uTex'), 0);
-    gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
-    gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    if (showHero) {
+      gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
+      gl.bindVertexArray(heroQuadVAO);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+    if (compPos) {
+      gl.bindTexture(gl.TEXTURE_2D, compTex);
+      gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(compPos[0], compPos[1], compPos[2], sunYaw, 1, 1, 1));
+      gl.bindVertexArray(heroQuadVAO);
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
 
     if (showNpcs) {
       gl.bindTexture(gl.TEXTURE_2D, npcTex);
@@ -634,8 +692,11 @@ export function createStudioRenderer(canvas) {
     gl.uniform1i(gl.getUniformLocation(sceneProg, 'uShadowMap'), 0);
 
     const scModelLoc = gl.getUniformLocation(sceneProg, 'uModel');
-    activeEnv.render((mesh, model) => {
+    const scTintLoc = gl.getUniformLocation(sceneProg, 'uTint');
+    activeEnv.render((mesh, model, tint) => {
       gl.uniformMatrix4fv(scModelLoc, false, model);
+      if (tint) gl.uniform4fv(scTintLoc, tint);
+      else gl.uniform4f(scTintLoc, 0, 0, 0, 0);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
     }, t, trafficSpeed, false, sceneProps);
@@ -678,13 +739,21 @@ export function createStudioRenderer(canvas) {
     }
 
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.uniform1f(spHeroLoc, 1.0);
     gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
     gl.uniform2f(spTexelLoc, 1.0 / 512, 1.0 / 768);
-    gl.uniformMatrix4fv(spModelLoc, false, heroModel);
     gl.bindVertexArray(heroQuadVAO);
-    gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    // Draw back-to-front so the nearer character blends correctly
+    const sprites = [];
+    if (showHero) sprites.push({ tex: heroTex, model: heroModel, pos: heroPos });
+    if (compPos) sprites.push({ tex: compTex, model: compModel, pos: compPos });
+    sprites
+      .sort((a, b) => Math.hypot(camPos[0] - b.pos[0], camPos[2] - b.pos[2]) - Math.hypot(camPos[0] - a.pos[0], camPos[2] - a.pos[2]))
+      .forEach((sp) => {
+        gl.bindTexture(gl.TEXTURE_2D, sp.tex);
+        gl.uniformMatrix4fv(spModelLoc, false, sp.model);
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
     gl.disable(gl.BLEND);
 
     // PASS 3: GPU Depth of Field + Filmic Vibrance/Contrast
@@ -706,6 +775,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform1f(gl.getUniformLocation(postProg, 'uExposure'), preset.exposure);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uSaturation'), saturation);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uContrast'), contrast);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uFade'), opts.fade ?? 1.0);
     gl.bindVertexArray(emptyVAO);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

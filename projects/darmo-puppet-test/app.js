@@ -480,7 +480,7 @@ const camFrame = { shift: 0, zoom: 1 };
 function frameForCaptions(dt) {
   if (LAB) return;
   const [top, bottom] = SUBJECT_ZONE[stage.dataset.orient || 'portrait'];
-  camera.setViewOffset(1, 1, 0, camFrame.shift, 1, 1);
+  camera.setViewOffset(stageW, stageH, 0, camFrame.shift * stageH, stageW, stageH); // full size = stage: setViewOffset also sets camera.aspect (1,1 would force a square)
   camera.updateMatrixWorld(); darmo.root.updateMatrixWorld(true);
   const r = screenRect(darmo.active().root, camera, 0.01);
   if (!r) return;
@@ -489,7 +489,7 @@ function frameForCaptions(dt) {
   else if (h < room * 0.8 && camFrame.zoom > 1) camFrame.zoom = Math.max(1, camFrame.zoom - (1 - h / room) * Math.min(1, dt * 0.6));
   const err = r.y1 > bottom ? r.y1 - bottom : r.y0 < top ? r.y0 - top : 0;                          // >0: too low -> move image up
   camFrame.shift = THREE.MathUtils.clamp(camFrame.shift + err * Math.min(1, dt * 6), -0.3, 0.3);
-  camera.setViewOffset(1, 1, 0, camFrame.shift, 1, 1);
+  camera.setViewOffset(stageW, stageH, 0, camFrame.shift * stageH, stageW, stageH); // full size = stage: setViewOffset also sets camera.aspect (1,1 would force a square)
 }
 
 /* ------------------------------ simulation step (shared by lab loop and film clock) ------------------------------ */

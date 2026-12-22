@@ -16,7 +16,7 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #076 Mesin utama = 2.5D untuk semua video baru (keputusan user). three.js hanya bila diminta.
 - #077 Tekstur permukaan harus halus dan menghilang sebelum lebih kecil dari piksel, supaya tidak berkedip atau ramai. `auto` melewati logam (kuningan bukan kayu).
 - #078 Bayangan celah tidak boleh mengenai tokoh 2D (alpha 0) dan benda menyala.
-- #080 Daun dari gumpalan bola dilarang. Tanaman = dahan (`addTube`) + daun satuan (`crown`/`addLeaf`); aset lain ikut Standar detail di `MODELING_SKILL.md`.
+- #081 Daun dari gumpalan bola dilarang. Tanaman = dahan (`addTube`) + daun satuan (`crown`/`addLeaf`); aset lain ikut Standar detail di `MODELING_SKILL.md`.
 
 **Cahaya**
 - #022 #018 Malam harus gelap. Snapshot menolak luma di luar batas.
@@ -65,3 +65,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #056 Performa: `mergeRigMeshes` / `mergeStaticGroup`, governor kualitas adaptif; ukur `renderer.info` sebelum dan sesudah.
 - #067 Film three.js: satu halaman = pratinjau HTML = sumber MP4. Simulasi dt tetap + `resetFilm()` + seeded random; revisi di HTML, render sekali (`render-three`).
 - #068 Teks tidak boleh menutupi tokoh: kamera menjaga tokoh di zona bebas teks (lens shift + mundur, `frameForCaptions`), `caption_layout.js` memilih slot per kalimat, QA `__captionQA` harus 0. Kotak teks `width: max-content` (bukan dibatasi `left:50%`).
+- #080 `camera.setViewOffset(1,1,…)` mengubah `camera.aspect` jadi 1 (tokoh terpotong/kebesaran di 9:16). Pakai ukuran stage: `setViewOffset(W, H, 0, shift*H, W, H)`. Film panjang: satu adegan per span narasi, film `segments` supaya seek cepat.

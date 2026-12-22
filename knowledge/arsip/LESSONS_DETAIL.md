@@ -490,7 +490,12 @@
 - **Gejala:** Teks menjauhi tokoh utama, tetapi menutupi kaki warga dan wajah petani yang lewat.
 - **Aturan Permanen:** `renderer.measure()` mengukur semua orang yang cukup besar di layar. Satu posisi per adegan supaya teks tidak melompat; wajah dihitung jauh lebih mahal daripada kaki.
 
-### [2026-12-22] #080 — Pohon Hanya Batang dan Bulatan
+### [2026-12-22] #080 — Lens shift merusak rasio kamera; film narasi penuh
+- **Gejala:** di film Rahasia Sawah 9:16, Pak Darmo terlalu besar dan kepalanya tertutup judul; `camera.aspect` terbaca 1.
+- **Akar Masalah:** `camera.setViewOffset(1, 1, 0, shift, 1, 1)` juga menyetel `aspect = fullWidth/fullHeight` = 1, jadi framing dihitung untuk layar persegi.
+- **Aturan Permanen:** panggil `setViewOffset(stageW, stageH, 0, shift * stageH, stageW, stageH)`. Zona subjek atas ≥ 0,27 (9:16) / 0,29 (16:9) bila ada judul/chip. Film panjang: satu adegan per span `timings.json`, `createFilm({segments})` supaya seek hanya mensimulasi dari awal adegan (~0,3 s/lompatan).
+
+### [2026-12-22] #081 — Pohon Hanya Batang dan Bulatan
 - **Gejala:** Permintaan singkat "buatkan pohon" menghasilkan batang lurus dengan bola hijau. User meminta pohon sungguhan.
 - **Akar Masalah:** Perpustakaan sendiri berisi pohon bola, dan panduan tidak punya batas mutu minimum.
 - **Aturan Permanen:** Ikuti **Standar detail** di `MODELING_SKILL.md`, patokannya pohon `rimbun`. Bola gelap hanya boleh jadi inti tajuk, dan daun harus rapat serta tersusun seperti genteng supaya intinya tidak terlihat.

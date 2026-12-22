@@ -2,6 +2,8 @@
 // size = [width, height, depth] in metres. A character is 1.7 m tall. Every prop stands on y = 0 and faces +z unless noted.
 import * as B from './buildings.js';
 import * as N from './nature.js';
+import * as L from './plants.js';
+import * as R from './trees.js';
 import * as S from './street.js';
 import * as T from './tech.js';
 import * as V from './vehicles.js';
@@ -17,12 +19,12 @@ export const PROPS = {
   rumah_kaca: P('bangunan', B.rumahKaca, [3.1, 2.4, 2.3], 'rumah kaca: rangka putih, sayur bertingkat, lampu tanam', 'w d h, frame trim crop (warna)'),
   gerbang: P('bangunan', B.gerbang, [4.5, 3.4, 0.9], 'gerbang masuk desa/kota', "style 'kayu'|'neon', w h, col trim (warna)"),
   warung: P('bangunan', B.warung, [2.8, 2.4, 1.8], 'kios pasar beratap kain garis, dagangan di meja', "w d, awning awning2 wood (warna), goods 'buah'|'tekno'"),
-  pohon: P('alam', N.pohon, [2.2, 3.2, 2.0], 'pohon', "style 'bulat'|'pinus'|'kelapa'|'sakura', h, leaf trunk (warna), seed"),
-  semak: P('alam', N.semak, [1.2, 0.7, 0.9], 'semak bulat, bisa berbunga', 'r, leaf bloom (warna), seed'),
+  pohon: P('alam', R.pohon, [3.3, 3.2, 3.3], 'pohon berdahan dan berdaun (bulat = nama lama rimbun)', "style 'rimbun'|'mangga'|'beringin'|'sakura'|'pinus'|'kelapa'|'pisang'|'bambu'|'bulat', h, leaf trunk (warna), seed (angka: bentuk lain), detail (0.3-1)"),
+  semak: P('alam', L.semak, [1.2, 0.7, 0.9], 'semak berdaun, bisa berbunga', 'r, leaf bloom (warna), seed, detail (0.3-1)'),
   batu: P('alam', N.batu, [1.3, 0.75, 1.0], 'kelompok batu', 'r, col, seed, moss'),
-  bunga: P('alam', N.bunga, [0.9, 0.55, 0.9], 'rumpun bunga warna-warni', 'n r h, petal petal2 (warna), seed'),
-  rumput: P('alam', N.rumput, [0.9, 0.38, 0.9], 'rumpun rumput', 'n r h, col, seed'),
-  petak_tanaman: P('alam', N.petakTanaman, [3.1, 0.65, 2.3], 'petak ladang berbaris', "crop 'padi'|'sayur'|'jagung'|'wortel', w d rows, col soil edge (warna; edge null = tanpa papan)"),
+  bunga: P('alam', L.bunga, [0.9, 0.55, 0.9], 'rumpun bunga berkelopak, tiga bentuk', 'n r h, petal petal2 (warna), seed, detail (0.3-1)'),
+  rumput: P('alam', L.rumput, [0.9, 0.38, 0.9], 'rumpun rumput', 'n r h, col, seed, detail (0.3-1)'),
+  petak_tanaman: P('alam', L.petakTanaman, [3.1, 0.65, 2.3], 'petak ladang berbaris', "crop 'padi'|'sayur'|'jagung'|'wortel', w d rows, col soil edge (warna; edge null = tanpa papan), detail (0.3-1)"),
   bukit: P('alam', N.bukit, [10, 2.2, 6], 'bukit lembut untuk latar jauh', 'r h d (d = kedalaman 0..1), col top (warna), trees, seed'),
   jamur_raksasa: P('alam', N.jamurRaksasa, [2.2, 2.4, 2.2], 'jamur raksasa, bilah bawah bercahaya', 'h r, cap spot gill (warna), glow (angka)'),
   kristal: P('alam', N.kristal, [1.6, 1.8, 1.6], 'gugus kristal bercahaya', 'h n, col, glow, seed'),
@@ -56,5 +58,7 @@ export function place(b, id, pos, { ry = 0, s = 1, ...options } = {}) {
   if (bad) throw new Error(`Properti "${id}": opsi "${bad}" tidak dikenal. Opsi: ry, s, ${prop.options}`);
   const styles = /style ((?:'\w+'\|?)+)/.exec(prop.options)?.[1];
   if (options.style && !styles?.includes(`'${options.style}'`)) throw new Error(`Properti "${id}": style "${options.style}" tidak ada. Pilihan: ${styles}`);
+  // Far plants get fewer, larger leaves: same look, much lighter
+  if (known.includes('detail')) { const z = pos[pos.length - 1]; options.detail ??= z < -9 ? 0.45 : z < -4 ? 0.7 : 1; }
   try { b.at(pos.length === 2 ? [pos[0], 0.06, pos[1]] : pos, { ry, s }, () => prop.build(b, options)); } catch (e) { throw new Error(`Properti "${id}" gagal dibuat: ${e.message}. Opsi: ${prop.options}. Warna = [r, g, b], selain itu angka.`); }
 }

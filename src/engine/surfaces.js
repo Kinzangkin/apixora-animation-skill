@@ -2,7 +2,18 @@
 //   b.addBevelBox(0, 1, 0, 4, 2, 0.4, [0.5, 0.5, 0.5], [0.9, 0, 0, 'beton'])
 // or for everything inside a block:  b.surface('batu', () => { b.addRock(...); });
 // 'auto' = wood for brown colours, plain for the rest. Patterns stay subtle on purpose: the shape tells the story, not the texture.
-export const SURFACES = ['polos', 'kayu', 'beton', 'batu', 'bata', 'tanah', 'rumput', 'logam', 'plester', 'aspal'];
+export const SURFACES = ['polos', 'kayu', 'beton', 'batu', 'bata', 'tanah', 'rumput', 'logam', 'plester', 'aspal', 'kulit_kayu'];
+/** Marks leaves and grass (b.addLeaf / b.addRibbon): soft leaf light plus wind. Not a texture you can pick by name. */
+export const LEAF_ID = 20;
+export const WIND_GLSL = `
+    uniform float uTime, uWind;
+    // s = [how far it may move in metres, phase, -, 20]
+    vec3 windAt(vec3 p, vec4 s) {
+      if (s.w < 19.5) return p;
+      float gust = 0.6 + 0.4 * sin(uTime * 0.7 + p.x * 0.35);
+      float a = 0.6 * sin(uTime * 1.7 + p.x * 0.6 + p.z * 0.4 + s.y * 0.3) + 0.4 * sin(uTime * 4.1 + s.y * 6.0);
+      return p + vec3(a, -abs(a) * 0.25, a * 0.5) * s.x * gust * uWind;
+    }`;
 
 export function surfaceId(name, col) {
   if (!name || name === 'polos') return 0;
@@ -40,5 +51,8 @@ export const SURFACE_GLSL = `
       if (id == 7) { float a = sOct(p, 2.0, fw), g = sOct(vec3(p.x * 0.04, p.yz), 60.0, fw); return vec2(g * 0.05, a * 0.16 + g * 0.18); }
       if (id == 8) { float a = sOct(p, 1.1, fw), b = sOct(p, 13.0, fw); return vec2(b * 0.4, a * 0.20 + b * 0.09); }
       if (id == 9) { float a = sOct(p, 0.9, fw), c = sOct(p, 42.0, fw); return vec2(c * 0.5, a * 0.26 + c * 0.40); }
+      if (id == 10) { // bark: long broken ridges along the branch
+        vec3 q = vec3(p.x * 0.16, p.yz); float w = sOct(p, 5.0, fw) * 0.05; float g = sOct(q + w, 24.0, fw), h = sOct(q + w, 55.0, fw), a = sOct(p, 2.2, fw);
+        float crack = smoothstep(0.05, 0.32, -g); return vec2(g * 2.2 + h * 0.7 - crack * 0.8, a * 0.30 + g * 0.55 + h * 0.25 - crack * 0.30); }
       return vec2(0.0);
     }`;

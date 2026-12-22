@@ -4,6 +4,7 @@ Read `SKILL.md` first and follow its "Baca hanya yang perlu" table. Do not read 
 
 - Reuse shots, sets and poses: `npm run -s catalog`. Narration timing: `npm run -s cues -- projects/<slug>`.
 - **New theme or place** (for example "futuristic village")? Read `knowledge/WORLD_DESIGN_SKILL.md` first. A world is one file (`npm run -s new-world -- <id> "Title"`), a character is one entry in `src/assets/characters/people.js`, props come from `src/assets/props/`.
+- **Every asset meets the "Standar detail" in `knowledge/MODELING_SKILL.md`,** even for a short request ("make a tree"): real parts, never spheres and boxes stuck together. If an existing prop is simpler than that, improve its function.
 - Look at assets before using them: `npm run -s assets -- properti`, `-- tokoh`, or `-- <world id>`.
 - Choose one timing path, never mix them: SRT (every scene has `start`) or TTS (`text` per scene, no `start`).
 - Validate before snapshot: `npm run -s validate -- projects/<slug>`, then `npm run -s snapshot -- projects/<slug>` and open the contact sheet.

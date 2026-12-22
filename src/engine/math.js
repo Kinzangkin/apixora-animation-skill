@@ -1,6 +1,6 @@
 // Math & procedural 3D mesh builder (Box, Sphere, Cylinder, Quad) for WebGL2.
 
-import { surfaceId } from './surfaces.js';
+import { surfaceId, LEAF_ID } from './surfaces.js';
 
 export const mat4 = {
   identity() {
@@ -359,6 +359,77 @@ export function createMeshBuilder(gl, defaultSurface = null) {
     return { vao, count: indices.length };
   }
 
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+  /**
+   * Smooth tapered tube through points [[x,y,z], ...]: trunks, branches, roots, stems, cables, pipes.
+   * radii = one number or one per point. col = one colour or one per point. Texture grain follows the tube.
+   */
+  function addTube(pts, radii, col, mat = [0.9, 0, 0, 'kulit_kayu'], segs = 9) {
+    const id = surfaceId(mat[3] || surf, Array.isArray(col[0]) ? col[0] : col), R = (i) => (Array.isArray(radii) ? radii[i] : radii), K = (i) => (Array.isArray(col[0]) ? col[i] : col);
+    let side = null, along = (parts++ * 1.618) % 7;
+    const first = vCount;
+    pts.forEach((p, i) => {
+      const dir = unit(sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
+      side = unit(side ? cross(dir, cross(side, dir)) : cross(dir, Math.abs(dir[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+      const up = cross(dir, side), r = R(i), c = K(i);
+      if (i) along += Math.hypot(...sub(p, pts[i - 1]));
+      for (let k = 0; k <= segs; k++) {
+        const a = (k / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), n = [0, 1, 2].map((j) => side[j] * ca + up[j] * sa);
+        verts.push(p[0] + n[0] * r, p[1] + n[1] * r, p[2] + n[2] * r, ...n, 0, 0, ...c, mat[0], mat[1], mat[2], along, ca * r, sa * r, mat[2] > 0.3 ? 0 : id);
+        vCount++;
+      }
+    });
+    for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < segs; k++) { const a = first + i * (segs + 1) + k, b2 = a + segs + 1; indices.push(a, a + 1, b2, a + 1, b2 + 1, b2); }
+    [0, pts.length - 1].forEach((i) => { const s = first + i * (segs + 1); for (let k = 1; k < segs - 1; k++) indices.push(s, s + k, s + k + 1); });
+  }
+
+  const pushLeaf = (p, n, c, rough, flex, phase) => { verts.push(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, c[0], c[1], c[2], rough, 0, 0, flex, phase, 0, LEAF_ID); return vCount++; };
+
+  /**
+   * One folded leaf or petal. p = where it is attached, dir = where it points, len / wid in metres, col = tip colour (the base is darker).
+   * center = middle of the leaf mass: the light then falls on the whole crown as one soft volume instead of on every leaf separately.
+   * flex = how far the wind may move it (metres).
+   */
+  function addLeaf(p, dir, len, wid, col, { center = null, up = [0, 1, 0], fold = 0.25, droop = 0.15, base = 0.55, flex = 0.035, phase = 0, rough = 0.7 } = {}) {
+    const d = unit(dir), s = unit(cross(d, Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) > 0.95 ? [1, 0, 0.3] : up)), u = cross(s, d);
+    const at3 = (f, w, h) => [0, 1, 2].map((j) => p[j] + d[j] * len * f + s[j] * wid * w + u[j] * len * h - (j === 1 ? droop * len * f * f : 0));
+    const h = fold * 0.3, P = [p, at3(0.28, 0.42, h), at3(0.62, 0.40, h * 0.8), at3(1, 0, 0), at3(0.62, -0.40, h * 0.8), at3(0.28, -0.42, h)], face = u[1] < 0 ? u.map((v) => -v) : u;
+    const N = (q) => { if (!center) return face; const o = unit(sub(q, center)); return unit([0, 1, 2].map((j) => o[j] * 0.8 + face[j] * 0.35)); };
+    const T = (f, side) => col.map((v) => v * (base + (1 - base) * f) * side); // one half is a touch darker: reads as a midrib
+    const tone = [T(0, 1), T(0.4, 1), T(0.8, 1), T(1, 1), T(0.8, 0.84), T(0.4, 0.84)];
+    const i = P.map((q, k) => pushLeaf(q, N(q), tone[k], rough, flex * (k ? 1 : 0.7), phase)), m = pushLeaf(p, N(p), T(0, 0.84), rough, flex * 0.7, phase), e = pushLeaf(P[3], N(P[3]), T(1, 0.84), rough, flex, phase);
+    indices.push(i[0], i[1], i[2], i[0], i[2], i[3], m, e, i[4], m, i[4], i[5]);
+  }
+
+  /** Dark, softly lit, slightly lumpy ball inside a leaf mass. Never use it as the visible foliage itself. */
+  function addLeafCore(c, r, col, { center = c, seed = 1, segs = 12, rings = 8, flex = 0.012 } = {}) {
+    const first = vCount;
+    for (let i = 0; i <= rings; i++) for (let k = 0; k <= segs; k++) {
+      const f = (i / rings) * Math.PI, a = ((k % segs) / segs) * Math.PI * 2, d = [Math.sin(f) * Math.cos(a), Math.cos(f), Math.sin(f) * Math.sin(a)];
+      const w = 1 + 0.09 * Math.sin(d[0] * 5 + seed) * Math.sin(d[1] * 4 + seed * 2) + 0.06 * Math.sin(d[2] * 7 + seed), p = [0, 1, 2].map((j) => c[j] + d[j] * r[j] * w);
+      pushLeaf(p, unit([0, 1, 2].map((j) => d[j] * 0.5 + (p[j] - center[j]))), col.map((v) => v * (0.75 + 0.5 * (d[1] * 0.5 + 0.5))), 0.95, flex, seed);
+    }
+    for (let i = 0; i < rings; i++) for (let k = 0; k < segs; k++) { const a = first + i * (segs + 1) + k, b2 = a + segs + 1; indices.push(a, a + 1, b2, a + 1, b2 + 1, b2); }
+  }
+
+  /**
+   * Long curved leaf through points: grass, rice, palm and banana leaves. widths = one per point (0 at the tip), col = one colour or one per point.
+   * fold > 0 makes a V along the middle. flex grows toward the tip, so the foot stays planted.
+   */
+  function addRibbon(pts, widths, col, { side = null, fold = 0, flex = 0.06, phase = 0, rough = 0.7, center = null } = {}) {
+    const n = pts.length - 1, K = (i) => (Array.isArray(col[0]) ? col[i] : col), mid = fold > 0, w = mid ? 3 : 2;
+    const first = vCount;
+    pts.forEach((p, i) => {
+      const d = unit(sub(pts[Math.min(i + 1, n)], pts[Math.max(i - 1, 0)])), s = side ? unit(side) : unit(cross(d, Math.abs(d[1]) > 0.98 ? [0, 0, 1] : [0, 1, 0]));
+      let u = cross(s, d); if (u[1] < 0) u = u.map((v) => -v);
+      const nn = center ? unit(sub(p, center)) : unit([u[0], u[1] + 0.35, u[2]]), f = flex * (i / n) ** 1.5;
+      for (const k of mid ? [-1, 0, 1] : [-1, 1]) pushLeaf([0, 1, 2].map((j) => p[j] + s[j] * k * widths[i] * 0.5 + (k ? u[j] * fold * widths[i] * 0.5 : 0)), unit([0, 1, 2].map((j) => nn[j] + s[j] * k * -fold * 0.7)), k || !mid ? K(i) : K(i).map((v) => v * 0.8), rough, f, phase);
+    });
+    for (let i = 0; i < n; i++) for (let k = 0; k < w - 1; k++) { const a = first + i * w + k, c = a + w; indices.push(a, a + 1, c, a + 1, c + 1, c); }
+  }
+
   /** Everything built inside fn() gets this surface texture (see surfaces.js), unless its own material names one. */
   function surface(name, fn) {
     surfaceId(name);
@@ -376,7 +447,7 @@ export function createMeshBuilder(gl, defaultSurface = null) {
   const boxAxis = (x, y, z, sx, sy, sz) => longest(sx, sy, sz);
   return {
     addBox: textured(addBox, boxAxis), addBevelBox: textured(addBevelBox, boxAxis), addSphere: textured(addSphere), addQuad: textured(addQuad), addTri: textured(addTri), addRock: textured((...a) => { const before = surf; if (!surf || surf === 'auto') surf = 'batu'; try { addRock(...a); } finally { surf = before; } }),
-    addCylinder: textured(addCylinder, (x, y, z, r, l, axis) => (axis === 'y' ? 1 : 2)), addLathe: textured(addLathe, () => 1), addGableRoof: textured(addGableRoof), addLightCone,
+    addCylinder: textured(addCylinder, (x, y, z, r, l, axis) => (axis === 'y' ? 1 : 2)), addLathe: textured(addLathe, () => 1), addGableRoof: textured(addGableRoof), addLightCone, addTube, addLeaf, addLeafCore, addRibbon,
     surface, at, build,
   };
 }

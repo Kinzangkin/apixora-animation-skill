@@ -2,7 +2,7 @@
 
 > **Merancang tema baru?** Buat brief dulu dengan `WORLD_DESIGN_SKILL.md`. **Jangan memodel yang sudah ada:** lihat `npm run -s assets -- properti`, lalu pasang dengan `place(b, 'rumah_kubah', [x, z], { ry, s, ... })`.
 
-> **WAJIB DIBACA** sebelum membuat atau mengubah aset di `src/assets/`. Contoh jadi: `lighthouse_coast.js`, `lantern_room.js`, `coastal_village.js`, `elder_keeper.js`.
+> **WAJIB DIBACA** sebelum membuat atau mengubah aset di `src/assets/`. Patokan mutu: pohon `rimbun` di `src/assets/props/trees.js`. Contoh lain: `lighthouse_coast.js`, `lantern_room.js`, `elder_keeper.js`.
 
 ## 1. Urutan kerja: besar, sedang, kecil
 1. **Bentuk besar (siluet).** Bayangkan objek diisi hitam polos. Kalau belum dikenali, perbaiki proporsinya dulu, jangan tambah detail.
@@ -11,12 +11,41 @@
 
 Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + sedikit cahaya jendela.
 
+## Standar detail (berlaku walau user hanya bilang "buatkan pohon" atau "buatkan ekskavator")
+**Dilarang mengirim bola, kotak, dan silinder polos yang ditempel.** Properti yang ada tetapi lebih sederhana dari standar ini: **tingkatkan fungsinya**, jangan diam-diam dipakai.
+
+1. **Tulis dulu bagian asli bendanya** (6-12 nama). Ekskavator: rantai + roda, sasis, dudukan putar, kabin berkaca, mesin + knalpot, boom, lengan, bucket bergigi, silinder hidrolik, selang.
+2. Siluet dan proporsi, lalu volume utama, bagian sekunder, dan bagian kecil di titik fokus.
+3. Permukaan (bagian 4), lalu bekas pakai: kaki dinding kusam, lumpur di rantai, tepi aus.
+4. **Variasi** lewat `seed` + `rnd(i, seed)`: dua benda sejenis tidak boleh kembar.
+
+| Jenis | Minimal harus ada |
+|---|---|
+| Tanaman | batang melengkung meruncing, akar atau pangkal, dahan bercabang, daun satuan, 3+ gugus tak sama besar, warna daun bervariasi, angin |
+| Bangunan | fondasi, dinding berpermukaan, sudut/tiang, kusen + kaca + ambang, pintu berengsel, atap berlapis dengan tritisan, talang/cerobong/lampu |
+| Kendaraan, mesin | sasis, roda/rantai dengan velg dan alur, kabin + kaca + kursi, sambungan bergerak (engsel, piston, selang), lampu, panel, baut |
+| Perabot, benda kecil | tepi bevel, sambungan (paku, ring, engsel), 2+ bahan, papan beda tone |
+
+| Butuh | Alat |
+|---|---|
+| Batang, dahan, akar, kabel, selang, pipa | `b.addTube(titik, radius, warna, mat, segs)`; radius/warna boleh per titik. Bahan bawaannya kulit kayu, jadi untuk pipa isi `mat` sendiri, misal `[.35, .6, 0, 'logam']` |
+| Dahan bercabang, akar, tajuk, beda warna | `grow` (mengembalikan ujung dahan), `roots`, `crown`, `vary` di `src/assets/props/plants_kit.js` |
+| Satu daun atau kelopak | `b.addLeaf(p, arah, panjang, lebar, warna, { center, up, flex, phase })`; `center` = tengah tajuk supaya cahayanya menyatu |
+| Rumput, padi, daun kelapa/pisang | `b.addRibbon(titik, lebar per titik, warna, { fold, flex, phase })` |
+| Pengisi gelap di dalam tajuk | `b.addLeafCore(...)`, tidak boleh terlihat sebagai daunnya |
+
+- **Angin:** `flex` = jarak ayun dalam meter (daun `.035`, ujung rumput `.06`), `phase` acak per daun. `sceneProps.wind`: 0 tenang, 1 biasa, 2 badai. `addLeaf`/`addRibbon` bergoyang sendiri, tanpa `animate`.
+- **Jarak:** tulis `detail` di daftar opsi properti dan kalikan jumlah daun dengannya; `place()` otomatis mengisi 1, 0.7 (z < -4), atau 0.45 (z < -9).
+- **Batas vertex:** pohon 30 ribu, semak 6 ribu, rumput 1,5 ribu, bunga 5 ribu, petak tanaman 50 ribu.
+- **Selesai bila:** `npm run -s assets -- properti <id>` sudah **dilihat dari dekat**, siluetnya dikenali tanpa label, tidak ada bola/kotak telanjang, dua `seed` berbeda bentuk, detailnya setara pohon `rimbun`, dan `npm test` lolos.
+
 ## 2. Pilih alat yang tepat (`src/engine/math.js`)
 | Bentuk | Alat | Jangan |
 |---|---|---|
 | Menara, lampu, tong, tiang, botol, atap bulat | `addLathe(cx, cz, profil)` | Menumpuk beberapa `addCylinder` |
 | Kusen, papan, batu lantai, meja, anak tangga | `addBevelBox(...)` | `addBox` polos untuk benda yang dekat kamera |
 | Tebing, karang, batu | `addRock(..., seed)` | `addSphere` yang digepengkan |
+| Daun, tajuk, semak | `crown`, `addLeaf`, `addRibbon` (lihat Standar detail) | Gumpalan `addSphere` |
 | Atap rumah | `addGableRoof(...)` (sirap berlapis) | Prisma polos |
 | Sinar lampu | `addLightCone(...)` + `draw(mesh, m, { glow: k })` | Balok emissive padat |
 | Pendar lampu / kunang-kunang | `fx.halo(...)` di `coast_fx.js` | Bola besar emissive |
@@ -36,7 +65,7 @@ Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + 
 ## 4. Warna & material
 - Warna mesh adalah **linear**: putih cat `0.80`, batu `0.27`, kayu `0.28/0.16/0.08`, besi `0.06`. Hindari nilai di atas `0.85`, karena langsung hangus kena lampu.
 - `mat = [rough, metal, emissive, 'permukaan']`; nilai keempat boleh kosong. Emissive jendela `0.6-0.8`, bohlam `1.6-2.2`. Nilai di atas `2.5` tetap menyala walau `emissive` preset 0 (khusus lampu mercusuar dan kunang-kunang).
-- **Permukaan:** `polos`, `kayu`, `beton`, `batu`, `bata`, `tanah`, `rumput`, `logam`, `plester`, `aspal`, atau `auto` (serat kayu hanya untuk warna cokelat). Contoh: `b.addBevelBox(0, 1, 0, 4, 2, .4, col, [.9, 0, 0, 'beton'])`, atau untuk satu kelompok: `b.surface('logam', () => { ... })`.
+- **Permukaan:** `polos`, `kayu`, `beton`, `batu`, `bata`, `tanah`, `rumput`, `logam`, `plester`, `aspal`, `kulit_kayu`, atau `auto` (serat kayu hanya untuk warna cokelat). Contoh: `b.addBevelBox(0, 1, 0, 4, 2, .4, col, [.9, 0, 0, 'beton'])`, atau untuk satu kelompok: `b.surface('logam', () => { ... })`.
 - Tentukan permukaan untuk **lantai, dinding, dan bidang besar**; benda kecil dan mainan warna biarkan polos. Serat kayu mengikuti sisi terpanjang. `addRock` otomatis `batu`; bagian menyala selalu polos. Pola baru di `src/engine/surfaces.js` harus tetap halus.
 - **Bayangan celah** muncul otomatis di sudut dan sambungan, jadi benda harus benar-benar bersentuhan, bukan melayang 1 cm.
 
@@ -64,7 +93,7 @@ Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + 
 | `lighting` | `{ preset_id: { base: 'golden_hour', ...ubahan, luma: [min, maks] } }` |
 | `shots` | minimal 8 framing dengan `desc` |
 
-2. **Properti:** satu fungsi di `src/assets/props/`, dimodel di titik nol menghadap +z, dengan opsi warna dan ukuran supaya bisa dipakai ulang di tema lain.
+2. **Properti:** satu fungsi di `src/assets/props/`, dimodel di titik nol menghadap +z, dengan opsi warna, ukuran, dan `seed` supaya bisa dipakai ulang di tema lain. Harus memenuhi **Standar detail**.
 3. **Lihat** dari jauh dan dekat: `npm run -s assets -- <id dunia>` atau `-- properti`.
 
 Dunia lama (`src/assets/environments/`: kota dan mercusuar) tetap berjalan, tetapi jangan dijadikan contoh struktur.

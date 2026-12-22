@@ -489,3 +489,8 @@
 ### [2026-12-22] #079 — Subtitle Menutupi Warga
 - **Gejala:** Teks menjauhi tokoh utama, tetapi menutupi kaki warga dan wajah petani yang lewat.
 - **Aturan Permanen:** `renderer.measure()` mengukur semua orang yang cukup besar di layar. Satu posisi per adegan supaya teks tidak melompat; wajah dihitung jauh lebih mahal daripada kaki.
+
+### [2026-12-22] #080 — Pohon Hanya Batang dan Bulatan
+- **Gejala:** Permintaan singkat "buatkan pohon" menghasilkan batang lurus dengan bola hijau. User meminta pohon sungguhan.
+- **Akar Masalah:** Perpustakaan sendiri berisi pohon bola, dan panduan tidak punya batas mutu minimum.
+- **Aturan Permanen:** Ikuti **Standar detail** di `MODELING_SKILL.md`, patokannya pohon `rimbun`. Bola gelap hanya boleh jadi inti tajuk, dan daun harus rapat serta tersusun seperti genteng supaya intinya tidak terlihat.

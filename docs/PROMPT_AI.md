@@ -35,12 +35,12 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `transitionIn`: `"dissolve .5"`, `"black .25"`, atau `"white .4"`. `fadeOut`: detik, untuk adegan terakhir.
 - `cast` (opsional, untuk cerita >1 tokoh): `{ "kakek": "elder_keeper", "anak": "bocah_sekolah" }`, lalu di tiap adegan isi `"character": "kakek"`.
 - `dialogue`: rentang detik saat **tokoh sendiri** bicara (mulut bergerak). Narator jangan dimasukkan. Untuk multi-tokoh, tulis `[mulai, selesai, "nama_cast"]`.
-- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat. Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`; tambahan per tempat:
+- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`; tambahan per tempat:
   - lighthouse_coast: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `postLantern`, `beamSpeed`, `stream`, `glitter`
   - lantern_room: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `matchLight`, `sparkAt`
   - coastal_village: `villagers`, `fireflyCount`
   - spiral_stairs: `climb`
-  - future_village: `power`, `wind`, `drones`, `fireflies`, `rain`
+  - future_village: `power`, `drones`, `fireflies`, `rain`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.

@@ -16,6 +16,7 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #076 Mesin utama = 2.5D untuk semua video baru (keputusan user). three.js hanya bila diminta.
 - #077 Tekstur permukaan harus halus dan menghilang sebelum lebih kecil dari piksel, supaya tidak berkedip atau ramai. `auto` melewati logam (kuningan bukan kayu).
 - #078 Bayangan celah tidak boleh mengenai tokoh 2D (alpha 0) dan benda menyala.
+- #080 Daun dari gumpalan bola dilarang. Tanaman = dahan (`addTube`) + daun satuan (`crown`/`addLeaf`); aset lain ikut Standar detail di `MODELING_SKILL.md`.
 
 **Cahaya**
 - #022 #018 Malam harus gelap. Snapshot menolak luma di luar batas.

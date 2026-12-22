@@ -1,6 +1,7 @@
 // Reusable Living 3D Urban Street Environment (city_street)
 // Includes safeZone bounds to mathematically prevent characters from clipping through walls/curbs.
 
+import { pohon } from '../props/trees.js';
 import { createMeshBuilder, mat4 } from '../../engine/math.js';
 
 export const CITY_STREET_META = {
@@ -129,19 +130,10 @@ export function createCityStreetEnvironment(gl) {
     { mesh: carMeshes[5], startX: -17, speed: 6.1, z: -3.8, dir: -1, phase: 4.0 },
   ];
 
-  // Lush Rounded Trees
-  const trunkBuilder = createMeshBuilder(gl);
-  trunkBuilder.addCylinder(0, 1.1, 0, 0.14, 2.2, 'y', [0.42, 0.24, 0.14], [0.82, 0.0, 0.0], 12);
-  const trunkMesh = trunkBuilder.build();
-
-  const canopyBuilder = createMeshBuilder(gl);
-  canopyBuilder.addSphere(0, 0.65, 0, 0.92, 0.82, 0.92, [0.16, 0.62, 0.30], [0.68, 0.0, 0.0], 12, 8);
-  canopyBuilder.addSphere(0.55, 1.05, 0.28, 0.66, 0.60, 0.66, [0.24, 0.74, 0.34], [0.62, 0.0, 0.0], 12, 8);
-  canopyBuilder.addSphere(-0.50, 0.95, -0.24, 0.62, 0.58, 0.62, [0.12, 0.52, 0.28], [0.72, 0.0, 0.0], 12, 8);
-  canopyBuilder.addSphere(0.05, 1.42, -0.05, 0.55, 0.50, 0.55, [0.34, 0.80, 0.36], [0.58, 0.0, 0.0], 10, 7);
-  const canopyMesh = canopyBuilder.build();
-
   const treeCoords = [[-6.6, -6.9], [1.4, -6.9], [9.4, -6.9], [-3.8, 3.8], [3.8, 3.8]];
+  const treeBuilder = createMeshBuilder(gl); // slimmer than in a park: they stand between shops and people
+  treeCoords.forEach(([x, z], i) => treeBuilder.at([x, 0.06, z], { s: [0.72, 1.06, 0.72] }, () => pohon(treeBuilder, { seed: i + 1, leaf: [0.17, 0.48, 0.20], detail: z < 0 ? 0.5 : 0.8 })));
+  const treesMesh = treeBuilder.build();
 
   const moteBuilder = createMeshBuilder(gl);
   moteBuilder.addSphere(0, 0, 0, 0.038, 0.038, 0.038, [1.0, 0.92, 0.65], [0.1, 0.0, 1.8], 6, 4);
@@ -169,11 +161,7 @@ export function createCityStreetEnvironment(gl) {
       drawMesh(c.mesh, mat4.trs(x, bounce, c.z, ry, 1, 1, 1));
     });
 
-    treeCoords.forEach(([tx, tz], i) => {
-      drawMesh(trunkMesh, mat4.trs(tx, 0, tz, 0, 1, 1, 1));
-      const swayX = Math.sin(t * 1.6 + i * 1.4) * 0.07;
-      drawMesh(canopyMesh, mat4.trs(tx + swayX, 1.85, tz, swayX * 0.6, 1, 1, 1));
-    });
+    drawMesh(treesMesh, mat4.identity()); // leaves move by themselves (wind in the shader)
 
     if (!isShadowPass) {
       motes.forEach((m) => {

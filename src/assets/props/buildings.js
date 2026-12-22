@@ -1,3 +1,4 @@
+import { crown } from './plants_kit.js';
 import { C, W, STONE_M, METAL, PAINT, GLASS_M, mul, rnd, strut, windowBox, doorBox, ring, torus, disc } from './parts.js';
 
 export function rumahAtap(b, { w = 3.2, h = 2.4, d = 2.5, wall = C.cream, roof = [0.42, 0.15, 0.09], frame = C.wood, door = [0.16, 0.30, 0.34], glow = 0.62, chimney = true } = {}) {
@@ -14,7 +15,7 @@ export function rumahAtap(b, { w = 3.2, h = 2.4, d = 2.5, wall = C.cream, roof =
   for (const s of [-1, 1]) {
     windowBox(b, s * w * 0.33, 1.42, f, 0.52, 0.66, { frame, glow });
     for (const k of [-1, 1]) b.addBevelBox(s * w * 0.33 + k * 0.42, 1.42, f + 0.05, 0.18, 0.78, 0.04, door, W, 0.01);
-    for (let i = 0; i < 5; i++) b.addSphere(s * w * 0.33 - 0.24 + i * 0.12, 1.06, f + 0.15, 0.07, 0.06, 0.07, i % 2 ? [0.62, 0.12, 0.16] : C.leaf, W, 7, 5);
+    for (let i = 0; i < 5; i++) crown(b, { center: [s * w * 0.33 - 0.24 + i * 0.12, 1.07, f + 0.15], r: [0.075, 0.07, 0.075], n: 16, len: 0.075, wid: 0.042, col: i % 2 ? [0.70, 0.14, 0.18] : C.leaf, flex: 0.006, seed: i + 1 });
   }
 }
 
@@ -48,7 +49,7 @@ export function rumahKubah(b, { r = 1.9, wall = C.white, trim = C.cyan, panel = 
   for (const [w, yy, d] of [[1.5, 0.07, 0.75], [1.2, 0.2, 0.45]]) b.addBevelBox(0, yy, r + 0.12 + d / 2, w, 0.14, d, mul(C.stone, 1.3), STONE_M, 0.03);
   // Portholes
   for (const a of [-1.15, -0.72, 0.72, 1.15]) b.at([Math.sin(a) * r * 0.985, 1.12, Math.cos(a) * r * 0.985], { ry: a, rx: -0.2 }, () => { torus(b, 0, 0, 0, 0.27, 0.055, C.steel, METAL, 24); disc(b, 0, 0, 0.01, 0.25, C.glass, [0.2, 0, glow], 24); b.addBox(0, 0, 0.04, 0.025, 0.5, 0.02, C.steel, METAL); b.addBox(0, 0, 0.04, 0.5, 0.025, 0.02, C.steel, METAL); });
-  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b.addSphere(s * (1.0 + i * 0.15), 0.26, r * 0.98 - i * i * 0.028 + 0.2, 0.13, 0.13 + rnd(i) * 0.06, 0.12, i % 3 === 1 ? [0.70, 0.22, 0.34] : mul(C.leaf, 0.9 + rnd(i, 4) * 0.5), W, 8, 6);
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) crown(b, { center: [s * (1.0 + i * 0.15), 0.27, r * 0.98 - i * i * 0.028 + 0.2], r: [0.14, 0.13 + rnd(i) * 0.06, 0.13], n: 30, len: 0.12, wid: 0.06, col: i % 3 === 1 ? [0.74, 0.24, 0.36] : mul(C.leaf, 1.0 + rnd(i, 4) * 0.5), flex: 0.01, seed: i + 1 });
 }
 
 export function rumahPanggung(b, { w = 3.4, d = 2.6, wall = [0.40, 0.25, 0.13], roof = [0.30, 0.19, 0.10], trim = C.woodLight, glow = 0.65 } = {}) {

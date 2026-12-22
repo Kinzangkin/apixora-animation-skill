@@ -24,7 +24,7 @@ Satu proyek = satu mesin; properti dan tokoh keduanya tidak bisa dicampur. Selal
 | Semua tugas | file ini + `knowledge/LESSONS_LEARNED.md` (ringkas) |
 | Video baru / ubah cerita | `knowledge/DIRECTING_SKILL.md`, lalu `npm run -s catalog` dan `npm run -s cues -- projects/<slug>` |
 | **Tema atau tempat yang belum ada** | `knowledge/WORLD_DESIGN_SKILL.md`, lalu `knowledge/MODELING_SKILL.md` |
-| Buat/ubah model 3D atau tokoh | `knowledge/MODELING_SKILL.md` + **satu** file aset yang mirip |
+| Buat/ubah model 3D atau tokoh, termasuk permintaan singkat ("buatkan pohon") | `knowledge/MODELING_SKILL.md` (wajib: **Standar detail**) + **satu** file aset yang mirip |
 | Framing baru yang tidak ada di katalog | `knowledge/CAMERA_SKILL.md` |
 | Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
 | Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
@@ -86,6 +86,8 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 | Dunia baru | `npm run -s new-world -- <id> "Judul"`, lalu isi **satu file** `src/assets/worlds/<id>.js` (set, warga, cahaya, shot) | `npm run -s assets -- <id>` |
 | Tokoh baru | satu entri di `src/assets/characters/people.js` | `npm run -s assets -- tokoh` |
 | Properti baru | satu fungsi di `src/assets/props/` | `npm run -s assets -- properti` |
+
+**Standar detail** (`MODELING_SKILL.md`) berlaku untuk semua aset: bagian asli bendanya lengkap, bukan bola dan kotak ditempel. Properti lama yang masih sederhana ditingkatkan, bukan diam-diam dipakai. Angin tanaman: `sceneProps.wind` 0 tenang, 1 biasa, 2 badai.
 
 Shot, cahaya, dan `sceneProps` dunia otomatis masuk ke `catalog`, validator, snapshot, dan `PROMPT_AI.md`. Gambar hasil `assets` ada di `output/assets/`; **buka gambarnya**. Setelah selesai: `npm test`. Jangan menulis engine, shader, atau rig di `preview.html`.
 

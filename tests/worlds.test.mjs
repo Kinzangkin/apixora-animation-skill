@@ -18,7 +18,7 @@ test('place() refuses unknown ids, options, styles and wrong value types', () =>
   const b = createMeshBuilder(null);
   assert.throws(() => place(b, 'rumah_kue', [0, 0]), /tidak ada/);
   assert.throws(() => place(b, 'pohon', [0, 0], { warna: 1 }), /tidak dikenal/);
-  assert.throws(() => place(b, 'pohon', [0, 0], { style: 'beringin' }), /style/);
+  assert.throws(() => place(b, 'pohon', [0, 0], { style: 'marmer' }), /style/);
   assert.throws(() => place(b, 'rumah_kubah', [0, 0], { glow: [1, 0, 0] }), /gagal dibuat/);
 });
 for (const w of WORLDS) test(`world ${w.id}`, () => {

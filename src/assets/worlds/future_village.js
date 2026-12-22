@@ -10,7 +10,7 @@ export default {
   desc: 'desa sawah berteknologi: rumah kubah, kincir, panel surya, traktor robot, drone, papan hologram',
   safeZone: { xMin: -3, xMax: 3, zMin: 1.9, zMax: 4.2 },
   lamps: [...LAMPS, [-3.3, 1.5, -0.6, 0.9], [4.0, 1.4, -1.6, 0.8]],
-  sceneProps: ['power', 'wind', 'drones', 'fireflies', 'rain'],
+  sceneProps: ['power', 'drones', 'fireflies', 'rain'],
 
   build(b, place) {
     b.addBox(0, -0.44, -8, 70, 1, 46, GRASS, [0.96, 0, 0, 'rumput']);

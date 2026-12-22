@@ -6,7 +6,7 @@
 // - HDR RGBA16F buffer + 4x MSAA, additive glow, 4 local lights that also light the characters
 // - GPU Depth of Field (Bokeh) + ACES Filmic + Vibrance/Contrast grading
 
-import { SURFACE_GLSL } from './surfaces.js';
+import { SURFACE_GLSL, WIND_GLSL } from './surfaces.js';
 import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
 import { getLighting } from '../assets/lighting/presets.js';
@@ -45,7 +45,7 @@ export const CHARACTER_POSES = {
   ...Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, PERSON_POSES])),
 };
 /** sceneProps every environment understands, and the extra ones each environment reads. The validator rejects anything else. */
-export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd'];
+export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind'];
 const COAST = ['lampPower', 'rainIntensity', 'fireflyCount', 'fireflyGather', 'fly', 'shards'];
 export const ENV_SCENE_PROPS = {
   city_street: [],
@@ -110,13 +110,15 @@ export function createStudioRenderer(canvas) {
     `#version 300 es
     layout(location = 0) in vec3 aPos;
     layout(location = 2) in vec2 aUv;
+    layout(location = 5) in vec4 aSurf;
     uniform mat4 uLightVP;
     uniform mat4 uModel;
     uniform vec4 uUvRect;
     out vec2 vUv;
+    ${WIND_GLSL}
     void main() {
       vUv = aUv * uUvRect.zw + uUvRect.xy;
-      gl_Position = uLightVP * uModel * vec4(aPos, 1.0);
+      gl_Position = uLightVP * vec4(windAt((uModel * vec4(aPos, 1.0)).xyz, aSurf), 1.0);
     }`,
     `#version 300 es
     precision highp float;
@@ -146,9 +148,10 @@ export function createStudioRenderer(canvas) {
     out vec4 vLightSpacePos;
     out vec3 vSurfPos;
     flat out int vSurf;
+    ${WIND_GLSL}
     void main() {
       vSurfPos = aSurf.xyz; vSurf = int(aSurf.w + 0.5);
-      vec4 wp = uModel * vec4(aPos, 1.0);
+      vec4 wp = vec4(windAt((uModel * vec4(aPos, 1.0)).xyz, aSurf), 1.0);
       vWorldPos = wp.xyz;
       vNormal = normalize(mat3(uModel) * aNorm);
       vColor = aColor;
@@ -222,9 +225,10 @@ export function createStudioRenderer(canvas) {
       vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
       // Surface texture: small colour variation plus a height that bends the normal, so light catches it
       vec3 spx = dFdx(vSurfPos), spy = dFdy(vSurfPos), wpx = dFdx(vWorldPos), wpy = dFdy(vWorldPos);
-      vec2 tex = uDetail > 0.5 && vSurf > 0 ? surfaceAt(vSurf, vSurfPos, normalize(cross(spx, spy) + 1e-9), max(length(spx), length(spy))) : vec2(0.0);
+      bool leaf = vSurf == 20;
+      vec2 tex = uDetail > 0.5 && vSurf > 0 && !leaf ? surfaceAt(vSurf, vSurfPos, normalize(cross(spx, spy) + 1e-9), max(length(spx), length(spy))) : vec2(0.0);
       float hx = dFdx(tex.x) * 0.01, hy = dFdy(tex.x) * 0.01;
-      if (vSurf > 0 && uDetail > 0.5) {
+      if (vSurf > 0 && !leaf && uDetail > 0.5) {
         baseCol *= clamp(1.0 + tex.y, 0.35, 1.7);
         vec3 r1 = cross(wpy, N), r2 = cross(N, wpx);
         float det = dot(wpx, r1);
@@ -254,6 +258,12 @@ export function createStudioRenderer(canvas) {
       vec3 ambient = mix(uGroundColor, uSkyColor, hemi) * baseCol * 0.44;
       float NdotL = max(dot(N, L), 0.0);
       float shadow = calcShadow(vLightSpacePos, N, L);
+      if (leaf) { // light wraps around a leaf mass and shines through thin leaves
+        NdotL = max(dot(N, L) * 0.7 + 0.3, 0.0) + pow(max(dot(-V, L), 0.0), 3.0) * 0.45;
+        shadow *= 0.8;
+        rough = 0.95;
+        baseCol *= mix(vec3(1.0), vec3(1.10, 1.06, 0.72), clamp(NdotL - 0.35, 0.0, 1.0) * (1.0 - shadow));
+      }
 
       // Grounded Contact AO under Hero feet
       float contactAO = 1.0;
@@ -272,7 +282,7 @@ export function createStudioRenderer(canvas) {
       float specStrength = mix(1.05, 0.08, rough) + metal * 0.45;
       float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength;
       float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
-      vec3 rim = uSkyColor * fresnel * (0.22 + (1.0 - rough) * 0.40);
+      vec3 rim = uSkyColor * fresnel * (0.22 + (1.0 - rough) * 0.40) * (leaf ? 0.35 : 1.0);
       vec3 direct = (baseCol * NdotL + vec3(1.0) * spec * (0.55 + 0.45 * metal)) * uSunColor * (1.0 - shadow * 0.84);
 
       vec3 pointLight = vec3(0.0);
@@ -974,6 +984,8 @@ export function createStudioRenderer(canvas) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
 
     gl.useProgram(shadowProg);
+    gl.uniform1f(gl.getUniformLocation(shadowProg, 'uTime'), t);
+    gl.uniform1f(gl.getUniformLocation(shadowProg, 'uWind'), sceneProps.wind ?? 1);
     gl.uniformMatrix4fv(gl.getUniformLocation(shadowProg, 'uLightVP'), false, lightVP);
     const shModelLoc = gl.getUniformLocation(shadowProg, 'uModel');
     const shUvRectLoc = gl.getUniformLocation(shadowProg, 'uUvRect');
@@ -1069,6 +1081,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyColor'), preset.skyColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uTime'), t);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uWind'), sceneProps.wind ?? 1);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uDetail'), detail ? 1 : 0);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyTopRef'), skyTop);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyHorizonRef'), skyHorizon);

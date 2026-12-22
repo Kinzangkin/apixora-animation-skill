@@ -221,7 +221,91 @@
       "uses": [
         "paper_puppet"
       ],
-      "reuseHint": "Any farmer/villager in the toon world: change DARMO_PALETTE / part draw functions or add pose functions here instead of a new character file."
+      "reuseHint": "Any farmer/villager in the toon world: change DARMO_PALETTE / part draw functions or add pose functions here instead of a new character file.",
+      "styles": [
+        "paper",
+        "3d"
+      ],
+      "factory": "createDarmo({style})",
+      "factoryFile": "src/assets/characters/darmo_3d.js"
+    },
+    {
+      "id": "darmo_3d",
+      "file": "src/assets/characters/darmo_3d.js",
+      "type": "toon_3d",
+      "engine": "three",
+      "styles": [
+        "paper",
+        "3d"
+      ],
+      "factory": "createDarmo({style:'paper'|'3d'})",
+      "sharesRigWith": "darmo_paper",
+      "description": "Pak Darmo as a FULL 3D toon character built from cel-shaded primitives + ink outline (toon_kit). Same rig contract as darmo_paper (joint names, markers 'footN.sole'/'footN.toe'/'footF.sole'/'footF.toe'/'handN.tip', non-enumerable front-view aliases armR=armN, armL=armF, thighR=thighN ...), so every darmo_paper pose, IK, foot-lock, PoseBlender, spring lag and motion blur works unchanged. Front view = body turned toward the camera (yaw -PI/2+0.55) with front-view arm poses converted to the frontal plane (rotation.x) so a wave does not cover the face; turning = eased body turn (inOutBack) instead of a paper flip.",
+      "exports": [
+        "createDarmo3DRig",
+        "createDarmo3D",
+        "createDarmo"
+      ],
+      "rigContract": {
+        "joints": [
+          "hips",
+          "torso",
+          "head",
+          "hat",
+          "towel",
+          "armN",
+          "foreN",
+          "handN",
+          "armF",
+          "foreF",
+          "handF",
+          "thighN",
+          "shinN",
+          "footN",
+          "thighF",
+          "shinF",
+          "footF",
+          "bundle",
+          "pinch"
+        ],
+        "aliases": {
+          "armR": "armN",
+          "foreR": "foreN",
+          "handR": "handN",
+          "armL": "armF",
+          "foreL": "foreF",
+          "handL": "handF",
+          "thighR": "thighN",
+          "shinR": "shinN",
+          "footR": "footN",
+          "thighL": "thighF",
+          "shinL": "shinF",
+          "footL": "footF"
+        },
+        "markers": [
+          "footN.sole",
+          "footN.toe",
+          "footF.sole",
+          "footF.toe",
+          "handN.tip"
+        ],
+        "api": [
+          "root",
+          "joints",
+          "meshes",
+          "markers",
+          "state",
+          "redraw()",
+          "setThickness()",
+          "markerLocal()",
+          "worldOf()"
+        ]
+      },
+      "uses": [
+        "toon_kit",
+        "darmo_paper"
+      ],
+      "reuseHint": "Use createDarmo({style:'3d'}) when the user wants a 3D character; reuse darmo_paper pose functions. New characters: build a paper AND a 3D version on the same rig contract."
     }
   ],
   "npcPacks": [
@@ -323,7 +407,7 @@
     {
       "id": "darmo_puppet_test",
       "file": "projects/darmo-puppet-test/app.js",
-      "description": "Prototype/template page for the three.js toon world + paper puppet (walk, paper flip, wave, planting with IK, collision HUD, __advance QA hook). Build: node scripts/build_html_short.mjs projects/darmo-puppet-test."
+      "description": "Prototype/template page for the three.js toon world + paper puppet (walk, paper flip, wave, planting with IK, collision HUD, __advance QA hook). Build: node scripts/build_html_short.mjs projects/darmo-puppet-test. Also: style toggle paper/3D (button, ?style=3d, window.__style(s)), motion layer (PoseBlender, spring lag on towel/head/hat/bundle, hop with anticipation/squash, eased flip, walk speed ramp), per-part motion blur, QA hooks window.__joints() and window.__blur()."
     }
   ],
   "three": [
@@ -340,8 +424,32 @@
     {
       "id": "light_kit",
       "file": "src/three/light_kit.js",
-      "status": "new",
+      "status": "stable",
       "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour)."
+    },
+    {
+      "id": "motion",
+      "file": "src/three/motion.js",
+      "description": "Motion toolkit (12 principles in code, no linear motion): ease.* (linear, in/out/inOut Quad/Cubic, inOutSine, inBack = anticipation, outBack = overshoot, inOutBack, outElastic, outBounce); keys(k, frames) pose-to-pose keyframes [[t, value, easeName]] with per-segment easing (ease of a frame shapes the segment ending there, default inOutCubic); Spring (damped, freq Hz/damping) for follow-through & overlap; PoseBlender(joints) start()/apply(dt) blends joint rotation.z from the last rendered pose when the action changes (no pops, outBack default 0.32 s); SquashStretch(object) volume-preserving, spring-driven impact()/stretch()/release(); travelSpeed(done, remaining) accelerate/decelerate ramp for walking; lerp.",
+      "exports": [
+        "ease",
+        "keys",
+        "Spring",
+        "PoseBlender",
+        "SquashStretch",
+        "travelSpeed",
+        "lerp"
+      ],
+      "reuseHint": "Mandatory motion layer for every toon character: PoseBlender on action change, keys() for actions, Spring for secondary parts, SquashStretch for hops/landings, travelSpeed for walks."
+    },
+    {
+      "id": "motion_blur",
+      "file": "src/three/motion_blur.js",
+      "description": "Per-part multi-sample shutter motion blur: createMotionBlur(scene, puppets, {samples, shutter, minSpeed, fullSpeed, minSpin, fullSpin, opacity, maxSpeed}) clones each mesh into transparent ghosts (depthWrite off, no shadows) drawn between the current and previous world matrix only when a part moves faster than minSpeed / spins faster than minSpin; teleports (> maxSpeed) are ignored. Returns {group, enabled, update(dt), activeCount()}. Template values: {minSpeed:1.5, fullSpeed:3.4, minSpin:7, fullSpin:16}.",
+      "exports": [
+        "createMotionBlur"
+      ],
+      "reuseHint": "Fast motion MUST be blurred: call blur.update(dt) after all poses are final, before rendering. Never use full-screen blur (it smears the background when the camera moves)."
     }
   ],
   "fonts": [

@@ -23,3 +23,4 @@ Whenever the user reports a visual/layout/lighting/collision issue and you fix i
 
 ## Approved Visual Direction (2026-12-22)
 - The user approved the **three.js toon renderer + paper puppet characters** for new cartoon projects. Reuse `src/three/*` (`toon_kit.js`, `paper_puppet.js`, `light_kit.js`) and the `darmo_paper` / `paddy_toon` assets; never rebuild them from scratch. The old 2.5D WebGL engine stays for existing projects (e.g. `padi-subur`). See SKILL.md Workflow 4.
+- Character style is selectable: `paper` (2.5D puppet) or `3d` (full 3D toon) via `createDarmo({ style })` on one shared rig contract (ask the user if unclear); the motion layer is mandatory — no linear motion (`src/three/motion.js`) and per-part motion blur on fast motion (`src/three/motion_blur.js`). See LESSONS #044–#046.

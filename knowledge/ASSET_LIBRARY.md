@@ -50,8 +50,11 @@ Engine WebGL 2.5D lama (`src/engine/`) **tetap dipakai** untuk proyek yang sudah
 |---|---|---|
 | Toolkit | `toon_kit` — `src/three/toon_kit.js` | `toon()`/`toonGradient` cel shading, `addOutline`/`inked` (tinta inverted hull), `createSky`, `createToonWater` (Fresnel langit, riak berpita, buih tepi, kilau matahari/lentera), `windify` (goyang angin tanaman instanced), `contactShadow` (blob), `shadowCatcher`, `enableShadows(root)`, `shadowTint` |
 | Toolkit | `paper_puppet` — `src/three/paper_puppet.js` | `createPaperPuppet`, `traceSilhouette` (Moore neighbour), `rdpClosed`, `chaikin`, `buildSlab`, cincin rim (`rimUniforms`, `rimMaterial`), `solveIK2`, `planeAngle`, marker `'part.marker'` |
-| Toolkit | `light_kit` — `src/three/light_kit.js` (baru) | preset waktu `day`/`dusk`/`night` (key hangat + fill ungu, bayangan ungu, warna rim, langit/air, lentera, kunang-kunang, bintang) + EffectComposer + UnrealBloomPass (glow tetap berwarna) |
-| Karakter puppet | `darmo_paper` — `src/assets/characters/darmo_paper.js` | Pak Darmo tampak depan + samping; `poseIdleFront`, `poseWaveFront`, `poseWalkSide` (mengembalikan kaki tumpu), `posePlantSide` + `plantReach` (IK tangan ke lumpur) |
+| Toolkit | `light_kit` — `src/three/light_kit.js` (stabil) | preset waktu `day`/`dusk`/`night` (key hangat + fill ungu, bayangan ungu, warna rim, langit/air, lentera, kunang-kunang, bintang) + EffectComposer + UnrealBloomPass (glow tetap berwarna) |
+| Karakter puppet | `darmo_paper` — `src/assets/characters/darmo_paper.js` | Pak Darmo tampak depan + samping; `poseIdleFront`, `poseWaveFront`, `poseWalkSide` (mengembalikan kaki tumpu), `posePlantSide` + `plantReach` (IK tangan ke lumpur); `posePlantSide`/`plantReach` memakai `keys()` (badan naik saat mengambil bibit, turun cepat saat menancap, tangan jauh menyodorkan bibit, kepala bergerak berlawanan); gaya `paper`/`3d` lewat `createDarmo({ style })` |
+| Toolkit | `motion` — `src/three/motion.js` | Lapisan gerak (12 prinsip animasi dalam kode): `ease.*` (`inOutCubic`, `inOutSine`, `inBack` antisipasi, `outBack` overshoot, `inOutBack`, `outElastic`, `outBounce`, …), `keys(k, frames)` keyframe pose-to-pose dengan easing per segmen, `Spring` (follow-through/overlap), `PoseBlender` (blend sudut sendi dari pose frame terakhir saat aksi berganti → tanpa pop), `SquashStretch` (menjaga volume, berbasis spring), `travelSpeed` (percepatan/perlambatan jalan) |
+| Toolkit | `motion_blur` — `src/three/motion_blur.js` | `createMotionBlur(scene, puppets, opts)`: blur per bagian multi-sample (shutter); ghost hanya muncul bila bagian bergerak lebih cepat dari `minSpeed`/`minSpin`; teleport (> `maxSpeed`) diabaikan; ghost tanpa bayangan, `depthWrite` off. Nilai template: `{ minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 }`; `activeCount()` untuk QA |
+| Karakter 3D | `darmo_3d` — `src/assets/characters/darmo_3d.js` | Pak Darmo 3D toon penuh (primitif cel-shaded + garis tinta) dengan **kontrak rig yang sama** dengan `darmo_paper`; `createDarmo3DRig`, `createDarmo3D`, `createDarmo({ style: 'paper' \| '3d' })`. Tampak depan = badan diputar ke kamera + lengan di bidang frontal; berbalik = putaran badan `inOutBack` |
 | Environment toon | `paddy_toon` — `src/assets/environments/paddy_toon.js` | pematang, petak air, padi legowo instanced, tanam bibit, gubuk di atas gundukan + lentera, pohon, kelapa, terasering, gunung, awan, kuntul, kunang-kunang, footprint (padi tidak tembus properti), `groundAt()` |
 | Font | `baloo2_800` — `src/assets/fonts/baloo2-800-latin.woff2` | font UI kartun (OFL), di-bundel sebagai dataurl oleh `scripts/build_html_short.mjs` |
 
@@ -62,7 +65,36 @@ Engine WebGL 2.5D lama (`src/engine/`) **tetap dipakai** untuk proyek yang sudah
 - Pose = fungsi yang memutar `joints[...].rotation.z` (lihat `darmo_paper.js`). Untuk meraih target pakai `solveIK2` dan verifikasi posisi marker secara numerik (LESSONS #038).
 - Properti baru di dunia toon wajib: footprint, `contactShadow`, ikut `enableShadows` (LESSONS #039–#040).
 
+### Pilihan Gaya Karakter: 2.5D atau 3D
+Karakter tidak harus 2.5D. Pilih gaya per proyek (tanyakan user bila tidak jelas):
+- `paper` — boneka kertas 2.5D (`createDarmoPaper`), tampak depan ↔ samping dengan flip kertas.
+- `3d` — toon 3D penuh (`createDarmo3D`), satu rig untuk semua arah; berbalik = putaran badan ber-ease.
+- Entry point: `createDarmo({ style: 'paper' | '3d' })`. Template: tombol 📄 Kertas / 🧊 3D, parameter URL `?style=3d`, `window.__style(s)`, swap saat runtime lewat `setStyle()`.
+
+**Kontrak rig (wajib sama untuk semua gaya)** — inilah yang membuat pose/IK/foot-lock/PoseBlender/spring/blur dipakai ulang tanpa perubahan (LESSONS #046):
+
+| Bagian | Isi |
+|---|---|
+| Sendi (rotasi `rotation.z` lokal) | `hips`, `torso`, `head`, `hat`, `towel`, `armN`/`foreN`/`handN`, `armF`/`foreF`/`handF`, `thighN`/`shinN`/`footN`, `thighF`/`shinF`/`footF`, `bundle`, `pinch` (N = dekat kamera, F = jauh) |
+| Marker | `footN.sole`, `footN.toe`, `footF.sole`, `footF.toe`, `handN.tip` |
+| Alias tampak depan (non-enumerable) | `armR=armN`, `foreR=foreN`, `handR=handN`, `armL=armF`, `foreL=foreF`, `handL=handF`, `thighR=thighN`, `shinR=shinN`, `footR=footN`, `thighL=thighF`, `shinL=shinF`, `footL=footF` — non-enumerable agar loop tidak menggandakan sendi |
+| API rig | `{ root, joints, meshes, markers, state, redraw(), setThickness(), markerLocal(), worldOf() }` |
+| API wrapper | `{ root, flipper, front, side, state, view, setView(), active(), setThickness(), is3D }` (di 3D `front` dan `side` adalah rig yang sama) |
+
+- Di 3D tampilan depan: badan diputar ke kamera (yaw `-π/2 + 0.55`) dan pose lengan tampak depan dikonversi ke bidang frontal (`rotation.x`); tanpa ini lambaian menutupi wajah.
+- **Karakter baru = versi paper + versi 3D dari kontrak rig yang sama.**
+
+### Lapisan Gerak (WAJIB)
+**Tidak ada gerak linear, dan gerak cepat wajib di-blur** (LESSONS #044–#045). Pakai `motion.js` + `motion_blur.js`:
+- Ganti aksi → `PoseBlender.start()`, lalu `apply(dt)` setelah pose baru ditulis (juga untuk gambar yang sedang keluar saat flip kertas).
+- Aksi = `keys(k, frames)` dengan easing per segmen: antisipasi `inBack`, overshoot `outBack`, slow-in/out `inOutSine`/`inOutCubic`.
+- Bagian sekunder (handuk, kepala, topi, ikat bibit) diberi lag `Spring` (lihat `lagJoints` di template).
+- Lompat: jongkok antisipasi → tuck → `SquashStretch.impact()` saat mendarat. Flip kertas: `inCubic` masuk, `outBack` keluar. Jalan: `travelSpeed` (ramp percepatan/perlambatan).
+- Motion blur per bagian: `createMotionBlur(scene, puppets, { minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 })`, `blur.update(dt)` setelah semua pose final dan sebelum render. Jangan pakai blur layar penuh.
+- QA numerik: `window.__joints()` per frame di seluruh demo → lompatan sudut besar hanya boleh pada aksi cepat yang di-blur; `window.__blur()` = jumlah ghost aktif (0 saat diam/jalan biasa).
+
 ### Build & Uji Prototipe
 - Template: `projects/darmo-puppet-test/` (`index.html` + `app.js`).
 - Bundel: `node scripts/build_html_short.mjs projects/darmo-puppet-test` → `projects/darmo-puppet-test/dist/darmo-puppet-test.html` (1 file offline).
 - QA: hook `window.__advance(detik, step)` + screenshot Playwright (swiftshader) di beberapa langkah, HUD tabrakan harus nol, console tanpa NaN (LESSONS #042).
+- QA gerak: `window.__joints()` (lompatan sudut per frame) dan `window.__blur()` (ghost aktif); uji kedua gaya (`?style=3d`) (LESSONS #044–#046).

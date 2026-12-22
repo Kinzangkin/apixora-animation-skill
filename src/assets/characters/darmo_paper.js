@@ -3,6 +3,7 @@
 // Views: 'front' (talk, wave, idle) and 'side' (walk, plant; faces +x, mirror with scale.x=-1).
 // Poses here are pure functions on the joint rotations; grounding / foot-lock live in the actor.
 import * as THREE from 'three';
+import { keys } from '../../three/motion.js';
 import { createPaperPuppet, planeAngle, solveIK2 } from '../../three/paper_puppet.js';
 
 export const DARMO_PALETTE = {
@@ -352,16 +353,21 @@ export function posePlantSide(p, k, target) {
   // fairly straight legs. Only then do the shoulders drop to ~arm length (0.64 m) above the
   // mud. A torso that stops at horizontal leaves the hand ~20 cm short. Angles are absolute
   // ("world" in the puppet plane) and converted to relative joint rotations.
-  const hips = -0.7, torsoW = -2.25;
+  // Body follows the hand (never static): rises a little while the hand fetches a seedling
+  // (anticipation), drops fast with the push (accelerating), holds, then settles slowly.
+  const dT = keys(k, [[0, 0], [0.26, 0.12, 'inOutSine'], [0.42, -0.1, 'inCubic'], [0.5, -0.14, 'outQuad'], [0.62, -0.1, 'inOutSine'], [0.92, 0, 'inOutCubic'], [1, 0]]);
+  const hips = -0.7 + dT * 0.35, torsoW = -2.25 + dT;
   R(J.hips, hips);
   R(J.torso, torsoW - hips);
-  R(J.head, -0.55 - torsoW);     // face turned forward/down towards the hands
-  R(J.towel, 0 - torsoW);        // towel hangs straight down
+  R(J.head, -0.55 - torsoW - dT * 0.6); // head counter-moves: eyes stay on the hand (overlap)
+  R(J.towel, 0 - torsoW);        // towel hangs straight down (spring adds the lag)
   const leg = (thW, shW, thighJ, shinJ, footJ) => { R(thighJ, thW - hips); R(shinJ, shW - thW); R(footJ, -shW); }; // feet flat
   leg(0.45, -0.38, J.thighN, J.shinN, J.footN);
   leg(0.05, -0.5, J.thighF, J.shinF, J.footF);
   // far hand holds the seedling bundle below the chest
-  R(J.armF, 0.25 - torsoW); R(J.foreF, 0.45); R(J.handF, -0.2);
+  // ...and offers it forward when the planting hand comes to take one
+  const offer = keys(k, [[0, 0], [0.22, 0.35, 'inOutSine'], [0.4, 0, 'inOutCubic'], [1, 0]]);
+  R(J.armF, 0.25 - torsoW + offer); R(J.foreF, 0.45 - offer * 0.5); R(J.handF, -0.2);
   return { J, k, target };
 }
 
@@ -369,11 +375,10 @@ export function posePlantSide(p, k, target) {
 export function plantReach(p, k, target) {
   const J = p.joints;
   // keyframes for the hand target height above the mud: lift -> plunge -> hold -> recover
-  const lift = k < 0.3 ? Math.sin((k / 0.3) * Math.PI * 0.5) * 0.22
-    : k < 0.42 ? 0.22 * (1 - (k - 0.3) / 0.12) - 0.02 * ((k - 0.3) / 0.12)
-    : k < 0.62 ? -0.02
-    : -0.02 + 0.3 * Math.sin(((k - 0.62) / 0.38) * Math.PI * 0.5);
-  const reachX = k < 0.3 ? -0.06 * (k / 0.3) : 0; // pull back towards the bundle first
+  // pose-to-pose, every segment eased: fetch (slow-in/out) -> wind-up (inBack = small lift
+  // before the drop) -> fast plunge -> press -> quick pull-out (outCubic) -> settle
+  const lift = keys(k, [[0, 0], [0.26, 0.22, 'inOutSine'], [0.42, -0.02, 'inBack'], [0.5, -0.035, 'outQuad'], [0.62, -0.02, 'inOutSine'], [0.76, 0.2, 'outCubic'], [1, 0, 'inOutSine']]);
+  const reachX = keys(k, [[0, 0], [0.24, -0.1, 'inOutSine'], [0.4, 0.02, 'outCubic'], [0.5, 0, 'inOutSine'], [1, 0]]);
   p.root.updateMatrixWorld(true);
   const sh = p.root.worldToLocal(J.armN.getWorldPosition(new THREE.Vector3()));
   const parentA = planeAngle(J.torso, p.root);

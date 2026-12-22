@@ -2,11 +2,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import fontUrl from '../../src/assets/fonts/baloo2-800-latin.woff2';
-import { tick, contactShadow } from '../../src/three/toon_kit.js';
+import { tick, contactShadow, enableShadows } from '../../src/three/toon_kit.js';
 import { createLightKit } from '../../src/three/light_kit.js';
+import { ease, keys, Spring, PoseBlender, SquashStretch, travelSpeed } from '../../src/three/motion.js';
+import { createMotionBlur } from '../../src/three/motion_blur.js';
+import { planeAngle } from '../../src/three/paper_puppet.js';
 import { buildPaddyToon, groundAt, PADDY } from '../../src/assets/environments/paddy_toon.js';
+import { createDarmo } from '../../src/assets/characters/darmo_3d.js';
 import {
-  createDarmoPaper, poseIdleFront, poseWaveFront, poseWalkSide, posePlantSide, plantReach,
+  poseIdleFront, poseWaveFront, poseWalkSide, posePlantSide, plantReach,
 } from '../../src/assets/characters/darmo_paper.js';
 
 new FontFace('Baloo 2', `url(${fontUrl})`, { weight: '800' }).load().then((f) => document.fonts.add(f)).catch(() => {});
@@ -28,11 +32,62 @@ let userCamUntil = 0;
 controls.addEventListener('start', () => { userCamUntil = performance.now() + 9000; });
 
 const world = buildPaddyToon(scene);
-const darmo = createDarmoPaper({ thickness: 0.026 });
+// character style: 'paper' (2.5D puppet) or '3d' (full 3D toon) — same rig, same motion
+let style = new URLSearchParams(location.search).get('style') === '3d' ? '3d' : 'paper';
+let darmo = createDarmo({ style, thickness: 0.026 });
 scene.add(darmo.root);
 // soft contact shadow under the feet (on the dike or on the water surface)
 const darmoBlob = contactShadow(0.38, 0.22, 0.6);
 scene.add(darmoBlob);
+
+/* ------------------------------ motion layer ------------------------------ */
+// nothing moves linearly: pose changes are blended with easing, secondary parts lag on springs,
+// the body squashes/stretches on the hop, fast parts get motion blur.
+let blend, springs, squash, blur;
+function makeBlenders() {
+  if (darmo.is3D) { const b = new PoseBlender(darmo.side.joints); blend = { front: b, side: b }; } // one rig
+  else blend = { front: new PoseBlender(darmo.front.joints), side: new PoseBlender(darmo.side.joints) };
+}
+makeBlenders();
+const LAG = { towel: { freq: 2.2, damping: 0.28 }, head: { freq: 4.5, damping: 0.55 }, hat: { freq: 3.5, damping: 0.3 }, bundle: { freq: 2.6, damping: 0.3 } };
+springs = { front: {}, side: {} };
+const lagKey = (view) => (darmo.is3D ? 'side' : view);
+function lagJoints(P, view, dt) {
+  P.root.updateMatrixWorld(true);
+  for (const [name, cfg] of Object.entries(LAG)) {
+    const j = P.joints[name]; if (!j) continue;
+    const parentA = planeAngle(j.parent, P.root);
+    const target = parentA + j.rotation.z;          // where the pose wants it (in-plane world angle)
+    const bank = springs[lagKey(view)];
+    let sp = bank[name];
+    if (!sp) sp = bank[name] = new Spring(target, cfg);
+    j.rotation.z = sp.update(target, dt) - parentA; // drag behind the parent's motion
+  }
+}
+function resetLag(view) { springs[lagKey(view)] = {}; }
+const BLUR_OPTS = { minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 };
+function makeMotion() {
+  squash = new SquashStretch(darmo.root, { freq: 3.2, damping: 0.32 });
+  if (blur) scene.remove(blur.group);
+  blur = createMotionBlur(scene, darmo.is3D ? [darmo.side] : [darmo.front, darmo.side], BLUR_OPTS);
+}
+makeMotion();
+// swap the character style at runtime, keeping the actor's state (position, action, step)
+function setStyle(next) {
+  if (next === style) return;
+  const old = darmo, view = old.view;
+  scene.remove(old.root);
+  style = next; darmo = createDarmo({ style, thickness: Number(document.getElementById('thick').value) / 100 });
+  darmo.setView(view); scene.add(darmo.root); darmo.root.rotation.y = old.root.rotation.y;
+  makeBlenders(); springs = { front: {}, side: {} }; makeMotion();
+  actor.flip = null; actor.prevView = null; actor.stance = null; actor.lastStanceX = null;
+  if (darmo.is3D) darmo.flipper.rotation.y = yaw3D(view, actor.facing);
+  enableShadows(darmo.root);
+}
+// 3D: where the body faces for a view (it faces +x when side/facing right)
+function yaw3D(view, facing) { return view === 'front' ? -Math.PI / 2 + 0.55 : facing < 0 ? Math.PI : 0; }
+window.__blur = () => blur.activeCount();
+window.__joints = () => { const P = darmo.active(); const o = { view: darmo.view, flip: darmo.flipper.rotation.y, sq: darmo.root.scale.y, x: actor.x, y: actor.y, z: actor.z }; for (const [n, j] of Object.entries(P.joints)) o[n] = j.rotation.z; return o; };
 
 let kit = null;
 function resize() {
@@ -109,26 +164,64 @@ function updateActor(t, dt) {
   st.brow = actor.mode === 'wave' ? 0.01 : 0;
 
   // paper flip (spin 90°, swap drawing / direction, spin back)
-  if (actor.flip) {
+  if (actor.flip && darmo.is3D) {
+    // 3D: a real body turn (anticipation + overshoot), no drawing swap needed
+    const F = actor.flip;
+    if (F.t === 0) { F.from = darmo.flipper.rotation.y; F.to = yaw3D(F.view, F.facing); darmo.setView(F.view); actor.facing = F.facing;
+      while (F.to - F.from > Math.PI) F.to -= Math.PI * 2; while (F.from - F.to > Math.PI) F.to += Math.PI * 2; }
+    F.t = Math.min(1, F.t + dt / 0.5);
+    darmo.flipper.rotation.y = F.from + (F.to - F.from) * ease.inOutBack(F.t, 1.2);
+    if (F.t >= 1) actor.flip = null;
+  } else if (actor.flip) {
     actor.flip.t += dt / 0.34;
     const f = actor.flip.t;
-    if (f >= 0.5 && !actor.flip.swapped) { darmo.setView(actor.flip.view); actor.facing = actor.flip.facing; actor.flip.swapped = true; }
-    darmo.flipper.rotation.y = f < 0.5 ? (f / 0.5) * Math.PI / 2 : (1 - (f - 0.5) / 0.5) * -Math.PI / 2;
+    if (f >= 0.5 && !actor.flip.swapped) {
+      darmo.setView(actor.flip.view); actor.facing = actor.flip.facing; actor.flip.swapped = true;
+      // the new drawing starts from a neutral pose and eases into the action (no stale pose)
+      const NP = darmo.active();
+      if (actor.flip.view === 'front') poseIdleFront(NP, t); else poseWalkSide(NP, 0, t, { carry: actor.carry });
+      blend[actor.flip.view].last.clear(); blend[actor.flip.view].apply(0); blend[actor.flip.view].start({ duration: 0.45, easing: 'outBack', overshoot: 1.6 });
+      resetLag(actor.flip.view);
+    }
+    // ease in to edge-on (accelerate), ease out of it with a small overshoot (snap)
+    darmo.flipper.rotation.y = f < 0.5 ? ease.inCubic(f / 0.5) * Math.PI / 2 : (1 - ease.outBack(Math.min(1, (f - 0.5) / 0.5), 2.2)) * -Math.PI / 2;
     if (f >= 1) { darmo.flipper.rotation.y = 0; actor.flip = null; }
   }
-  darmo.flipper.scale.x = darmo.view === 'side' ? actor.facing : 1;
+  darmo.flipper.scale.x = darmo.is3D ? 1 : darmo.view === 'side' ? actor.facing : 1;
+  if (darmo.is3D && !actor.flip) darmo.flipper.rotation.y = yaw3D(darmo.view, actor.facing);
 
   const P = darmo.active();
+  const view = darmo.view;
+  if (view !== actor.prevView) {
+    // drawing swapped without a flip (timeline reset): forget the old pose of that drawing
+    if (!actor.flip && !darmo.is3D) { blend[view].last.clear(); resetLag(view); }
+    actor.prevView = view;
+  }
+  if (actor.mode !== actor.prevMode) {
+    const cfg = { wave: { duration: 0.42, easing: 'outBack', overshoot: 1.8 }, hop: { duration: 0.22, easing: 'inOutCubic' },
+      plant: { duration: 0.85, easing: 'inOutSine' }, walk: { duration: 0.35, easing: 'inOutSine' }, idle: { duration: 0.4, easing: 'inOutCubic' } }[actor.mode];
+    blend[view].start(cfg); // also the outgoing drawing during a flip (no arm pop before edge-on)
+    actor.prevMode = actor.mode; actor.modeT = 0;
+  }
+  actor.modeT = (actor.modeT || 0) + dt;
   P.joints.hips.position.y = P.joints.hips.userData.rest.y;
   if (darmo.view === 'front') {
     if (actor.mode === 'wave') poseWaveFront(P, t); else poseIdleFront(P, t);
     groundPuppet(P);
   } else if (actor.mode === 'walk' || actor.mode === 'hop') {
-    if (actor.mode === 'walk') actor.phase += dt * WALK_FREQ * Math.PI * 2 * 0.55;
+    if (actor.mode === 'walk') actor.phase += dt * WALK_FREQ * Math.PI * 2 * 0.55 * travelSpeed(actor.x - actor.walkFrom, actor.walkTo - actor.x, { accel: 0.6, decel: 0.9, min: 0.22 });
     const stance = poseWalkSide(P, actor.phase, t, { carry: actor.carry });
     if (actor.mode === 'hop') {
-      // tuck legs for the hop
-      P.joints.thighN.rotation.z = 0.7; P.joints.shinN.rotation.z = -1.1; P.joints.thighF.rotation.z = 0.2; P.joints.shinF.rotation.z = -0.9;
+      const h = actor.hopT, J = P.joints;
+      // crouch (anticipation) -> tuck in the air -> crouch on landing (follow-through) -> stand
+      const crouch = keys(h, [[0, 0], [0.24, 1, 'outQuad'], [0.34, 0, 'outCubic'], [0.76, 0], [0.84, 1.15, 'outQuad'], [1, 0, 'inOutCubic']]);
+      const tuck = keys(h, [[0.26, 0], [0.42, 1, 'outCubic'], [0.68, 1], [0.78, 0, 'inQuad']]);
+      J.thighN.rotation.z = 0.15 + 0.55 * crouch + 0.6 * tuck; J.shinN.rotation.z = -0.1 - 1.0 * crouch - 1.0 * tuck;
+      J.thighF.rotation.z = -0.1 + 0.55 * crouch + 0.35 * tuck; J.shinF.rotation.z = -0.1 - 1.0 * crouch - 0.85 * tuck;
+      J.footN.rotation.z = -(J.thighN.rotation.z + J.shinN.rotation.z); J.footF.rotation.z = -(J.thighF.rotation.z + J.shinF.rotation.z);
+      J.torso.rotation.z = -0.07 - 0.35 * crouch + 0.1 * tuck;
+      const swing = keys(h, [[0, 0], [0.24, -1, 'inOutSine'], [0.4, 1.2, 'outCubic'], [0.78, 0.6], [0.9, -0.2, 'outQuad'], [1, 0]]);
+      J.armN.rotation.z = 0.9 * swing; J.foreN.rotation.z = 0.3 + 0.3 * Math.abs(swing);
     }
     groundPuppet(P);
     if (actor.mode === 'walk') {
@@ -154,21 +247,30 @@ function updateActor(t, dt) {
     // step backwards after each seedling (tandur = mundur)
     if (actor.plantK > 0.72) {
       const s = (actor.plantK - 0.72) / 0.28;
-      actor.x -= dt * (0.26 / (0.28 * PLANT_PERIOD)) * actor.facing;
-      P.joints.thighF.rotation.z += Math.sin(s * Math.PI) * -0.25;
+      // eased step back (slow-in / slow-out): move by the change of an eased offset
+      const off = ease.inOutCubic(s) * 0.26;
+      actor.x -= (off - (actor.stepOff || 0)) * actor.facing; actor.stepOff = off;
+      P.joints.thighF.rotation.z += keys(s, [[0, 0], [0.45, -0.35, 'outQuad'], [1, 0, 'inOutSine']]);
+      P.joints.shinF.rotation.z += keys(s, [[0, 0], [0.45, -0.4, 'outQuad'], [1, 0, 'inOutSine']]);
       if (!actor.stepSfx && s > 0.5) { SFX.stepWet(); actor.stepSfx = true; }
     }
   }
+  blend[view].apply(dt);
+  groundPuppet(P);
+  lagJoints(P, view, dt);
   P.joints.bundle && (P.joints.bundle.visible = darmo.view === 'side' && actor.carry);
   P.redraw();
 
   // world placement
   let y = groundAt(actor.x, actor.z);
   if (actor.mode === 'hop') {
-    const h = actor.hopT;
-    actor.z = THREE.MathUtils.lerp(actor.hopFrom.z, actor.hopTo.z, h);
-    y = THREE.MathUtils.lerp(actor.hopFrom.y, actor.hopTo.y, h) + Math.sin(h * Math.PI) * 0.35;
+    // ballistic arc only between take-off (0.3) and touch-down (0.8); still before and after
+    const u = Math.min(1, Math.max(0, (actor.hopT - 0.3) / 0.5));
+    actor.z = THREE.MathUtils.lerp(actor.hopFrom.z, actor.hopTo.z, ease.inOutSine(u));
+    y = THREE.MathUtils.lerp(actor.hopFrom.y, actor.hopTo.y, u) + 4 * u * (1 - u) * 0.38;
+    if (u > 0 && u < 0.5) squash.stretch(0.1); else squash.release();
   }
+  squash.update(dt);
   actor.y = y;
   darmo.root.position.set(actor.x, actor.y, actor.z);
   const surf = Math.max(groundAt(actor.x, actor.z), PADDY.waterY) + 0.004;
@@ -189,15 +291,19 @@ const PLANT_PERIOD = 1.9;
 /* ------------------------------ demo timeline ------------------------------ */
 const say = (txt) => { const b = document.getElementById('bubble'); b.textContent = txt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
 const STEPS = [
-  { id: 'walk', enter() { Object.assign(actor, { x: -3.4, z: PADDY.dikeZ, mode: 'walk', carry: true, stance: null }); world.clearSeedlings(); darmo.setView('side'); actor.facing = 1; say('Pak Darmo berjalan di pematang…'); },
+  { id: 'walk', enter() { Object.assign(actor, { x: -3.4, walkFrom: -3.4, walkTo: 3.4, z: PADDY.dikeZ, mode: 'walk', carry: true, stance: null }); world.clearSeedlings(); darmo.setView('side'); actor.facing = 1; say('Pak Darmo berjalan di pematang…'); },
     run() { return actor.x >= 3.4; } },
   { id: 'greet', enter() { actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2.4; say('"Ayo, kita tanam padi!"'); }, dur: 3.0 },
-  { id: 'hop', enter() { setView('side', 1); actor.mode = 'hop'; actor.hopT = 0; actor.hopFrom = { z: actor.z, y: PADDY.dikeTop }; actor.hopTo = { z: -0.25, y: PADDY.mudY }; SFX.hop(); say('Turun ke petak sawah'); },
-    run(dt) { actor.hopT = Math.min(1, actor.hopT + dt / 0.7); if (actor.hopT >= 1) { SFX.splash(); return true; } return false; } },
+  { id: 'hop', enter() { setView('side', 1); actor.mode = 'hop'; actor.hopT = 0; actor.landed = false; actor.hopFrom = { z: actor.z, y: PADDY.dikeTop }; actor.hopTo = { z: -0.25, y: PADDY.mudY }; SFX.hop(); say('Turun ke petak sawah'); },
+    run(dt) {
+      actor.hopT = Math.min(1, actor.hopT + dt / 1.25);
+      if (!actor.landed && actor.hopT >= 0.8) { actor.landed = true; SFX.splash(); squash.impact(0.2); }
+      return actor.hopT >= 1;
+    } },
   { id: 'plant', enter() { actor.mode = 'plant'; actor.plantK = 0; actor.plantsDone = 0; actor.planted = false; say('Menanam mundur: tandur = "tanam mundur"'); },
     run(dt) {
       actor.plantK += dt / PLANT_PERIOD;
-      if (actor.plantK >= 1) { actor.plantK -= 1; actor.planted = false; actor.stepSfx = false; actor.plantsDone++; }
+      if (actor.plantK >= 1) { actor.plantK -= 1; actor.planted = false; actor.stepSfx = false; actor.stepOff = 0; actor.plantsDone++; }
       return actor.plantsDone >= 7;
     } },
   { id: 'proud', enter() { actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2; say('"Rapi kan? Jajar legowo!"'); }, dur: 3.2 },
@@ -255,6 +361,11 @@ document.getElementById('demoBtn').onclick = () => { audio(); demoOn = true; sta
 document.getElementById('waveBtn').onclick = () => { audio(); demoOn = false; actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2.5; say('"Halo! Saya Pak Darmo."'); };
 document.getElementById('spinBtn').onclick = () => { audio(); actor.spinUntil = clockT + 4; say('Lihat: badannya tipis seperti kertas tebal'); };
 document.getElementById('plantBtn').onclick = () => { audio(); demoOn = true; Object.assign(actor, { x: 3.4, z: -0.25 }); darmo.setView('side'); actor.facing = 1; startStep(3); };
+const styleBtn = document.getElementById('styleBtn');
+const syncStyleUI = () => { styleBtn.textContent = style === '3d' ? '🧊 3D' : '📄 Kertas'; document.getElementById('thickRow').style.display = style === '3d' ? 'none' : ''; };
+styleBtn.onclick = () => { audio(); setStyle(style === '3d' ? 'paper' : '3d'); syncStyleUI(); say(style === '3d' ? 'Gaya 3D penuh — rig & gerakan sama' : 'Gaya boneka kertas 2.5D'); };
+syncStyleUI();
+window.__style = (s) => { setStyle(s); syncStyleUI(); };
 const sndBtn = document.getElementById('sndBtn');
 sndBtn.onclick = () => { audio(); soundOn = !soundOn; sndBtn.textContent = soundOn ? '🔊' : '🔇'; };
 const thick = document.getElementById('thick'), thickVal = document.getElementById('thickVal');
@@ -270,6 +381,7 @@ function frame(now) {
   clockT += dt; tick(clockT);
   runTimeline(dt);
   updateActor(clockT, dt);
+  blur.update(dt);
   world.update(clockT);
   autoCamera(dt);
   controls.update();
@@ -305,7 +417,7 @@ window.__advance = (sec, fromStep) => {
     startStep(i);
   }
   const step = 1 / 60;
-  for (let s = 0; s < sec; s += step) { clockT += step; tick(clockT); runTimeline(step); updateActor(clockT, step); world.update(clockT); autoCamera(step); kit.update(step); }
+  for (let s = 0; s < sec; s += step) { clockT += step; tick(clockT); runTimeline(step); updateActor(clockT, step); blur.update(step); world.update(clockT); autoCamera(step); kit.update(step); }
   controls.update(); kit.render();
   window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
   return window.__state;

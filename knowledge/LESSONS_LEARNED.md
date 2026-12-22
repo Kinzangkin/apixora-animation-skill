@@ -241,3 +241,31 @@
 - **Gejala:** Setelah EffectComposer + UnrealBloomPass dipasang, frame jadi hitam total; tanpa bloom gambar normal.
 - **Akar Masalah:** Helai padi instanced yang tipis/meruncing menghasilkan beberapa piksel NaN (normal degenerate). Di render 8-bit biasa tidak terlihat, tetapi bloom mem-blur NaN itu ke semua mip → seluruh layar NaN → hitam. Juga: `gl.readPixels` setelah composer tanpa `preserveDrawingBuffer` selalu 0, jadi jangan dipakai untuk debug.
 - **Aturan Permanen:** Setiap material dengan geometri tipis (windify) wajib menyaring `isnan/isinf` di akhir fragment shader. Debug layar hitam dengan bisection `scene.children` + baca piksel lewat `drawImage` kanvas di task yang sama dengan render. Preset malam: bloom ≤ 0.55, threshold ≥ 0.9, lentera aksen kecil — jangan sampai karakter "menyala".
+
+### [2026-12-22] #044 — Gerakan Terasa Kaku/Linear ("motion kurang, gerakan jangan linear")
+- **Gejala:** Saat aksi berganti, pose berpindah instan (pop); flip kertas berputar linear; lompat tanpa antisipasi dan tanpa pendaratan; gerak tanam bibit naik-turun linear; jalan langsung kecepatan penuh lalu berhenti mendadak.
+- **Akar Masalah:** Pose ditulis langsung dari fungsi pose aksi baru tanpa transisi, dan semua interpolasi memakai `t` linear. Tidak ada follow-through untuk bagian sekunder (handuk, kepala, topi, bibit) dan tidak ada squash & stretch.
+- **Aturan Permanen:** **Tidak ada gerak linear.** Pakai `src/three/motion.js`:
+  - `PoseBlender` setiap kali aksi berganti (`start()` lalu `apply(dt)` setelah pose baru ditulis) — termasuk untuk gambar yang sedang keluar saat flip kertas.
+  - `keys(k, frames)` pose-to-pose dengan easing per segmen: antisipasi `inBack`, overshoot `outBack`, slow-in/out `inOutSine`/`inOutCubic` (contoh: `posePlantSide`/`plantReach` — badan naik saat mengambil bibit, turun cepat saat menancap, tangan jauh menyodorkan bibit, kepala bergerak berlawanan).
+  - `Spring` (lag) untuk bagian sekunder: handuk, kepala, topi, ikat bibit.
+  - `SquashStretch` saat lompat (jongkok antisipasi → tuck → squash saat mendarat), flip kertas `inCubic` masuk / `outBack` keluar, `travelSpeed` untuk ramp percepatan/perlambatan jalan, langkah mundur saat menanam juga di-ease.
+  - **QA numerik:** rekam lompatan sudut per frame di seluruh demo lewat `window.__joints()`; lompatan besar hanya boleh pada aksi cepat yang di-blur. Sebelum perbaikan `armR` melompat 2,49 rad/frame, sesudah 0,51 rad/frame.
+
+### [2026-12-22] #045 — Motion Blur Wajib untuk Gerak Cepat
+- **Gejala:** Tangan yang melambai cepat, flip, lompat, dan hentakan tanam terlihat "patah-patah" (strobing) karena tiap frame tajam.
+- **Akar Masalah:** Tidak ada motion blur sama sekali; blur layar penuh (post-process) bukan solusi karena ikut mengaburkan latar saat kamera bergerak.
+- **Aturan Permanen:** Gunakan `createMotionBlur(scene, puppets, opts)` dari `src/three/motion_blur.js`: blur **per bagian** multi-sample (shutter), N salinan transparan antara posisi sekarang dan posisi sesaat sebelumnya.
+  - Pakai ambang agar jalan biasa tetap tajam; nilai template: `{ minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 }`.
+  - Abaikan teleport/reset/potongan kamera (kecepatan > `maxSpeed`) — itu bukan gerak.
+  - Ghost tanpa bayangan (`castShadow`/`receiveShadow` false, `userData.noShadow`), `depthWrite` off, `renderOrder` 1.
+  - Panggil `blur.update(dt)` setelah semua pose & posisi frame final, sebelum render. QA: `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat.
+
+### [2026-12-22] #046 — Gaya Karakter Bisa Dipilih: Paper (2.5D) atau 3D
+- **Gejala:** User ingin karakter tidak harus 2.5D — bisa 3D penuh kalau user mau — karena skill agent animasi sedang dikembangkan untuk banyak gaya.
+- **Akar Masalah:** Pose, IK, foot-lock, dan lapisan gerak terikat ke satu implementasi karakter (paper puppet); membuat versi 3D terpisah berisiko menulis ulang semua pose.
+- **Aturan Permanen:** Pakai **satu kontrak rig** untuk semua gaya: nama sendi sama (`hips`, `torso`, `head`, `hat`, `towel`, `armN/foreN/handN`, `armF/foreF/handF`, `thighN/shinN/footN`, `thighF/shinF/footF`, `bundle`, `pinch`; rotasi pada sumbu z lokal), marker sama (`footN.sole`, `footN.toe`, `footF.sole`, `footF.toe`, `handN.tip`), dan alias tampak depan (`armR=armN`, `armL=armF`, ...) yang **non-enumerable** agar loop (`PoseBlender`, `__joints`) tidak menggandakan sendi. Dengan begitu pose/IK/motion/blur dipakai ulang tanpa perubahan.
+  - Entry point: `createDarmo({ style: 'paper' | '3d' })`; template mendukung tombol 📄 Kertas / 🧊 3D, `?style=3d`, dan `window.__style(s)`.
+  - Di 3D, tampilan depan = badan diputar ke kamera (yaw `-π/2 + 0.55`) + pose lengan tampak depan dikonversi ke bidang frontal (`rotation.x`). Tanpa konversi ini lambaian menutupi wajah.
+  - Di 3D, berbalik = putaran badan ber-ease (`inOutBack`), bukan flip kertas.
+  - Karakter baru: buat versi paper **dan** versi 3D dari kontrak rig yang sama. Jika gaya tidak jelas, tanyakan user.

@@ -70,13 +70,17 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 
 ## Workflow 4: Dunia Toon three.js + Paper Puppet (gaya kartun baru, disetujui 2026-12-22)
 1. Pakai ulang modul `src/three/` (`toon_kit`, `paper_puppet`, `light_kit`) dan aset `darmo_paper` / `paddy_toon` (lihat `knowledge/ASSET_LIBRARY.md`). **Jangan membangun ulang renderer dari nol.**
-2. Salin template `projects/darmo-puppet-test/` ke `projects/<slug>/`, lalu atur adegan, pose, dan preset cahaya (`day`/`dusk`/`night`).
-3. Karakter baru = bagian tubuh 2D (`rect`, pivot, `draw`) + daftar `parts` untuk `createPaperPuppet`; tebal, sendi, rim, dan bayangan otomatis.
-4. Properti baru: daftarkan footprint, beri `contactShadow`, dan pastikan `enableShadows(scene)` mencakupnya.
-5. Bundel: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html`.
+2. **Pilih gaya karakter:** `paper` (boneka kertas 2.5D) atau `3d` (toon 3D penuh) lewat `createDarmo({ style })` (`src/assets/characters/darmo_3d.js`). **Jika user tidak menyebutkan gaya, tanyakan dulu** (paper/3D). Keduanya memakai kontrak rig yang sama, jadi pose/IK/gerak dipakai ulang (lihat `knowledge/ASSET_LIBRARY.md` → "Pilihan Gaya Karakter", LESSONS #046).
+3. Salin template `projects/darmo-puppet-test/` ke `projects/<slug>/`, lalu atur adegan, pose, dan preset cahaya (`day`/`dusk`/`night`). Template sudah punya toggle gaya (📄 Kertas / 🧊 3D, `?style=3d`, `window.__style(s)`).
+4. Karakter baru = bagian tubuh 2D (`rect`, pivot, `draw`) + daftar `parts` untuk `createPaperPuppet`; tebal, sendi, rim, dan bayangan otomatis. **Buat juga versi 3D** dengan kontrak rig yang sama (nama sendi, marker, alias front non-enumerable) seperti `darmo_3d.js`.
+5. **Lapisan gerak WAJIB (`src/three/motion.js`) — tidak ada gerak linear:** `PoseBlender` saat ganti aksi, `keys()` dengan easing per segmen (antisipasi `inBack`, overshoot `outBack`, slow-in/out), `Spring` untuk bagian sekunder (handuk, kepala, topi, bibit), `SquashStretch` saat lompat/mendarat, `travelSpeed` untuk ramp jalan (LESSONS #044).
+6. **Motion blur WAJIB untuk gerak cepat (`src/three/motion_blur.js`):** `createMotionBlur(scene, puppets, { minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 })`, `blur.update(dt)` setelah pose final sebelum render; blur per bagian, bukan blur layar penuh (LESSONS #045).
+7. Properti baru: daftarkan footprint, beri `contactShadow`, dan pastikan `enableShadows(scene)` mencakupnya.
+8. Bundel: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html`.
 
 ### QA Wajib (Workflow 4)
 1. Hook `window.__advance(detik, step)` deterministik + screenshot Playwright (swiftshader) di beberapa langkah waktu.
 2. HUD tabrakan (Box3 puppet vs obstacles & padi) harus nol; tangan/kaki IK diverifikasi numerik.
 3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
-4. Lihat LESSONS #035–#042.
+4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
+5. Lihat LESSONS #035–#046.

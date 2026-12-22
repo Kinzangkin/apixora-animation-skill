@@ -6,6 +6,7 @@
 // - HDR RGBA16F buffer + 4x MSAA, additive glow, 4 local lights that also light the characters
 // - GPU Depth of Field (Bokeh) + ACES Filmic + Vibrance/Contrast grading
 
+import { SURFACE_GLSL } from './surfaces.js';
 import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
 import { getLighting } from '../assets/lighting/presets.js';
@@ -134,6 +135,7 @@ export function createStudioRenderer(canvas) {
     layout(location = 2) in vec2 aUv;
     layout(location = 3) in vec3 aColor;
     layout(location = 4) in vec3 aMat;
+    layout(location = 5) in vec4 aSurf;
     uniform mat4 uVP;
     uniform mat4 uModel;
     uniform mat4 uLightVP;
@@ -142,7 +144,10 @@ export function createStudioRenderer(canvas) {
     out vec3 vColor;
     out vec3 vMat;
     out vec4 vLightSpacePos;
+    out vec3 vSurfPos;
+    flat out int vSurf;
     void main() {
+      vSurfPos = aSurf.xyz; vSurf = int(aSurf.w + 0.5);
       vec4 wp = uModel * vec4(aPos, 1.0);
       vWorldPos = wp.xyz;
       vNormal = normalize(mat3(uModel) * aNorm);
@@ -158,6 +163,9 @@ export function createStudioRenderer(canvas) {
     in vec3 vColor;
     in vec3 vMat;
     in vec4 vLightSpacePos;
+    in vec3 vSurfPos;
+    flat in int vSurf;
+    uniform float uDetail;
     uniform vec3 uCamPos;
     uniform vec3 uSunDir;
     uniform vec3 uSunColor;
@@ -178,6 +186,8 @@ export function createStudioRenderer(canvas) {
     uniform vec3 uSkyTopRef;
     uniform vec3 uSkyHorizonRef;
     out vec4 fragColor;
+
+    ${SURFACE_GLSL}
 
     float calcShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
       vec3 proj = lightSpacePos.xyz / lightSpacePos.w;
@@ -210,6 +220,17 @@ export function createStudioRenderer(canvas) {
       float emissive = vMat.z;
 
       vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
+      // Surface texture: small colour variation plus a height that bends the normal, so light catches it
+      vec3 spx = dFdx(vSurfPos), spy = dFdy(vSurfPos), wpx = dFdx(vWorldPos), wpy = dFdy(vWorldPos);
+      vec2 tex = uDetail > 0.5 && vSurf > 0 ? surfaceAt(vSurf, vSurfPos, normalize(cross(spx, spy) + 1e-9), max(length(spx), length(spy))) : vec2(0.0);
+      float hx = dFdx(tex.x) * 0.01, hy = dFdy(tex.x) * 0.01;
+      if (vSurf > 0 && uDetail > 0.5) {
+        baseCol *= clamp(1.0 + tex.y, 0.35, 1.7);
+        vec3 r1 = cross(wpy, N), r2 = cross(N, wpx);
+        float det = dot(wpx, r1);
+        vec3 bent = abs(det) * N - sign(det) * (hx * r1 + hy * r2);
+        if (dot(bent, bent) > 1e-20) N = normalize(mix(N, normalize(bent), 0.85));
+      }
       // Water material (very smooth + reflective, facing up): animated ripples + Fresnel sky reflection
       bool isWater = vMat.x < 0.1 && vMat.y > 0.45 && vNormal.y > 0.9;
       if (isWater) {
@@ -399,9 +420,9 @@ export function createStudioRenderer(canvas) {
           col += vec3(0.85, 0.92, 1.0) * smoothstep(size, 0.0, length(fract(p) - c)) * mix(0.4, 1.4, fract(h * 131.0)) * uStars * smoothstep(0.30, 0.7, vUv.y);
         }
       }
-      float dS = length((vUv - uSunDisc.xy) * vec2(0.5625, 1.0));
+      float dS = length((vUv - uSunDisc.xy) * vec2(${(W / H).toFixed(4)}, 1.0));
       col += vec3(3.2, 2.1, 0.9) * smoothstep(0.050, 0.046, dS) * uSunDisc.z;
-      vec2 mp = (vUv - uMoonDisc.xy) * vec2(0.5625, 1.0);
+      vec2 mp = (vUv - uMoonDisc.xy) * vec2(${(W / H).toFixed(4)}, 1.0);
       float disc = smoothstep(0.042, 0.039, length(mp));
       float crater = 1.0 - 0.22 * smoothstep(0.013, 0.009, length(mp - vec2(0.012, 0.008))) - 0.16 * smoothstep(0.009, 0.005, length(mp + vec2(0.014, 0.010)));
       col = mix(col, vec3(0.95, 0.97, 1.05) * crater, disc * uMoonDisc.z);
@@ -434,6 +455,9 @@ export function createStudioRenderer(canvas) {
     uniform float uFade;
     uniform float uTime;
     uniform float uBloom;
+    uniform sampler2D uAoTex;
+    uniform vec2 uAoTexel;
+    uniform float uAo;
     out vec4 fragColor;
 
     float linearizeDepth(float d) {
@@ -443,6 +467,17 @@ export function createStudioRenderer(canvas) {
     vec3 acesFilm(vec3 x) {
       float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
       return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    // Depth-aware 4x4 blur: removes the sampling noise without leaking shadow across edges
+    float cornerShadow(float z) {
+      float sum = 0.0, w = 0.0;
+      for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+        vec4 s = texture(uAoTex, vUv + (vec2(float(x), float(y)) - 1.5) * uAoTexel);
+        float k = 1.0 / (0.02 + abs(s.g * uFar - z) / z);
+        sum += s.r * k; w += k;
+      }
+      return sum / w;
     }
 
     void main() {
@@ -472,6 +507,11 @@ export function createStudioRenderer(canvas) {
       }
 
       vec3 col = acc / totalW;
+      if (uAo > 0.0) {
+        float bright = max(col.r, max(col.g, col.b)); // lamps and glowing windows stay clean
+        float k = (1.0 - cornerShadow(centerDepth)) * uAo * texture(uColorTex, vUv).a * (1.0 - smoothstep(0.9, 1.8, bright)) * (1.0 - coc * 0.4);
+        col *= mix(vec3(1.0), vec3(0.20, 0.22, 0.32), clamp(k, 0.0, 1.0)); // cool shadow, never plain grey
+      }
       // Bloom: light spills around bright things, like through a real lens
       vec3 bloom = vec3(0.0);
       for (int l = 2; l <= 6; l++) {
@@ -490,6 +530,47 @@ export function createStudioRenderer(canvas) {
       float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime * 7.13) * 91.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
       col += g * 0.028 * (1.0 - luma * 0.6); // fine film grain also hides banding in dark skies
       fragColor = vec4(col * uFade, 1.0); // uFade: scene fade to black
+    }`
+  );
+
+  // Corner shadows (ambient occlusion): where surfaces meet, less sky light arrives. Half resolution, from depth only.
+  const aoProg = createProgram(gl,
+    `#version 300 es
+    const vec2 pos[3] = vec2[](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+    out vec2 vUv;
+    void main() { vUv = pos[gl_VertexID] * 0.5 + 0.5; gl_Position = vec4(pos[gl_VertexID], 0.0, 1.0); }`,
+    `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform sampler2D uDepthTex;
+    uniform vec2 uTexelSize, uTan;
+    uniform float uNear, uFar;
+    out vec4 fragColor;
+    vec3 viewPos(vec2 uv) {
+      float z = texture(uDepthTex, uv).r * 2.0 - 1.0;
+      z = (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear));
+      return vec3((uv * 2.0 - 1.0) * uTan * z, -z);
+    }
+    void main() {
+      vec3 P = viewPos(vUv);
+      float z = -P.z;
+      if (z > uFar * 0.6) { fragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
+      vec2 e = uTexelSize;
+      vec3 r = viewPos(vUv + vec2(e.x, 0.0)) - P, l = P - viewPos(vUv - vec2(e.x, 0.0));
+      vec3 u = viewPos(vUv + vec2(0.0, e.y)) - P, d = P - viewPos(vUv - vec2(0.0, e.y));
+      vec3 N = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(u.z) < abs(d.z) ? u : d));
+      const float R = 0.6; // metres
+      vec2 rad = min(R / (uTan * z) * 0.5, vec2(0.14));
+      float a0 = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) * 6.2831853, sum = 0.0;
+      const int S = 12;
+      for (int i = 0; i < S; i++) {
+        float k = (float(i) + 0.5) / float(S), a = a0 + float(i) * 2.39996323;
+        vec3 v = viewPos(vUv + vec2(cos(a), sin(a)) * k * rad) - P;
+        float dd = dot(v, v), f = max(1.0 - dd / (R * R), 0.0);
+        sum += f * f * max(dot(v, N) - 0.012 - z * 0.0025, 0.0) / (sqrt(dd) + 0.02);
+      }
+      float ao = clamp(1.0 - sum * 3.6 / float(S), 0.0, 1.0);
+      fragColor = vec4(mix(ao, 1.0, smoothstep(16.0, 34.0, z)), z / uFar, 0.0, 1.0);
     }`
   );
 
@@ -531,6 +612,13 @@ export function createStudioRenderer(canvas) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneColorTex, 0);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sceneDepthTex, 0);
+
+  const AW = Math.ceil(W / 2), AH = Math.ceil(H / 2), aoTex = gl.createTexture(), aoFBO = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, aoTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, AW, AH, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, aoFBO);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, aoTex, 0);
 
   // 4x MSAA target, resolved into sceneFBO before post-processing
   const msaaFBO = gl.createFramebuffer();
@@ -643,10 +731,11 @@ export function createStudioRenderer(canvas) {
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   const MAX_CROWD = 12;
 
-  function drawCrowd(meta, extras, sceneProps, t, heroId) {
+  function crowdAt(meta, extras, sceneProps, t, heroId) {
     const cast = new Set([heroId, ...(extras || []).map((e) => e.character)]); // no twins of the people acting in this scene
     const walkers = (sceneProps.crowd === false ? [] : meta.crowd || []).filter((w) => !cast.has(w.character)).map((w, i) => {
-      const [x0, x1] = w.range || [-9, 9];
+      let [x0, x1] = w.range || [-9, 9];
+      if (w.speed && !w.turn && W / H > 0.7) { const k = Math.min(2, (W / H) * 1.3); x0 *= k; x1 *= k; } // wide formats see further: enter and leave outside the frame
       let speed = w.speed || 0, x = speed ? wrap(w.x + speed * t, x0, x1) : w.x;
       if (speed && w.turn) { // walk back and forth inside the range instead of leaving the frame
         const L = x1 - x0, u = wrap((speed > 0 ? w.x - x0 : 2 * L - (w.x - x0)) + Math.abs(speed) * t, 0, 2 * L);
@@ -657,6 +746,11 @@ export function createStudioRenderer(canvas) {
         props: { travel: Math.abs(speed) * t + i * 0.31, facing, dir: speed < 0 ? -1 : w.dir ?? 1, ...w.props } };
     });
     const list = [...(extras || []).map((e) => { const [x, , z] = clampToSafeZone([e.position[0], 0, e.position[1]], meta.safeZone); return { ...e, x, z, time: t }; }), ...walkers].slice(0, MAX_CROWD);
+    return list;
+  }
+
+  function drawCrowd(...a) {
+    const list = crowdAt(...a);
     if (!list.length) return list;
     const cols = list.length <= 3 ? 3 : 6, rows = cols === 3 ? 1 : 2, cw = 3072 / cols, ch = 1536 / rows;
     crowdCtx.clearRect(0, 0, 3072, 1536);
@@ -676,6 +770,32 @@ export function createStudioRenderer(canvas) {
     const span = max - min;
     return ((((val - min) % span) + span) % span) + min;
   }
+
+  let detail = true; // surface textures + corner shadows; off = light mode for slow phones
+
+  // Coarse outline of each acting character on screen: cells { x, y, w, h, face } in 0..1, origin top left. No GPU work.
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = 24; maskCanvas.height = 36;
+  const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+  function outline(canvas, id, pos, view, tanV, facing = 1) {
+    const mw = maskCanvas.width, mh = maskCanvas.height, [sw, sh] = spriteSize(id), qw = (1.52 * sw) / 512, qh = (2.28 * sh) / 768;
+    const v = [0, 1, 2].map((r) => view[r] * pos[0] + view[4 + r] * pos[1] + view[8 + r] * pos[2] + view[12 + r]);
+    const z = -v[2];
+    if (z < 0.3) return [];
+    maskCtx.clearRect(0, 0, mw, mh);
+    maskCtx.drawImage(canvas, 0, 0, mw, mh);
+    const d = maskCtx.getImageData(0, 0, mw, mh).data, cells = [], on = (x, y) => d[(y * mw + x) * 4 + 3] > 90;
+    let top = mh, bottom = 0;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) if (on(x, y)) { top = Math.min(top, y); bottom = Math.max(bottom, y + 1); }
+    const px = 0.5 / (tanV * z), ax = px / (W / H), up = view[5]; // up: camera tilt shortens the figure slightly
+    for (let y = top; y < bottom; y++) for (let x = 0; x < mw; x++) if (on(x, y)) {
+      const cx = facing < 0 ? mw - 1 - x : x;
+      cells.push({ x: 0.5 + (v[0] + (cx / mw - 0.5) * qw) * ax, y: 0.5 - (v[1] + (1 - y / mh) * qh * up) * px, w: (qw / mw) * ax, h: (qh / mh) * up * px, face: y < top + (bottom - top) * 0.45 });
+    }
+    return cells;
+  }
+  /** Screen outline of the hero, companion and extras for this frame (caption placement). Draws nothing. */
+  const measure = (opts) => renderFrame({ ...opts, measureOnly: true });
 
   function renderFrame(opts) {
     const t = opts.time || 0;
@@ -718,8 +838,10 @@ export function createStudioRenderer(canvas) {
       fitCanvas(heroCtx, charId);
       drawCharacter(heroCtx, charId, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
     }
-    gl.bindTexture(gl.TEXTURE_2D, heroTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+    if (!opts.measureOnly) {
+      gl.bindTexture(gl.TEXTURE_2D, heroTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+    }
 
     // Supporting character (second 2D rig, e.g. a neighbour farmer)
     const comp = opts.companion || null;
@@ -733,13 +855,13 @@ export function createStudioRenderer(canvas) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, compCanvas);
     }
 
-    if (showNpcs) {
+    if (showNpcs && !opts.measureOnly) {
       drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
       gl.bindTexture(gl.TEXTURE_2D, npcTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, npcCanvas);
     }
 
-    if (npcSpots.length) {
+    if (npcSpots.length && !opts.measureOnly) {
       vilCtx.clearRect(0, 0, vilCanvas.width, vilCanvas.height);
       for (let i = 0; i < VILLAGERS; i++) {
         drawProperNpc(vilCellCtx, t, i, {}, opts.sceneTime ?? 9);
@@ -749,7 +871,7 @@ export function createStudioRenderer(canvas) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vilCanvas);
     }
 
-    const crowd = drawCrowd(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null);
+    const crowd = opts.measureOnly ? [] : drawCrowd(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null);
 
     // Camera: object = cinematic camera engine (camera.js), string = simple preset
     let fovRad = (42 * Math.PI) / 180;
@@ -809,12 +931,24 @@ export function createStudioRenderer(canvas) {
     const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
     const vp = mat4.multiply(proj, view);
+    if (opts.measureOnly) {
+      const tanV = Math.tan(fovRad / 2), cells = [];
+      if (showHero) cells.push(...outline(heroCanvas, charId, heroPos, view, tanV, heroFacing));
+      if (compPos) cells.push(...outline(compCanvas, comp.character || charId, compPos, view, tanV, comp.facing ?? 1));
+      const close = (x, z) => Math.hypot(camPos[0] - x, camPos[2] - z) * tanV < 5; // people too small to matter are skipped
+      for (const c of crowdAt(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null)) if (close(c.x, c.z)) {
+        lookup(CHARACTERS, c.character, 'character')(crowdCellCtx, c.time, c.mood || 'idle', c.props || {}, c.talk ?? 0);
+        cells.push(...outline(crowdCell, 'crowd', [c.x, activeEnv.meta.groundY, c.z], view, tanV));
+      }
+      npcSpots.forEach(([x, z], i) => { if (close(x, z)) { drawProperNpc(vilCellCtx, t, i % VILLAGERS, {}, opts.sceneTime ?? 9); cells.push(...outline(vilCell, 'villager', [x, activeEnv.meta.groundY, z], view, tanV)); } });
+      return cells;
+    }
 
     const sunLen = Math.hypot(...preset.sunDir);
     const sDir = preset.sunDir.map((v) => v / sunLen);
     const lightEye = [sDir[0] * 24, sDir[1] * 24, sDir[2] * 24 - 2.0];
     const lightVP = mat4.multiply(
-      mat4.ortho(-13, 13, -11, 13, 2.0, 58.0),
+      mat4.ortho(W > H ? -18 : -13, W > H ? 18 : 13, -11, 13, 2.0, 58.0),
       mat4.lookAt(lightEye, [0, 1.0, -2.0], [0, 1, 0])
     );
 
@@ -935,6 +1069,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyColor'), preset.skyColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uTime'), t);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uDetail'), detail ? 1 : 0);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyTopRef'), skyTop);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyHorizonRef'), skyHorizon);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uGroundColor'), preset.groundColor);
@@ -970,7 +1105,7 @@ export function createStudioRenderer(canvas) {
 
     // 2D Sprites (NPCs + Hero)
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); // alpha 0 = 2D character: no corner shadow on it
     gl.useProgram(spriteProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(spriteProg, 'uVP'), false, vp);
     gl.uniform3fv(gl.getUniformLocation(spriteProg, 'uCamPos'), camPos);
@@ -1041,7 +1176,7 @@ export function createStudioRenderer(canvas) {
 
     // Additive light volumes last, tested against depth but never writing it
     gl.useProgram(sceneProg);
-    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     gl.depthMask(false);
     glowQueue.forEach(([mesh, model, k]) => { gl.uniform1f(glowLoc, k); drawSceneMesh(mesh, model); });
     gl.uniform1f(glowLoc, 0);
@@ -1055,7 +1190,29 @@ export function createStudioRenderer(canvas) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, W, H);
     gl.disable(gl.DEPTH_TEST);
+    const ao = detail ? (opts.cornerShadow ?? 0.8) : 0;
+    if (ao > 0) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, aoFBO);
+      gl.viewport(0, 0, AW, AH);
+      gl.useProgram(aoProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneDepthTex);
+      gl.uniform1i(gl.getUniformLocation(aoProg, 'uDepthTex'), 0);
+      gl.uniform2f(gl.getUniformLocation(aoProg, 'uTexelSize'), 1 / W, 1 / H);
+      gl.uniform2f(gl.getUniformLocation(aoProg, 'uTan'), (Math.tan(fovRad / 2) * W) / H, Math.tan(fovRad / 2));
+      gl.uniform1f(gl.getUniformLocation(aoProg, 'uNear'), near);
+      gl.uniform1f(gl.getUniformLocation(aoProg, 'uFar'), far);
+      gl.bindVertexArray(emptyVAO);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, W, H);
+    }
     gl.useProgram(postProg);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, aoTex);
+    gl.uniform1i(gl.getUniformLocation(postProg, 'uAoTex'), 2);
+    gl.uniform2f(gl.getUniformLocation(postProg, 'uAoTexel'), 1 / AW, 1 / AH);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uAo'), ao);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, sceneColorTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -1079,6 +1236,6 @@ export function createStudioRenderer(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { renderFrame };
+  return { renderFrame, measure, setDetail(on) { detail = on; } };
 }
 

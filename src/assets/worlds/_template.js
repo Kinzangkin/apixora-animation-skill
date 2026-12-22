@@ -15,7 +15,7 @@ export default {
 
   // 2. SET DIAM. place(b, idProperti, [x, z], { ry, s, ...opsi }). Bentuk khusus: b.addLathe, b.addBevelBox, b.addRock (MODELING_SKILL.md)
   build(b, place) {
-    b.addBox(0, -0.44, -8, 70, 1, 44, GROUND, [0.95, 0, 0]);
+    b.addBox(0, -0.44, -8, 70, 1, 44, GROUND, [0.95, 0, 0, 'rumput']);
     place(b, 'jalan_setapak', [0, 2.6], {});
     // bangunan utama: siluet yang langsung menjelaskan temanya
     place(b, 'rumah_atap', [-2.6, -2.6], { ry: 0.25, wall: WALL, roof: ROOF });

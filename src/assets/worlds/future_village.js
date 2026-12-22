@@ -13,8 +13,8 @@ export default {
   sceneProps: ['power', 'wind', 'drones', 'fireflies', 'rain'],
 
   build(b, place) {
-    b.addBox(0, -0.44, -8, 70, 1, 46, GRASS, [0.96, 0, 0]);
-    place(b, 'jalan_setapak', [0, 2.7], { length: 14, ry: Math.PI / 2 });
+    b.addBox(0, -0.44, -8, 70, 1, 46, GRASS, [0.96, 0, 0, 'rumput']);
+    place(b, 'jalan_setapak', [0, 2.7], { length: 30, ry: Math.PI / 2 });
     place(b, 'jalan_setapak', [-0.9, -1.4], { length: 6 });
 
     // Hero: the big dome home, then two smaller neighbours
@@ -24,7 +24,7 @@ export default {
 
     // Fields on the right, stepped like a real terrace
     [[4.9, -1.7, 0.0], [5.3, -4.8, 0.22], [5.7, -7.9, 0.44]].forEach(([x, z, y], i) => {
-      b.addBevelBox(x, y - 0.12, z, 6.4, 0.46, 2.9, SOIL, [0.95, 0, 0], 0.08);
+      b.addBevelBox(x, y - 0.12, z, 6.4, 0.46, 2.9, SOIL, [0.95, 0, 0, 'tanah'], 0.08);
       place(b, 'petak_tanaman', [x, y + 0.11, z], { rows: 5, w: 5.8, d: 2.4, crop: 'padi', edge: TEAL.map((v) => v * 0.35), col: [[0.20, 0.48, 0.10], [0.50, 0.44, 0.09], [0.14, 0.40, 0.16]][i] });
     });
     place(b, 'rumah_kaca', [9.6, -4.4], { ry: -0.5 });

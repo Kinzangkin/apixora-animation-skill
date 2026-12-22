@@ -2,6 +2,7 @@
 // Fails early with actionable Indonesian errors and a ready-to-paste AI fix prompt.
 import { expandStoryboard, evaluateFrame, resolveCastCharacter, sceneSpans } from './timeline.js';
 import { ENVIRONMENTS, CHARACTERS, CHARACTER_POSES, ENV_SCENE_PROPS, GLOBAL_SCENE_PROPS } from './renderer.js';
+import { FORMATS, formatOf } from './format.js';
 import { getLighting } from '../assets/lighting/presets.js';
 
 const VALID_TRANSITIONS = new Set(['dissolve', 'black', 'white']);
@@ -10,7 +11,7 @@ const VALID_FACING = new Set(['front', 'side', 'back']);
 const COMMON_MOODS = ['idle', 'talking', 'happy', 'surprised'];
 const MAX_EXTRAS = 3;
 const SCENE_FIELDS = ['id', 'name', 'desc', 'shot', 'start', 'end', 'duration', 'text', 'voice', 'voiceRate', 'voicePitch', 'speaker', 'environment', 'lighting', 'camera', 'character', 'showCharacter',
-  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed'];
+  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed', 'caption'];
 const EXTRA_FIELDS = ['character', 'position', 'mood', 'idleMood', 'acting', 'facing', 'props'];
 
 function distance(a, b) {
@@ -60,6 +61,11 @@ export function validateStoryboard(sb, timings = null) {
     return { ok: false, full: null, errors, warnings, fixPrompt: buildFixPrompt(errors) };
   }
 
+  try { formatOf(full); } catch { errors.push(`"format": "${full.format}" tidak ada. ${suggest(full.format, Object.keys(FORMATS))}`); }
+  if (full.detail !== undefined && !['penuh', 'ringan'].includes(full.detail)) errors.push('"detail" hanya boleh "penuh" (bawaan) atau "ringan" (tanpa tekstur dan bayangan celah, untuk HP lambat).');
+  const badCaption = (v) => v !== undefined && !['atas', 'bawah', 'auto'].includes(v) && !(typeof v === 'number' && v > 0.04 && v < 0.96);
+  if (badCaption(full.captionStyle?.position)) errors.push('captionStyle.position harus "auto", "atas", "bawah", atau angka 0.05-0.95.');
+
   // Validate optional multi-cast map
   if (full.cast && typeof full.cast === 'object') {
     for (const [alias, spec] of Object.entries(full.cast)) {
@@ -105,6 +111,7 @@ export function validateStoryboard(sb, timings = null) {
     const { start, end } = spans[i];
     for (const k of Object.keys(s)) if (!SCENE_FIELDS.includes(k)) warn(`isian "${k}" tidak dikenal dan diabaikan. ${suggest(k, SCENE_FIELDS)}`);
     if (auto && !s.text?.trim?.() && !(s.duration > 0)) say('tanpa "start", adegan wajib punya "text" (untuk suara otomatis) atau "duration" > 0.');
+    if (badCaption(s.caption)) say('"caption" harus "auto", "atas", "bawah", atau angka 0.05-0.95.');
     if (s.start !== undefined && (typeof s.start !== 'number' || Number.isNaN(s.start))) say('"start" harus angka detik.');
     if (i > 0 && typeof s.start === 'number' && typeof full.scenes[i - 1].start === 'number' && s.start <= full.scenes[i - 1].start) {
       say(`"start" (${s.start}) harus lebih besar dari adegan sebelumnya (${full.scenes[i - 1].start}).`);

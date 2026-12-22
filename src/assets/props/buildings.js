@@ -3,7 +3,7 @@ import { C, W, STONE_M, METAL, PAINT, GLASS_M, mul, rnd, strut, windowBox, doorB
 export function rumahAtap(b, { w = 3.2, h = 2.4, d = 2.5, wall = C.cream, roof = [0.42, 0.15, 0.09], frame = C.wood, door = [0.16, 0.30, 0.34], glow = 0.62, chimney = true } = {}) {
   const f = d / 2;
   b.addBevelBox(0, 0.18, 0, w + 0.16, 0.36, d + 0.16, C.stone, STONE_M, 0.04);
-  b.addBox(0, h / 2 + 0.15, 0, w, h - 0.3, d, wall, [0.92, 0, 0]);
+  b.addBox(0, h / 2 + 0.15, 0, w, h - 0.3, d, wall, [0.92, 0, 0, 'plester']);
   b.addBox(0, 0.42, 0, w + 0.02, 0.12, d + 0.02, mul(wall, 0.55), W); // grime at the foot of the wall
   for (const s of [-1, 1]) b.addTri([s * w / 2, h, -f], [s * w / 2, h, f], [s * w / 2, h + 1.25, 0], mul(wall, 0.9), W, [0, h, 0]);
   for (const x of [-1, 1]) for (const z of [-1, 1]) b.addBevelBox(x * (w / 2 - 0.05), h / 2 + 0.15, z * (f - 0.02), 0.15, h - 0.3, 0.13, frame, W, 0.02);
@@ -23,7 +23,7 @@ export function rumahKubah(b, { r = 1.9, wall = C.white, trim = C.cyan, panel = 
   const top = 0.75, H = r * 0.92, N = 13; // short drum, then the dome
   prof.push([r, top, wall]);
   for (let i = 1; i <= N; i++) { const a = (i / N) * Math.PI * 0.46; prof.push([Math.cos(a) * r, top + Math.sin(a) * H, wall]); }
-  b.addLathe(0, 0, prof, 48, [0.5, 0, 0]);
+  b.addLathe(0, 0, prof, 48, [0.5, 0, 0, 'plester']);
   ring(b, top, r + 0.01, 0.035, trim, [0.2, 0, 1.0], 48);
   // Skylight cap
   const y = top + H * 0.985;
@@ -72,7 +72,7 @@ export function rumahPanggung(b, { w = 3.4, d = 2.6, wall = [0.40, 0.25, 0.13], 
 export function rumahKota(b, { w = 3.6, h = 4.6, d = 2.8, wall = C.white, accent = [0.62, 0.24, 0.10], trim = C.iron, glow = 0.6, floors = 2 } = {}) {
   const f = d / 2, fh = h / floors;
   b.addBevelBox(0, 0.1, 0, w + 0.2, 0.2, d + 0.2, mul(C.stone, 0.9), STONE_M, 0.03);
-  b.addBevelBox(0, h / 2 + 0.1, 0, w, h - 0.05, d, wall, [0.8, 0, 0], 0.04);
+  b.addBevelBox(0, h / 2 + 0.1, 0, w, h - 0.05, d, wall, [0.8, 0, 0, 'plester'], 0.04);
   b.addBevelBox(-w * 0.27, h / 2 + 0.18, f + 0.10, w * 0.38, h + 0.1, 0.28, accent, W, 0.03); // colour volume
   for (let i = 0; i < Math.round(h / 0.22); i++) b.addBox(-w * 0.27, 0.26 + i * 0.22, f + 0.243, w * 0.37, 0.02, 0.01, mul(accent, 0.5), W);
   b.addBevelBox(0, h + 0.18, 0, w + 0.18, 0.2, d + 0.24, trim, [0.5, 0.2, 0], 0.03);

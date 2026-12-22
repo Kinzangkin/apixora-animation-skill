@@ -1,5 +1,6 @@
 // Small shared parts for the prop library: colour helpers, struts, windows, doors.
-export const W = [0.82, 0, 0], STONE_M = [0.9, 0, 0], METAL = [0.32, 0.6, 0], PAINT = [0.35, 0.1, 0], GLASS_M = [0.12, 0.3, 0];
+// 4th value = surface texture (src/engine/surfaces.js). 'auto' = wood grain on brown colours only.
+export const W = [0.82, 0, 0, 'auto'], STONE_M = [0.9, 0, 0, 'batu'], METAL = [0.32, 0.6, 0], PAINT = [0.35, 0.1, 0], GLASS_M = [0.12, 0.3, 0];
 export const C = { wood: [0.28, 0.16, 0.08], woodLight: [0.42, 0.27, 0.14], stone: [0.27, 0.27, 0.30], iron: [0.06, 0.07, 0.09], steel: [0.42, 0.46, 0.52], white: [0.74, 0.75, 0.76], cream: [0.68, 0.60, 0.47], glass: [1.0, 0.70, 0.34], cyan: [0.16, 0.85, 0.90], leaf: [0.13, 0.36, 0.11], soil: [0.15, 0.085, 0.05], rubber: [0.035, 0.035, 0.04] };
 export const mul = (c, f) => c.map((v) => Math.min(1, v * f));
 export const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);

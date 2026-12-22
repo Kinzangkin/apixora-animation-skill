@@ -40,11 +40,10 @@ per karakter diatur di `SPRITE_SIZES` (`src/engine/renderer.js`). Rig harus meng
 - `node scripts/qa_framing.mjs projects/<slug>`: karakter tidak boleh terpotong tepi frame (tanpa render).
 - Screenshot setiap scene dijadikan contact sheet, lalu periksa dengan mata (lihat LESSONS #061–#066).
 
-## Dunia Toon three.js + Karakter Paper Puppet (disetujui user 2026-12-22)
-Gaya visual baru untuk proyek kartun: dunia **three.js toon** (cel shading, garis tinta, bayangan ungu,
-bloom berwarna) dengan karakter **paper puppet**: bagian tubuh 2D digambar dengan JavaScript, lalu
-diekstrusi tipis (±2,6 cm) sehingga tetap terlihat 2D tetapi punya bayangan, ketebalan, dan tabrakan nyata.
-Engine WebGL 2.5D lama (`src/engine/`) **tetap dipakai** untuk proyek yang sudah ada (mis. `padi-subur`).
+## Dunia Toon three.js + Karakter Paper Puppet (hanya bila diminta)
+Mesin utama proyek baru adalah **2.5D** (`src/engine/`, keputusan user 2026-12-22). Bagian ini untuk proyek three.js yang
+sudah ada atau yang diminta user: dunia **three.js toon** (cel shading, garis tinta, bayangan ungu, bloom berwarna) dengan
+karakter **paper puppet**, yaitu bagian tubuh 2D yang diekstrusi tipis (±2,6 cm).
 
 | Jenis | id / file | Isi |
 |---|---|---|

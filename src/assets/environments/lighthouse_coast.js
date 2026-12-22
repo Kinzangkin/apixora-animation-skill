@@ -16,7 +16,7 @@ const mul = (c, f) => c.map((v) => v * f);
 
 export function createLighthouseCoastEnvironment(gl) {
   const fx = createCoastFx(gl);
-  const b = createMeshBuilder(gl);
+  const b = createMeshBuilder(gl, 'auto'); // wood grain on brown parts
   const WHITE = [0.80, 0.78, 0.74], RED = [0.62, 0.10, 0.11], STONE = [0.27, 0.29, 0.34], IRON = [0.05, 0.065, 0.09], WOOD = [0.30, 0.17, 0.09];
   const ROCK = [0.20, 0.23, 0.29], GLASS = [1.0, 0.62, 0.22];
   const IRON_M = [0.35, 0.6, 0];

@@ -6,6 +6,7 @@ Follow `SKILL.md`; read other guides only when its table says so.
 - **Look before you say done:** `npm run -s snapshot -- projects/<slug>`, then open the contact sheet once.
 - **No long renders unasked.** Preview first, MP4 only when the user asks.
 - **Save tokens, not quality:** use `catalog`, `cues`, `--shots`, and `grep` instead of reading whole files.
-- **Approved style (2026-12-22):** three.js toon/realistic world + paper/3D/detailed Pak Darmo (SKILL.md Workflow 4). Reuse `src/three/*`; never rebuild them from scratch.
+- **Approved style (decided by the user, 2026-12-22):** the 2.5D engine is the main engine for every new video. Do not ask which engine; reuse worlds, props and people from `catalog`.
 - **Self-improving memory:** after every user-requested visual fix, add one line to `knowledge/LESSONS_LEARNED.md` (detail in `knowledge/arsip/LESSONS_DETAIL.md`), then commit and push.
-- **Film three.js:** follow SKILL.md Workflow 4: preview the HTML for every revision, render MP4 only when asked; captions must never cover the character.
+- **three.js only on request,** or to continue an existing three.js project: follow SKILL.md Workflow 4 and reuse `src/three/*`.
+- **Captions must never cover a character's face,** in any engine or format.

@@ -3,7 +3,7 @@
 Standar visual resmi yang harus selalu diikuti oleh semua AI Agent saat membuat atau memodifikasi scene, karakter, maupun environment.
 
 ## 1. Core Aesthetic: 2.5D (3D Living Environment + 2D Illustrated Characters)
-- **Format:** Vertikal **9:16 (`1080×1920`)**, 30fps, siap upload untuk TikTok, Instagram Reels, dan YouTube Shorts.
+- **Format:** bawaan vertikal **9:16 (`1080×1920`)** untuk TikTok, Reels, dan Shorts; juga 16:9, 1:1, dan 4:5 lewat `format`. fps dari storyboard (bawaan 24).
 - **Environment 3D:** Menggunakan geometri halus (lathe, bevel box, rock, gable roof; lihat `MODELING_SKILL.md`) agar pohon, lampu jalan, roda/atap mobil, dan properti tidak terlihat kaku/kotak-kotak.
 - **Karakter & NPC 2D:** Ilustrasi vektor 2D halus (*clean dark-navy outlines*, *cel-shading*, *catchlight* di mata) yang ditempatkan di dalam dunia 3D.
 
@@ -31,4 +31,5 @@ Standar visual resmi yang harus selalu diikuti oleh semua AI Agent saat membuat 
 ## 4. Camera, Depth of Field & Living World
 - **Depth of Field (Bokeh):** `aperture` maksimal `0.35`; kalau tidak diisi, dipilih otomatis dari lensa (wide `0.05`, standar `0.16`, tele `0.32`). Fokus otomatis ke karakter, atau ke titik yang dilihat kamera bila karakter tidak tampil.
 - **Living Environment:** Latar kota/publik tidak boleh statis—selalu ada mobil bergerak 2 arah (dengan lampu depan/belakang menyala), NPC 2D berjalan di trotoar, pohon bergoyang, dan partikel udara.
-- **TikTok/Reels Safe Zone:** Subtitle dinamis ditempatkan di sekitar **77% tinggi layar**, lebar maksimal 84%, dan dipecah di akhir kalimat, agar tidak tertutup tombol like/comment kanan maupun deskripsi bawah.
+- **Subtitle:** posisi dipilih otomatis per adegan (`src/engine/caption_place.js`) di tempat yang paling sedikit menutupi tokoh. Di 9:16: 77%, 81%, atau 12% tinggi layar, sehingga bebas dari tombol dan deskripsi aplikasi. Lebar maksimal 84%, dipecah di akhir kalimat.
+- **Tekstur halus:** permukaan memberi rasa bahan, siluet tetap yang bercerita. Bayangan celah tidak pernah jatuh di tokoh 2D.

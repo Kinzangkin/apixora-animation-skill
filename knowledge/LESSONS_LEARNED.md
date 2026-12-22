@@ -12,6 +12,11 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #013 Mulut hanya bergerak di rentang `dialogue`. Saat narator bicara, tokoh berakting.
 - #009 Kaki yang menapak diam total. #024 Siku menekuk ke bawah/luar.
 
+**Mesin & tekstur**
+- #076 Mesin utama = 2.5D untuk semua video baru (keputusan user). three.js hanya bila diminta.
+- #077 Tekstur permukaan harus halus dan menghilang sebelum lebih kecil dari piksel, supaya tidak berkedip atau ramai. `auto` melewati logam (kuningan bukan kayu).
+- #078 Bayangan celah tidak boleh mengenai tokoh 2D (alpha 0) dan benda menyala.
+
 **Cahaya**
 - #022 #018 Malam harus gelap. Snapshot menolak luma di luar batas.
 - #001 Tokoh terpisah dari latar lewat rim light. #019 Tidak ada partikel tanpa alasan cerita.
@@ -25,6 +30,7 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 
 **Kamera, subtitle, suara**
 - #025 #012 Cek kepala, tangan, dan subtitle tidak terpotong di frame 9:16.
+- #079 Posisi subtitle dipilih per adegan dan wajib menghitung warga serta orang lewat, bukan hanya tokoh utama dan `extras`.
 - #028 Proyek cerita wajib punya blok `sound`.
 
 **Teknis**
@@ -44,7 +50,7 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #063 Spasi subtitle wajib bertahan dari outline tebal. #064 Scene > 7 dtk dipecah jadi sub-shot.
 - #065 Hewan penarik alat wajib ada pengendalinya. #066 Air sawah beriak + pantulan langit; ikatan bibit bukan jamur.
 
-**Dunia three.js: toon / realistis (SKILL.md Workflow 4)**
+**Dunia three.js, hanya bila diminta (SKILL.md Workflow 4)**
 - #035 Karakter 2D di 3D = boneka kertas (slab tipis + rim), bukan billboard. #036 Kontur tertutup: hindari RDP/bevel NaN.
 - #037 InstancedMesh count dinamis: `frustumCulled = false`. #038 IK tandur: badan menunduk dulu agar tangan sampai lumpur.
 - #039 Setiap objek wajib bayangan (cast + contact blob). #040 Tidak ada objek/padi menembus lantai, sawah, atau gubuk.

@@ -32,7 +32,7 @@ Gunakan helper `lensToFov(mm)` di `src/engine/camera.js` (full-frame posisi port
 - **Depth of Field (DoF):** Gunakan `aperture` rendah (`0.0–0.15`) untuk EWS/Wide agar dunia terlihat tajam, dan naikkan halus (`0.22–0.42`) hanya pada CU/ECU untuk mengarahkan fokus mata penonton.
 
 - **Cara paling pasti** di `storyboard.json`: `"camera": { "from": [x,y,z], "to": [x,y,z], "lookFrom": [...], "lookTo": [...], "lensMm": 40, "shake": 0 }`.
-- **Frame 9:16 itu sempit.** Pada lensa 40mm lebar pandang hanya sekitar 28°. Untuk 3 orang berjajar, mundur ke jarak 7 m atau pakai 35mm. Selalu cek tepi frame di contact sheet.
+- **Frame 9:16 itu sempit.** Pada lensa 40mm lebar pandang hanya sekitar 28°. Untuk 3 orang berjajar, mundur ke jarak 7 m atau pakai 35mm. Selalu cek tepi frame di contact sheet. Di 16:9 tinggi pandang sama, tetapi sisi kiri dan kanan jauh lebih luas.
 
 ---
 

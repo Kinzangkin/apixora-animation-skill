@@ -473,3 +473,19 @@
 - **Gejala:** `catalog` dan `build-studio` berhenti dengan error, dan semua tokoh tampak lebih buram saat close-up.
 - **Akar Masalah:** Tokoh three.js dan `farmer_darmo` tidak punya `CHARACTER_POSES`. `fitCanvas` mengecilkan kanvas tokoh dari 1024x1536 menjadi 512x768.
 - **Aturan Permanen:** Jalankan `npm test` setelah mengubah `registry.json` atau renderer. Kanvas tokoh biasa selalu memakai `CHAR_RES`.
+
+### [2026-12-22] #076 — Mesin Utama 2.5D
+- **Gejala:** User lebih suka tampilan 2.5D; three.js detail tetapi terlihat kurang bagus. Panduan lama justru mengarahkan proyek baru ke three.js.
+- **Aturan Permanen:** Semua video baru memakai 2.5D tanpa bertanya. Keunggulan three.js (tekstur, bayangan celah, format, penempatan teks) dibawa ke 2.5D. three.js hanya bila diminta.
+
+### [2026-12-22] #077 — Tekstur Prosedural Halus
+- **Akar Masalah:** Pola yang lebih kecil dari satu piksel berkedip saat kamera bergerak, dan pori atau pola yang kuat mengalahkan bentuk benda.
+- **Aturan Permanen:** Setiap lapis noise di `surfaces.js` memudar menurut ukuran piksel (`fw`). Koordinat tekstur ikut benda, bukan dunia, supaya tidak bergeser saat benda bergerak.
+
+### [2026-12-22] #078 — Bayangan Celah Mengotori Tokoh
+- **Akar Masalah:** Tokoh 2D ikut tercatat di kedalaman, sehingga efek dari kedalaman menggelapkan tepinya.
+- **Aturan Permanen:** Tokoh menulis alpha 0 dan benda terang dilewati. Efek layar baru wajib memeriksa hal yang sama.
+
+### [2026-12-22] #079 — Subtitle Menutupi Warga
+- **Gejala:** Teks menjauhi tokoh utama, tetapi menutupi kaki warga dan wajah petani yang lewat.
+- **Aturan Permanen:** `renderer.measure()` mengukur semua orang yang cukup besar di layar. Satu posisi per adegan supaya teks tidak melompat; wajah dihitung jauh lebih mahal daripada kaki.

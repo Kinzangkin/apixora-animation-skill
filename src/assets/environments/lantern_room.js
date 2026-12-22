@@ -14,7 +14,7 @@ const mul = (c, f) => c.map((v) => v * f);
 
 export function createLanternRoomEnvironment(gl) {
   const fx = createCoastFx(gl);
-  const b = createMeshBuilder(gl);
+  const b = createMeshBuilder(gl, 'auto'); // wood grain on brown parts
   const WOOD = [0.27, 0.155, 0.085], IRON = [0.06, 0.075, 0.10], BRASS = [0.62, 0.40, 0.13], WALL = [0.30, 0.29, 0.30], STONE = [0.24, 0.25, 0.29];
   const IRON_M = [0.4, 0.5, 0], BRASS_M = [0.28, 0.75, 0];
 

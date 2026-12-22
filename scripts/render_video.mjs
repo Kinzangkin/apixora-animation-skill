@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Multi-Worker Parallel Headless 9:16 MP4 Renderer (Playwright Chromium + FFmpeg)
+ * Multi-Worker Parallel Headless MP4 Renderer, any format (Playwright Chromium + FFmpeg)
  * Splits frames across CPU cores for 4x-8x faster cloud rendering, then stitches seamlessly with audio.
  *
  * Usage:
- *   node scripts/render_video.mjs projects/penjaga-lampu-terakhir
+ *   node scripts/render_video.mjs projects/penjaga-lampu-terakhir [--format 16:9]   (default: "format" in the storyboard, else 9:16)
  */
 
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { repoRoot, startServer, openStudio } from './lib.mjs';
+import { formatOf } from '../src/engine/format.js';
 import { expandStoryboard, totalDuration as projectDuration } from '../src/engine/timeline.js';
 
 const projectArg = process.argv[2];
@@ -37,12 +38,12 @@ const timings = fs.existsSync(timingsPath) ? JSON.parse(fs.readFileSync(timingsP
 fs.mkdirSync(segDir, { recursive: true });
 
 const fps = storyboard.fps || 24;
-const [renderW, renderH] = storyboard.resolution || [720, 1280];
-const [exportW, exportH] = storyboard.exportResolution || [1080, 1920];
+const askedFormat = process.argv.includes('--format') ? process.argv[process.argv.indexOf('--format') + 1] : null;
+const { id: formatId, w: renderW, h: renderH, outW: exportW, outH: exportH } = formatOf(storyboard, askedFormat);
 const totalDuration = projectDuration(storyboard, timings);
 const totalFrames = Math.max(1, Math.ceil(totalDuration * fps));
 const projectSlug = path.basename(projectDir);
-const outputMp4 = path.join(outDir, `${projectSlug}.mp4`);
+const outputMp4 = path.join(outDir, `${projectSlug}${askedFormat ? `_${formatId.replace(':', 'x')}` : ''}.mp4`);
 const workerCount = Math.min(Number(process.env.RENDER_WORKERS || Math.max(2, Math.min(6, os.cpus().length))), totalFrames);
 
 function runFfmpeg(args) {

@@ -1,12 +1,12 @@
 # Skill Merancang Dunia: dari Tema menjadi Daftar Aset
 
-> **WAJIB** saat user meminta tempat atau tema yang belum ada di `npm run -s catalog`. Rancang dan tunjukkan brief dulu, baru membuat kode. Cara memodel bentuk ada di `MODELING_SKILL.md`. Brief berlaku untuk kedua mesin; `new-world`, `props/`, dan `people.js` hanya untuk mesin 2.5D (lihat "Pilih mesin dulu" di `SKILL.md`).
+> **WAJIB** saat user meminta tempat atau tema yang belum ada di `npm run -s catalog`. Rancang dan tunjukkan brief dulu, baru membuat kode. Cara memodel bentuk ada di `MODELING_SKILL.md`. Semua dunia baru dibuat di mesin 2.5D.
 
 ## 1. Tujuh keputusan (urut, jangan dilewati)
 1. **Tiga ciri khas.** Apa yang membuat orang mengenali tema ini hanya dari **siluet hitam**? Tulis 3 benda, bukan kata sifat. "Futuristik" bukan ciri; "kincir angin ramping" adalah ciri.
 2. **Tema gabungan = 60 / 30 / 10.** 60% dasar yang akrab, 30% diubah oleh tema kedua, 10% aksen menyala. Pilih benda yang **diubah** dan benda yang **dibiarkan**. Kalau semuanya diubah, tema dasarnya hilang.
    Contoh: desa tetap punya sawah, jalan tanah, pohon. Rumahnya jadi kubah, traktornya jadi robot. Jalur air dan lampu menyala cyan.
-3. **Palet: 3 warna dasar + 1 aksen.** Nilai linear 0..1 (putih cat `0.80`, jangan di atas `0.85`). Aksen hanya untuk benda menyala dan detail kecil. Warna baju tokoh utama harus berbeda dari warna latar.
+3. **Palet: 3 warna dasar + 1 aksen.** Nilai linear 0..1 (putih cat `0.80`, jangan di atas `0.85`). Aksen hanya untuk benda menyala dan detail kecil. Warna baju tokoh utama harus berbeda dari warna latar. Pilih juga **permukaan** lantai dan dinding (`rumput`, `beton`, `bata`, ...; daftar di `MODELING_SKILL.md` bagian 4).
 4. **Satu bangunan utama** yang paling besar dan paling detail, terlihat di shot pembuka. Bangunan lain lebih sederhana.
 5. **5-8 properti.** Lihat dulu `npm run -s assets -- properti`. Pakai ulang dan ubah warna, ukuran, atau opsinya. **Maksimal 2-3 model yang benar-benar baru**, yaitu ciri khas yang belum ada.
 6. **Tokoh.** Lihat `npm run -s assets -- tokoh`. Satu tokoh utama, 2-4 warga latar (`crowd`) dengan siluet berbeda. Tokoh baru = satu entri di `people.js`.
@@ -20,7 +20,8 @@
 Tema            :
 Ciri khas (3)   :
 Tetap / diubah  :
-Palet           : dasar 1, dasar 2, dasar 3 + aksen
+Format          : 9:16 | 16:9 | 1:1 | 4:5
+Palet           : dasar 1, dasar 2, dasar 3 + aksen | permukaan lantai, dinding
 Bangunan utama  :
 Properti        : pakai ulang [...] | baru, maks 3 [...]
 Tokoh & warga   :
@@ -42,7 +43,8 @@ Kamera ada di **+z** dan melihat ke **-z**. Lantai atas di `y = 0.06`, tinggi or
 | Belakang | -12 .. -20 | bukit, gunung, siluet kota |
 
 - Frame 9:16 sempit. Ciri khas harus ada di **x -3 .. 3**; benda di x lebih dari 6 hanya terlihat di shot jauh.
-- Bayangan matahari hanya mencakup sekitar ±13 m. Jangan menaruh benda penting di luar itu.
+- Untuk **16:9** lebar pandang sekitar 1,8x tingginya (3x lebih lebar dari 9:16). Isi juga sisi kiri dan kanan, dan panjangkan jalan, pagar, serta lantai supaya ujungnya tidak terlihat. Warga berjalan tanpa `turn` otomatis diberi `range` lebih lebar.
+- Bayangan matahari hanya mencakup sekitar ±13 m (±18 m di 16:9). Jangan menaruh benda penting di luar itu.
 - Bangunan utama sedikit di samping (x sekitar -2 atau 2), supaya tidak tertutup kepala tokoh.
 - Maksimal 4 lampu lokal (`lamps`). Lampu lain cukup emissive dan halo.
 - Beri tumpang tindih: benda yang saling menutupi sebagian membuat kedalaman. Benda berjajar rata terlihat seperti mainan.

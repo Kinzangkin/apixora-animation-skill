@@ -1,5 +1,7 @@
 // Math & procedural 3D mesh builder (Box, Sphere, Cylinder, Quad) for WebGL2.
 
+import { surfaceId } from './surfaces.js';
+
 export const mat4 = {
   identity() {
     const m = new Float32Array(16);
@@ -77,13 +79,19 @@ export const mat4 = {
   }
 };
 
-export function createMeshBuilder(gl) {
+// position 3, normal 3, uv 2, colour 3, material 3, surface coordinates 3 + surface id 1
+const STRIDE = 18;
+
+export function createMeshBuilder(gl, defaultSurface = null) {
   const verts = [];
   const indices = [];
   let vCount = 0;
+  let surf = defaultSurface, grain = 0, shift = 0, parts = 0; // current surface texture, axis the grain follows (0 x, 1 y, 2 z), offset so planks differ
 
   function pushVert(x, y, z, nx, ny, nz, u, v, r, g, b, rough, metal, emis) {
-    verts.push(x, y, z, nx, ny, nz, u, v, r, g, b, rough, metal, emis);
+    const id = emis > 0.3 || (surf === 'auto' && metal > 0.15) ? 0 : surfaceId(surf, [r, g, b]), k = id === 1 ? shift : 0;
+    const t = id === 4 || grain === 0 ? [x, y, z] : grain === 1 ? [y, x, z] : [z, x, y];
+    verts.push(x, y, z, nx, ny, nz, u, v, r, g, b, rough, metal, emis, t[0] + k, t[1] + k * 0.37, t[2], id);
     return vCount++;
   }
 
@@ -324,7 +332,7 @@ export function createMeshBuilder(gl) {
       return [x1 * cy + z2 * sy, y2, -x1 * sy + z2 * cy];
     };
     for (let i = first; i < verts.length; i++) if (!Number.isFinite(verts[i])) throw new Error('bentuk menghasilkan angka rusak (NaN); biasanya warna diisi di opsi angka atau sebaliknya');
-    for (let i = first; i < verts.length; i += 14) {
+    for (let i = first; i < verts.length; i += STRIDE) {
       const p = rot(verts[i] * S[0], verts[i + 1] * S[1], verts[i + 2] * S[2]);
       const n = rot(verts[i + 3] / S[0], verts[i + 4] / S[1], verts[i + 5] / S[2]), l = Math.hypot(...n) || 1;
       for (let k = 0; k < 3; k++) { verts[i + k] = p[k] + pos[k]; verts[i + 3 + k] = n[k] / l; }
@@ -337,12 +345,13 @@ export function createMeshBuilder(gl) {
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
-    const stride = 14 * 4;
+    const stride = STRIDE * 4;
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 3 * 4);
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 6 * 4);
     gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, stride, 8 * 4);
     gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.FLOAT, false, stride, 11 * 4);
+    gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 4, gl.FLOAT, false, stride, 14 * 4);
     const ebo = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indices), gl.STATIC_DRAW);
@@ -350,7 +359,26 @@ export function createMeshBuilder(gl) {
     return { vao, count: indices.length };
   }
 
-  return { addBox, addSphere, addCylinder, addQuad, addTri, addLathe, addBevelBox, addRock, addGableRoof, addLightCone, at, build };
+  /** Everything built inside fn() gets this surface texture (see surfaces.js), unless its own material names one. */
+  function surface(name, fn) {
+    surfaceId(name);
+    const before = surf; surf = name;
+    try { fn(); } finally { surf = before; }
+  }
+  const longest = (sx, sy, sz) => (sx >= sy && sx >= sz ? 0 : sy >= sz ? 1 : 2);
+  /** A material may carry a surface name as 4th value: [rough, metal, emissive, 'beton'] */
+  const textured = (fn, axisOf = () => 0) => (...a) => {
+    const m = a.find((v) => Array.isArray(v) && typeof v[3] === 'string'), before = surf, g = grain;
+    if (m) surf = m[3];
+    grain = axisOf(...a); shift = (parts++ * 1.618) % 7;
+    try { return fn(...a); } finally { surf = before; grain = g; }
+  };
+  const boxAxis = (x, y, z, sx, sy, sz) => longest(sx, sy, sz);
+  return {
+    addBox: textured(addBox, boxAxis), addBevelBox: textured(addBevelBox, boxAxis), addSphere: textured(addSphere), addQuad: textured(addQuad), addTri: textured(addTri), addRock: textured((...a) => { const before = surf; if (!surf || surf === 'auto') surf = 'batu'; try { addRock(...a); } finally { surf = before; } }),
+    addCylinder: textured(addCylinder, (x, y, z, r, l, axis) => (axis === 'y' ? 1 : 2)), addLathe: textured(addLathe, () => 1), addGableRoof: textured(addGableRoof), addLightCone,
+    surface, at, build,
+  };
 }
 
 export function roundRect(ctx, x, y, w, h, r, fill, stroke) {

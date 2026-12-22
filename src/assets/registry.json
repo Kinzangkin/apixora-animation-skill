@@ -306,6 +306,18 @@
         "darmo_paper"
       ],
       "reuseHint": "Use createDarmo({style:'3d'}) when the user wants a 3D character; reuse darmo_paper pose functions. New characters: build a paper AND a 3D version on the same rig contract."
+    },
+    {
+      "id": "darmo_real",
+      "file": "src/assets/characters/darmo_real.js",
+      "type": "character_3d_detailed",
+      "description": "Pak Darmo model detail/realistis: kepala sculpted (mata berkedip, hidung, bibir, kumis, telinga, rambut), baju berkerah + kancing + saku + lipatan, tangan berjari, betis, kaki berjari + lumpur, sarung berlipat, handuk, caping anyaman. Kontrak rig sama dengan darmo_3d/darmo_paper.",
+      "exports": [
+        "createDarmoRealRig({state})",
+        "createDarmoReal()",
+        "via createDarmo({style:'real'}) di darmo_3d.js"
+      ],
+      "reuseHint": "Pakai untuk render_style 'realistic' (tanpa garis tinta). Lihat LESSONS #054."
     }
   ],
   "npcPacks": [

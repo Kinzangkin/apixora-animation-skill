@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { toon, addOutline } from '../../three/toon_kit.js';
 import { makeTexture } from '../../three/texture_lib.js';
 import { DARMO_PALETTE as C, createDarmoPaper } from './darmo_paper.js';
+import { createDarmoReal } from './darmo_real.js';
 
 const OUT = 0.011;
 const TEX = { [C.sarung]: ['plaid', [3, 2]], [C.shirt]: ['fabric', [3, 3]], [C.shirtShade]: ['fabric', [2, 2]], [C.pants]: ['fabric', [2, 3]],
@@ -162,7 +163,8 @@ export function createDarmo3D() {
   };
 }
 
-/** one entry point for the skill: style 'paper' (2.5D puppet) or '3d' (full 3D toon) */
+/** one entry point for the skill: style 'paper' (2.5D puppet), '3d' (full 3D toon) or 'real' (detailed, for the realistic render style) */
 export function createDarmo({ style = 'paper', thickness } = {}) {
+  if (style === 'real') return createDarmoReal();
   return style === '3d' ? createDarmo3D() : createDarmoPaper({ thickness });
 }

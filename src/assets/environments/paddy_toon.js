@@ -156,54 +156,169 @@ export function groundAt(x, z) {
 
 function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
-/** a clump of curved rice blades (vertex colours: dark base -> light tip) */
-export function riceClumpGeometry({ height = 0.55, blades = 7, seed = 1, base = '#2f8f3a', tip = '#b6e36a', width = 0.022 } = {}) {
-  const r = rand(seed), parts = [];
-  const cb = new THREE.Color(base), ct = new THREE.Color(tip), tmp = new THREE.Color();
-  for (let i = 0; i < blades; i++) {
-    const h = height * (0.7 + r() * 0.45), seg = 5;
-    const g = new THREE.PlaneGeometry(width, h, 1, seg);
-    g.translate(0, h / 2, 0);
-    const pos = g.attributes.position, col = [];
-    const bend = (0.12 + r() * 0.22) * h, lean = (r() - 0.5) * 0.25;
-    for (let v = 0; v < pos.count; v++) {
-      const y = pos.getY(v), f = y / h;
-      pos.setX(v, pos.getX(v) * (1 - f * 0.85) + bend * f * f + lean * f);
-      tmp.copy(cb).lerp(ct, Math.pow(f, 1.3)); col.push(tmp.r, tmp.g, tmp.b);
+/** smooth 0..1 ramp (local helper for the rice leaf profile) */
+const ramp = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/**
+ * One rice leaf (LESSONS_LEARNED #055): long, narrow, tapered blade with a V-folded midrib
+ * (3 vertices per row: edge, midrib, edge; the edges are lifted so the fold catches light),
+ * a gentle twist, and an arching centre line that bends over in the upper third (gravity).
+ * The tip is ONE vertex fed by two non-degenerate triangles (no zero-width quads -> no NaN normals).
+ * Base sits at y=0 so windify (bends by y^2) keeps the stem anchored.
+ */
+function riceLeaf(out, { L, w, phi, theta0, bend, twist, curl, seg, offset, colFn }) {
+  const { P, C, I } = out;
+  const first = P.length / 3;
+  const dir = new THREE.Vector3(Math.cos(phi), 0, Math.sin(phi));       // outward, horizontal
+  const side0 = new THREE.Vector3(-dir.z, 0, dir.x);                      // across the leaf
+  const p = new THREE.Vector3(dir.x * offset, 0, dir.z * offset);
+  const T = new THREE.Vector3(), S = new THREE.Vector3(), N = new THREE.Vector3(), q = new THREE.Quaternion();
+  const ds = 1 / seg;
+  for (let k = 0; k <= seg; k++) {
+    const s = k / seg;
+    // tilt from vertical grows faster near the top: inner leaves stay upright, outer ones arch over
+    const th = theta0 + bend * Math.pow(s, 1.8);
+    const az = curl * s;                                                    // the arch plane drifts a little
+    const d = dir.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, az);
+    T.set(d.x * Math.sin(th), Math.cos(th), d.z * Math.sin(th)).normalize();
+    if (k === seg) {                                                        // single pointed tip vertex
+      P.push(p.x, p.y, p.z); C.push(...colFn(1, 0));
+      break;
     }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.rotateY(r() * Math.PI * 2);
-    g.rotateX((r() - 0.5) * 0.12);
-    parts.push(g);
+    S.copy(side0).applyAxisAngle(THREE.Object3D.DEFAULT_UP, az);
+    S.addScaledVector(T, -S.dot(T)).normalize();
+    q.setFromAxisAngle(T, twist * s); S.applyQuaternion(q);                 // gentle twist along the length
+    N.crossVectors(S, T).normalize();                                       // leaf face normal (upper side)
+    // width profile: narrow sheath at the base, widest ~35-55 %, tapering to the tip
+    const ww = w * (0.38 + 0.62 * ramp(0.0, 0.3, s)) * Math.pow(1 - s, 0.55) * 0.5 + 0.0012;
+    const fold = ww * 0.55;                                                 // V cross-section (edges up)
+    P.push(p.x - S.x * ww + N.x * fold, p.y - S.y * ww + N.y * fold, p.z - S.z * ww + N.z * fold);
+    P.push(p.x, p.y, p.z);
+    P.push(p.x + S.x * ww + N.x * fold, p.y + S.y * ww + N.y * fold, p.z + S.z * ww + N.z * fold);
+    C.push(...colFn(s, -1), ...colFn(s, 0), ...colFn(s, 1));
+    // step along the centre line (keep it above the water: never let a drooping tip dive under y=0.02)
+    p.addScaledVector(T, L * ds);
+    if (p.y < 0.02) p.y = 0.02;
   }
-  const m = mergeGeometries(parts);
-  m.computeVertexNormals();
-  return m;
+  for (let k = 0; k < seg - 1; k++) {
+    const a = first + k * 3, b = a + 3;
+    I.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+  }
+  const last = first + (seg - 1) * 3, tipI = first + seg * 3;
+  I.push(last, tipI, last + 1, last + 1, tipI, last + 2);
+}
+
+/**
+ * A rice tiller clump (padi 3-6 minggu setelah tandur): tight 2-3 cm base that fans out,
+ * `blades` leaves of varied length; inner leaves upright, outer leaves arch and droop.
+ * Vertex colours: per-leaf hue variation (blue-green .. fresh yellow-green), dark clump interior
+ * (fake AO), pale sheath near the water, lighter tips, a few dry yellow-brown tips.
+ * Options (all optional, backward compatible): height, blades, seed, base, tip, width,
+ *   segments (rows per leaf), droop (0 upright grass .. 1 arching rice), spread (fan-out), dry (share of dry tips)
+ */
+export function riceClumpGeometry({ height = 0.55, blades = 14, seed = 1, base = '#2f8f3a', tip = '#b6e36a', width = 0.022,
+  segments = 7, droop = 1, spread = 1, dry = 0.15 } = {}) {
+  const r = rand(seed * 7919 + 13);
+  const cb = new THREE.Color(base), ct = new THREE.Color(tip);
+  const sheath = new THREE.Color('#c8d79a'), dryC = new THREE.Color('#c9a65c'), blue = new THREE.Color('#2a6f4a');
+  const out = { P: [], C: [], I: [] };
+  const GOLD = 2.39996;
+  const seg = Math.max(3, segments | 0);
+  for (let i = 0; i < blades; i++) {
+    // outer-ness: 0 = young central leaf (upright, long), 1 = old outer leaf (leans, droops)
+    const o = Math.min(1, Math.max(0, (i + 0.5) / blades + (r() - 0.5) * 0.25));
+    const L = height * (0.82 + r() * 0.28 - o * 0.12) * (1 + droop * o * 0.12);
+    const phi = i * GOLD + (r() - 0.5) * 0.6;
+    const theta0 = (0.04 + o * 0.34 + r() * 0.07) * spread;
+    const bend = droop * (0.12 + o * o * 1.05 + r() * 0.25) + (1 - droop) * (0.05 + r() * 0.2);
+    // per-leaf colour: mix of base/tip, pushed towards blue-green or yellow-green
+    const leaf = cb.clone().lerp(ct, 0.25 + r() * 0.35);
+    const hueK = r();
+    if (hueK < 0.3) leaf.lerp(blue, 0.35 + r() * 0.2); else if (hueK > 0.75) leaf.lerp(ct, 0.35);
+    const hsl = {}; leaf.getHSL(hsl); leaf.setHSL(hsl.h + (r() - 0.5) * 0.03, Math.min(1, hsl.s * (0.95 + r() * 0.25)), hsl.l * (0.88 + r() * 0.2));
+    const tipC = leaf.clone().lerp(ct, 0.55).offsetHSL(0.0, 0.02, 0.05);
+    const isDry = r() < dry * (0.4 + o);
+    const dryFrom = 0.78 + r() * 0.12;
+    const tmp = new THREE.Color();
+    const colFn = (s, edge) => {
+      tmp.copy(leaf).lerp(tipC, ramp(0.45, 1.0, s));
+      tmp.lerp(sheath, (1 - ramp(0.04, 0.2, s)) * 0.55);                    // pale sheath at the water line
+      if (isDry) tmp.lerp(dryC, ramp(dryFrom, dryFrom + 0.1, s) * 0.9);
+      const ao = (0.42 + 0.58 * ramp(0.0, 0.55, s)) * (0.82 + 0.18 * o);    // dark clump interior
+      const rib = edge === 0 ? 1.08 : 0.94;                                  // lighter midrib, darker edges
+      const k = ao * rib;
+      return [tmp.r * k, tmp.g * k, tmp.b * k];
+    };
+    riceLeaf(out, { L, w: width * (0.85 + r() * 0.35) * (0.8 + o * 0.35), phi, theta0, bend, twist: (r() - 0.5) * 1.6,
+      curl: (r() - 0.5) * 0.5, seg, offset: 0.004 + r() * 0.008, colFn });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out.P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(out.C, 3));
+  g.setIndex(out.I);
+  g.computeVertexNormals();
+  // safety: any zero-length normal (should not happen) gets a sane up vector instead of NaN
+  const n = g.attributes.normal;
+  for (let v = 0; v < n.count; v++) {
+    const x = n.getX(v), y = n.getY(v), z = n.getZ(v), l = Math.hypot(x, y, z);
+    if (!(l > 1e-6)) n.setXYZ(v, 0, 1, 0);
+  }
+  g.computeBoundingSphere();
+  return g;
 }
 
 function riceMaterial() {
-  return stylizeToon(windify(new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonGradient() }), { strength: 0.09 }), { sheen: 0.4, bounce: 0.6 });
+  const m = stylizeToon(windify(new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide, gradientMap: toonGradient() }), { strength: 0.09 }), { sheen: 0.55, bounce: 0.7 });
+  m.userData.roughness = 0.62;   // realistic mode: waxy leaf surface, a soft specular glint
+  return m;
 }
 
+/**
+ * Plant rice clumps in rows (tandur / jajar legowo). Positions stay on the jittered grid (the
+ * collision QA uses them); the mechanical look is broken by 3 clump variants (separate
+ * InstancedMeshes), random yaw, lean, height/width scale and a per-clump tint.
+ * Far plots (z < -5) get a lighter, slightly taller and denser variant set.
+ */
 function scatterRice(scene, rect, { spacing = 0.26, jitter = 0.05, height = 0.55, seed = 3, legowo = false, avoid = () => false } = {}) {
-  const r = rand(seed), mats = [];
-  const geo = riceClumpGeometry({ height, seed });
+  const r = rand(seed), r2 = rand(seed * 31 + 7), mats = [];
+  const far = rect.z1 < -5;
+  const variants = [0, 1, 2].map((k) => riceClumpGeometry({
+    height, seed: seed * 10 + k, blades: far ? 14 : 13 + k, segments: far ? 4 : 7,
+    width: far ? 0.026 : 0.022, droop: [1, 0.8, 1.15][k], spread: [1, 0.85, 1.1][k],
+    base: ['#2f8f3a', '#2c8640', '#37943a'][k], tip: ['#b6e36a', '#a9dc6c', '#c2e870'][k],
+  }));
+  const pick = [];
+  const e = new THREE.Euler(), q = new THREE.Quaternion();
   for (let x = rect.x0 + spacing * 0.6; x < rect.x1 - spacing * 0.4; x += spacing) {
     for (let z = rect.z0 + spacing * 0.6; z < rect.z1 - spacing * 0.4; z += spacing) {
       const row = Math.round((x - rect.x0) / spacing);
       if (legowo && row % 3 === 2) continue; // jajar legowo 2:1
       const px = x + (r() - 0.5) * jitter, pz = z + (r() - 0.5) * jitter;
       if (avoid(px, pz)) continue;
+      const yaw = r() * 6.28, sy = 0.85 + r() * 0.35;
+      const sxz = 0.88 + r2() * 0.28;
+      e.set((r2() - 0.5) * 0.16, yaw, (r2() - 0.5) * 0.16, 'YXZ');            // lean a few degrees
       mats.push(new THREE.Matrix4().compose(new THREE.Vector3(px, PADDY.waterY - 0.03, pz),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), new THREE.Vector3(1, 0.85 + r() * 0.35, 1)));
+        q.setFromEuler(e).clone(), new THREE.Vector3(sxz, sy * (far ? 1.06 : 1), sxz)));
+      pick.push(Math.floor(r2() * variants.length));
     }
   }
-  const inst = new THREE.InstancedMesh(geo, riceMaterial(), mats.length);
-  const c = new THREE.Color();
-  mats.forEach((m, i) => { inst.setMatrixAt(i, m); inst.setColorAt(i, c.setHSL(0.27 + (r() - 0.5) * 0.04, 0.55, 0.85 + r() * 0.2)); });
-  inst.castShadow = true; inst.receiveShadow = true;
-  scene.add(inst);
-  return { inst, positions: mats.map((m) => new THREE.Vector3().setFromMatrixPosition(m)) };
+  const c = new THREE.Color(), insts = [];
+  variants.forEach((geo, k) => {
+    const idx = pick.map((v, i) => (v === k ? i : -1)).filter((i) => i >= 0);
+    if (!idx.length) return;
+    const inst = new THREE.InstancedMesh(geo, riceMaterial(), idx.length);
+    idx.forEach((mi, j) => {
+      inst.setMatrixAt(j, mats[mi]);
+      // per-clump tint: brightness 0.88-1.08, hue nudged towards blue-green or yellow-green
+      const hk = r2() - 0.5, br = 0.88 + r2() * 0.2;
+      inst.setColorAt(j, c.setRGB(br * (1 + hk * 0.12), br, br * (1 - hk * 0.18)));
+    });
+    inst.castShadow = true; inst.receiveShadow = true;
+    inst.computeBoundingSphere();
+    scene.add(inst); insts.push(inst);
+  });
+  return { inst: insts[0], insts, positions: mats.map((m) => new THREE.Vector3().setFromMatrixPosition(m)) };
 }
 
 function tree(x, z, s = 1, seed = 1) {
@@ -413,14 +528,14 @@ export function buildPaddyToon(scene) {
   rice.push(...scatterRice(scene, { x0: -12, x1: -6.8, z0: -4.6, z1: 0.49 }, { spacing: 0.3, height: 0.6, seed: 14, avoid: blocked }).positions);
 
   // planted seedlings (grow in when planted)
-  const seedGeo = riceClumpGeometry({ height: 0.3, blades: 5, seed: 21, base: '#3f9e48', tip: '#c5ec7a', width: 0.018 });
+  const seedGeo = riceClumpGeometry({ height: 0.3, blades: 7, seed: 21, base: '#3f9e48', tip: '#c5ec7a', width: 0.018, segments: 5, droop: 0.55, dry: 0.08 });
   const seedlings = new THREE.InstancedMesh(seedGeo, riceMaterial(), 256);
   seedlings.count = 0; seedlings.castShadow = true; scene.add(seedlings);
   seedlings.frustumCulled = false; // bounds were computed while count was 0 -> would be culled forever
   const seedBorn = [];
 
   // grass tufts + flowers on the bank (keep the walking line clear)
-  const tuftGeo = riceClumpGeometry({ height: 0.18, blades: 6, seed: 5, base: '#4f9e3c', tip: '#a8de6a', width: 0.02 });
+  const tuftGeo = riceClumpGeometry({ height: 0.18, blades: 8, seed: 5, base: '#4f9e3c', tip: '#a8de6a', width: 0.02, segments: 4, droop: 0.35, spread: 1.3, dry: 0.1 });
   const tufts = new THREE.InstancedMesh(tuftGeo, riceMaterial(), 260);
   const r = rand(77), M = new THREE.Matrix4();
   for (let i = 0; i < 260; i++) {
@@ -441,7 +556,7 @@ export function buildPaddyToon(scene) {
   for (let i = 0; i < 3; i++) {
     const b = new THREE.Group();
     const roots = inked(new THREE.CylinderGeometry(0.06, 0.07, 0.07, 8), '#c9a97a', { outline: 0.01 }); roots.position.y = 0.035; b.add(roots);
-    const blades = new THREE.Mesh(riceClumpGeometry({ height: 0.28, blades: 9, seed: 40 + i, base: '#3f9e48', tip: '#c5ec7a' }), riceMaterial()); blades.position.y = 0.05; b.add(blades);
+    const blades = new THREE.Mesh(riceClumpGeometry({ height: 0.28, blades: 12, seed: 40 + i, base: '#3f9e48', tip: '#c5ec7a', segments: 5, droop: 0.45, spread: 0.6, dry: 0.05 }), riceMaterial()); blades.position.y = 0.05; b.add(blades);
     const bx = 4.3 + i * 0.28, bz = PADDY.dikeZ + 0.12 - i * 0.05;
     b.position.set(bx, seat(bx, bz, 0.07), bz);
     const cs = contactShadow(0.13); cs.position.y = 0.004; b.add(cs);

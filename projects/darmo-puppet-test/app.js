@@ -393,17 +393,19 @@ document.getElementById('waveBtn').onclick = () => { audio(); demoOn = false; ac
 document.getElementById('spinBtn').onclick = () => { audio(); actor.spinUntil = clockT + 4; say('Lihat: badannya tipis seperti kertas tebal'); };
 document.getElementById('plantBtn').onclick = () => { audio(); demoOn = true; Object.assign(actor, { x: 3.4, z: -0.25 }); darmo.setView('side'); actor.facing = 1; startStep(3); };
 const styleBtn = document.getElementById('styleBtn');
-const syncStyleUI = () => { styleBtn.textContent = style === '3d' ? '🧊 3D' : '📄 Kertas'; document.getElementById('thickRow').style.display = style === '3d' ? 'none' : ''; };
+const syncStyleUI = () => { styleBtn.textContent = style === 'real' ? '🧍 Detail' : style === '3d' ? '🧊 3D' : '📄 Kertas'; document.getElementById('thickRow').style.display = style === 'paper' ? '' : 'none'; };
 const lookBtn = document.getElementById('lookBtn');
 const syncLookUI = () => { lookBtn.textContent = look.mode === 'realistic' ? '📷 Realistis' : '🎨 Kartun'; lookBtn.classList.toggle('on', look.mode === 'realistic'); };
 function setLook(mode, instant = false) {
-  if (mode === 'realistic' && style !== '3d') { setStyle('3d'); syncStyleUI(); } // paper drawings belong to the cartoon look
+  // realistic look -> detailed sculpted model; cartoon look -> toon 3D (paper drawings belong to the cartoon look)
+  if (mode === 'realistic' && style !== 'real') { setStyle('real'); syncStyleUI(); }
+  if (mode !== 'realistic' && style === 'real') { setStyle('3d'); syncStyleUI(); }
   look.set(mode, instant); syncLookUI();
 }
 lookBtn.onclick = () => { audio(); setLook(look.mode === 'realistic' ? 'toon' : 'realistic'); say(look.mode === 'realistic' ? 'Shading realistis: PBR, cahaya langit, AO' : 'Shading kartun: cel + garis tinta'); };
 window.__look = (m) => { setLook(m, true); kit.update(0.016); kit.render(); };
 if (new URLSearchParams(location.search).get('render') === 'realistic') setLook('realistic', true);
-styleBtn.onclick = () => { audio(); setStyle(style === '3d' ? 'paper' : '3d'); syncStyleUI(); say(style === '3d' ? 'Gaya 3D penuh — rig & gerakan sama' : 'Gaya boneka kertas 2.5D'); };
+styleBtn.onclick = () => { audio(); if (look.mode === 'realistic') { setStyle(style === 'real' ? '3d' : 'real'); syncStyleUI(); say(style === 'real' ? 'Model detail (realistis)' : 'Model 3D sederhana'); return; } setStyle(style === '3d' ? 'paper' : '3d'); syncStyleUI(); say(style === '3d' ? 'Gaya 3D penuh — rig & gerakan sama' : 'Gaya boneka kertas 2.5D'); };
 syncStyleUI();
 window.__style = (s) => { setStyle(s); syncStyleUI(); };
 const sndBtn = document.getElementById('sndBtn');
@@ -417,6 +419,7 @@ let last = performance.now(), chirpAt = 3;
 startStep(0);
 camera.position.set(-2.3, 1.9, 6.4); camTarget.set(actor.x, 1, actor.z);
 function frame(now) {
+  if (window.__frozen) { last = now; requestAnimationFrame(frame); return; } // QA: hold the frame for screenshots
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   clockT += dt; tick(clockT);
   runTimeline(dt);

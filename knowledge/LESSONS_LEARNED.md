@@ -69,9 +69,13 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #082 Penjelasan = visual, bukan hanya teks: tiap konsep yang dinarasikan (pola tanam, takaran, tahap) punya benda/sorotan/label 3D yang muncul tepat di kata narasinya. Kamera film menjaga tokoh muat lebar (≤70%) dan tinggi, dengan cut per kata (`shots`).
 - #083 Benturan (pintu, crane, ember) dicek dengan `snapshot --at` rapat: bunyi harus jatuh di detik benda benar-benar bersentuhan. Teks dipindah (`caption`) bila menutupi titik kerja mesin.
 - #084 Pratinjau HTML bisa bisu di penampil file aplikasi chat: `player.js` kini punya cadangan Web Audio. Saat mengirim pratinjau, kirim juga `voice.mp3` dan ingatkan tombol Putar.
-- #085 `sceneProps` global `dark` (matahari padam), `snow` (salju dan es), `emissiveScale` (mati lampu) jalan di semua dunia: ubah suasana lewat ini, jangan membuat dunia versi malam atau beku. Dunia bawah tanah mengisi `snowFrom`.
-- #086 Naskah: tanpa bagian "makna" yang menggurui untuk short; ganti dengan kejadian atau twist. Hook = kalimat judul.
-- #087 Suara otomatis cerita panjang: `scripts/narrate.py` (satu tarikan per paragraf + SRT kata asli), bukan satu klip per adegan. Kilatan warna satu frame = nilai interpolasi meluap; `clamp` di shader.
-- #088 Narasi otomatis terasa datar bila dibaca satu nada: beri `[mood]` dan `(jeda)` per kalimat di `narasi.txt` (lihat `scripts/narrate.py`). Ganti rekaman = simpan `timings.json` lama, lalu `scripts/retime.py` menggeser semua adegan. Batas suara gratis tetap ada; untuk emosi penuh pakai ElevenLabs (`ELEVENLABS.txt`).
-- #089 Naskah untuk ElevenLabs: satu paragraf utuh tanpa enter; jeda lewat `...` dan tanda emosi.
-- #090 Rekaman ElevenLabs tanpa SRT, naskah sama: `scripts/align.py` (cari waktu kata) → `srt_to_timings.py` → `retime.py`. Cocokkan awal frasa dengan jeda di `silencedetect`.
+- #085 Billboard tokoh membuang alpha di bawah 0,08: cahaya lembut yang lebar di rig 2D menjadi kubah bertepi keras. Buat glow kecil di dalam badan; cahaya besar dibuat di dunia (`life.halo`).
+- #086 Tokoh yang harus melayang, terapung, atau turun: `freeHeight: true` di dunia, lalu `heroPosition` [x, y, z]. Kamera boleh diberi `start`/`end` agar berhenti sebelum adegan habis.
+- #087 Pindah lapisan/scene jangan dipotong langsung: pakai `transitionIn` `kamera` (tempat sama), `turun`/`naik` (antarlapisan), `dissolve` (pindah tempat). `dissolve` di tempat yang sama membuat tokoh dobel.
+- #088 Rata-rata dB menipu: musik "puncak" dan efek pendek bisa lebih keras dari narator. `make_soundtrack.py` kini meratakan musik dan efek; cek per detik dengan `--cek`.
+- #089 `sceneProps` global `dark` (matahari padam), `snow` (salju dan es), `emissiveScale` (mati lampu) jalan di semua dunia: ubah suasana lewat ini, jangan membuat dunia versi malam atau beku. Dunia bawah tanah mengisi `snowFrom`.
+- #090 Naskah: tanpa bagian "makna" yang menggurui untuk short; ganti dengan kejadian atau twist. Hook = kalimat judul.
+- #091 Suara otomatis cerita panjang: `scripts/narrate.py` (satu tarikan per paragraf + SRT kata asli), bukan satu klip per adegan. Kilatan warna satu frame = nilai interpolasi meluap; `clamp` di shader.
+- #092 Narasi otomatis terasa datar bila dibaca satu nada: beri `[mood]` dan `(jeda)` per kalimat di `narasi.txt` (lihat `scripts/narrate.py`). Ganti rekaman = simpan `timings.json` lama, lalu `scripts/retime.py` menggeser semua adegan. Batas suara gratis tetap ada; untuk emosi penuh pakai ElevenLabs (`ELEVENLABS.txt`).
+- #093 Naskah untuk ElevenLabs: satu paragraf utuh tanpa enter; jeda lewat `...` dan tanda emosi.
+- #094 Rekaman ElevenLabs tanpa SRT, naskah sama: `scripts/align.py` (cari waktu kata) → `srt_to_timings.py` → `retime.py`. Cocokkan awal frasa dengan jeda di `silencedetect`.

@@ -5,10 +5,11 @@ Everything is generated from code (no samples), so there is nothing to license.
 Driven by "sound" in storyboard.json:
   "music":    [[start, mood, level], ...]   moods: sepi, waktu, badai, hening, harapan, puncak, penutup,
                                           ceria, futuristik (synth), misteri, aksi (drums)
-  "ambience": {"ocean"|"wind"|"rain"|"birds"|"crickets"|"city"|"hum"|"mesin"|"gemuruh": [[t, level], ...]}
+  "ambience": {"ocean"|"wind"|"rain"|"birds"|"crickets"|"city"|"hum"|"mesin"|"gemuruh"|"bor"|"air"|"angkasa": [[t, level], ...]}
   "sfx":      [[t, name, gain?], ...]       match, ignite, step, laugh, thunder, glass, lampoff, sparkle, swarm, boom,
                                           whoosh, beep, pop, chime, gali (bucket in soil), tuang (wet concrete), dentang (steel hit),
-                                          pintu (blast door shuts), sirene, klakson, putar (hand wheel), las (sparks)
+                                          pintu (blast door shuts), sirene, klakson, putar (hand wheel), las (sparks),
+                                          semburan (water jet), uap (steam), beku (frost), macet (drill jams), gempa, sonar, retak, plung
 Usage: python3 scripts/make_soundtrack.py projects/<slug>
 """
 import hashlib, json, shutil, subprocess, sys
@@ -161,6 +162,15 @@ if "gemuruh" in A:  # deep rumble felt through concrete
     w = noise(); g = 0.7 + 0.3 * np.sin(2 * np.pi * tt / 2.9)
     for c in (0, 1): amb[:, c] += (filt(w[:, c], [28, 110], "band") * 0.42 * g + np.sin(2 * np.pi * 43 * tt + c) * 0.03) * curve(A["gemuruh"])
 
+if "bor" in A:  # small electric drill grinding through soil
+    w = noise(); f = 118 * (1 + 0.05 * np.sin(2 * np.pi * tt * 0.7) + 0.02 * np.sin(2 * np.pi * tt * 5.1)); ph = 2 * np.pi * np.cumsum(f) / SR
+    for c in (0, 1): amb[:, c] += (filt(np.tanh(1.5 * (np.sin(ph) + 0.5 * np.sin(2.01 * ph) + 0.3 * np.sin(4.03 * ph))), 1500, "low") * 0.035 + filt(w[:, c], [350, 1700], "band") * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * tt)) * 0.055) * curve(A["bor"])
+if "air" in A:  # water filling a hole
+    w = noise(); g = 0.8 + 0.2 * np.sin(2 * np.pi * tt * 1.3)
+    for c in (0, 1): amb[:, c] += (filt(w[:, c], [220, 1400], "band") * 0.10 * g + filt(w[:, c], [2500, 7000], "band") * 0.025) * curve(A["air"])
+if "angkasa" in A:  # wide, slow planet drone
+    for c in (0, 1): amb[:, c] += sum(np.sin(2 * np.pi * f * tt + c * 0.9 + 1.5 * np.sin(2 * np.pi * tt * r)) * a for f, a, r in [(55, 0.05, 0.05), (82.4, 0.03, 0.07), (164.8, 0.014, 0.11), (246.9, 0.008, 0.13)]) * curve(A["angkasa"])
+
 # ---------------- effects ----------------
 def T(d): return np.arange(int(d * SR)) / SR
 def n_(d): return rng.standard_normal(int(d * SR))
@@ -204,6 +214,16 @@ def fx(name):
     if name == "klakson": t = T(0.42); e = np.clip(t / 0.02, 0, 1) * np.clip((0.42 - t) / 0.05, 0, 1); return [(k, filt(np.tanh(2 * (np.sin(2 * np.pi * 311 * t) + np.sin(2 * np.pi * 392 * t))), 2200, "low") * e * 0.16, -0.3) for k in (0, 0.55)]
     if name == "putar": return [(i * 0.13, metal((420 + i * 14, 1180, 1960), 0.16, 30, 0.10), 0.1) for i in range(9)] + [(0, filt(n_(1.25), [700, 1900], "band") * np.sin(np.pi * T(1.25) / 1.25) * 0.07, 0.1)]
     if name == "las": t = T(1.3); return [(0, filt(n_(1.3), [1800, 9000], "band") * (rng.random(len(t)) > 0.25) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 50 * t))) * np.sin(np.pi * t / 1.3) ** 0.4 * 0.16, 0.25)]
+    if name == "semburan": t = T(2.2); return [(0, filt(n_(2.2), [500, 7000], "band") * np.clip(t / 0.04, 0, 1) * np.exp(-t * 1.5) * 0.7 + filt(n_(2.2), [90, 400], "band") * np.exp(-t * 2.5) * 0.7, 0.1)]
+    if name == "uap": t = T(1.6); return [(0, filt(n_(1.6), [2600, 9500], "band") * np.clip(t / 0.08, 0, 1) * np.exp(-t * 2.4) * 0.36, 0.1)]
+    if name == "beku": return [(0, filt(n_(1.8), [3000, 10000], "band") * np.sin(np.pi * T(1.8) / 1.8) ** 2 * 0.12, 0)] + [(i * 0.09 + rng.uniform(0, 0.05), np.sin(2 * np.pi * rng.uniform(2400, 5200) * T(0.5)) * np.exp(-T(0.5) * 12) * 0.07, rng.uniform(-0.6, 0.6)) for i in range(14)]
+    if name == "macet":
+        t = T(1.5); f = 128 * np.clip(1 - t / 1.25, 0.12, 1); ph = 2 * np.pi * np.cumsum(f) / SR
+        return [(0, filt(np.tanh(2.4 * np.sin(ph) + np.sin(2 * ph)), 1300, "low") * np.clip((1.5 - t) / 0.35, 0, 1) * 0.32 + filt(n_(1.5), [700, 2600], "band") * (np.sin(ph) > 0.4) * np.clip((1.3 - t), 0, 1) * 0.3, 0), (1.3, metal((180, 402, 760), 0.8, 7, 0.16), 0)]
+    if name == "gempa": t = T(5.0); e = np.clip(t / 1.0, 0, 1) * np.clip((5 - t) / 2.2, 0, 1); return [(0, filt(n_(5.0), [24, 95], "band") * e * (0.7 + 0.3 * np.sin(2 * np.pi * 6.3 * t)) * 1.8, 0)] + [(rng.uniform(0.6, 3.8), filt(n_(0.18), [500, 2600], "band") * np.exp(-T(0.18) * 30) * 0.35, rng.uniform(-0.7, 0.7)) for _ in range(16)]
+    if name == "sonar": t = T(3.0); return [(0, np.sin(2 * np.pi * 523 * t + 1.2 * np.sin(2 * np.pi * 3 * t) * np.exp(-t * 2)) * np.exp(-t * 1.7) * np.clip(t / 0.02, 0, 1) * 0.24, 0), (0.42, np.sin(2 * np.pi * 523 * t) * np.exp(-t * 2.2) * 0.09, 0.5), (0.84, np.sin(2 * np.pi * 523 * t) * np.exp(-t * 2.4) * 0.05, -0.5)]
+    if name == "retak": return [(rng.uniform(0, 0.55), filt(n_(0.09), [400, 4200], "band") * np.exp(-T(0.09) * 55) * rng.uniform(0.3, 0.9), rng.uniform(-0.4, 0.4)) for _ in range(15)]
+    if name == "plung": t = T(0.5); return [(0, np.sin(2 * np.pi * np.cumsum(180 + 620 * (t / 0.5) ** 2) / SR) * np.exp(-t * 9) * 0.5 + filt(n_(0.5), [600, 3500], "band") * np.exp(-t * 14) * 0.35, 0)]
     raise SystemExit(f"Unknown sfx: {name}")
 for ev in snd.get("sfx", []):
     for dt, x, pan in fx(ev[1]):
@@ -223,7 +243,20 @@ rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-9
 v = voice / (rms(voice[np.abs(voice) > 0.01])) * 0.13
 vs = np.stack([v, v], 1); vs = vs + rev(vs) * 0.05
 music *= 0.075 / rms(music)
-mix = vs + music * (1 - 0.55 * duck)[:, None] + amb * 0.8 * (1 - 0.35 * duck)[:, None] + fxm * (1 - 0.25 * duck)[:, None]
+# Levelling: no mood, ambience or effect may jump out. Everything above the ceiling is pulled down hard; the ceiling is lower while someone speaks.
+def heard(x, sec=0.12):  # short-term level as the ear hears it (deep rumble counts less)
+    y = np.stack([filt(x[:, c], 160, "high") for c in (0, 1)], 1) + x * 0.3; k = np.ones(int(sec * SR)); return np.sqrt(np.maximum(0, fftconvolve((y ** 2).mean(1), k / len(k), "same"))) + 1e-9
+def level(x, speaking, quiet, sec=0.12):
+    top = quiet + (speaking - quiet) * duck; g = np.minimum(1, (top / heard(x, sec))) ** 0.88
+    k = np.hanning(int(0.08 * SR)); return x * np.minimum(1, fftconvolve(g, k / k.sum(), "same"))[:, None]
+bed, back = music * (1 - 0.55 * duck)[:, None], amb * 0.8 * (1 - 0.35 * duck)[:, None] + fxm * (1 - 0.25 * duck)[:, None]
+RAW = (bed, back)
+if snd.get("rata", True): bed, back = level(bed, 0.026, 0.050, 0.6), level(back, 0.026, 0.060)
+if "--cek" in sys.argv:
+    H = [20 * np.log10(heard(x, 0.3) / 0.13) for x in (RAW[0], bed, RAW[1], back)]; L = lambda i, a: H[i][int(a * SR):int((a + 1) * SR)].max()
+    print("detik: musik sebelum>sesudah | efek sebelum>sesudah (dB dibanding narator)")
+    for a in range(0, int(END) - 1): print(f"{a:4d}: {L(0, a):6.1f} >{L(1, a):6.1f} | {L(2, a):6.1f} >{L(3, a):6.1f}")
+mix = vs + bed + back
 fade = np.clip((END - tt) / 1.6, 0, 1); mix *= fade[:, None]
 mix = np.tanh(mix * 1.5) / 1.5
 
@@ -234,4 +267,4 @@ if tm.exists():
     d = json.loads(tm.read_text("utf-8")); d["totalDuration"] = round(END, 3); tm.write_text(json.dumps(d, indent=2, ensure_ascii=False), "utf-8")
 sp = duck > 0.4
 (out.parent / "voice_mix.md5").write_text(hashlib.md5(out.read_bytes()).hexdigest())
-print(f"[Sound] {out} {END:.1f}s | voice over music while speaking: {20*np.log10(rms(vs[sp])/rms((music*(1-0.55*duck)[:,None])[sp])):.1f} dB, over ambience+fx: {20*np.log10(rms(vs[sp])/rms((amb*.8+fxm)[sp])):.1f} dB")
+print(f"[Sound] {out} {END:.1f}s | voice over music while speaking: {20*np.log10(rms(vs[sp])/rms(bed[sp])):.1f} dB, over ambience+fx: {20*np.log10(rms(vs[sp])/rms(back[sp])):.1f} dB")

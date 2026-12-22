@@ -52,7 +52,9 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
 
   if (Array.isArray(config.from)) { // (object `from` = move "keyframed" below)
     // Explicit shot: { from:[x,y,z], to:[x,y,z], lookFrom:[..], lookTo:[..] } — the most predictable option
-    const mix = (a, b) => a.map((v, i) => v + (b[i] - v) * p);
+    // Optional start/end (0..1 of the scene): move only in that part, then hold the final frame
+    const { start = 0, end = 1 } = config, q = start === 0 && end === 1 ? p : easeInOutCubic(Math.max(0, Math.min(1, (rawProgress - start) / Math.max(0.01, end - start))));
+    const mix = (a, b) => a.map((v, i) => v + (b[i] - v) * q);
     camPos = mix(config.from, config.to || config.from);
     const look = config.lookFrom || subjectPos;
     camTarget = mix(look, config.lookTo || look);

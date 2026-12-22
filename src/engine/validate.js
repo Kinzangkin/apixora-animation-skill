@@ -5,13 +5,13 @@ import { ENVIRONMENTS, CHARACTERS, CHARACTER_POSES, ENV_SCENE_PROPS, GLOBAL_SCEN
 import { FORMATS, formatOf } from './format.js';
 import { getLighting } from '../assets/lighting/presets.js';
 
-const VALID_TRANSITIONS = new Set(['dissolve', 'black', 'white']);
+const VALID_TRANSITIONS = new Set(['dissolve', 'black', 'white', 'turun', 'naik', 'kamera']);
 const VALID_FACING = new Set(['front', 'side', 'back']);
 
 const COMMON_MOODS = ['idle', 'talking', 'happy', 'surprised'];
 const MAX_EXTRAS = 3;
 const SCENE_FIELDS = ['id', 'name', 'desc', 'shot', 'start', 'end', 'duration', 'text', 'voice', 'voiceRate', 'voicePitch', 'speaker', 'environment', 'lighting', 'camera', 'character', 'showCharacter',
-  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed', 'caption'];
+  'characterProps', 'heroPosition', 'mood', 'idleMood', 'lipSync', 'acting', 'strikeBeats', 'extras', 'sceneProps', 'transitionIn', 'fadeOut', 'focusTarget', 'focusDist', 'aperture', 'bloom', 'trafficSpeed', 'caption', 'kedalaman'];
 const EXTRA_FIELDS = ['character', 'position', 'mood', 'idleMood', 'acting', 'facing', 'props'];
 
 function distance(a, b) {
@@ -127,7 +127,7 @@ export function validateStoryboard(sb, timings = null) {
       warn(`opening "black ${s.transitionIn.dur}" > 0.35 detik kurang ideal untuk retensi 3 detik pertama TikTok/Reels.`);
     }
     if (s.transitionIn && !VALID_TRANSITIONS.has(s.transitionIn.type)) {
-      say(`transitionIn "${s.transitionIn.type}" tidak dikenal (gunakan dissolve, black, atau white).`);
+      say(`transitionIn "${s.transitionIn.type}" tidak dikenal (gunakan dissolve, kamera, turun, naik, black, atau white).`);
     }
 
     try {

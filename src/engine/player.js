@@ -2,7 +2,9 @@
 import { createStudioRenderer } from './renderer.js';
 import { expandStoryboard, evaluateFrame, sceneAt, totalDuration, transitionAt } from './timeline.js';
 import { formatOf } from './format.js';
+import { drawTravel, carryHero, glideCamera } from './travel.js';
 import { createCaptionPlacer } from './caption_place.js';
+import { drawDepthMeter } from '../assets/ui/depth_meter.js';
 import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,6 +26,7 @@ else document.body.classList.add('preview');
 
 const uiCtx = $('ui').getContext('2d');
 const hold = Object.assign(document.createElement('canvas'), { width: W, height: H }), holdCtx = hold.getContext('2d');
+const next = Object.assign(document.createElement('canvas'), { width: W, height: H }), nextCtx = next.getContext('2d');
 let placeCaption = null;
 let renderer, storyboard = null, timings = null;
 try { renderer = createStudioRenderer($('gl')); } catch (e) { $('msg').textContent = `Preview tidak bisa jalan di browser ini: ${e.message}`; throw e; }
@@ -41,20 +44,29 @@ window.__captionAt = (sec) => {
 window.__renderAtTime = (sec) => {
   if (!storyboard) return;
   const tr = transitionAt(storyboard, timings, sec);
-  const dissolve = tr?.type === 'dissolve' && tr.from >= 0;
-  if (dissolve) { // outgoing shot keeps moving underneath the fade
-    renderer.renderFrame(evaluateFrame(storyboard, timings, sec, tr.from));
+  const dissolve = (tr?.type === 'dissolve' || tr?.type === 'kamera') && tr.from >= 0;
+  const travel = (tr?.type === 'turun' || tr?.type === 'naik') && tr.from >= 0;
+  const frame = evaluateFrame(storyboard, timings, sec);
+  if (dissolve || travel) { // outgoing shot keeps moving underneath the fade
+    const old = evaluateFrame(storyboard, timings, sec, tr.from);
+    if (tr.type === 'turun') carryHero(old, frame, 1 - tr.k);
+    if (tr.type === 'kamera') glideCamera(old, frame, 1 - tr.k);
+    renderer.renderFrame(old);
     holdCtx.drawImage($('gl'), 0, 0);
   }
-  renderer.renderFrame(evaluateFrame(storyboard, timings, sec));
+  renderer.renderFrame(frame);
   uiCtx.clearRect(0, 0, W, H);
-  if (tr) {
+  if (travel) {
+    nextCtx.drawImage($('gl'), 0, 0);
+    drawTravel(uiCtx, W, H, hold, next, 1 - Math.max(0, Math.min(1, tr.k)), tr.type === 'turun' ? 1 : -1);
+  } else if (tr) {
     const k = Math.max(0, Math.min(1, tr.k));
     uiCtx.globalAlpha = k * k * (3 - 2 * k);
     if (dissolve) uiCtx.drawImage(hold, 0, 0);
     else { uiCtx.fillStyle = tr.type === 'white' ? '#fff3d6' : '#000'; uiCtx.fillRect(0, 0, W, H); }
     uiCtx.globalAlpha = 1;
   }
+  if (Number.isFinite(frame.depth)) drawDepthMeter(uiCtx, W, H, frame.depth, sec * 2);
   if (storyboard.captions !== false && timings?.words?.length) drawTikTokCaption(uiCtx, W, H, timings.words, sec, { ...storyboard.captionStyle, y: placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index).y });
 };
 

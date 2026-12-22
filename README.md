@@ -1,6 +1,14 @@
-# Apixora 2.5D Animation Studio (`apixora-animation-skill`)
+# Apixora Animation Studio (`apixora-animation-skill`) · skill v4
 
-Studio animasi **2.5D (3D Living Environment + 2D Illustrated Characters)** berbasis kode, **tanpa database**, dan **model-agnostic** untuk membuat video short vertikal **9:16 (TikTok, Instagram Reels, YouTube Shorts)** otomatis dari prompt naskah.
+Studio animasi berbasis kode, **tanpa database**, dan **model-agnostic**, untuk video **YouTube (16:9)**, **Shorts / Reels / TikTok (9:16)** dan feed (1:1, 4:5). Ada dua mesin yang berbagi aset dan pelajaran:
+- **2.5D engine:** dunia 3D + tokoh 2D ilustratif, dari naskah/storyboard ke MP4.
+- **Film three.js:** dunia toon atau realistis dengan tokoh 3D (Pak Darmo: kertas, 3D, detail). Pratinjau HTML dengan timeline untuk revisi, lalu MP4 + SRT dari halaman yang sama.
+
+### Baru di v4 (2026-12-22)
+- **Pratinjau = MP4 untuk three.js:** `dist/<slug>.html` bisa diputar dan digeser per frame, dengan ganti format dan safe zone. `npm run render-three` merender halaman yang sama ke MP4 (9:16 / 16:9 / 1:1 / 4:5), plus `.srt` dan suara efek yang dirender offline (−14 LUFS).
+- **Teks tidak pernah menutupi tokoh:** kamera menjaga tokoh di zona bebas teks, dan slot teks dipilih otomatis per kalimat dengan QA `__captionQA`.
+- **Mode realistis** (PBR, tekstur Poly Haven CC0), **Pak Darmo detail**, padi rumpun alami, dan optimasi mesh/draw call.
+- **Paket upload & monetisasi** di `SKILL.md`, serta **`knowledge/PERFORMANCE_LOG.md`** untuk belajar dari angka penonton.
 
 ## Fitur Utama
 - **Reusable Asset Code Library (`src/assets/`):** Komponen 3D environment, karakter 2D, NPC 2D ilustratif, preset pencahayaan, dan subtitle TikTok yang fleksibel & terus bertambah tanpa coding dari nol.

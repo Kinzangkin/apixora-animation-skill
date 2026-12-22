@@ -499,3 +499,8 @@
 - **Gejala:** Permintaan singkat "buatkan pohon" menghasilkan batang lurus dengan bola hijau. User meminta pohon sungguhan.
 - **Akar Masalah:** Perpustakaan sendiri berisi pohon bola, dan panduan tidak punya batas mutu minimum.
 - **Aturan Permanen:** Ikuti **Standar detail** di `MODELING_SKILL.md`, patokannya pohon `rimbun`. Bola gelap hanya boleh jadi inti tajuk, dan daun harus rapat serta tersusun seperti genteng supaya intinya tidak terlihat.
+
+### [2026-12-22] #082 — Penanaman terpotong, legowo dan pupuk hanya teks
+- **Gejala (keluhan user):** Pak Darmo saat menanam tidak terlihat utuh; penjelasan jajar legowo sulit dicerna; bagian pupuk hanya berupa teks tanpa visual.
+- **Akar Masalah:** kamera hanya menjaga batas atas-bawah (zona teks), tidak lebar; konsep diajarkan lewat chip teks saja.
+- **Aturan Permanen:** (a) `frameForCaptions` juga mengukur lebar (tokoh ≤70% lebar) dan menggeser kamera follow ke samping (`camFrame.pan`); (b) adegan boleh punya `shots` yang berganti tepat di kata narasi (`wtx` = kata persis, bukan awalan, karena 's' cocok dengan 'sedikit'); (c) konsep diajarkan dengan visual: strip warna + label 3D (`pins`) untuk baris dan lorong dari atas, close-up rumpun "2–3 bibit", sinar matahari lewat lorong, karung pupuk yang melompat saat disebut, lemparan pupuk berwarna sesuai jenis, padi tumbuh per tahap, bagan 🌱→🌿→🌾.

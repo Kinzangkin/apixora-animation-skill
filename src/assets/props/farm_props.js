@@ -395,10 +395,10 @@ export function createRain(area = { x0: -6, x1: 6, y0: 0, y1: 5, z0: -6, z1: 3 }
   };
 }
 
-export function createPelletThrow({ perBurst = 40, maxBursts = 6 } = {}) {
+export function createPelletThrow({ perBurst = 40, maxBursts = 6, size = 0.022 } = {}) {
   const N = perBurst * maxBursts, r = rand(61), seeds = [];
   for (let i = 0; i < N; i++) seeds.push([r() * 0.3 - 0.15, 0.55 + r() * 0.9, r() * 0.25, (r() - 0.5) * 0.9, 0.7 + r() * 0.6]);
-  const mat = pointsMaterial({ color: '#f4f1e6', size: 0.022, square: false });
+  const mat = pointsMaterial({ color: '#f4f1e6', size, square: false });
   const pts = makePoints(N, mat);
   const P = pts.geometry.attributes.position.array, A = pts.geometry.attributes.alpha.array;
   const side = new THREE.Vector3(), dd = new THREE.Vector3();

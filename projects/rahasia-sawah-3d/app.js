@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import fontUrl from '../../src/assets/fonts/baloo2-800-latin.woff2';
-import { tick, contactShadow, enableShadows } from '../../src/three/toon_kit.js';
+import { tick, contactShadow, enableShadows, toon } from '../../src/three/toon_kit.js';
 import { createLightKit } from '../../src/three/light_kit.js';
 import { createRenderStyle } from '../../src/three/render_style.js';
 import { createPerfGovernor } from '../../src/three/optimize.js';
@@ -381,6 +381,11 @@ function wt(k, prefix, nth = 0) {
   const ws = SPANS[k].words.filter((w) => norm(w.word).startsWith(norm(prefix)));
   return ws[nth] ? ws[nth].start : SPANS[k].start;
 }
+/** absolute time of the nth word of scene k that is exactly `word` */
+function wtx(k, word, nth = 0) {
+  const ws = SPANS[k].words.filter((w) => norm(w.word) === norm(word));
+  return ws[nth] ? ws[nth].start : SPANS[k].start;
+}
 
 /* ------------------------------ captions: narration words, 3-word groups, active word highlighted ------------------------------ */
 function captionWords(words) {
@@ -414,6 +419,50 @@ const waterL = createWaterControl(world.waters[1], { mudRect: PADDY.plotL });
 enableShadows(plotR.group); enableShadows(plotL.group);
 const guides = legowoCorridorGuides(plotR); scene.add(guides.group || guides);
 
+/* legowo explainer: coloured strips over two planted rows + the empty corridor, sun shafts down the corridor */
+const COR = plotR.corridors, SP = COR.length > 1 ? (COR[1] - COR[0]) / 3 : 0.25;
+const C_MID = COR.reduce((a, b) => (Math.abs(b - 2.4) < Math.abs(a - 2.4) ? b : a), COR[0]);
+const HL = new THREE.Group(); scene.add(HL);
+const HL_Z0 = -3.4, HL_Z1 = 0.32;
+function strip(x, color, kind) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(SP * 0.86, HL_Z1 - HL_Z0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, PADDY.waterY + 0.014, (HL_Z0 + HL_Z1) / 2); m.renderOrder = 5; m.userData.kind = kind; HL.add(m); return m;
+}
+for (const c of [C_MID, C_MID + 3 * SP]) { strip(c - 2 * SP, '#5dff4a', 'row'); strip(c - SP, '#5dff4a', 'row'); strip(c, '#ffe14a', 'cor'); }
+const shaftTex = (() => { const cv = document.createElement('canvas'); cv.width = 8; cv.height = 128; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(255,240,170,0)'); gr.addColorStop(0.35, 'rgba(255,240,170,0.9)'); gr.addColorStop(1, 'rgba(255,240,170,0.15)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 128); return new THREE.CanvasTexture(cv); })();
+const SHAFTS = new THREE.Group(); scene.add(SHAFTS);
+for (const c of [C_MID, C_MID + 3 * SP]) for (let i = 0; i < 4; i++) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(SP * 0.8, 1.9), new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.set(c + 0.28, 0.95, -0.4 - i * 0.8); m.rotation.z = -0.3; m.renderOrder = 6; SHAFTS.add(m);
+}
+function setExplainers(rows = 0, cor = 0, shafts = 0, t = 0) {
+  HL.visible = rows + cor > 0;
+  for (const m of HL.children) m.material.opacity = (m.userData.kind === 'row' ? rows : cor) * (0.42 + 0.12 * Math.sin(t * 4));
+  SHAFTS.visible = shafts > 0;
+  SHAFTS.children.forEach((m, i) => { m.material.opacity = shafts * (0.55 + 0.25 * Math.sin(t * 2 + i)); });
+}
+/** clump nearest to (x, z) on Darmo's plot (for the 2–3 seedlings close-up) */
+const nearestClump = (x, z) => plotR.positions.reduce((a, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(a.x - x, a.z - z) ? p : a), plotR.positions[0]);
+const CLUMP = nearestClump(C_MID - SP, -0.35);
+
+/* fertilizer sacks on the dike: one per stage, hop when the narration names them */
+const FERT = [
+  { name: 'Pupuk kandang', body: '#8a6a45', band: '#5b4127', grain: '#6b4423' },
+  { name: 'Urea', body: '#f4f4ef', band: '#2f6fd6', grain: '#ffffff' },
+  { name: 'SP-36 + KCl', body: '#c9d0d6', band: '#d9483b', grain: '#e58b7a' },
+];
+const SACKS = new THREE.Group(); SACKS.visible = false; scene.add(SACKS);
+FERT.forEach((f, i) => {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.125, 0.3, 14), toon(f.body)); body.scale.z = 0.72; body.position.y = 0.15;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.113, 0.119, 0.07, 14), toon(f.band)); band.scale.z = 0.74; band.position.y = 0.15;
+  const neck = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.08, 10), toon(f.body)); neck.position.y = 0.34; neck.rotation.x = Math.PI;
+  const pile = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), toon(f.grain)); pile.position.y = 0.3; pile.scale.y = 0.45;
+  g.add(body, band, neck, pile); enableShadows(g);
+  g.scale.setScalar(1.35); const x = 1.55 + i * 0.42; g.position.set(x, groundAt(x, PADDY.dikeZ + 0.12), PADDY.dikeZ + 0.12); g.userData.y0 = g.position.y; SACKS.add(g);
+});
+
 const PROPS = {};
 function prop(name, obj, place) { PROPS[name] = obj; if (place) place(obj.group); obj.group.visible = false; scene.add(obj.group); return obj; }
 const onGround = (g, x, z, dy = 0) => g.position.set(x, groundAt(x, z) + dy, z);
@@ -426,7 +475,7 @@ prop('tank', Props.createSprayerTank(), (g) => onGround(g, 1.75, PADDY.dikeZ + 0
 prop('dragonflies', Props.createDragonflies(7, { x0: 0.8, x1: 5.5, y0: 0.5, y1: 1.6, z0: -3, z1: 0.6 }, { seed: 9 }));
 prop('webs', Props.createSpiderWebs([[1.25, 0.3, 0.15], [2.45, 0.34, -0.05], [3.6, 0.32, 0.12]], { seed: 4 }));
 prop('rain', Props.createRain({ x0: -7, x1: 7, y0: 0, y1: 6, z0: -6, z1: 5 }));
-prop('pellets', Props.createPelletThrow());
+prop('pellets', Props.createPelletThrow({ perBurst: 90, maxBursts: 4, size: 0.055 }));
 prop('mist', Props.createMist());
 prop('swarm', Props.createSwarm({ x0: -5.6, x1: -0.8, y0: 0.15, y1: 1.1, z0: -3.6, z1: 0.3 }, { count: 260, seed: 12, color: '#8a5a2b' }));
 prop('sparkle', Props.createSparkle({ x0: 0.5, x1: 6, y0: 0.4, y1: 2.2, z0: -4.2, z1: 0.4 }));
@@ -511,7 +560,7 @@ const S = [
     world: () => MID, actor: { x: 2.6, z: PADDY.dikeZ, view: 'front', mode: 'wave' },
     cam: { follow: [0.25, 0.95, 2.7], fov: 38 },
     act(lt) { darmo.state.talk = 0; },
-    titles: [{ at: (k) => wt(k, 'rahasia'), text: 'RAHASIA SAWAH\nPAK DARMO', big: true }], zone: [0.32, 0.665] },
+    titles: [{ at: (k) => wt(k, 'rahasia'), text: 'RAHASIA SAWAH\nPAK DARMO', big: true }], zone: [0.4, 0.665] },
   { id: 'seed_intro', light: 'day',
     world: () => EMPTY, actor: { x: -0.8, z: PADDY.dikeZ, view: 'side', facing: 1, mode: 'walk', walkTo: 2.4, carry: true },
     act() { walkUntil(2.4); }, cam: { follow: [1.1, 1.0, 4.2], fov: 40 },
@@ -553,14 +602,47 @@ const S = [
     act() { walkUntil(3.0); }, cam: { follow: [1.1, 1.0, 4.2], fov: 40 },
     titles: [{ at: (k) => wt(k, 'rahasia'), text: 'RAHASIA #2', sub: 'Cara menanam' }], zone: [0.27, 0.665] },
   { id: 'planting', light: 'day',
-    world: (u, lt, k) => ({ R: { growth: 0, visible: true, planted: (x) => x > actor.x + 0.32 }, L: { growth: 0.1, visible: true }, guides: smooth(wt(k, 'dua') - SPANS[k].start, wt(k, 'dua') - SPANS[k].start + 0.8, lt) }),
-    actor: { x: 5.2, z: -0.3, view: 'side', facing: 1, mode: 'plant', plantK: 0 },
-    act(lt, u, dt) { actor.plantK += dt / PLANT_PERIOD; if (actor.plantK >= 1) { actor.plantK -= 1; actor.planted = false; actor.stepOff = 0; actor.stepSfx = false; } },
-    cam: { fov: 44, from: [5.4, 2.4, 2.7], to: [4.5, 2.2, 2.4], look: [4.2, 0.1, -1.3], lookTo: [3.6, 0.1, -1.4] } },
+    world: (u, lt, k) => {
+      const top = clockT >= wtx(k, 'dua') - 0.15;
+      return { R: { growth: top ? 0.14 : 0, visible: true, planted: top ? null : (x) => x > actor.x + 0.32 }, L: { growth: 0.1, visible: true },
+        rows: smooth(wtx(k, 'baris'), wtx(k, 'baris') + 0.5, clockT), cor: smooth(wtx(k, 'lorong'), wtx(k, 'lorong') + 0.5, clockT), guides: smooth(wtx(k, 'lorong'), wtx(k, 'lorong') + 0.8, clockT) };
+    },
+    actor: { x: 5.0, z: -0.3, view: 'side', facing: 1, mode: 'plant', plantK: 0 },
+    info: (k, t) => (t < wtx(k, 'dua') - 0.15 ? 'JAJAR LEGOWO 2 : 1' : ''), // top view: the pins explain the pattern
+    act(lt, u, dt, k) {
+      actor.plantK += dt / PLANT_PERIOD; if (actor.plantK >= 1) { actor.plantK -= 1; actor.planted = false; actor.stepOff = 0; actor.stepSfx = false; }
+      darmo.root.visible = darmoBlob.visible = clockT < wtx(k, 'dua') - 0.15; // top view: only the pattern
+    },
+    shots: [
+      { cam: { follow: [0.05, 0.85, 3.4], fov: 42 } },                                    // full body while planting
+      { at: (k) => wtx(k, 'dua') - 0.15, subjects: () => [], cam: { fov: 42, from: [C_MID - 0.35, 3.0, 0.95], to: [C_MID - 0.35, 2.7, 0.75], look: [C_MID - 0.35, 0, -1.35], wideL: 1.6 } },
+    ],
+    pins: (k) => [
+      { id: 'b1', text: 'Baris 1', at: [C_MID - 2 * SP, 0.12, -2.0], cls: 'row', from: wtx(k, 'baris') },
+      { id: 'b2', text: 'Baris 2', at: [C_MID - SP, 0.12, -1.45], cls: 'row', from: wtx(k, 'baris') + 0.15 },
+      { id: 'lo', text: 'Lorong kosong (2 : 1)', at: [C_MID, 0.08, -0.75], cls: 'cor', from: wtx(k, 'lorong') },
+    ] },
   { id: 'legowo_detail', light: 'day',
-    world: (u) => ({ R: { growth: 0.12 + 0.18 * u, visible: true }, L: { growth: 0.15 + 0.12 * u, visible: true } }),
+    world: (u, lt, k) => ({ R: { growth: 0.14 + 0.1 * u, visible: true }, L: { growth: 0.12 + 0.1 * u, visible: true },
+      cor: clockT > wtx(k, 'semua') ? 1 : 0, rows: clockT > wtx(k, 'semua') ? 0.6 : 0, shafts: smooth(wtx(k, 'sinar') - 0.4, wtx(k, 'sinar') + 0.3, clockT), guides: clockT > wtx(k, 'lebih') ? 1 : 0 }),
     actor: { hidden: true, x: 9, z: 3, view: 'front', mode: 'idle' },
-    cam: { fov: 40, from: [1.6, 0.65, 1.3], to: [1.6, 0.6, 0.25], look: [1.6, 0.05, -4.2], ease: 'linear' }, subjects: () => [] },
+    act(lt, u, dt, k) {
+      if (clockT >= wtx(k, 'lebih') - 0.2 && !flags.tend) { // Darmo tends the plants from the corridor
+        flags.tend = true; placeActor({ x: C_MID - 0.05, z: -0.9, view: 'side', facing: 1, mode: 'plant', plantK: 0.25, noStepBack: true, noPinch: true });
+      }
+      if (flags.tend) actor.plantK = 0.25 + 0.08 * Math.sin(lt * 2);
+    },
+    info: () => '',
+    shots: [
+      { subjects: () => [], cam: { fov: 34, from: [CLUMP.x + 0.35, 0.5, CLUMP.z + 0.95], to: [CLUMP.x + 0.22, 0.4, CLUMP.z + 0.72], look: [CLUMP.x, 0.08, CLUMP.z] } },
+      { at: (k) => wtx(k, 'dengan'), subjects: () => [], cam: { fov: 44, from: [C_MID + 1.0, 2.4, 1.9], to: [C_MID + 0.7, 2.1, 1.4], look: [C_MID + 0.2, 0.1, -2.0] } },
+      { at: (k) => wtx(k, 'lebih') - 0.2, cam: { follow: [0.7, 0.9, 3.0], fov: 42 } },
+    ],
+    pins: (k) => [
+      { id: 'bibit', text: '2–3 bibit / lubang', at: [CLUMP.x, 0.32, CLUMP.z], cls: 'on', from: wtx(k, 'dua'), to: wtx(k, 'dengan') },
+      { id: 'sun', text: '☀ Sinar masuk lewat lorong', at: [C_MID + 0.2, 1.15, -1.6], cls: 'cor', from: wtx(k, 'sinar'), to: wtx(k, 'lebih') - 0.2 },
+      { id: 'jalan', text: 'Lorong = jalan merawat', at: [C_MID, 0.75, -3.2], cls: 'cor', from: wtx(k, 'lebih') },
+    ] },
   { id: 'water_title', light: 'day',
     world: () => ({ R: { growth: 0.35, visible: true }, L: { growth: 0.35, visible: true }, waterR: 1.6 }),
     actor: { x: 2.2, z: PADDY.dikeZ, view: 'front', mode: 'idle' },
@@ -571,16 +653,29 @@ const S = [
     actor: { hidden: true, x: 9, z: 3, view: 'front', mode: 'idle' }, subjects: () => [],
     cam: { fov: 40, from: [1.3, 1.15, 2.2], to: [1.6, 1.0, 1.9], look: [2.8, -0.05, -0.9] } },
   { id: 'fertilizer', light: 'day', props: ['pellets'],
-    world: (u) => ({ R: { growth: 0.45 + 0.25 * u, visible: true }, L: { growth: 0.45 + 0.27 * u, visible: true } }),
-    actor: { x: 2.2, z: PADDY.dikeZ, view: 'front', mode: 'idle' },
-    act(lt, u, dt, k) {
-      const bursts = [wt(k, 'kandang'), wt(k, 'urea'), wt(k, 's'), wt(k, 'k', 0)].map((t) => t - 0.25);
-      const near = bursts.some((b) => clockT > b - 0.5 && clockT < b + 1.1);
-      actor.mode = near ? 'wave' : 'idle';
-      PROPS.pellets.update(clockT, { origin: handTip(darmo), dir: V3(0.25, 0, -1).normalize(), bursts, color: clockT > bursts[1] ? (clockT > bursts[2] ? '#9ad0ff' : '#ffffff') : '#7a5230' });
+    world: (u, lt, k) => {
+      const [, cu, cs] = fertCues(k), g = 0.22 + 0.23 * smooth(cu + 1.0, cu + 1.7, clockT) + 0.23 * smooth(cs + 1.0, cs + 1.7, clockT);
+      return { R: { growth: g, visible: true }, L: { growth: g + 0.02, visible: true }, sacks: true };
     },
-    info: (k, t) => (t < wt(k, 'urea') ? 'Tahap 1 · pupuk kandang' : t < wt(k, 's') ? 'Tahap 2 · Urea' : 'Tahap 3 · SP-36 + KCl'),
-    cam: { follow: [0.4, 1.0, 3.4], fov: 42 } },
+    actor: { x: 2.78, z: PADDY.dikeZ, view: 'front', mode: 'idle' },
+    act(lt, u, dt, k) {
+      const cues = fertCues(k), bursts = [cues[0], cues[1], cues[2], wtx(k, 'k')].map((t) => t + 0.15);
+      const thrown = bursts.filter((b) => clockT >= b - 0.35).length;
+      actor.mode = bursts.some((b) => clockT > b - 0.45 && clockT < b + 0.9) ? 'wave' : 'idle';
+      const tip = handTip(darmo);
+      PROPS.pellets.update(clockT, { origin: tip, dir: V3(-0.15, 0, -1).normalize(), bursts, color: ['#6b4423', '#ffffff', '#b8c0c8', '#e58b7a'][Math.max(0, thrown - 1)] });
+      SACKS.children.forEach((g, i) => {
+        const h = clockT - cues[i], hop = h > 0 && h < 0.45 ? Math.sin(Math.PI * h / 0.45) * 0.12 : 0;
+        g.position.y = g.userData.y0 + hop; g.scale.setScalar(fertStage(k) === i ? 1.55 : 1.35);
+      });
+    },
+    info: () => '',
+    steps: (k) => {
+      const intro = [wtx(k, 'tiga'), wtx(k, 'kali'), wtx(k, 'sesuai')], st = fertStage(k);
+      return [['🌱', 'Tahap 1', 'Kandang'], ['🌿', 'Tahap 2', 'Urea'], ['🌾', 'Tahap 3', 'SP-36 + KCl']].map(([ic, a, b], i) => ({ ic, a, b, seen: clockT >= intro[i] - 0.05, on: st === i }));
+    },
+    pins: (k) => FERT.map((f, i) => ({ id: 's' + i, text: f.name, at: () => SACKS.children[i].position.clone().add(V3(0, 0.55, 0)), cls: 'on', from: fertCues(k)[i], to: fertCues(k)[i + 1] })),
+    cam: { fov: 40, from: [2.15, 1.25, 3.7], to: [2.2, 1.15, 3.4], look: [2.15, 0.36, 0.3] }, subjects: () => [darmo.root, SACKS], zone: [0.29, 0.665] },
   { id: 'over_fertilizer', light: 'day', props: ['swarm'],
     world: (u) => ({ R: { growth: 0.72, visible: true }, L: { growth: 0.78, lodge: smooth(0.1, 0.7, u), visible: true } }),
     act(lt, u) { PROPS.swarm.update(clockT, { amount: 0.35 * smooth(0.5, 0.9, u) }); },
@@ -646,41 +741,54 @@ const S = [
 ];
 console.assert(S.length === SPANS.length, 'one scene per narration span');
 S.forEach((s, k) => { s.k = k; s.t0 = SPANS[k].start; s.t1 = SPANS[k].end; s.info0 = story.scenes[k] && story.scenes[k].info; });
+function fertCues(k) { return [wtx(k, 'kandang'), wtx(k, 'urea'), wtx(k, 's')]; }
+function fertStage(k) { const c = fertCues(k); return clockT >= c[2] ? 2 : clockT >= c[1] ? 1 : clockT >= c[0] ? 0 : -1; }
+let flags = {};
 const sceneAt = (t) => { let k = 0; while (k + 1 < S.length && S[k + 1].t0 <= t + 1e-6) k++; return k; };
 
 /* ------------------------------ camera ------------------------------ */
 const SUBJECT_ZONE = { portrait: [0.27, 0.665], landscape: [0.29, 0.8], square: [0.28, 0.72] }; // top: below the title / info chip
-const camFrame = { shift: 0, zoom: 1 };
+const camFrame = { shift: 0, zoom: 1, pan: 0 };
 const camTarget = new THREE.Vector3(), camWant = new THREE.Vector3(), camPos = new THREE.Vector3();
 const orient = () => stage.dataset.orient || 'portrait';
 function zoneOf(sc) {
-  const base = SUBJECT_ZONE[orient()];
-  if (!sc.zone) return base;
-  if (orient() === 'portrait') return sc.zone;
-  return [Math.max(base[0], sc.zone[0]), base[1]];
+  const base = SUBJECT_ZONE[orient()], z = shotOf(sc).zone;
+  if (!z) return base;
+  if (orient() === 'portrait') return z;
+  return [Math.max(base[0], z[0]), base[1]];
 }
-function subjectsOf(sc) { return sc.subjects ? sc.subjects().filter((o) => o && o.visible !== false) : darmo.root.visible ? [darmo.root] : []; }
+/** active shot of a scene: scenes may cut between cameras on narration words (shots[i].at) */
+function shotOf(sc) {
+  if (!sc.shots) return { cam: sc.cam, subjects: sc.subjects, zone: sc.zone, t0: sc.t0, t1: sc.t1, i: 0 };
+  let i = 0; while (i + 1 < sc.shots.length && clockT >= sc.shots[i + 1].at(sc.k)) i++;
+  const sh = sc.shots[i];
+  return { cam: sh.cam, subjects: 'subjects' in sh ? sh.subjects : sc.subjects, zone: sh.zone ?? sc.zone, t0: i ? sh.at(sc.k) : sc.t0, t1: sc.shots[i + 1] ? sc.shots[i + 1].at(sc.k) : sc.t1, i };
+}
+function subjectsOf(sc) { const f = shotOf(sc).subjects; return f ? f().filter((o) => o && o.visible !== false) : darmo.root.visible ? [darmo.root] : []; }
 function frameForCaptions(sc, dt) {
   const [top, bottom] = zoneOf(sc);
   camera.setViewOffset(stageW, stageH, 0, camFrame.shift * stageH, stageW, stageH); // full size = stage: setViewOffset also sets camera.aspect (1,1 would force a square)
   camera.updateMatrixWorld(); darmo.root.updateMatrixWorld(true); nb.root.updateMatrixWorld(true);
   const subs = subjectsOf(sc); if (!subs.length) return;
   const r = screenRect(subs, camera, 0.01); if (!r) return;
-  const h = r.y1 - r.y0, room = bottom - top;
-  if (h > room) camFrame.zoom = Math.min(2.6, camFrame.zoom + (h / room - 1) * Math.min(1, dt * 2));
-  else if (h < room * 0.8 && camFrame.zoom > 1) camFrame.zoom = Math.max(1, camFrame.zoom - (1 - h / room) * Math.min(1, dt * 0.6));
+  const h = r.y1 - r.y0, room = bottom - top, wRoom = 0.7;
+  const need = Math.max(h / room, (r.x1 - r.x0) / wRoom); // fit height (captions) and width (no cut-off sides)
+  if (need > 1) camFrame.zoom = Math.min(3.6, camFrame.zoom + (need - 1) * Math.min(1, dt * 2));
+  else if (need < 0.8 && camFrame.zoom > 1) camFrame.zoom = Math.max(1, camFrame.zoom - (1 - need) * Math.min(1, dt * 0.6));
+  if (shotOf(sc).cam.follow) camFrame.pan = THREE.MathUtils.clamp(camFrame.pan + ((r.x0 + r.x1) / 2 - 0.5) * 1.6 * Math.min(1, dt * 4), -1, 1); // centre the subject sideways
   const err = r.y1 > bottom ? r.y1 - bottom : r.y0 < top ? r.y0 - top : 0;
   camFrame.shift = THREE.MathUtils.clamp(camFrame.shift + err * Math.min(1, dt * 6), -0.35, 0.35);
   camera.setViewOffset(stageW, stageH, 0, camFrame.shift * stageH, stageW, stageH); // full size = stage: setViewOffset also sets camera.aspect (1,1 would force a square)
 }
 function placeCamera(sc, lt, u, dt, snap) {
-  const c = sc.cam, portrait = camera.aspect < 1;
+  const sh = shotOf(sc), c = sh.cam, portrait = camera.aspect < 1;
+  if (sc.shots) u = clamp01((clockT - sh.t0) / Math.max(0.01, sh.t1 - sh.t0));
   const fov = (c.fov || 40) * (portrait ? 1.0 : 0.72);
   if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (c.follow) {
     const k = portrait ? 1.35 : 1;
     const plant = actor.mode === 'plant';
-    camWant.set(actor.x + (plant ? 0.3 * actor.facing : (c.lead || 0) * actor.facing), actor.y + (plant ? 0.55 : 0.85), actor.z);
+    camWant.set(actor.x + camFrame.pan + (plant ? 0.1 * actor.facing : (c.lead || 0) * actor.facing), actor.y + (plant ? 0.55 : 0.85), actor.z);
     if (snap) camTarget.copy(camWant); else camTarget.lerp(camWant, Math.min(1, dt * 3));
     camPos.copy(camWant).add(V3(...c.follow).multiplyScalar(k * camFrame.zoom));
     if (snap) camera.position.copy(camPos); else camera.position.lerp(camPos, Math.min(1, dt * 2));
@@ -689,7 +797,7 @@ function placeCamera(sc, lt, u, dt, snap) {
     const p = c.ease === 'linear' ? u : ease.inOutSine(u);
     const look = V3(...c.look).lerp(V3(...(c.lookTo || c.look)), p);
     const pos = V3(...c.from).lerp(V3(...(c.to || c.from)), p);
-    const wide = portrait ? 1.12 : 1;
+    const wide = portrait ? 1.12 : (c.wideL || 1); // wideL: extra distance for wide (16:9) frames
     camera.position.copy(look).add(pos.sub(look).multiplyScalar(wide * camFrame.zoom));
     camTarget.copy(look); camera.lookAt(look);
   }
@@ -704,12 +812,22 @@ function applyWorld(sc, lt, u) {
   plotL.set({ growth: 0, ripe: 0, lodge: 0, planted: null, cut: null, visible: false, ...(w.L || {}) });
   waterR.set({ level: w.waterR ?? 1 }); waterL.set({ level: w.waterL ?? 1 });
   guides.update(clockT, { amount: w.guides || 0 });
+  setExplainers(w.rows || 0, w.cor || 0, w.shafts || 0, clockT);
+  SACKS.visible = !!w.sacks;
   PROPS.rain.update(clockT, { amount: w.rain || 0 }); PROPS.rain.group.visible = !!w.rain;
   for (const [name, o] of Object.entries(PROPS)) if (name !== 'rain') o.group.visible = !!(sc.props && sc.props.includes(name));
 }
 /** state at the start of scene k (film segment): everything is defined by the scene, nothing carries over */
+let lastShot = 0;
+function settleCamera(sc) {
+  camFrame.shift = 0; camFrame.zoom = 1; camFrame.pan = 0; camera.clearViewOffset();
+  placeCamera(sc, 0, 0, 0, true);
+  for (let i = 0; i < 40; i++) { frameForCaptions(sc, 0.1); placeCamera(sc, 0, 0, 0.1, true); } // settle the framing before the first frame of a shot
+  frameForCaptions(sc, 0.1);
+  lastShot = shotOf(sc).i;
+}
 function resetScene(k) {
-  const sc = S[k]; curScene = k;
+  const sc = S[k]; curScene = k; flags = {};
   clockT = sc.t0; soundLog.length = 0;
   kit.apply(LIGHT[sc.light] || 'day', true);
   holdSickle(false);
@@ -719,10 +837,7 @@ function resetScene(k) {
   if (sc.act) sc.act(0, 0, 0, k);
   updateActor(clockT, 0);
   poseNeighbour(sc.nb ? sc.nb(0) : null, clockT);
-  camFrame.shift = 0; camFrame.zoom = 1; camera.clearViewOffset();
-  placeCamera(sc, 0, 0, 0, true);
-  for (let i = 0; i < 40; i++) { frameForCaptions(sc, 0.1); placeCamera(sc, 0, 0, 0.1, true); } // settle the framing before frame 1
-  frameForCaptions(sc, 0.1);
+  settleCamera(sc);
   world.update(clockT); tick(clockT); kit.update(0.016);
 }
 function simStep(dt) {
@@ -734,14 +849,15 @@ function simStep(dt) {
   poseNeighbour(sc.nb ? sc.nb(u) : null, clockT);
   blur.update(dt);
   world.update(clockT);
-  placeCamera(sc, lt, u, dt, false);
-  frameForCaptions(sc, dt);
+  if (shotOf(sc).i !== lastShot) settleCamera(sc); // hard cut
+  else { placeCamera(sc, lt, u, dt, false); frameForCaptions(sc, dt); }
   kit.update(dt);
   if (clockT > chirpAt) { SFX.chirp(); chirpAt = clockT + 3 + rng() * 5; }
 }
 let chirpAt = 3, rng = seededRandom(7);
 
 /* ------------------------------ overlays: captions, titles, info chip, checklist ------------------------------ */
+const pinsEl = document.getElementById('pins'), stepsEl = document.getElementById('steps');
 const capEl = document.getElementById('cap'), titleEl = document.getElementById('title'), infoEl = document.getElementById('info'), checksEl = document.getElementById('checks');
 let capKey = '', titleKey = '', infoKey = '', checksKey = '';
 function renderOverlays(t) {
@@ -772,9 +888,32 @@ function renderOverlays(t) {
   const ck = list.map((x) => x[0]).join('|');
   if (ck !== checksKey) { checksKey = ck; checksEl.innerHTML = list.map(([txt]) => `<div>✅ ${txt}</div>`).join(''); checksEl.className = list.length ? 'show' : ''; }
 }
+let pinsKey = '', stepsKey = '';
+const pv = new THREE.Vector3();
+function renderPins(t) {
+  const sc = S[curScene], list = sc.pins ? sc.pins(sc.k).filter((p) => t >= p.from - 0.02 && (p.to === undefined || t < p.to)) : [];
+  const key = list.map((p) => p.id + p.cls + p.text).join('|');
+  if (key !== pinsKey) { pinsKey = key; pinsEl.innerHTML = list.map((p) => `<div class="pin ${p.cls}">${p.text}</div>`).join(''); }
+  camera.updateMatrixWorld();
+  list.forEach((p, i) => {
+    const el = pinsEl.children[i]; if (!el) return;
+    const a = typeof p.at === 'function' ? p.at() : pv.set(...p.at);
+    pv.copy(a).project(camera);
+    el.style.display = pv.z > 1 ? 'none' : '';
+    el.style.left = ((pv.x + 1) * 50).toFixed(2) + '%'; el.style.top = ((1 - pv.y) * 50).toFixed(2) + '%';
+  });
+}
+function renderSteps() {
+  const sc = S[curScene], st = sc.steps ? sc.steps(sc.k) : [];
+  const key = st.map((x) => +x.seen + '' + +x.on).join('');
+  if (key === stepsKey) return; stepsKey = key;
+  stepsEl.className = st.some((x) => x.seen) ? 'show' : '';
+  stepsEl.innerHTML = st.map((x, i) => `${i ? '<b class="arr">→</b>' : ''}<div class="step ${x.seen ? 'seen' : ''} ${x.on ? 'on' : ''}"><i>${x.ic}</i>${x.a}<small>${x.b}</small></div>`).join('');
+}
 function renderFrame() {
   renderOverlays(clockT);
   kit.render();
+  renderPins(clockT); renderSteps();
   window.__state = { t: clockT, scene: S[curScene].id, x: actor.x, view: darmo.view, mode: actor.mode };
 }
 window.__frame = () => { camera.updateMatrixWorld(); const r = screenRect(subjectsOf(S[curScene]), camera, 0); return { r, ...camFrame, zone: zoneOf(S[curScene]), cam: camera.position.toArray(), fov: camera.fov, aspect: camera.aspect, tgt: camTarget.toArray(), actor: [actor.x, actor.y, actor.z] }; };
@@ -783,7 +922,7 @@ window.__liveCover = () => {
   const sc = S[curScene], subs = subjectsOf(sc); if (!subs.length) return 0;
   camera.updateMatrixWorld(); const r = screenRect(subs, camera, 0); if (!r) return 0;
   const st = stage.getBoundingClientRect(); let worst = 0;
-  for (const el of [capEl, titleEl, infoEl, checksEl]) {
+  for (const el of [capEl, titleEl, infoEl, checksEl, stepsEl]) {
     if (!el.textContent || getComputedStyle(el).visibility === 'hidden' || !el.offsetWidth) continue;
     const b = el.getBoundingClientRect();
     worst = Math.max(worst, coverage({ x0: (b.left - st.left) / st.width, x1: (b.right - st.left) / st.width, y0: (b.top - st.top) / st.height, y1: (b.bottom - st.top) / st.height }, r));

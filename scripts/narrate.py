@@ -93,13 +93,28 @@ def write(words, total):
     print(f"narasi.mp3 + subtitle.srt: {total:.1f} dtk, {len(words)} kata, {len(cues)} baris")
 
 
+# how much wider the melody of a phrase becomes (1 = as recorded): this is what makes a flat voice sound involved
+MELODY = {"biasa": 1.35, "berat": 1.3, "pelan": 1.35, "bisik": 1.2, "tegang": 1.5, "cepat": 1.45, "tanya": 1.5, "cerah": 1.5, "kaget": 1.6}
+
+
+def livelier(x, sr, k):
+    """Stretch the pitch curve around its own middle; length and timbre stay the same. Needs: pip install pyworld"""
+    try: import pyworld as pw
+    except ImportError: print("  pyworld belum terpasang: intonasi tidak diperlebar"); return x
+    y = x.astype(np.float64); f, t = pw.harvest(y, sr, f0_floor=60, f0_ceil=320); v = f > 0
+    if v.sum() < 8: return x
+    mid = np.median(np.log(f[v])); g = f.copy(); d = np.log(f[v]) - mid
+    g[v] = np.exp(mid + 0.42 * np.tanh(d * k / 0.42))  # soft limit, about 7 semitones
+    return pw.synthesize(g, pw.cheaptrick(y, f, t, sr), pw.d4c(y, f, t, sr), sr)[: len(x)].astype(np.float32)
+
+
 async def perform(plan):
     clips = await asyncio.gather(*(speak(t, mood=m) for m, t, _ in plan))
     sr, words, out, n = 44100, [], [], 0
     with tempfile.TemporaryDirectory() as td:
         for (mood, text, pause), (mp3, ev) in zip(plan, clips):
             wav = f"{td}/x.wav"; sh("ffmpeg", "-y", "-i", str(mp3), "-ar", str(sr), "-ac", "1", wav)
-            x = wavfile.read(wav)[1].astype(np.float32) / 32768; marks = align(text, ev)
+            x = wavfile.read(wav)[1].astype(np.float32) / 32768; marks = align(text, ev); x = livelier(x, sr, MELODY[mood])
             i0, i1 = max(0, int((marks[0][1] - 0.05) * sr)), min(len(x), int((marks[-1][2] + 0.10) * sr)); y = x[i0:i1].copy()
             voiced = np.abs(y) > 0.02; y *= 0.085 / max(1e-4, np.sqrt(np.mean(y[voiced] ** 2)) if voiced.any() else 1) * 10 ** (MOODS[mood][2] / 20)
             f = int(0.03 * sr); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
@@ -107,7 +122,7 @@ async def perform(plan):
             gap = np.zeros(int(pause * sr), np.float32); out += [y, gap]; n += len(y) + len(gap)
         full = f"{td}/full.wav"; wavfile.write(full, sr, np.concatenate(out + [np.zeros(int(0.5 * sr), np.float32)]))
         # close, warm narrator sound: low body, a little air, gentle levelling, a hint of room
-        sh("ffmpeg", "-y", "-i", full, "-af", "highpass=f=65,equalizer=f=150:t=q:w=0.9:g=3,equalizer=f=380:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1:g=2,acompressor=threshold=-20dB:ratio=2.2:attack=12:release=160:makeup=2,aecho=0.9:0.5:23|41:0.07|0.045,alimiter=limit=0.89:level=0", "-b:a", "160k", str(proj / "narasi.mp3"))
+        sh("ffmpeg", "-y", "-i", full, "-af", "highpass=f=65,equalizer=f=150:t=q:w=0.9:g=3,equalizer=f=380:t=q:w=1.2:g=-2,equalizer=f=4200:t=q:w=1:g=2,acompressor=threshold=-14dB:ratio=1.8:attack=12:release=160,aecho=0.9:0.5:23|41:0.07|0.045,volume=12dB,alimiter=limit=0.89:level=0", "-b:a", "160k", str(proj / "narasi.mp3"))
     write(words, n / sr + 0.5)
 
 

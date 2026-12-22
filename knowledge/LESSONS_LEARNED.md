@@ -72,3 +72,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #085 `sceneProps` global `dark` (matahari padam), `snow` (salju dan es), `emissiveScale` (mati lampu) jalan di semua dunia: ubah suasana lewat ini, jangan membuat dunia versi malam atau beku. Dunia bawah tanah mengisi `snowFrom`.
 - #086 Naskah: tanpa bagian "makna" yang menggurui untuk short; ganti dengan kejadian atau twist. Hook = kalimat judul.
 - #087 Suara otomatis cerita panjang: `scripts/narrate.py` (satu tarikan per paragraf + SRT kata asli), bukan satu klip per adegan. Kilatan warna satu frame = nilai interpolasi meluap; `clamp` di shader.
+- #088 Narasi otomatis terasa datar bila dibaca satu nada: beri `[mood]` dan `(jeda)` per kalimat di `narasi.txt` (lihat `scripts/narrate.py`). Ganti rekaman = simpan `timings.json` lama, lalu `scripts/retime.py` menggeser semua adegan. Batas suara gratis tetap ada; untuk emosi penuh pakai ElevenLabs (`ELEVENLABS.txt`).

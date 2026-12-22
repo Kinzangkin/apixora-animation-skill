@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import fontUrl from '../../src/assets/fonts/baloo2-800-latin.woff2';
 import { tick, contactShadow, enableShadows } from '../../src/three/toon_kit.js';
 import { createLightKit } from '../../src/three/light_kit.js';
+import { createRenderStyle } from '../../src/three/render_style.js';
 import { ease, keys, Spring, PoseBlender, SquashStretch, travelSpeed } from '../../src/three/motion.js';
 import { createMotionBlur } from '../../src/three/motion_blur.js';
 import { planeAngle } from '../../src/three/paper_puppet.js';
@@ -89,6 +90,7 @@ function setStyle(next) {
   actor.flip = null; actor.prevView = null; actor.stance = null; actor.lastStanceX = null;
   if (darmo.is3D) darmo.flipper.rotation.y = yaw3D(view, actor.facing);
   enableShadows(darmo.root);
+  if (typeof look !== 'undefined') look.refresh(); // new character + blur ghosts follow the render style
 }
 // 3D: where the body faces for a view (it faces +x when side/facing right)
 function yaw3D(view, facing) { return view === 'front' ? -Math.PI / 2 + 0.55 : facing < 0 ? Math.PI : 0; }
@@ -104,6 +106,8 @@ function resize() {
 }
 window.addEventListener('resize', resize); resize();
 kit = createLightKit({ renderer, scene, camera, world }); window.__kit = kit; window.__scene = scene;
+// render style: 'toon' (cel + ink) or 'realistic' (PBR + ACES + sky light + AO)
+const look = createRenderStyle({ renderer, scene, kit });
 resize();
 
 /* ------------------------------ sound (synthesised, timed to events) ------------------------------ */
@@ -385,6 +389,15 @@ document.getElementById('spinBtn').onclick = () => { audio(); actor.spinUntil = 
 document.getElementById('plantBtn').onclick = () => { audio(); demoOn = true; Object.assign(actor, { x: 3.4, z: -0.25 }); darmo.setView('side'); actor.facing = 1; startStep(3); };
 const styleBtn = document.getElementById('styleBtn');
 const syncStyleUI = () => { styleBtn.textContent = style === '3d' ? '🧊 3D' : '📄 Kertas'; document.getElementById('thickRow').style.display = style === '3d' ? 'none' : ''; };
+const lookBtn = document.getElementById('lookBtn');
+const syncLookUI = () => { lookBtn.textContent = look.mode === 'realistic' ? '📷 Realistis' : '🎨 Kartun'; lookBtn.classList.toggle('on', look.mode === 'realistic'); };
+function setLook(mode, instant = false) {
+  if (mode === 'realistic' && style !== '3d') { setStyle('3d'); syncStyleUI(); } // paper drawings belong to the cartoon look
+  look.set(mode, instant); syncLookUI();
+}
+lookBtn.onclick = () => { audio(); setLook(look.mode === 'realistic' ? 'toon' : 'realistic'); say(look.mode === 'realistic' ? 'Shading realistis: PBR, cahaya langit, AO' : 'Shading kartun: cel + garis tinta'); };
+window.__look = (m) => { setLook(m, true); kit.update(0.016); kit.render(); };
+if (new URLSearchParams(location.search).get('render') === 'realistic') setLook('realistic', true);
 styleBtn.onclick = () => { audio(); setStyle(style === '3d' ? 'paper' : '3d'); syncStyleUI(); say(style === '3d' ? 'Gaya 3D penuh — rig & gerakan sama' : 'Gaya boneka kertas 2.5D'); };
 syncStyleUI();
 window.__style = (s) => { setStyle(s); syncStyleUI(); };

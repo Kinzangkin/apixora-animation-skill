@@ -316,3 +316,19 @@
   - Tinggi tanah dikunci di titik yang dipakai sebagai konstanta oleh skrip (titik lompat, titik mendarat).
   - Properti diletakkan di titik terendah di bawah alasnya.
   - Contact shadow di-drape mengikuti permukaan.
+
+### [2026-12-22] #052 — Shading Terlalu Kartun → Mode Render "Realistis"
+- **Gejala:** User ingin shading yang lebih realistis daripada cel shading dengan garis tinta.
+- **Aturan Permanen:**
+  - Render style bisa dipilih lewat `src/three/render_style.js`: `'toon'` atau `'realistic'`.
+  - Mode realistis menukar `MeshToonMaterial` → `MeshStandardMaterial` di tempat (bisa ditukar balik). Warna, map, vertex color, transparansi, dan patch shader (angin, sanitizer NaN, bounce) dipertahankan.
+  - Mode realistis menyembunyikan hull tinta dan rim kertas.
+  - Light kit `setRealism(0..1)` mengatur:
+    - cahaya lingkungan PMREM dari shader langit (di-bake ulang saat preset berubah)
+    - GTAO (ambient occlusion)
+    - hemisphere turun dan matahari naik
+    - bayangan netral gelap, bukan ungu
+    - air dengan fresnel Schlick, tanpa pita kartun
+  - **Tone mapping: pakai `NeutralToneMapping` (exposure ~0.82), JANGAN ACES.** ACES membuat hijau sawah pucat seperti pastel. Lingkungan terlalu terang (`environmentIntensity` > 0.5) juga membuat gambar datar.
+  - Boneka kertas otomatis diganti ke karakter 3D di mode realistis.
+  - Objek baru (ganti karakter, ghost motion blur) wajib `look.refresh()`.

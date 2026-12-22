@@ -105,6 +105,7 @@ function hullMaterial(thickness, color) {
 
 export function addOutline(mesh, thickness = 0.03, color = '#1d1a24') {
   const hull = new THREE.Mesh(mesh.geometry, hullMaterial(thickness, color));
+  hull.userData.isHull = true;
   hull.castShadow = false; hull.receiveShadow = false;
   hull.raycast = () => {};
   mesh.add(hull);
@@ -160,6 +161,7 @@ export const waterUniforms = {
   uSunDir: { value: new THREE.Vector3(0.7, 0.6, 0.4).normalize() }, uSunColor: { value: new THREE.Color(2.2, 1.9, 1.3) },
   uLampPos: { value: new THREE.Vector3(0, -100, 0) }, uLampColor: { value: new THREE.Color(0, 0, 0) },
   uFoamColor: { value: new THREE.Color(0.95, 0.98, 1.0) },
+  uRealism: { value: 0 }, // 0 = toon bands/foam, 1 = realistic (fresnel reflection, no bands)
 };
 export function createToonWater(width, depth, { foamEdge = 0.35 } = {}) {
   const geo = new THREE.PlaneGeometry(width, depth, 1, 1);
@@ -178,7 +180,7 @@ export function createToonWater(width, depth, { foamEdge = 0.35 } = {}) {
         #include <fog_vertex>
       }`,
     fragmentShader: `
-      uniform float uTime, uFoam; uniform vec3 uDeep,uShallow,uSky,uSunDir,uSunColor,uLampPos,uLampColor,uFoamColor; uniform vec2 uSize;
+      uniform float uTime, uFoam; uniform vec3 uDeep,uShallow,uSky,uSunDir,uSunColor,uLampPos,uLampColor,uFoamColor; uniform vec2 uSize; uniform float uRealism;
       varying vec3 vWorld; varying vec2 vUv;
       #include <common>
       #include <fog_pars_fragment>
@@ -189,17 +191,20 @@ export function createToonWater(width, depth, { foamEdge = 0.35 } = {}) {
         vec3 V = normalize(cameraPosition - vWorld);
         float fres = pow(1.0 - max(V.y, 0.0), 3.0);
         vec3 c = mix(uShallow, uDeep, 0.35 + 0.3 * noise(vWorld.xz * 0.35));
-        c = mix(c, uSky, clamp(fres * 0.9, 0.0, 0.85));
+        // realistic: Schlick-like fresnel (dark, see-through water up close, sky mirror at grazing)
+        float fresR = 0.04 + 0.96 * pow(1.0 - max(V.y, 0.0), 5.0);
+        c = mix(c, uSky, mix(clamp(fres * 0.9, 0.0, 0.85), clamp(fresR * 1.1, 0.0, 0.95), uRealism));
+        c *= mix(1.0, 0.5, uRealism * (1.0 - fresR));
         // banded (toon) ripple highlights — large scale so they never alias into stripes
         float n = noise(vWorld.xz * 1.3 + vec2(uTime * 0.25, uTime * 0.18)) + 0.5 * noise(vWorld.xz * 2.6 - uTime * 0.3);
         float band = smoothstep(1.02, 1.08, n) * (1.0 - smoothstep(1.14, 1.2, n));
-        c = mix(c, uFoamColor, band * 0.55);
+        c = mix(c, uFoamColor, band * 0.55 * (1.0 - 0.9 * uRealism));
         // the surface mirrors the lights: rippled normal -> broken glint streaks (HDR -> coloured bloom)
         vec2 eps = vec2(0.08, 0.0);
         float n0 = noise(vWorld.xz * 3.0 + uTime * 0.4);
         vec3 N = normalize(vec3((noise(vWorld.xz * 3.0 + eps.xy + uTime * 0.4) - n0) * 2.2, 1.0, (noise(vWorld.xz * 3.0 + eps.yx + uTime * 0.4) - n0) * 2.2));
         vec3 R = reflect(-V, N);
-        c += uSunColor * pow(max(dot(R, normalize(uSunDir)), 0.0), 90.0) * 1.6;
+        c += uSunColor * pow(max(dot(R, normalize(uSunDir)), 0.0), mix(90.0, 260.0, uRealism)) * mix(1.6, 3.0, uRealism);
         vec3 Lp = uLampPos - vWorld;
         float ld = length(Lp);
         c += uLampColor * pow(max(dot(R, Lp / ld), 0.0), 60.0) * 2.0 / (1.0 + ld * ld * 0.08);
@@ -207,7 +212,7 @@ export function createToonWater(width, depth, { foamEdge = 0.35 } = {}) {
         vec2 d = min(vUv, 1.0 - vUv) * uSize;
         float e = min(d.x, d.y);
         float foam = 1.0 - smoothstep(0.0, uFoam, e + 0.08 * sin(vWorld.x * 6.0 + uTime * 2.0));
-        c = mix(c, uFoamColor, foam * 0.6);
+        c = mix(c, uFoamColor, foam * mix(0.6, 0.18, uRealism));
         gl_FragColor = vec4(c, 1.0);
         #include <fog_fragment>
       }`,

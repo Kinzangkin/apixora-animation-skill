@@ -10,6 +10,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { skyUniforms, waterUniforms, shadowTint, shadowMaterials, toonUniforms } from './toon_kit.js';
 import { rimUniforms } from './paper_puppet.js';
 
@@ -76,26 +77,51 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const size = renderer.getSize(new THREE.Vector2());
+  // ambient occlusion (realistic mode only): contact darkening in creases, under the hat, at feet
+  const gtao = new GTAOPass(scene, camera, size.x, size.y);
+  gtao.enabled = false; gtao.blendIntensity = 0.9;
+  gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1.2, scale: 1.0 });
+  composer.addPass(gtao);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.3, 0.45, 0.95);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   let cur = clonePreset(LIGHT_PRESETS.day), target = LIGHT_PRESETS.day, name = 'day';
   const lanternWorld = new THREE.Vector3();
+  // realism 0 = toon look, 1 = realistic (lerped like the presets)
+  let realism = 0, realismTarget = 0, envDirty = true, envTimer = 0;
+  const WHITE = new THREE.Color(1, 1, 1), REAL_SHADOW = new THREE.Color('#1c1f2a');
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const skyMesh = scene.children.find((o) => o.material && o.material.uniforms === skyUniforms);
+  if (skyMesh) envScene.add(new THREE.Mesh(skyMesh.geometry, skyMesh.material));
+  let envRT = null;
+  function rebuildEnv() {
+    if (!skyMesh) return;
+    if (envRT) envRT.dispose();
+    envRT = pmrem.fromScene(envScene, 0, 0.1, 1000);
+    envDirty = false;
+  }
+  const _t = new THREE.Color();
 
   function push() {
     const { sun, hemi, rim, lantern, fireflies } = world;
-    sun.color.copy(cur.keyColor); sun.intensity = cur.keyIntensity;
+    const r = realism;
+    sun.color.copy(cur.keyColor); sun.intensity = cur.keyIntensity * (1 + 0.35 * r);
     sun.target.position.copy(shadowCenter);
     sun.position.copy(shadowCenter).addScaledVector(cur.keyDir, 35);
-    hemi.color.copy(cur.fillSky); hemi.groundColor.copy(cur.fillGround); hemi.intensity = cur.fillIntensity;
+    hemi.color.copy(cur.fillSky); hemi.groundColor.copy(cur.fillGround); hemi.intensity = cur.fillIntensity * (1 - 0.85 * r);
+    scene.environment = r > 0.01 && envRT ? envRT.texture : null;
+    scene.environmentIntensity = 0.45 * r;
     rim.color.copy(cur.backColor); rim.intensity = cur.backIntensity;
     rim.position.copy(cur.rimDir).multiplyScalar(-10).setY(6); // back light opposite the rim side
-    shadowTint.copy(cur.shadow);
-    toonUniforms.uShadeTint.value.copy(cur.shadeTint); toonUniforms.uLitTint.value.copy(cur.litTint);
-    toonUniforms.uSheen.value.copy(cur.sheen); toonUniforms.uSheenAmt.value = cur.sheenAmt; toonUniforms.uBounce.value.copy(cur.bounce);
-    shadowMaterials.forEach((m) => { m.color.copy(cur.shadow); if (m.isShadowMaterial) m.opacity = cur.shadowOpacity; });
-    rimUniforms.uRimColor.value.copy(cur.rimColor); rimUniforms.uRimBase.value = cur.rimBase; rimUniforms.uRimBack.value = cur.rimBack;
+    shadowTint.copy(cur.shadow).lerp(REAL_SHADOW, r);
+    // realistic: no hue-shifted painted shading (neutral tints), no sheen; bounce stays (acts like GI)
+    toonUniforms.uShadeTint.value.copy(cur.shadeTint).lerp(WHITE, r); toonUniforms.uLitTint.value.copy(cur.litTint).lerp(WHITE, r);
+    toonUniforms.uSheen.value.copy(cur.sheen); toonUniforms.uSheenAmt.value = cur.sheenAmt * (1 - r); toonUniforms.uBounce.value.copy(cur.bounce);
+    shadowMaterials.forEach((m) => { m.color.copy(shadowTint); if (m.isShadowMaterial) m.opacity = Math.min(0.85, cur.shadowOpacity * (1 + 0.7 * r)); });
+    rimUniforms.uRimColor.value.copy(cur.rimColor); rimUniforms.uRimBase.value = cur.rimBase * (1 - r); rimUniforms.uRimBack.value = cur.rimBack * (1 - r);
+    waterUniforms.uRealism.value = r;
     rimUniforms.uKeyDir.value.copy(cur.rimDir);
     skyUniforms.uTop.value.copy(cur.skyTop); skyUniforms.uHor.value.copy(cur.skyHor); skyUniforms.uGround.value.copy(cur.skyGround);
     skyUniforms.uSun.value.copy(cur.keyDir); skyUniforms.uSunColor.value.copy(cur.sunColor); skyUniforms.uSunSize.value = cur.sunSize; skyUniforms.uStars.value = cur.stars;
@@ -109,7 +135,8 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
     waterUniforms.uLampPos.value.copy(lanternWorld);
     waterUniforms.uLampColor.value.setRGB(2.4, 1.2, 0.35).multiplyScalar(cur.lantern);
     fireflies.opacity = cur.fireflies;
-    bloom.strength = cur.bloom; bloom.radius = cur.bloomRadius; bloom.threshold = cur.bloomThreshold;
+    bloom.strength = cur.bloom * (1 - 0.45 * r); bloom.radius = cur.bloomRadius; bloom.threshold = cur.bloomThreshold + 0.3 * r;
+    gtao.enabled = r > 0.5;
   }
   push();
 
@@ -117,16 +144,25 @@ export function createLightKit({ renderer, scene, camera, world, shadowCenter = 
     composer, bloom,
     get preset() { return name; },
     apply(presetName, instant = false) {
-      name = presetName; target = LIGHT_PRESETS[presetName];
-      if (instant) { cur = clonePreset(target); push(); }
+      name = presetName; target = LIGHT_PRESETS[presetName]; envDirty = true; envTimer = 0;
+      if (instant) { cur = clonePreset(target); if (realismTarget > 0) rebuildEnv(); push(); }
     },
+    /** 0..1: toon -> realistic (PBR + env light + AO, neutral shadows) */
+    setRealism(v, instant = false) { realismTarget = v; envDirty = true; if (instant) { realism = v; if (v > 0) rebuildEnv(); push(); } },
+    get realism() { return realismTarget; },
     update(dt) {
       const k = Math.min(1, dt * 2.2);
       for (const key of Object.keys(cur)) cur[key] = lerpValue(cur[key], target[key], k);
+      realism += (realismTarget - realism) * Math.min(1, dt * 3);
+      if (Math.abs(realismTarget - realism) < 0.002) realism = realismTarget;
+      // the sky changes while a preset lerps: re-bake the environment light now and then
+      envTimer += dt;
+      if (realismTarget > 0 && envDirty && envTimer > 0.4) { rebuildEnv(); envTimer = 0; envDirty = cur.keyIntensity !== target.keyIntensity && Math.abs(cur.keyIntensity - target.keyIntensity) > 0.01; }
       rimUniforms.uCamDir.value.copy(camera.getWorldDirection(new THREE.Vector3()).negate());
       push();
     },
-    setSize(w, h) { composer.setSize(w, h); bloom.setSize(w / 2, h / 2); },
+    setSize(w, h) { composer.setSize(w, h); bloom.setSize(w / 2, h / 2); gtao.setSize(w, h); },
+    gtao,
     render() { composer.render(); },
   };
 }

@@ -430,7 +430,10 @@
       "id": "light_kit",
       "file": "src/three/light_kit.js",
       "status": "stable",
-      "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour)."
+      "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour).",
+      "exports": [
+        "setRealism(v, instant)"
+      ]
     },
     {
       "id": "motion",
@@ -502,6 +505,16 @@
         "drapeDecal"
       ],
       "reuseHint": "Satu fungsi tinggi untuk mesh dan groundAt(); air tetap rata (LESSONS #051)."
+    },
+    {
+      "id": "render_style",
+      "file": "src/three/render_style.js",
+      "type": "render_style",
+      "description": "Saklar gaya render 'toon' (cel + tinta) ↔ 'realistic' (MeshStandard PBR, NeutralToneMapping, env light PMREM dari langit, GTAO, tanpa tinta). Material ditukar di tempat, patch shader dipertahankan.",
+      "exports": [
+        "createRenderStyle({renderer, scene, kit}) -> {set(mode, instant), refresh(), mode}"
+      ],
+      "reuseHint": "look.set('realistic'); panggil look.refresh() setelah menambah objek. Lihat LESSONS #052."
     }
   ],
   "fonts": [

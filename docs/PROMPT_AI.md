@@ -41,6 +41,9 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - coastal_village: `villagers`, `fireflyCount`
   - spiral_stairs: `climb`
   - future_village: `power`, `drones`, `fireflies`, `rain`
+  - bunker_proyek: `tahap`, `cor`, `gali`, `fase`, `mesin`, `eks`, `truk`, `molen`, `crane`, `debu`, `rain`, `pintu`
+  - bunker_dalam: `pintu`, `power`, `alarm`, `getar`, `kipas`
+  - bunker_potongan: `power`, `lapis`, `awan`, `rad`, `pintu`, `mendung`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -115,6 +118,67 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `fv_malam_wide`: jauh; desa bercahaya di malam hari, kunang-kunang
 - `fv_malam_ms` (ada tokoh): sedang; tokoh duduk di malam hari, merenung
 
+### Proyek Bunker
+**proyek bunker nuklir di tepi bukit hijau: patok ukur, lubang galian berlapis tanah, besi, dinding, atap, pintu baja, sampai tertutup rumput; alat berat bekerja**
+- `bp_patok`: jauh; tahap 0, padang rumput dengan patok, benang, garis kapur dan alat ukur
+- `bp_wide`: jauh; pembuka besar: ekskavator menggali, truk menunggu, lubang, bukit hijau
+- `bp_gali_waktu`: jauh; time-lapse penggalian, tahap 0 ke 1
+- `bp_lubang`: jauh; dari atas ke dalam lubang: tanah hitam, lempung, batu terbaca jelas
+- `bp_ember`: dekat; ember ekskavator menggigit tanah (fase = bagian putaran gali)
+- `bp_truk`: sedang; ember menuang tanah ke bak truk
+- `bp_lantai_waktu`: jauh; time-lapse kerikil, besi beton dan lantai, tahap 1 ke 2
+- `bp_besi`: dekat; anyaman besi beton berdiri di dasar lubang
+- `bp_molen`: sedang; truk molen berputar menuang beton lewat talang
+- `bp_cor`: dekat; beton segar jatuh dan menyebar di atas besi
+- `bp_dinding_waktu`: jauh; time-lapse dinding beton naik dengan bekisting, tahap 2 ke 3
+- `bp_atap_waktu`: jauh; time-lapse atap, rumah pintu dan pipa udara, tahap 3 ke 4
+- `bp_pintu`: jauh; crane menurunkan pintu baja ke rumah pintu (pintu 0 ke 1)
+- `bp_timbun_waktu`: jauh; time-lapse tanah menutup bunker lalu rumput tumbuh, tahap 4 ke 5
+- `bp_selesai`: jauh; bunker selesai tertutup rumput, hanya pintu dan pipa udara terlihat
+- `bp_malam_wide`: jauh; proyek malam hari di bawah lampu sorot
+- `bp_ms` (ada tokoh): sedang; mandor menjelaskan, alat berat bekerja di belakang
+- `bp_cu` (ada tokoh): dekat; wajah mandor
+- `bp_ngobrol` (ada tokoh): sedang; mandor dan pekerja berhadapan di tepi lubang
+- `bp_belakang` (ada tokoh): sedang; dari balik punggung pekerja yang memandang galian
+- `bp_jalan` (ada tokoh): jauh; mandor berjalan melintasi proyek
+- `bp_malam_ms` (ada tokoh): sedang; pekerja menatap bunker yang hampir jadi di malam hari
+
+### Bunker Dalam
+**ruang bunker beton melengkung berpenghuni: pintu anti ledakan, ranjang susun, rak logistik, filter udara, generator, tangki air, meja kendali**
+- `bd_wide`: jauh; seluruh ruang bunker: kubah beton, ranjang, rak, mesin, pintu baja. Pembuka
+- `bd_keluarga`: sedang; keluarga di sekitar meja makan
+- `bd_ms` (ada tokoh): sedang; tokoh bicara di dalam bunker
+- `bd_cu` (ada tokoh): dekat; wajah tokoh
+- `bd_ngobrol` (ada tokoh): sedang; dua tokoh mengobrol (ganti extras sesuai cerita)
+- `bd_belakang` (ada tokoh): sedang; dari balik punggung tokoh, pintu baja terbuka, cahaya siang masuk
+- `bd_pintu`: dekat; pintu anti ledakan menutup, cahaya siang hilang
+- `bd_roda`: detail; roda putar dan batang kunci pintu baja
+- `bd_rak`: detail; rak persediaan makanan dan air
+- `bd_filter`: detail; mesin filter udara dan generator bekerja
+- `bd_kendali` (ada tokoh): sedang; tokoh di meja kendali, memeriksa panel
+- `bd_ranjang`: sedang; ranjang susun dan tangki air, lampu redup, waktunya tidur
+- `bd_alarm_wide`: jauh; alarm merah berdenyut, ruang bergetar, debu jatuh dari langit-langit
+- `bd_alarm_ms` (ada tokoh): sedang; tokoh menengadah saat ruang bergetar
+
+### Potongan Bunker
+**belahan tanah seperti rumah boneka: rumput, pohon, lapisan tanah dan batu, bunker beton dua lantai berisi enam ruangan menyala dan satu keluarga**
+- `bc_wide`: jauh; seluruh potongan: pohon, tanah berlapis, bunker dua lantai dengan enam ruangan menyala. Gambar utama
+- `bc_turun`: bergerak; kamera turun dari rumput, menembus lapisan tanah, sampai ke ruang keluarga
+- `bc_nyala`: jauh; ruangan menyala satu per satu
+- `bc_lapis`: sedang; lapisan pelindung menyala bergantian: baja, beton, tanah
+- `bc_awan`: jauh; kilat dan awan badai jauh di cakrawala, angin menerpa pohon, di dalam tetap tenang
+- `bc_rad`: jauh; partikel jatuh dari atas dan padam di dalam tanah sebelum sampai ke ruangan
+- `bc_keluarga`: dekat; ruang keluarga, satu keluarga bersama di meja makan
+- `bc_tidur`: dekat; ruang tidur dengan ranjang susun dan boneka
+- `bc_kendali` (ada tokoh): dekat; ruang kendali, tokoh menjelaskan keadaan
+- `bc_pangan`: dekat; gudang makanan: rak kaleng, karung beras, peti
+- `bc_mesin`: dekat; filter udara dan generator, pipa udara masuk dari kiri
+- `bc_air`: dekat; tangki air dan pipa sumur ke lapisan air tanah
+- `bc_cu` (ada tokoh): dekat; wajah tokoh di ruang keluarga
+- `bc_ngobrol` (ada tokoh): sedang; dua tokoh mengobrol di ruang keluarga
+- `bc_masuk`: sedang; pintu baja di permukaan tanah dan lorong tangga di bawahnya, pintu menutup
+- `bc_beton`: detail; penampang beton tebal: besi tulangan, kerikil, pelat baja, tanah
+
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)
 - `hero_streetwear`: anak muda kota: jaket oranye, syal kuning, rambut acak
@@ -126,6 +190,8 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `insinyur`: insinyur masa depan: setelan bercahaya, visor
 - `penjelajah`: penjelajah luar angkasa: helm kaca, setelan, ransel oksigen
 - `robot_ladang`: robot ramah: badan kuning, wajah layar
+- `pekerja_proyek`: pekerja proyek: helm kuning, rompi oranye bergaris pantul
+- `mandor`: mandor/insinyur sipil: helm putih, rompi, kacamata, tablet gambar kerja
 
 Pose tokoh umum:
 - Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`

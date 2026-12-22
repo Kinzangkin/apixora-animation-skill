@@ -38,7 +38,7 @@ per karakter diatur di `SPRITE_SIZES` (`src/engine/renderer.js`). Rig harus meng
 
 ## QA Sebelum Kirim
 - `node scripts/qa_framing.mjs projects/<slug>`: karakter tidak boleh terpotong tepi frame (tanpa render).
-- Screenshot setiap scene dijadikan contact sheet, lalu periksa dengan mata (lihat LESSONS_LEARNED #029–#034).
+- Screenshot setiap scene dijadikan contact sheet, lalu periksa dengan mata (lihat LESSONS #061–#066).
 
 ## Dunia Toon three.js + Karakter Paper Puppet (disetujui user 2026-12-22)
 Gaya visual baru untuk proyek kartun: dunia **three.js toon** (cel shading, garis tinta, bayangan ungu,

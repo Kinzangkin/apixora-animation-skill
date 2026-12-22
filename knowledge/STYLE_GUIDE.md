@@ -4,25 +4,31 @@ Standar visual resmi yang harus selalu diikuti oleh semua AI Agent saat membuat 
 
 ## 1. Core Aesthetic: 2.5D (3D Living Environment + 2D Illustrated Characters)
 - **Format:** Vertikal **9:16 (`1080×1920`)**, 30fps, siap upload untuk TikTok, Instagram Reels, dan YouTube Shorts.
-- **Environment 3D:** Menggunakan geometri halus (gabungan Box + Sphere + Cylinder) agar pohon, lampu jalan, roda/atap mobil, dan properti tidak terlihat kaku/kotak-kotak.
+- **Environment 3D:** Menggunakan geometri halus (lathe, bevel box, rock, gable roof; lihat `MODELING_SKILL.md`) agar pohon, lampu jalan, roda/atap mobil, dan properti tidak terlihat kaku/kotak-kotak.
 - **Karakter & NPC 2D:** Ilustrasi vektor 2D halus (*clean dark-navy outlines*, *cel-shading*, *catchlight* di mata) yang ditempatkan di dalam dunia 3D.
 
 ## 2. Lighting, Shading & Color Contrast
 - **Warm Light vs. Cool Shadows:** Selalu ciptakan kontras suhu warna (cahaya utama hangat / neon terang vs. bayangan dingin biru-ungu) agar visual kaya dan tidak pucat.
 - **Color Grading Default:**
-  - `saturation`: `1.28`
-  - `contrast`: `1.16`
+  - `saturation`: `1.12`
+  - `contrast`: `1.06`
+  - Buffer scene **HDR `RGBA16F` + MSAA 4x**. Jangan kembali ke `RGBA8`: lampu akan terpotong jadi putih rata.
   - Tone mapping: ACES Filmic + Gamma 2.2
 - **Character Pop / Separation:**
   - Warna karakter 2D dikonversi dari sRGB ke linear (`pow(rgb, 2.15)`) agar tetap cerah & jenuh setelah tone mapping.
   - Tambahkan **Directional Luminous Rim-Light** di tepi siluet sesuai arah matahari + redam sedikit kecerahan background jauh (`bgDepthDim`) agar karakter 2D selalu menonjol dan tidak menyatu dengan latar.
 
+- **Pencahayaan lokal:** lampu punya jangkauan pendek (`1 / (1 + 0.55 d²)`) dan ikut menerangi karakter. Lampu bukan matahari kedua.
+- **Malam harus malam.** Batas luma rata-rata tiap preset ada di `scripts/snapshot.mjs` dan diperiksa otomatis.
+
+- **Bloom & grain:** `bloom` default `0.16`; turunkan ke `0.05` untuk close-up lampu. Karakter digambar 2x (1024×1536) agar close-up tajam.
+
 ## 3. Shadows & Grounding
-- **Shadow Map:** `2048×2048` dengan **16-tap Poisson PCF** agar bayangan lembut dan bersih.
+- **Shadow Map:** `2048×2048` dengan **8-tap Poisson PCF** agar bayangan lembut dan bersih.
 - **Sun-Facing 2D Shadow Casters:** Saat shadow pass, quad karakter 2D & NPC wajib menghadap arah horizontal matahari (`sunYaw`), bukan arah kamera, agar bayangan tidak pernah tipis/gepeng.
 - **Zero-Gap Grounding:** Sol sepatu semua karakter 2D & NPC wajib menempel tepat di tepi paling bawah canvas (`0px` transparent bottom gap) dan quad ditanam `4mm` (`groundY - 0.004`) dengan **Contact AO** tepat di bawah sepatu.
 
 ## 4. Camera, Depth of Field & Living World
-- **Depth of Field (Bokeh):** Default `aperture: 1.20`, `focusDist: 4.4` (fokus tajam di karakter utama, latar belakang mobil & lampu kota menjadi bokeh halus dengan *highlight boost*).
+- **Depth of Field (Bokeh):** `aperture` maksimal `0.35`; kalau tidak diisi, dipilih otomatis dari lensa (wide `0.05`, standar `0.16`, tele `0.32`). Fokus otomatis ke karakter, atau ke titik yang dilihat kamera bila karakter tidak tampil.
 - **Living Environment:** Latar kota/publik tidak boleh statis—selalu ada mobil bergerak 2 arah (dengan lampu depan/belakang menyala), NPC 2D berjalan di trotoar, pohon bergoyang, dan partikel udara.
-- **TikTok/Reels Safe Zone:** Subtitle dinamis ditempatkan di sekitar **77% tinggi layar** agar tidak tertutup tombol like/comment kanan maupun deskripsi bawah.
+- **TikTok/Reels Safe Zone:** Subtitle dinamis ditempatkan di sekitar **77% tinggi layar**, lebar maksimal 84%, dan dipecah di akhir kalimat, agar tidak tertutup tombol like/comment kanan maupun deskripsi bawah.

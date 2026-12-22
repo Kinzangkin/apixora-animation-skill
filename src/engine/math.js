@@ -121,7 +121,9 @@ export function createMeshBuilder(gl) {
         const nx = Math.sin(phi) * Math.cos(theta);
         const ny = Math.cos(phi);
         const nz = Math.sin(phi) * Math.sin(theta);
-        pushVert(cx + nx * rx, cy + ny * ry, cz + nz * rz, nx, ny, nz, u, v, r, g, b, rough, metal, emis);
+        // Ellipsoid normal = position / radius^2 (a squashed sphere is NOT lit like a round one)
+        const ex = nx / rx, ey = ny / ry, ez = nz / rz, el = Math.hypot(ex, ey, ez) || 1;
+        pushVert(cx + nx * rx, cy + ny * ry, cz + nz * rz, ex / el, ey / el, ez / el, u, v, r, g, b, rough, metal, emis);
       }
     }
     for (let iy = 0; iy < rings; iy++) {
@@ -153,6 +155,18 @@ export function createMeshBuilder(gl) {
       const p = start + i * 2;
       indices.push(p, p + 1, p + 2, p + 1, p + 3, p + 2);
     }
+    if (axis === 'y') {
+      // Closed caps: without them balconies, barrels and pedestals look like hollow rings
+      for (const side of [-1, 1]) {
+        const c0 = pushVert(cx, cy + side * hl, cz, 0, side, 0, 0.5, 0.5, r, g, b, rough, metal, emis);
+        const ring = vCount;
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          pushVert(cx + Math.cos(a) * rad, cy + side * hl, cz + Math.sin(a) * rad, 0, side, 0, 0, 0, r, g, b, rough, metal, emis);
+        }
+        for (let i = 0; i < segs; i++) indices.push(c0, ring + i, ring + i + 1);
+      }
+    }
     if (axis === 'z') {
       for (const side of [-1, 1]) {
         const centerIdx = pushVert(cx, cy, cz + side * hl, 0, 0, side, 0.5, 0.5, r, g, b, rough, metal, emis);
@@ -166,6 +180,133 @@ export function createMeshBuilder(gl) {
           else indices.push(centerIdx, ringStart + i + 1, ringStart + i);
         }
       }
+    }
+  }
+
+  // ---- Modeling tools (see knowledge/MODELING_SKILL.md) ----
+
+  /**
+   * Revolve a profile around the Y axis: towers, lamps, bottles, barrels, roofs, columns.
+   * profile = [[radius, y, color, mat?], ...] listed bottom -> top. Two points at the same y make a ledge.
+   */
+  function addLathe(cx, cz, profile, segs = 40, mat = [0.7, 0, 0]) {
+    for (let k = 0; k < profile.length - 1; k++) {
+      const [r0, y0, c0, m0] = profile[k];
+      const [r1, y1] = profile[k + 1];
+      const dy = y1 - y0, dr = r1 - r0, len = Math.hypot(dy, dr);
+      if (len < 1e-5) continue;
+      const m = m0 || mat;
+      const start = vCount;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        pushVert(cx + ca * r0, y0, cz + sa * r0, (ca * dy) / len, -dr / len, (sa * dy) / len, 0, 0, ...c0, ...m);
+        pushVert(cx + ca * r1, y1, cz + sa * r1, (ca * dy) / len, -dr / len, (sa * dy) / len, 0, 1, ...c0, ...m);
+      }
+      for (let i = 0; i < segs; i++) {
+        const p = start + i * 2;
+        indices.push(p, p + 1, p + 2, p + 1, p + 3, p + 2);
+      }
+    }
+  }
+
+  /** Box with 45-degree chamfered edges. Real objects always have an edge that catches light. */
+  function addBevelBox(cx, cy, cz, sx, sy, sz, col, mat = [0.72, 0, 0], bevel = null) {
+    const h = [sx / 2, sy / 2, sz / 2];
+    const b = Math.min(bevel ?? 0.035, Math.min(...h) * 0.6);
+    const at = (v) => [cx + v[0], cy + v[1], cz + v[2]];
+    const S = Math.SQRT1_2;
+    for (let ax = 0; ax < 3; ax++) {
+      const u = (ax + 1) % 3, w = (ax + 2) % 3;
+      for (const s1 of [-1, 1]) {
+        const face = (i, j) => { const v = [0, 0, 0]; v[ax] = s1 * h[ax]; v[u] = i * (h[u] - b); v[w] = j * (h[w] - b); return at(v); };
+        const n = [0, 0, 0]; n[ax] = s1;
+        addQuad(face(-1, -1), face(1, -1), face(1, 1), face(-1, 1), n, col, mat);
+        for (const s2 of [-1, 1]) {
+          const edge = (o, j) => { const v = [0, 0, 0]; v[ax] = s1 * (h[ax] - (o ? b : 0)); v[u] = s2 * (h[u] - (o ? 0 : b)); v[w] = j * (h[w] - b); return at(v); };
+          const n2 = [0, 0, 0]; n2[ax] = s1 * S; n2[u] = s2 * S;
+          addQuad(edge(0, -1), edge(1, -1), edge(1, 1), edge(0, 1), n2, col.map((c) => Math.min(1, c * 1.12)), mat);
+        }
+      }
+    }
+  }
+
+  function addTri(a, b, c, col, mat = [0.8, 0, 0], outwardFrom = null) {
+    const e1 = b.map((v, i) => v - a[i]), e2 = c.map((v, i) => v - a[i]);
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    const len = Math.hypot(...n) || 1;
+    n = n.map((v) => v / len);
+    if (outwardFrom) {
+      const d = [0, 1, 2].reduce((acc, i) => acc + n[i] * ((a[i] + b[i] + c[i]) / 3 - outwardFrom[i]), 0);
+      if (d < 0) n = n.map((v) => -v);
+    }
+    const cols = Array.isArray(col[0]) ? col : [col, col, col];
+    [a, b, c].forEach((p, i) => indices.push(pushVert(...p, ...n, 0, 0, ...cols[i], ...mat)));
+  }
+
+  /** Faceted rock with an irregular silhouette and baked occlusion toward its base. */
+  function addRock(cx, cy, cz, rx, ry, rz, col, seed = 1, segs = 16, rings = 10) {
+    const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const pt = (i, j) => {
+      const ph = (j / rings) * Math.PI, ii = i % segs, th = (ii / segs) * Math.PI * 2;
+      const k = 0.80 + 0.34 * hash(j === 0 || j === rings ? 0 : ii, j);
+      return [cx + Math.sin(ph) * Math.cos(th) * rx * k, cy + Math.cos(ph) * ry * k, cz + Math.sin(ph) * Math.sin(th) * rz * k];
+    };
+    const tri = (a, b, c) => {
+      const tone = 0.75 + 0.5 * hash(a[0], b[2]);
+      const shade = (p) => { const ao = 0.35 + 0.65 * Math.min(1, Math.max(0, (p[1] - cy + ry * 0.4) / (ry * 1.2))); return col.map((v) => v * tone * ao); };
+      addTri(a, b, c, [shade(a), shade(b), shade(c)], [0.92, 0, 0], [cx, cy, cz]);
+    };
+    for (let j = 0; j < rings; j++) {
+      for (let i = 0; i < segs; i++) {
+        const a = pt(i, j), b = pt(i + 1, j), c = pt(i, j + 1), d = pt(i + 1, j + 1);
+        tri(a, b, c); tri(b, d, c);
+      }
+    }
+  }
+
+  /** Gable roof, ridge along X, built from overlapping shingle rows with visible lips. y = eave height. */
+  function addGableRoof(cx, y, cz, w, h, d, col, mat = [0.8, 0, 0], rows = 6) {
+    const x0 = cx - w / 2, x1 = cx + w / 2, t = 0.055;
+    for (const s of [-1, 1]) {
+      const nl = Math.hypot(h, d / 2), n = [0, d / 2 / nl, (s * h) / nl];
+      for (let i = 0; i < rows; i++) {
+        const f0 = i / rows, f1 = (i + 1) / rows;
+        const zA = cz + s * (d / 2) * (1 - f0), zB = cz + s * (d / 2) * (1 - f1), yA = y + h * f0, yB = y + h * f1;
+        const tiles = Math.max(3, Math.round(w / 0.34));
+        for (let k = 0; k < tiles; k++) {
+          const off = i % 2 ? 0.5 : 0;
+          const a = Math.max(x0, x0 + ((k - off) / tiles) * w), b = Math.min(x1, x0 + ((k + 1 - off) / tiles) * w);
+          const v = Math.sin((k + 1) * 12.9 + (i + 1) * 78.2 + s) * 43758.5, tone = 0.86 + 0.26 * (v - Math.floor(v));
+          const c = col.map((q) => q * tone);
+          addQuad([a, yA + t, zA + s * 0.03], [b, yA + t, zA + s * 0.03], [b, yB, zB], [a, yB, zB], n, c, mat);
+          addQuad([a, yA - 0.02, zA + s * 0.03], [b, yA - 0.02, zA + s * 0.03], [b, yA + t, zA + s * 0.03], [a, yA + t, zA + s * 0.03], [0, 0, s], c.map((q) => q * 0.55), mat);
+        }
+        if (i === rows - 1) {
+          const a = x1 - 0.5 * (w / tiles);
+          if (i % 2) addQuad([a, yA + t, zA + s * 0.03], [x1, yA + t, zA + s * 0.03], [x1, yB, zB], [a, yB, zB], n, col, mat);
+        } else if (i % 2) {
+          const a = x1 - 0.5 * (w / tiles);
+          addQuad([a, yA + t, zA + s * 0.03], [x1, yA + t, zA + s * 0.03], [x1, yB, zB], [a, yB, zB], n, col, mat);
+        }
+      }
+    }
+    addBevelBox(cx, y + h + 0.03, cz, w + 0.06, 0.12, 0.16, col.map((q) => q * 0.7), mat, 0.03);
+  }
+
+  /** Soft light cone along X for beams. Draw with { glow: true } so it is additive, never solid. */
+  function addLightCone(len, r0, r1, col, strength = 0.35, dir = 1, segs = 28, steps = 10) {
+    const pos = (g, i) => { const f = g / steps, a = (i / segs) * Math.PI * 2, r = r0 + (r1 - r0) * f; return [dir * len * f, Math.sin(a) * r, Math.cos(a) * r]; };
+    const start = vCount;
+    for (let g = 0; g <= steps; g++) {
+      const k = strength * Math.pow(1 - g / steps, 1.6);
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        pushVert(...pos(g, i), 0, Math.sin(a), Math.cos(a), 0, 0, ...col, 1, 0, k);
+      }
+    }
+    for (let g = 0; g < steps; g++) for (let i = 0; i < segs; i++) {
+      const a = start + g * (segs + 1) + i, b = a + segs + 1;
+      indices.push(a, a + 1, b, a + 1, b + 1, b);
     }
   }
 
@@ -188,7 +329,7 @@ export function createMeshBuilder(gl) {
     return { vao, count: indices.length };
   }
 
-  return { addBox, addSphere, addCylinder, addQuad, build };
+  return { addBox, addSphere, addCylinder, addQuad, addTri, addLathe, addBevelBox, addRock, addGableRoof, addLightCone, build };
 }
 
 export function roundRect(ctx, x, y, w, h, r, fill, stroke) {

@@ -10,11 +10,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { repoRoot, startServer, openStudio } from './lib.mjs';
+import { expandStoryboard, totalDuration as projectDuration } from '../src/engine/timeline.js';
 
-const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const projectArg = process.argv[2];
 if (!projectArg) {
   console.error('Usage: node scripts/render_video.mjs <project_dir>');
@@ -33,44 +32,18 @@ if (!fs.existsSync(storyboardPath)) {
   process.exit(1);
 }
 
-const storyboard = JSON.parse(fs.readFileSync(storyboardPath, 'utf-8'));
+const storyboard = expandStoryboard(JSON.parse(fs.readFileSync(storyboardPath, 'utf-8')));
 const timings = fs.existsSync(timingsPath) ? JSON.parse(fs.readFileSync(timingsPath, 'utf-8')) : null;
 fs.mkdirSync(segDir, { recursive: true });
 
 const fps = storyboard.fps || 24;
-const [renderW, renderH] = storyboard.resolution || [540, 960];
+const [renderW, renderH] = storyboard.resolution || [720, 1280];
 const [exportW, exportH] = storyboard.exportResolution || [1080, 1920];
-const totalDuration = timings?.totalDuration || storyboard.scenes.reduce((a, s) => a + (s.duration || 4), 0);
+const totalDuration = projectDuration(storyboard, timings);
 const totalFrames = Math.max(1, Math.ceil(totalDuration * fps));
 const projectSlug = path.basename(projectDir);
 const outputMp4 = path.join(outDir, `${projectSlug}.mp4`);
 const workerCount = Math.min(Number(process.env.RENDER_WORKERS || Math.max(2, Math.min(6, os.cpus().length))), totalFrames);
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.mjs': 'application/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-};
-
-function startStaticServer() {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      const cleanUrl = (req.url || '/').split('?')[0];
-      const filePath = path.join(repoRoot, cleanUrl);
-      if (!filePath.startsWith(repoRoot) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
-      const ext = path.extname(filePath);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      fs.createReadStream(filePath).pipe(res);
-    });
-    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
-  });
-}
 
 function runFfmpeg(args) {
   return new Promise((resolve, reject) => {
@@ -83,25 +56,9 @@ function runFfmpeg(args) {
 
 async function renderChunk(workerIdx, startFrame, endFrame, port, progressCb) {
   const segMp4 = path.join(segDir, `seg_${String(workerIdx).padStart(2, '0')}.mp4`);
-  const browser = await chromium.launch({
-    headless: true,
-    args: [
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-webgl',
-      '--ignore-gpu-blocklist',
-      '--no-sandbox',
-    ],
-  });
+  const { browser, page } = await openStudio({ port, w: renderW, h: renderH, storyboard, timings });
 
   try {
-    const page = await browser.newPage({ viewport: { width: renderW, height: renderH }, deviceScaleFactor: 1 });
-    await page.goto(`http://127.0.0.1:${port}/src/engine/player.html?headless=1&w=${renderW}&h=${renderH}`, {
-      waitUntil: 'networkidle',
-    });
-    await page.waitForFunction(() => window.__studioReady === true);
-    await page.evaluate(({ sb, tm }) => window.__loadProject(sb, tm), { sb: storyboard, tm: timings });
-
     const scaleFilter = renderW !== exportW || renderH !== exportH ? ['-vf', `scale=${exportW}:${exportH}:flags=lanczos`] : [];
     const ff = spawn(
       'ffmpeg',
@@ -144,7 +101,7 @@ async function renderChunk(workerIdx, startFrame, endFrame, port, progressCb) {
 }
 
 async function run() {
-  const { server, port } = await startStaticServer();
+  const { server, port } = await startServer();
   const t0 = Date.now();
   let doneFrames = 0;
 

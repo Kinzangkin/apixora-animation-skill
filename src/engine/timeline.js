@@ -1,0 +1,158 @@
+// Single source of truth: storyboard + timings + time -> render options.
+// The browser preview, the snapshot checker and the MP4 renderer ALL call evaluateFrame(),
+// so what the user approves in the preview is exactly what gets rendered.
+
+import { easeInOutCubic } from './camera.js';
+import { SHOTS } from '../assets/shots.js';
+
+const num = (s) => { const v = Number(s); if (s === '' || Number.isNaN(v)) throw new Error(`Not a number: "${s}"`); return v; };
+
+/** "22.9 talk_open .5 look=-.3 rh=150,-300; 24 soft_smile" -> acting keys */
+export function parseActing(a) {
+  if (typeof a !== 'string') return a;
+  return a.split(';').map((k) => k.trim()).filter(Boolean).map((k) => {
+    const [t, pose, ...rest] = k.split(/\s+/), key = { t: num(t), pose };
+    for (const r of rest) {
+      const [ch, v] = r.split('=');
+      if (v === undefined) key.dur = num(ch); else key[ch] = v.includes(',') ? v.split(',').map(num) : num(v);
+    }
+    return key;
+  });
+}
+
+/** "0>1.2 @.4-.6 linear" -> { from, to, start, end, ease }; anything else is returned unchanged */
+function parseRamp(v) {
+  const m = typeof v === 'string' && /^(-?[\d.]+)>(-?[\d.]+)(?:\s*@([\d.]+)-([\d.]+))?(\s+linear)?$/.exec(v.trim());
+  return m ? { from: num(m[1]), to: num(m[2]), ...(m[3] && { start: num(m[3]), end: num(m[4]) }), ...(m[5] && { ease: 'linear' }) } : v;
+}
+const ramps = (o) => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, parseRamp(v)]));
+
+/** Turn the short storyboard form (shot names, one-line acting) into full scenes. Full scenes pass through untouched. */
+export function expandStoryboard(sb) {
+  const scenes = sb.scenes.map((s, i) => {
+    const { shot, ...own } = s;
+    if (shot && !SHOTS[shot]) throw new Error(`Adegan ${i + 1}: shot "${shot}" tidak ada. Pakai hanya nama dari daftar shot (npm run catalog atau docs/PROMPT_AI.md).`);
+    const { desc, ...base } = shot ? SHOTS[shot] : {};
+    const out = { id: shot || `scene_${i}`, ...base, ...own };
+    for (const k of ['sceneProps', 'characterProps']) if (base[k] || own[k]) out[k] = { ...base[k], ...ramps(own[k]) };
+    if (out.acting) out.acting = parseActing(out.acting);
+    if (typeof out.transitionIn === 'string') { const [type, dur] = out.transitionIn.split(/\s+/); out.transitionIn = { type, dur: dur ? num(dur) : 0.5 }; }
+    if (out.end === undefined && sb.scenes[i + 1]?.start !== undefined) out.end = sb.scenes[i + 1].start;
+    return out;
+  });
+  return { ...sb, scenes };
+}
+
+/**
+ * Any number (or array of numbers) in a scene may be written as { "from": a, "to": b }.
+ * Optional: "ease": "linear", "start"/"end" = part of the scene (0..1) where the change happens.
+ */
+export function resolveValue(v, progress) {
+  if (Array.isArray(v) || v === null || typeof v !== 'object') return v;
+  if ('from' in v && 'to' in v) {
+    const a = v.start ?? 0, b = v.end ?? 1;
+    const raw = Math.max(0, Math.min(1, (progress - a) / Math.max(1e-4, b - a)));
+    const p = v.ease === 'linear' ? raw : easeInOutCubic(raw);
+    return Array.isArray(v.from) ? v.from.map((x, i) => x + (v.to[i] - x) * p) : v.from + (v.to - v.from) * p;
+  }
+  return resolveProps(v, progress);
+}
+
+export function resolveProps(obj = {}, progress = 0) {
+  return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, resolveValue(v, progress)]));
+}
+
+export function totalDuration(storyboard, timings) {
+  return timings?.totalDuration || storyboard.scenes.reduce((a, s, i) => Math.max(a, s.end ?? (s.start ?? i * 4) + (s.duration || 4)), 0);
+}
+
+export function sceneAt(storyboard, timings, sec) {
+  const scenes = storyboard.scenes;
+  let cursor = 0;
+  const spans = scenes.map((s, i) => {
+    const tm = timings?.scenes?.[i] || {};
+    const start = tm.start ?? s.start ?? cursor;
+    const end = tm.end ?? s.end ?? start + (s.duration || 4);
+    cursor = end;
+    return { start, end };
+  });
+  let i = spans.findIndex((s) => sec >= s.start && sec < s.end);
+  if (i < 0) i = sec < spans[0].start ? 0 : spans.length - 1;
+  const { start, end } = spans[i];
+  return { index: i, scene: scenes[i], start, end, progress: Math.max(0, Math.min(1, (sec - start) / Math.max(0.01, end - start))) };
+}
+
+/** Resolve optional storyboard.cast aliases: { "kakek": "elder_keeper" } or { "kakek_muda": { "character": "elder_keeper", "age": 0.15 } }. */
+export function resolveCastCharacter(storyboard, id) {
+  const entry = storyboard?.cast && id ? storyboard.cast[id] : null;
+  if (!entry) return { alias: id, character: id, props: {} };
+  if (typeof entry === 'string') return { alias: id, character: entry, props: {} };
+  const { character, ...props } = entry;
+  return { alias: id, character: character || id, props };
+}
+
+function isSpeaking(storyboard, timings, scene, sec, activeAlias, activeChar) {
+  // LESSON #013: with a narrator, the mouth only moves inside the character's own quotes.
+  // Supports [start, end] (single speaker) or [start, end, speakerAliasOrCharId] (multi-cast).
+  if (storyboard.dialogue) {
+    return storyboard.dialogue.some(([a, b, speaker]) => {
+      if (sec < a || sec > b) return false;
+      if (speaker === undefined || speaker === null || speaker === '') return true;
+      return speaker === activeAlias || speaker === activeChar;
+    });
+  }
+  if (scene.mood !== 'talking' && !scene.lipSync) return false;
+  return (timings?.words || []).some((w) => sec >= w.start - 0.03 && sec <= w.end + 0.05);
+}
+
+/** forceIndex renders another shot at this time (used by dissolves to keep the outgoing shot moving). */
+export function evaluateFrame(storyboard, timings, sec, forceIndex = null) {
+  let { scene: sc, progress, start, end } = sceneAt(storyboard, timings, sec);
+  if (forceIndex !== null) {
+    sc = storyboard.scenes[forceIndex];
+    start = timings?.scenes?.[forceIndex]?.start ?? sc.start; end = timings?.scenes?.[forceIndex]?.end ?? sc.end;
+    progress = Math.max(0, Math.min(1, (sec - start) / Math.max(0.01, end - start)));
+  }
+  const heroPosition = resolveValue(sc.heroPosition, progress) || [-0.25, 0.056, 2.75];
+  const sceneProps = resolveProps(sc.sceneProps, progress);
+  const rawChar = sc.character || storyboard.character || 'hero_streetwear';
+  const castSpec = resolveCastCharacter(storyboard, rawChar);
+  const speaking = isSpeaking(storyboard, timings, sc, sec, castSpec.alias, castSpec.character);
+  const strike = (sc.strikeBeats || []).reduce((m, b) => {
+    const dt = sec - b;
+    return dt >= 0 && dt < 0.34 ? Math.max(m, Math.sin((dt / 0.34) * Math.PI)) : m;
+  }, 0);
+
+  return {
+    time: sec,
+    sceneProgress: progress,
+    sceneTime: sec - start,
+    focusTarget: sc.focusTarget,
+    bloom: sc.bloom ?? storyboard.bloom,
+    environment: sc.environment || storyboard.environment || 'city_street',
+    character: castSpec.character,
+    showCharacter: sc.showCharacter ?? true,
+    lighting: sc.lighting || storyboard.lighting || 'golden_hour',
+    camera: sc.camera || 'cinematic_dolly',
+    mood: speaking ? sc.mood || 'talking' : sc.idleMood || (sc.mood === 'talking' ? 'idle' : sc.mood) || 'idle',
+    talkAmplitude: speaking ? 0.25 + 0.75 * Math.abs(Math.sin(sec * 14.0) * Math.cos(sec * 5.3)) : 0,
+    sceneProps: { strike, ...sceneProps },
+    characterProps: { strike, travel: sceneProps.climb !== undefined ? sceneProps.climb * 0.36 : heroPosition[0], acting: sc.acting, ...resolveProps(castSpec.props, progress), ...resolveProps(storyboard.characterProps, progress), ...resolveProps(sc.characterProps, progress) },
+    heroPosition,
+    trafficSpeed: sc.trafficSpeed ?? 1,
+    aperture: sc.aperture ?? storyboard.aperture,
+    focusDist: sc.focusDist,
+    saturation: storyboard.saturation,
+    contrast: storyboard.contrast,
+  };
+}
+
+/** { type: 'dissolve' | 'black' | 'white', k: 0..1 remaining, from: previous index } or null */
+export function transitionAt(storyboard, timings, sec) {
+  const { index, scene, start, end } = sceneAt(storyboard, timings, sec);
+  const tr = scene.transitionIn, dur = tr?.dur ?? 0.5;
+  if (tr && sec < start + dur) return { type: tr.type, k: 1 - (sec - start) / dur, from: index - 1 };
+  const out = scene.fadeOut;
+  if (out && sec > end - out) return { type: 'black', k: (sec - (end - out)) / out, from: index };
+  return null;
+}

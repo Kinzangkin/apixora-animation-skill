@@ -6,9 +6,6 @@
   "voice": "id-ID-ArdiNeural",
   "voiceRate": "+6%",
   "lighting": "golden_hour",
-  "aperture": 1.2,
-  "saturation": 1.28,
-  "contrast": 1.16,
   "captions": true,
   "characterProps": {
     "jacketColor": "#ff5733",

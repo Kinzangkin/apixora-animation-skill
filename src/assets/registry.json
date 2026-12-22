@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.2.0",
+  "schemaVersion": "2.1.0",
   "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
   "environments": [
     {
@@ -23,7 +23,7 @@
     {
       "id": "lighthouse_coast",
       "file": "src/assets/environments/lighthouse_coast.js",
-      "description": "Living 3D coastal cliff with striped lighthouse tower, dynamic rotating beacon, animated glossy ocean waves, distant warm village huts, storm rain, and up to 110 glowing fireflies swirling into the lighthouse.",
+      "description": "Modeled coastal lighthouse exterior: single tapered lathe tower, gallery, lantern room, rocky headland, paved terrace, rippled ocean, soft rotating beam, rain, glass shards, up to 260 fireflies.",
       "groundY": 0.06,
       "safeZone": {
         "x": [
@@ -39,9 +39,89 @@
       "supportsNpcs": false,
       "sceneProps": [
         "lampPower",
+        "postLantern",
+        "beamSpeed",
         "rainIntensity",
+        "lightning",
+        "shards",
         "fireflyCount",
-        "fireflyGather"
+        "fireflyGather",
+        "fly",
+        "stream",
+        "glitter"
+      ]
+    },
+    {
+      "id": "lantern_room",
+      "file": "src/assets/environments/lantern_room.js",
+      "description": "Interior at the top of the lighthouse: plank floor, curved wall, iron mullions, turned brass lamp, table corner.",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -2.2,
+          0.35
+        ],
+        "z": [
+          1.4,
+          3.6
+        ]
+      },
+      "supportsTraffic": false,
+      "supportsNpcs": false,
+      "sceneProps": [
+        "lampPower",
+        "matchLight",
+        "strike",
+        "rainIntensity",
+        "lightning",
+        "fly",
+        "fireflyCount",
+        "fireflyGather",
+        "shards",
+        "sparkAt"
+      ]
+    },
+    {
+      "id": "coastal_village",
+      "file": "src/assets/environments/coastal_village.js",
+      "description": "Timber-framed harbour village at night: cobbles, shingled roofs, street lamps, bunting, barrels. The 3 npc_villagers stand here automatically.",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -3.2,
+          3.2
+        ],
+        "z": [
+          1.9,
+          4.2
+        ]
+      },
+      "supportsTraffic": false,
+      "supportsNpcs": true,
+      "sceneProps": [
+        "villagers",
+        "fireflyCount"
+      ]
+    },
+    {
+      "id": "spiral_stairs",
+      "file": "src/assets/environments/spiral_stairs.js",
+      "description": "Brick tower interior with a spiral staircase; the character climbs a helix. Use camera follow:true.",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -3,
+          3
+        ],
+        "z": [
+          -3,
+          3
+        ]
+      },
+      "supportsTraffic": false,
+      "supportsNpcs": false,
+      "sceneProps": [
+        "climb"
       ]
     },
     {
@@ -130,24 +210,50 @@
       "id": "elder_keeper",
       "file": "src/assets/characters/elder_keeper.js",
       "type": "2d_rig",
-      "description": "Expressive 2D illustrated elder lighthouse keeper (512x768) with coastal raincoat, flowing crimson scarf, white beard, hand lantern, grounded boots (0px bottom padding), and emotional poses including defeated_sit and wonder_tears.",
-      "moods": [
-        "calm_smile",
-        "talking",
-        "aging_walk",
-        "storm_struggle",
-        "defeated_sit",
-        "wonder_tears"
-      ],
+      "description": "Jointed 2D elder lighthouse keeper: elbows and knees, hand targets, 3/4 head turn, ageing hair and posture, cane walk, match striking, seated grief pose.",
       "customizableProps": [
         "coatColor",
         "scarfColor",
         "pantsColor",
+        "bootColor",
+        "capColor",
         "hairColor",
+        "youngHairColor",
         "skinColor",
+        "age",
+        "look",
         "lanternLit"
       ],
-      "defaultVoice": "id-ID-ArdiNeural"
+      "defaultVoice": "id-ID-ArdiNeural",
+      "poses": [
+        "calm_smile",
+        "neutral",
+        "talking",
+        "talk_open",
+        "talk_heart",
+        "hear_insult",
+        "soft_smile",
+        "gaze_sea",
+        "look_up",
+        "slow_walk",
+        "aging_walk",
+        "climb",
+        "match_prep",
+        "ignite_lamp",
+        "lamp_glow",
+        "relight_fail",
+        "relight_push",
+        "give_up",
+        "storm_struggle",
+        "wonder",
+        "wonder_tears",
+        "offer_palm",
+        "grateful",
+        "defeated_sit",
+        "sit_whisper",
+        "sit_notice",
+        "sit_awe"
+      ]
     },
     {
       "id": "farmer_darmo",
@@ -332,7 +438,7 @@
       "id": "npc_villagers",
       "file": "src/assets/characters/npc_villagers.js",
       "type": "2d_rig",
-      "description": "3 hero-grade 512x768 reusable 2D villager/townsperson NPCs (fisherman vest, shawl woman, harbor merchant) with layered cel-shaded outfits, expressive faces, natural gestures, and 0px grounded shoes.",
+      "description": "3 jointed villagers with distinct height, build, outfit and pose (pointing fisherman, giggling woman in skirt and apron, belly-laughing merchant).",
       "count": 3
     }
   ],
@@ -368,6 +474,36 @@
       "description": "Magical golden-amber firefly illumination across the night coast."
     },
     {
+      "id": "pitch_dark",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Near-black night for a single small light."
+    },
+    {
+      "id": "room_warm",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Interior lit by one warm lamp."
+    },
+    {
+      "id": "room_dark",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Interior with the lamp out; only match light and moonlight."
+    },
+    {
+      "id": "village_night",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Moonlit village with warm street lamps."
+    },
+    {
+      "id": "timelapse",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Computed: sun and moon orbit 6 times during the scene."
+    },
+    {
+      "id": "room_storm",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Lamp-lit interior with a moonless storm sky."
+    },
+    {
       "id": "paddy_morning",
       "file": "src/assets/lighting/presets.js",
       "description": "Fresh bright morning over rice fields, light haze."
@@ -384,6 +520,14 @@
     }
   ],
   "cameraPresets": [
+    {
+      "id": "{ from, to, lookFrom, lookTo, lensMm, shake }",
+      "description": "Recommended: explicit eased shot in storyboard.json."
+    },
+    {
+      "id": "{ move: ews_crane | truck_follow | orbit_arc | telephoto_cu | pan_tilt_reveal | dolly_in, lensMm }",
+      "description": "Named cinematic moves from src/engine/camera.js."
+    },
     {
       "id": "cinematic_dolly",
       "description": "Gentle handheld/dolly motion focused on the hero 2D character."
@@ -420,6 +564,23 @@
       "id": "darmo_puppet_test",
       "file": "projects/darmo-puppet-test/app.js",
       "description": "Prototype/template page for the three.js toon world + paper puppet (walk, paper flip, wave, planting with IK, collision HUD, __advance QA hook). Build: node scripts/build_html_short.mjs projects/darmo-puppet-test. Also: style toggle paper/3D (button, ?style=3d, window.__style(s)), motion layer (PoseBlender, spring lag on towel/head/hat/bundle, hop with anticipation/squash, eased flip, walk speed ramp), per-part motion blur, QA hooks window.__joints() and window.__blur()."
+    }
+  ],
+  "sharedModules": [
+    {
+      "id": "coast_fx",
+      "file": "src/assets/environments/coast_fx.js",
+      "description": "Reusable ocean, rain, fireflies, glass shards and soft light halos."
+    },
+    {
+      "id": "rig",
+      "file": "src/assets/characters/rig.js",
+      "description": "Jointed 2D limbs (two-bone IK), hands, shoes. Use for every new character."
+    },
+    {
+      "id": "acting",
+      "file": "src/engine/acting.js",
+      "description": "Pose-to-pose spring animation with staggered channels. Every new character should expose numeric poses."
     }
   ],
   "three": [

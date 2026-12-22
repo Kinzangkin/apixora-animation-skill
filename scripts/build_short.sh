@@ -12,5 +12,8 @@ else
   python3 scripts/generate_voice.py "${PROJECT_DIR}"
 fi
 
+# Music, ambience and sound effects (skipped when the storyboard has no "sound")
+python3 scripts/make_soundtrack.py "${PROJECT_DIR}"
+
 node scripts/render_video.mjs "${PROJECT_DIR}"
 echo "=== Finished! Output in ${PROJECT_DIR}/output/ ==="

@@ -1,59 +1,67 @@
 ---
 name: apixora-animation-studio
-description: Create 9:16 2.5D animated short videos (3D living environments + 2D illustrated characters + automatic voice actor TTS + TikTok captions) from a script prompt using a reusable code asset library and self-improving GitHub knowledge log.
+description: Create 9:16 2.5D animated short videos (3D environments + 2D acted characters + narration + music + captions) from a script, using a reusable code library of shots, sets and rigs.
 ---
 
-# Apixora 2.5D Animation Studio Skill
+# Apixora 2.5D Animation Studio
 
-Gunakan skill ini saat user memberikan **naskah/ide video short** (TikTok, Instagram Reels, YouTube Shorts), meminta **revisi visual/pencahayaan/bug**, atau meminta **menambah aset animasi reusable baru** di repo `apixora-animation-skill`.
+Pakai skill ini untuk naskah/ide video short, revisi visual, atau menambah aset di repo ini.
 
-## Aturan Wajib Sebelum Mulai (WAJIB BACA)
-1. Baca **`knowledge/STYLE_GUIDE.md`** untuk standar visual (2.5D, kontras, rim-pop, DoF, safe zone).
-2. Baca **`knowledge/CAMERA_SKILL.md`** untuk aturan sinematografi kamera 3D (EWS/Wide/MS/CU/ECU, Dolly/Truck/Orbit/Crane, lensa mm, Ease In/Out, Camera Shake, Rule of Thirds, 180-Degree Rule) dan gunakan helper di `src/engine/camera.js`.
-3. Baca **`knowledge/LESSONS_LEARNED.md`** (termasuk aturan **Studio Look-Dev #021–#024**: True Bloom, Volumetric Beam, Ocean Water Shader, Multi-Angle Rig `front`/`side`/`back_ots`, Pose-to-Pose Keyframes, Fade Transitions, & SFX Ambience) agar tidak mengulang bug lama.
-4. Gunakan **`src/engine/animation.js`** untuk Pose-to-Pose Keyframes & 12 Principles of Animation (Anticipation, Follow-Through, Ease In/Out), dan **`scripts/generate_sfx_mix.py`** untuk mixing SFX & Ambience otomatis ke narasi.
-5. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada! Panduan pakai-ulang/perluas/buat baru ada di **`knowledge/ASSET_LIBRARY.md`**.
+## Baca hanya yang perlu
+| Tugas | Baca |
+|---|---|
+| Semua tugas | file ini + `knowledge/LESSONS_LEARNED.md` (ringkas) |
+| Video baru / ubah cerita | `knowledge/DIRECTING_SKILL.md`, lalu `npm run -s catalog` dan `npm run -s cues -- projects/<slug>` |
+| Buat/ubah model 3D atau tokoh | `knowledge/MODELING_SKILL.md` + **satu** file aset yang mirip |
+| Framing baru yang tidak ada di katalog | `knowledge/CAMERA_SKILL.md` |
+| Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
+| Dunia three.js (toon / realistis), karakter 3D, padi | bagian **Workflow 4** di bawah + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
+| Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
 
----
+**Jangan dibaca kecuali sedang diperbaiki:** `src/engine/*`, `registry.json`, `output/timings.json`, `preview.html`, `knowledge/arsip/`, `README.md`. Untuk satu aset: `npm run -s catalog -- <id>`. Untuk kode, cari dengan `grep` lalu baca potongannya saja.
 
-## Workflow 1: User Mengirim Naskah / Prompt Video Baru
-1. **Pecah Naskah jadi Multi-Scene Cinematic Storyboard:**
-   - Buat folder baru `projects/<slug>/storyboard.json`.
-   - **WAJIB variasi scene, sudut karakter & aksi nyata:** jangan hanya menatap karakter 2D *front-facing* terus-menerus. Gunakan Multi-Angle 2D Rig (`front`, `side`, `back_ots`), *establishing shot* (desa/kota/lautan), *action shot* dengan Pose-to-Pose Anticipation, *cutaway B-roll*, dan *fade transitions* di pergantian babak emosional.
-   - Jaga DoF tetap halus (`aperture: 0.0–0.22`) dan aktifkan True Bloom + Volumetric Light + Procedural SFX/Ambience agar atmosfer hidup.
-2. **Buat HTML Director Preview Interaktif Dulu (WAJIB SEBELUM RENDER MP4 PANJANG):**
-   - Buatkan file HTML preview 9:16 resolusi tajam yang bisa langsung ditonton user (lengkap dengan *play/pause*, *timeline scrubber*, tombol loncat scene, toggle **SFX & Ambience**, Bloom/DoF slider, upload MP3 narasi lokal, subtitle sinkron, dan tombol **Download/Record Video** langsung dari browser) agar user bisa review & revisi cepat.
-3. **Jika Naskah Butuh Aset Baru yang Belum Ada di `registry.json`:**
-   - Buat **1 file komponen modular reusable** di folder yang tepat (`src/assets/environments/`, `src/assets/characters/`, atau `src/assets/props/`) sesuai `STYLE_GUIDE.md` & `LESSONS_LEARNED.md`, lalu daftarkan ke `src/assets/registry.json`.
-4. **Setelah Preview Disetujui -> Mix SFX & Render Final Full HD MP4 (1080×1920):**
-   ```bash
-   python3 scripts/generate_sfx_mix.py --narration projects/<slug>/narration.mp3 --out projects/<slug>/mixed_audio.mp3
-   ./scripts/build_short.sh projects/<slug>
-   ```
+## Aturan Keputusan Aset (WAJIB sebelum buat aset besar)
+Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s catalog`:
+- **Jangan langsung menghabiskan token membuat aset 3D/2D baru tanpa izin.**
+- Tawarkan dulu 2 opsi singkat ke user: **(A)** buat aset baru sesuai `MODELING_SKILL.md` (disimpan reusable di repo), atau **(B)** adaptasi cerita ke set & tokoh yang sudah ada.
 
----
+## Video baru
+1. Buat `projects/<slug>/` berisi `storyboard.json` + narasi & `.srt` (atau `"text"` per scene untuk TTS).
+2. Waktu narasi: `python3 scripts/srt_to_timings.py projects/<slug>` (atau `scripts/generate_voice.py`), lalu `npm run -s cues -- projects/<slug>`.
+3. Tulis storyboard **format ringkas**: pakai `shot` dari katalog (`src/assets/packs/*/shots.js`), tulis hanya yang berbeda. Untuk opening TikTok/Reels, buka langsung di visual terkuat (`black .25` maks atau tanpa fade-in) + audio hook di 0,3 dtk pertama.
+4. Validasi cepat: `npm run -s validate -- projects/<slug>` — pastikan 0 error sebelum snapshot.
+5. `npm run -s snapshot -- projects/<slug>`, lalu buka **satu** gambar `output/contact_sheet.jpg`. Perbaiki semua masalah sekaligus, cek ulang dengan `--shots id1,id2` saja.
+6. `npm run -s soundtrack -- projects/<slug>` dan `npm run -s build-preview -- projects/<slug> --standalone`, kirim `output/preview.html` ke user.
+7. **Tunggu user setuju.** Baru `./scripts/build_short.sh projects/<slug>` untuk MP4 1080×1920. Jangan render tanpa diminta.
 
-## Workflow 2: User Meminta Revisi Visual atau Perbaikan Bug (Self-Improving Loop)
-Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"pencahayaan terlalu gelap"*, *"bayangan kurang pas"*, *"subtitle kepotong"*):
-1. Identifikasi akar masalah dan perbaiki kodenya di `src/engine/` atau `src/assets/`.
-2. Render ulang / preview untuk memastikan perbaikan berhasil.
-3. **WAJIB CATAT KE `knowledge/LESSONS_LEARNED.md`:**
-   Tambahkan entri baru dengan format:
-   ```markdown
-   ### [YYYY-MM-DD] #NNN — Judul Singkat Masalah
-   - **Gejala:** ...
-   - **Akar Masalah:** ...
-   - **Aturan Permanen:** ...
-   ```
-4. Jika revisi mengubah standar gaya visual, perbarui juga `knowledge/STYLE_GUIDE.md`.
-5. **Commit & Push ke GitHub** agar perbaikan aset dan catatan pelajaran langsung tersedia di semua perangkat & semua AI agent/model berikutnya:
-   ```bash
-   git add src/ knowledge/ projects/
-   git commit -m "fix(visual): <ringkasan perbaikan> + update LESSONS_LEARNED"
-   git push
-   ```
+```jsonc
+{ "title": "...", "character": "elder_keeper", "audioFile": "narasi.mp3", "srtFile": "subtitle.srt",
+  "cast": { "kakek": "elder_keeper", "teman": "hero_streetwear" }, // opsional untuk dialog >1 tokoh
+  "dialogue": [[22.9, 26.4, "kakek"]],                             // detik tokoh bicara (pembicara opsional)
+  "sound": { "music": [[0,"sepi",0.8]], "ambience": {"ocean": [[0,0.5]]}, "sfx": [[41.3,"glass"]] },
+  "scenes": [
+    { "id": "awal", "start": 0, "shot": "mercusuar_dorong", "transitionIn": "black .25" },
+    { "id": "jawab", "start": 22.6, "shot": "teras_dialog", "acting": "22.6 soft_smile; 22.9 talk_open .5; 24.3 talk_heart .55 look=-.3" },
+    { "id": "samping", "start": 27.0, "shot": "teras_jalan_wide", "characterProps": { "facing": "side" } },
+    { "id": "padam", "start": 43.1, "shot": "lampu_mati", "sceneProps": { "lampPower": "1>0 @.5-.6" }, "end": 46 }
+  ] }
+```
+- `end` diisi otomatis dari `start` adegan berikutnya; hanya adegan terakhir yang butuh `end`.
+- `acting`: `detik pose [durasi] [kanal=nilai]`, dipisah `;`. Angka berubah: `"dari>ke @mulai-selesai"` (0..1 dalam adegan).
+- `characterProps.facing`: `"front"` (default), `"side"` (profil samping), atau `"back"` (over-the-shoulder).
+- Tidak ada shot yang cocok? Isi `environment`, `lighting`, `camera: {from,to,lookFrom,lookTo,lensMm}`, `heroPosition`. Setelah disetujui, simpan ke `src/assets/packs/<pack>/shots.js` dan daftarkan di `src/assets/shots.js`.
 
----
+## Tanpa clone (user pakai HP + ChatGPT/Gemini)
+`docs/PROMPT_AI.md` dan `docs/index.html` otomatis di-generate dari kode (single source of truth). Setelah mengubah engine, shot, atau pose: jalankan `npm run -s build-studio`. Studio HP memvalidasi JSON otomatis dan menyediakan tombol **Salin Prompt Perbaikan untuk AI** jika ada error.
+
+## Aset baru
+Satu file di `src/assets/`, daftarkan di `ENVIRONMENTS`/`CHARACTERS`/`CHARACTER_POSES` (`src/engine/renderer.js`) dan `registry.json`. Pakai ulang yang ada; jangan menulis engine, shader, atau rig di `preview.html`.
+
+## Revisi
+1. Cari penyebabnya, ubah bagian itu saja, jalankan `npm run -s validate` lalu cek dengan `snapshot --shots <id>`.
+2. Kalau pelajarannya baru: tambah **satu baris** di `LESSONS_LEARNED.md`, detailnya di `arsip/LESSONS_DETAIL.md`.
+3. Jika shot/pose/engine berubah, jalankan `npm run -s build-studio`.
+4. Commit & push `src/ knowledge/ projects/ docs/`.
 
 ## Workflow 3: Video Langsung sebagai HTML (Tanpa Render MP4)
 1. Narasi eksternal (ElevenLabs): `python3 scripts/tighten_narration.py projects/<slug> narasi.mp3 --tempo 1.05` (memangkas jeda dan auto-sync 1 paragraf = 1 scene).
@@ -64,9 +72,7 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 1. `node scripts/measure_rig_extents.mjs` bila pose karakter berubah (tidak boleh ada WARNING).
 2. `node scripts/qa_framing.mjs projects/<slug>` → harus `framing OK`.
 3. Screenshot setiap scene (dan setiap sub-shot), jadikan contact sheet, lalu periksa: karakter utuh, subtitle berspasi dan di dalam frame, subjek kecil terlihat, malam benar-benar gelap.
-4. Scene > 7 detik memakai `shots` (sub-shot). Lihat LESSONS #029–#034.
-
----
+4. Scene > 7 detik memakai `shots` (sub-shot). Lihat LESSONS #061–#066.
 
 ## Workflow 4: Dunia Toon three.js + Paper Puppet (gaya kartun baru, disetujui 2026-12-22)
 1. Pakai ulang modul `src/three/` (`toon_kit`, `paper_puppet`, `light_kit`) dan aset `darmo_paper` / `paddy_toon` (lihat `knowledge/ASSET_LIBRARY.md`). **Jangan membangun ulang renderer dari nol.**
@@ -87,6 +93,6 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
 4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
 5. Screenshot close-up: set `window.__frozen = true` dulu (loop real-time berhenti), lalu `__advance` → `__cam` → screenshot. Uji kedua gaya render (`window.__look('toon'|'realistic')`) dan catat `renderer.info.render.calls` dan `triangles`.
-6. Lihat LESSONS #035–#056.
+6. Lihat LESSONS #035–#056 (ringkas di `LESSONS_LEARNED.md`, detail di `arsip/LESSONS_DETAIL.md`).
 
 - **Lokomotif = Mixamo (LESSONS #049):** jalan/idle/lari memakai klip Mixamo yang di-retarget (`mixamo_retarget.js`) + foot-lock; gerak khusus (tanam, lambai, lompat) boleh keyframe `keys()` sampai user menyediakan FBX Mixamo-nya. Motion blur default halus: `shutter 0.012` (LESSONS #050).

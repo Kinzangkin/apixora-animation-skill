@@ -1,410 +1,53 @@
-# Lessons Learned (Self-Improving Bug & Visual Fix Log)
+# Pelajaran (ringkas)
+Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETAIL.md` (cari `#NNN`, jangan dibaca semua).
 
-> **ATURAN WAJIB UNTUK SEMUA AI AGENT:**
-> 1. **SEBELUM** menulis/mengedit kode aset atau scene baru, **WAJIB baca file ini** agar tidak mengulang kesalahan yang pernah terjadi.
-> 2. **SETELAH** user meminta revisi (misal karakter tembus dinding, shading kurang kontras, bayangan aneh, dll.) dan perbaikan dinyatakan berhasil, **WAJIB tambahkan entri baru** di bagian bawah file ini lalu commit & push ke GitHub.
+**Cerita & shot**
+- #026 #007 #008 Satu gagasan narasi = satu shot (1,5-5 dtk) yang menampilkan isi kalimatnya, termasuk bagian penutup.
+- #016 Aksi yang dihitung ("sekali, dua kali") jatuh tepat di detik katanya (`strikeBeats`).
+- #017 Waktu berlalu harus terlihat: `timelapse`, rambut memutih, langkah melambat.
+- #011 Preview disetujui user dulu, baru render MP4. #029 Jangan mulai render panjang tanpa diminta.
 
----
+**Akting**
+- #027 #010 #015 Pakai `acting` pose ke pose; minimal satu perubahan pose untuk shot tokoh di atas 2 dtk.
+- #013 Mulut hanya bergerak di rentang `dialogue`. Saat narator bicara, tokoh berakting.
+- #009 Kaki yang menapak diam total. #024 Siku menekuk ke bawah/luar.
 
-### [2026-12-21] #001 — Warna Kurang Kontras & Karakter 2D Menyatu dengan Background
-- **Gejala:** Visual terasa pucat/datar dan karakter 2D menyatu dengan warna environment 3D di belakangnya.
-- **Akar Masalah:** Warna tekstur 2D canvas (sRGB) langsung dikalikan dengan tint lingkungan lalu dikompresi oleh ACES tone mapping tanpa *vibrance/contrast* dan tanpa pemisahan siluet.
-- **Aturan Permanen:**
-  - Selalu konversi warna sprite 2D ke linear (`pow(tex.rgb, vec3(2.15))`) sebelum pencahayaan.
-  - Pasang **directional rim-light** di tepi siluet karakter utama (`uSunColor * sunRim`) dan sedikit redam background jauh (`bgDepthDim`).
-  - Pertahankan grading default `saturation >= 1.25` dan `contrast >= 1.14` dengan bayangan bernuansa dingin (*cool shadows*).
+**Cahaya**
+- #022 #018 Malam harus gelap. Snapshot menolak luma di luar batas.
+- #001 Tokoh terpisah dari latar lewat rim light. #019 Tidak ada partikel tanpa alasan cerita.
 
-### [2026-12-21] #002 — NPC Terlihat Kotak-Kotak / Pixelated
-- **Gejala:** NPC pejalan kaki di latar terlihat kaku seperti kubus/blok kasar sehingga merusak gaya visual.
-- **Akar Masalah:** NPC dibuat dari primitif 3D `addBox` sederhana alih-alih ilustrasi halus yang selaras dengan karakter utama.
-- **Aturan Permanen:**
-  - **JANGAN PERNAH** membuat karakter/NPC manusia dari kotak (`addBox`). Semua NPC wajib berupa **sprite 2D ilustratif halus** (misal `src/assets/characters/npc_pack_urban.js`) dengan garis tepi bersih, animasi langkah, dan variasi pakaian.
-  - Gunakan `addSphere` dan `addCylinder` untuk pohon, lampu jalan, dan roda mobil agar environment 3D terasa halus.
+**Model & tokoh**
+- #023 #014 Ikuti `MODELING_SKILL.md`: satu siluet, tepi bevel, cahaya aditif.
+- #002 #020 NPC = rig 2D bersendi, bukan kotak. #004 Sol sepatu tepat di dasar canvas.
+- #003 Bayangan tokoh menghadap matahari. #005 Environment wajib punya `safeZone` dan `groundY`.
 
-### [2026-12-21] #003 — Bayangan Karakter 2D Tidak Realistis (Tipis / Terputus dari Cahaya)
-- **Gejala:** Bayangan karakter 2D di trotoar terlihat terlalu tipis saat matahari menyamping dan tubuh karakter 2D tidak bereaksi terhadap perubahan arah matahari.
-- **Akar Masalah:** Quad billboard 2D menghadap kamera saat shadow pass (sehingga terkena cahaya miring secara *edge-on*) dan shader sprite tidak memiliki normal 3D arah cahaya.
-- **Aturan Permanen:**
-  - Di **Shadow Pass**, selalu rotasikan quad shadow-caster karakter 2D & NPC menghadap arah horizontal matahari (`sunYaw = Math.atan2(sDir[0], sDir[2])`).
-  - Gunakan **16-tap Poisson PCF** untuk bayangan lembut di trotoar.
-  - Hitung *cylindrical fake-3D normal* pada `spriteFS` agar sisi gelap/terang tubuh karakter 2D dinamis mengikuti `uSunDir`.
+**Kamera, subtitle, suara**
+- #025 #012 Cek kepala, tangan, dan subtitle tidak terpotong di frame 9:16.
+- #028 Proyek cerita wajib punya blok `sound`.
 
-### [2026-12-21] #004 — Karakter 2D & NPC Terlihat Melayang di Atas Trotoar
-- **Gejala:** Sepatu karakter tampak melayang ~15cm di atas permukaan trotoar 3D.
-- **Akar Masalah:** Masih terdapat ruang transparan kosong di bagian bawah 2D canvas (49px pada hero, 21px pada NPC) di bawah sol sepatu.
-- **Aturan Permanen:**
-  - Setiap aset karakter 2D **WAJIB** menempatkan sol sepatu menempel tepat di tepi paling bawah canvas (`0px` transparent bottom padding).
-  - Posisi `Y` karakter di dunia 3D ditanam `4mm` ke permukaan lantai (`groundY - 0.004`) dan selalu dipasangkan dengan **dual-foot Contact AO** di shader lantai.
+**Teknis**
+- #021 Satu engine. `preview.html` hasil build, jangan diedit. #006 Render memakai beberapa worker.
+- #030 Hemat token: baca `catalog` dan `cues`, bukan `registry.json`, `timings.json`, atau source engine.
+- #031 Validasi dulu dengan `npm run -s validate -- projects/<slug>` sebelum `snapshot`.
+- #032 Opening TikTok/Reels: hindari `black` > 0,35 dtk di awal; buka langsung dengan visual + audio hook.
+- #033 Pisahkan shot per world pack (`src/assets/packs/*/shots.js`), dukung `cast` multi-tokoh & `facing` (`front`/`side`/`back`), dan jalankan `npm run -s build-studio` agar `docs/PROMPT_AI.md` tidak basi.
 
-### [2026-12-21] #005 — Pencegahan Karakter Tembus Dinding / Keluar Trotoar
-- **Aturan Permanen:**
-  - Setiap environment 3D baru di `src/assets/environments/` **WAJIB** mengekspor `safeZone` (`xMin, xMax, zMin, zMax`) dan `groundY`, dan renderer wajib memanggil `clampToSafeZone()` untuk semua posisi karakter agar tidak pernah menembus dinding atau melayang di atas jalan raya.
+**Video HTML padi (engine 2.5D)**
+- #057 Jeda narasi ElevenLabs dipadatkan (cut jeda > 0,35 dtk) sebelum timing. #058 Kata panjang di subtitle wajib auto-fit.
+- #059 Mode "tanpa render": video sebagai HTML langsung (audio + timeline di browser). #060 Adegan malam wajib benar-benar gelap.
+- #061 Pose lebar (membungkuk, menanam) butuh kanvas sprite lebih lebar (`SPRITE_SIZES`). #062 Cek tokoh di tepi frame 9:16.
+- #063 Spasi subtitle wajib bertahan dari outline tebal. #064 Scene > 7 dtk dipecah jadi sub-shot.
+- #065 Hewan penarik alat wajib ada pengendalinya. #066 Air sawah beriak + pantulan langit; ikatan bibit bukan jamur.
 
-### [2026-12-21] #006 — Optimasi Kecepatan Render Headless di Cloud VM Tanpa GPU (SwiftShader)
-- **Gejala:** Render 1-thread di `720×1280` dengan `2048×2048` shadow map dan 20-tap bokeh berjalan ~1.2 fps di CPU cloud VM (35+ menit untuk video 2 menit).
-- **Aturan Permanen:**
-  - `scripts/render_video.mjs` **WAJIB** menggunakan **multi-worker paralel** (memecah frame ke beberapa worker Chromium sesuai jumlah CPU core, lalu digabung via `ffmpeg -f concat` dengan audio asli).
-  - Gunakan `SHADOW_SIZE = 1024`, 4-tap PCF, dan 8-tap bokeh pada mode headless CPU.
-
-### [2026-12-21] #007 — Background Terlalu Blur & Monoton (Hanya Menampilkan Karakter Terus-Menerus)
-- **Gejala:** Video terasa membosankan karena kamera hanya menatap karakter 2D sepanjang durasi, sementara latar belakang terlalu blur sehingga cerita visual tidak terbaca.
-- **Aturan Permanen:**
-  - **Jangan pakai DoF berlebihan!** Gunakan `aperture` sangat halus (`0.0`–`0.25` untuk *wide/establishing/action shot*, maksimal `0.45` untuk *close-up* karakter) agar environment 3D tetap tajam dan hidup.
-  - **Wajib variasi scene & sudut kamera** setiap 4–10 detik sesuai narasi: gunakan *establishing shot* tanpa karakter (misal panorama desa/lautan), *cutaway B-roll* (misal warga desa tertawa), *action close-up* (tangan menyalakan lampu/percikan api), dan *medium shot* karakter berbicara.
-
-### [2026-12-21] #008 — Setiap Aksi Narasi Wajib Punya Visual Aksi Nyata
-- **Gejala:** Narasi menyebut "menyalakan lampu", "badai memecahkan kaca", "mencoba menyalakan 10 kali", atau "orang-orang desa", tetapi visual tidak menampilkan aksi tersebut.
-- **Aturan Permanen:**
-  - Setiap kata kerja/aksi penting dalam naskah **WAJIB** diterjemahkan menjadi *scene* dan properti visual nyata (misal: karakter mengangkat lentera/korek + percikan api saat menyalakan lampu, cutaway ke desa dengan NPC warga desa, kaca pecah + lampu padam saat badai, 1 kunang-kunang lalu ratusan).
-
-### [2026-12-21] #009 — Karakter Terlihat Melayang / Terbang Saat Kamera Bergerak
-- **Gejala:** Kaki karakter tampak melayang di atas lantai atau ikut bergeser aneh saat kamera miring.
-- **Aturan Permanen:**
-  - Lantai 3D tempat karakter berdiri **WAJIB** memiliki pola ubin/batu yang jelas + *contact shadow* gelap tepat di bawah sepatu agar bidang lantai terbaca mata.
-  - Saat karakter berbicara/diam di tempat, **kaki & posisi `(x, y, z)` karakter WAJIB diam 100% di lantai** (tidak boleh ada *vertical bobbing* di kaki) — hanya **kamera** yang bergerak halus.
-
-### [2026-12-21] #010 — Karakter Diam Terlihat Kaku Seperti Patung
-- **Aturan Permanen:**
-  - Bahkan saat karakter diam/berbicara di tempat, **kepala, kedipan mata, arah tatapan, dan tangan/lengan WAJIB bergerak natural layaknya manusia** (mengangguk halus, menoleh, gestur tangan bercerita, bernapas).
-
-### [2026-12-21] #011 — Wajib Buat HTML Director Preview Dulu Sebelum Render MP4 Penuh
-- **Aturan Permanen:**
-  - Sebelum melakukan render MP4 panjang, AI Agent **WAJIB** membuat **HTML Director Preview interaktif** resolusi tajam 9:16 (dengan *timeline scrubber*, tombol loncat antar-scene, subtitle sinkron, dan tombol **Record & Download Video** langsung di browser) agar user bisa review & revisi cepat terlebih dahulu.
-
-### [2026-12-21] #012 — Kamera Terlalu Dekat Memotong Konteks Ruang
-- **Aturan Permanen:**
-  - Jaga jarak kamera minimal `z = 6.5–8.2` pada *medium/action shot* agar arsitektur ruangan, lantai, dan latar tetap terlihat utuh dan lega (hindari *crop* terlalu ketat kecuali untuk *extreme close-up* emosional sesaat).
-
-### [2026-12-21] #013 — Bedakan Narasi Orang Ketiga vs Dialog Langsung Karakter
-- **Gejala:** Karakter terus menggerakkan mulut menghadap kamera saat narator bercerita tentang dirinya, sehingga terkesan seperti presenter alih-alih tokoh cerita.
-- **Aturan Permanen:**
-  - Lip-sync bicara **HANYA** boleh aktif pada timestamp kalimat kutipan langsung (`"..."`) milik karakter tersebut. Saat narator berbicara, karakter harus berakting menjalani adegan (melihat objek/laut/aksi), bukan menatap kamera.
-
-### [2026-12-21] #014 — Detail Arsitektur 3D Tidak Boleh Flat / Asal Kotak
-- **Aturan Permanen:**
-  - Bangunan & properti 3D wajib punya siluet berlapis: atap pelana segitiga (prisma), kusen jendela, cerobong asap, perahu layar & tiang dermaga, lensa Fresnel kuningan bertingkat, awan & bulan, serta tekstur lantai yang jelas.
-
-### [2026-12-21] #015 — Ekspresi Karakter 2D Wajib Emosional & Spesifik Adegan
-- **Aturan Permanen:**
-  - Gunakan perubahan alis tajam (tegang, sedih, takjub), variasi ukuran pupil, efek **air mata berkilau** pada adegan haru/sedih, dan gestur bahu/tangan yang kontras antar-emosi.
-
-### [2026-12-21] #016 — Aksi Berulang dalam Narasi Wajib Tersinkron Beat-per-Beat
-- **Aturan Permanen:**
-  - Jika narasi menyebut hitungan aksi (misal *"Sekali. Dua kali. Sepuluh kali."*), animasi tangan, percikan api, dan kilatan cahaya ruangan **WAJIB** memicu *beat* visual berulang tepat pada timestamp kata-kata tersebut lalu padam kembali.
-
-### [2026-12-21] #017 — Perjalanan Waktu (Time-Lapse & Penuaan) Harus Terlihat Secara Visual
-- **Aturan Permanen:**
-  - Jika cerita berlangsung bertahun-tahun, tampilkan progres visual nyata: kamera ditarik jauh dengan **Matahari & Bulan bergantian mengorbit cepat berkali-kali** (*time-lapse*), serta perubahan fisik karakter (rambut memutih, postur membungkuk, dan adegan berjalan melambat dengan tongkat).
-
-### [2026-12-21] #018 — Adegan "Di Tengah Gelap Muncul 1 Cahaya" Wajib Benar-Benar Gelap
-- **Gejala:** Saat narasi menyebut kegelapan dan muncul 1 titik cahaya kecil, environment masih terlalu terang sehingga titik cahaya tersebut menyatu dengan latar.
-- **Aturan Permanen:**
-  - Gunakan preset **`pitch_dark`** (lampu sekitar padam, ambient sangat rendah) dan pasang **1 point light dinamis tepat di posisi titik cahaya/kunang-kunang** tersebut agar kontras gelap vs cahaya dramatis dan realistis.
-
-### [2026-12-21] #019 — Hindari Partikel Mengambang Tanpa Fungsi Jelas di Dekat Lampu
-- **Gejala:** Bola-bola kuning mengambang perlahan di sekitar lampu saat menyala membingungkan penonton.
-- **Aturan Permanen:**
-  - Saat menyalakan lampu normal, gunakan **transisi nyala lampu & cahaya hangat ruangan** tanpa bola partikel acak. Percikan api (*sparks*) hanya boleh dipakai sesaat (`<0.3s`, kecil, jatuh kena gravitasi) saat adegan menggesek pemantik/korek.
-
-### [2026-12-21] #020 — NPC Latar Wajib Berkualitas Proper & Reusable Setara Karakter Utama
-- **Aturan Permanen:**
-  - Semua NPC 2D wajib menggunakan rig beresolusi penuh (`512×768`) seperti `src/assets/characters/npc_villagers.js` dengan proporsi anatomis wajar, pakaian berlapis (*vest/collar/scarf*), cel-shading, ekspresi wajah jelas, dan sepatu menapak `0px`.
-
-### [2026-12-21] #021 — Volumetric Light Cone Transparan, True Bloom & Water Shader
-- **Aturan Permanen:**
-  - **Jangan pernah** membuat sorot cahaya (mercusuar, senter, lampu sorot) dari balok solid (`box`). Wajib gunakan **transparent additive volumetric cone** dengan *Fresnel edge falloff* dan *distance fade*.
-  - Gunakan **True Bloom** (threshold + blur aditif) agar kunang-kunang, lentera, dan lampu neon berpendar lembut di udara malam.
-  - Permukaan air/laut wajib berupa **continuous vertex-wave water mesh** dengan pantulan cahaya (*specular water path*), bukan lempengan balok terpisah.
-
-### [2026-12-21] #022 — Karakter 2D Wajib Multi-Angle (Front + Side Profile + Back OTS)
-- **Aturan Permanen:**
-  - Hindari karakter selalu *front-facing* di setiap scene. Sediakan minimal 3 sudut (`front`, `side`, `back_ots`) agar adegan berjalan, menyalakan objek, atau shot *Over-the-Shoulder* menatap cakrawala terasa seperti film animasi sungguhan.
-
-### [2026-12-21] #023 — Pose-to-Pose Keyframe Acting (Bukan Loop Sinus Mekanis)
-- **Aturan Permanen:**
-  - Gunakan `src/engine/animation.js` (*Anticipation → Fast Action → Overshoot → Hold*) untuk gerakan aksi penting (seperti menggesek pemantik/menyalakan lampu) agar gerakan terasa memiliki bobot dan emosi manusiawi.
-
-### [2026-12-21] #024 — Transisi Fade & Auto SFX / Ambience Wajib Ada untuk Realisme
-- **Aturan Permanen:**
-  - Gunakan *Fade-in*, *Fade-to-Black* pada jeda emosional, dan *Fade-out* penutup.
-  - Sertakan *ambience & SFX* (ombak, hujan badai, petir, gesekan korek, *magical chimes*, pad musik) lewat `scripts/generate_sfx_mix.py` maupun Web Audio di HTML Director Preview.
-
-### [2026-12-21] #025 — Narasi ElevenLabs Terlalu Lambat (Jeda Kepanjangan)
-- **Gejala:** Narasi ElevenLabs 179 detik terasa pelan; 40% durasi (71 detik) hanya jeda diam (median jeda 0,9 detik).
-- **Akar Masalah:** Model v3 memberi jeda panjang di setiap titik, koma, dan "..."; audio dipakai mentah tanpa pemadatan.
-- **Aturan Permanen:**
-  - Jalankan `python3 scripts/tighten_narration.py projects/<slug> <audio.mp3> --scene-gap 0.45 --inner-gap 0.22 --tempo 1.05` sebelum preview. Skrip ini memotong jeda (antar-scene 0,45 detik, dalam kalimat 0,22 detik) dengan crossfade anti-klik, menambah tempo 5%, dan menerapkan loudnorm -16 LUFS.
-  - Batas scene dipilih dengan DP **jeda panjang + kecepatan bicara konsisten per scene**. Jangan hanya memakai posisi proporsional panjang teks, karena itu salah menukar scene 22 dan 23.
-  - Timestamp kata dipetakan **per frasa ke potongan suara** (jumlah frasa bertanda baca = jumlah potongan suara), sehingga subtitle tidak pernah muncul saat hening.
-  - Di HP, ElevenLabs hanya membaca paragraf pertama jika teks berisi baris kosong. Berikan teks **satu baris** dengan pemisah ` ... ` antarparagraf.
-
-### [2026-12-21] #026 — Subtitle Keluar Frame Saat Kata Panjang
-- **Gejala:** Grup 4 kata panjang ("MENENGGELAMKAN PADI TERUS-MENERUS") terpotong di kiri dan kanan layar.
-- **Aturan Permanen:** `drawTikTokCaption` wajib auto-fit (font mengecil sampai grup ≤ 88% lebar frame). Gunakan `wordsPerGroup: 3` untuk narasi edukasi, dan grup caption tidak boleh mencampur kata dari scene berbeda (gunakan kata per scene).
-
-### [2026-12-21] #027 — Mode "Tanpa Render": Video Langsung sebagai HTML
-- **Aturan Permanen:**
-  - Bila user tidak ingin render MP4, buat `projects/<slug>/app.js` + `index.html`, lalu bundel dengan `node scripts/build_html_short.mjs projects/<slug>` menjadi **1 file HTML offline** (`dist/<slug>.html`) berisi engine WebGL, narasi base64, dan timings.
-  - Player wajib punya: tombol Putar, scrubber, loncat scene, Muat Audio (1–2 MP3, auto-sync jeda), Musik & SFX prosedural, Layar Penuh, dan **Rekam & Unduh** (MediaRecorder, mp4/webm).
-  - Di layar kecil (HP), canvas WebGL diturunkan ke 540×960 (UI tetap 720×1280) agar lancar.
-
-### [2026-12-21] #028 — Adegan "Malam" Masih Terlihat Siang
-- **Gejala:** Preset malam awal (`exposure 1.2`, `sunGlow` terang) membuat langit tampak biru siang.
-- **Aturan Permanen:** Preset malam untuk lingkungan terbuka luas: `exposure ≤ 1.0`, `skyHorizon ≤ 0.2`, `sunGlow` (bulan) ≤ 0.7, dan cahaya hangat hanya dari lentera (`lanternLit`).
-
-### [2026-12-21] #029 — Karakter 2D Terpotong (Kanvas Sprite Terlalu Sempit)
-- **Gejala:** Tangan/tubuh Pak Darmo terpotong lurus saat pose menyemprot, menunjuk, menanam, memanen, menabur, dan heran.
-- **Akar Masalah:** Semua rig digambar di kanvas tetap 512×768 (quad ±0,76 unit). Hasil ukur menunjukkan 7 pose lebih lebar dari itu (menyemprot −0,91…+1,09 unit). Rig juga memakai `translate(256, 768)` hard-coded.
-- **Aturan Permanen:**
-  - Ukuran kanvas sprite diatur per karakter (`SPRITE_SIZES` di `renderer.js`, `spriteCanvas` di registry). Quad dan `uTexelStep` mengikuti ukuran kanvas dengan skala dunia tetap (2,28/768 unit per px), sehingga tinggi karakter tidak berubah.
-  - Rig wajib menggambar relatif ke `ctx.canvas.width/height`, bukan ke angka 512/768.
-  - Setiap menambah pose, jalankan `node scripts/measure_rig_extents.mjs`. Skrip memberi WARNING bila ada pose yang menyentuh tepi kanvas.
-  - Karakter tetap digambar dengan **JavaScript (Canvas 2D)**, bukan PNG, agar bisa berkedip, bicara, dan berganti warna tanpa file gambar.
-
-### [2026-12-21] #030 — Kamera Terlalu Dekat Memotong Karakter di Tepi Frame
-- **Gejala:** Scene 2, 4, 10, 11, 16, 17, dan 21 memotong lengan atau badan di tepi kiri/kanan frame 9:16.
-- **Akar Masalah:** Posisi kamera dipilih dengan perkiraan. Frame portrait sangat sempit (35mm ≈ ±0,19 × jarak), dan dolly-in mendorong karakter keluar frame di akhir gerakan.
-- **Aturan Permanen:** Sebelum screenshot, jalankan `node scripts/qa_framing.mjs projects/<slug>` sampai muncul `framing OK`. Skrip memproyeksikan ukuran asli tiap pose (`rig_extents.json`) melalui kamera di progres 0/0,5/1 untuk setiap scene dan shot. Medium close-up yang sengaja memotong kaki diberi tanda `"framing": "closeup"`. Two-shot di portrait: jarak antartokoh ≤ 2,7 m dan lensa ≤ 28mm.
-
-### [2026-12-21] #031 — Spasi Subtitle Hilang ("BIBITNYASAMA")
-- **Akar Masalah:** Spasi font tebal sempit, lalu habis termakan outline tebal dan pembesaran 1,12× pada kata aktif.
-- **Aturan Permanen:** Jarak antarkata = max(spasi, 0,2em) + ½ lineWidth + 0,12em. Lebar kata aktif dihitung ×1,12 saat layout, bukan hanya saat menggambar.
-
-### [2026-12-21] #032 — Scene Panjang Terasa Statis → Sub-Shot
-- **Aturan Permanen:** Scene di atas ±7 detik wajib punya `shots: [{at, camera, hero?, aperture?}]` (cut di tengah scene dengan dip lembut). Kamera dan tokoh memakai progres lokal shot; props tetap memakai progres scene. Subjek kecil (jaring laba-laba, capung, wereng, bibit) **wajib** mendapat insert ECU (lensa 45mm+, jarak < 1,5 m, `hero: null`). Kalau tidak, subjeknya tidak terlihat sama sekali.
-
-### [2026-12-21] #033 — Hewan Penarik Alat Harus Ada Pengendalinya
-- **Gejala:** Kerbau membajak sendirian, bentuknya bulat seperti gumpalan, dan petani hanya berdiri.
-- **Aturan Permanen:** Kerbau dibangun dari bagian anatomi (badan, punuk, leher menunduk, tanduk sabit, kaki dengan kuku, kuk, balok bajak, pegangan). Petani berjalan (`walk`) di belakang pegangan (x = buffaloX − 2,05). Gunakan `propsEase: "linear"` dan kamera `ease: "linear"` agar kerbau, petani, dan kamera tracking bergerak bersamaan tanpa slip.
-
-### [2026-12-21] #034 — Air Sawah Datar Seperti Plastik & Ikatan Padi Seperti Jamur
-- **Aturan Permanen:** Material air (mat.x < 0,1, mat.y > 0,45, normal ke atas) diberi riak normal + pantulan langit Fresnel di shader. Ikatan padi dibuat dari quad jerami + malai merunduk + tali, bukan bola/silinder. Pakai ulang aset & props lewat `knowledge/ASSET_LIBRARY.md`; jangan membuat dari nol.
-
-### [2026-12-22] #035 — Gaya 2D-di-3D: Karakter = Paper Puppet, Bukan Billboard Datar
-- **Gejala:** Karakter billboard 2D datar tembus objek (padi, gubuk), bayangannya berbentuk kotak, kaki tampak melayang, dan kanvas sprite memotong tangan saat pose lebar.
-- **Akar Masalah:** Billboard adalah satu quad tanpa ketebalan dan tanpa siluet nyata; bayangan, tabrakan, dan ukuran mengikuti persegi kanvas, bukan bentuk tubuh.
-- **Aturan Permanen:**
-  - Karakter kartun baru dibuat sebagai **paper puppet** (`src/three/paper_puppet.js`): tiap bagian tubuh digambar 2D dengan JavaScript (Canvas), siluetnya ditelusuri dari alpha lalu diekstrusi tipis (±2,6 cm). Sendi berputar di bidang boneka seperti wayang, tangan/kaki memakai IK 2 tulang.
-  - Hasilnya: bayangan mengikuti siluet, bagian tubuh bisa saling menutupi, Box3 bisa dipakai untuk tabrakan, dan tidak ada kanvas yang terpotong.
-  - Karakter selalu sedikit menghadap kamera (yaw di-clamp ±0,6 rad) agar tidak terlihat seperti kertas tipis dari samping. Pergantian tampilan depan/samping memakai **"paper flip"** (putar 90°, tukar gambar, putar balik ±0,34 detik + SFX).
-
-### [2026-12-22] #036 — Karakter Tak Terlihat: RDP pada Kontur Tertutup & Bevel NaN
-- **Gejala:** Puppet tidak muncul sama sekali, atau console menampilkan geometri dengan posisi NaN.
-- **Akar Masalah:** Algoritma Ramer–Douglas–Peucker dijalankan pada kontur tertutup (titik awal == titik akhir). Garis acuannya bertitik nol, sehingga semua titik "dekat garis" dan dibuang → geometri kosong. Selain itu, titik duplikat yang sangat berdekatan membuat bevel `ExtrudeGeometry` menghasilkan NaN.
-- **Aturan Permanen:** Kontur tertutup wajib disederhanakan dengan `rdpClosed` (bagi kontur di titik terjauh dari titik awal, jalankan RDP per separuh). Buang titik yang jaraknya < 0,35 px dari tetangganya. Bila geometri hasil bevel mengandung NaN, bangun ulang tanpa bevel (fallback).
-
-### [2026-12-22] #037 — Bibit yang Ditanam Tidak Pernah Muncul (InstancedMesh Ter-cull)
-- **Gejala:** Animasi tandur berjalan, tetapi bibit baru tidak pernah tampil.
-- **Akar Masalah:** `InstancedMesh` bibit dibuat dengan `count = 0`. Bounding sphere dihitung saat masih kosong, sehingga mesh dianggap di luar frustum untuk selamanya.
-- **Aturan Permanen:** InstancedMesh yang isinya bertambah saat runtime wajib `frustumCulled = false`, atau panggil `computeBoundingSphere()` ulang setiap kali `count`/matriks berubah.
-
-### [2026-12-22] #038 — Tangan Tak Sampai Lumpur saat Tandur (Jangkauan IK)
-- **Gejala:** Pada pose menanam, tangan Pak Darmo menggantung di udara, jauh di atas lumpur.
-- **Akar Masalah:** Bahu berada ±1,02 m di atas tanah, sedangkan panjang lengan hanya ±0,64 m. Hanya membungkuk sampai horizontal tidak cukup agar IK mencapai target.
-- **Aturan Permanen:** Pose tandur yang benar: badan menunjuk ke bawah **melewati horizontal** (kepala lebih rendah dari pinggul), kaki agak lurus. Hitung sudut absolut tiap tulang lalu konversi ke rotasi relatif terhadap parent (`planeAngle`, `solveIK2`). Selalu verifikasi posisi ujung tangan (`marker`) vs target secara numerik, bukan dengan mata saja.
-
-### [2026-12-22] #039 — "Setiap Object Wajib Ada Shadow" (Gambar Masih Datar)
-- **Gejala:** Screenshot dunia toon tampak datar; banyak objek (air, padi, gubuk, karakter) tidak punya bayangan yang terlihat.
-- **Akar Masalah:** Ambient/hemisphere terlalu terang menghapus kontras; matahari terlalu tinggi sehingga bayangan jatuh tepat di bawah objek; shader kustom (air) tidak menerima bayangan; beberapa mesh tidak cast/receive.
-- **Aturan Permanen:**
-  - Kurangi ambient/hemisphere; matahari lebih rendah dan menyamping agar bayangan terlihat dari kamera.
-  - Satu shadow map tetap menutup seluruh set (3072 px, frustum ±17 m) agar tidak ada objek di luar area bayangan.
-  - Permukaan dengan shader kustom (air) diberi `shadowCatcher` (ShadowMaterial) di atasnya.
-  - `contactShadow` (blob) di bawah **setiap** objek dan karakter agar tidak ada yang melayang.
-  - `enableShadows(scene)` → cast + receive untuk semua mesh kecuali hull outline, langit, dan decal (`userData.noShadow`). Puppet juga `receiveShadow` (topi membayangi wajah).
-
-### [2026-12-22] #040 — Objek Menembus Sawah & Padi Tumbuh Menembus Lantai Gubuk
-- **Gejala:** Pohon, gubuk, dan kelapa berdiri di tengah petak air; padi muncul menembus lantai gubuk; kotak tanah belakang menutupi air petak yang jauh.
-- **Akar Masalah:** Scatter tanaman dan penempatan properti tidak saling tahu posisi masing-masing.
-- **Aturan Permanen:** Setiap properti mendaftarkan **footprint**; scatter tanaman (padi, rumput) wajib menghindari semua footprint. Properti yang berdiri di petak sawah diberi gundukan tanah (pad). Kotak tanah/latar belakang tidak boleh menutupi air petak jauh. Gunakan `groundAt(x, z)` untuk menaruh objek tepat di permukaan.
-
-### [2026-12-22] #041 — Light Kit ala Referensi "Three Wishes"
-- **Gejala:** Lighting terasa kurang: karakter tidak "menyala", bayangan abu-abu kusam, glow memutih.
-- **Akar Masalah:** Cahaya hanya putih netral, bayangan memakai warna hitam/abu, dan bloom diterapkan pada warna yang sudah jenuh ke putih.
-- **Aturan Permanen:** `src/three/light_kit.js` wajib dipakai untuk dunia toon:
-  - (a) Cahaya kunci mewarnai **seluruh** karakter + **rim berwarna di luar garis tinta** (cincin di luar siluet, makin kuat saat cahaya dari belakang).
-  - (b) Bayangan **ungu**, bukan abu-abu (fill hemisphere ungu; warna shadow catcher dan blob ungu, `shadowTint`).
-  - (c) Glow yang tetap berwarna: bloom (UnrealBloomPass) pada warna HDR, bukan putih.
-  - (d) Permukaan memantulkan cahaya (kilau matahari/lentera di air).
-  - Preset waktu: `day` (siang), `dusk` (senja: cahaya pink/oranye rendah), `night` (malam: lampu di belakang = rim oranye kuat + fill ungu, bintang, kunang-kunang).
-
-### [2026-12-22] #042 — QA Wajib untuk Halaman three.js
-- **Gejala:** Bug (karakter hilang, tembus padi, NaN) baru ketahuan setelah user menonton video.
-- **Akar Masalah:** Tidak ada cara deterministik untuk memajukan waktu dan memotret adegan three.js secara otomatis.
-- **Aturan Permanen:**
-  - Setiap halaman three.js menyediakan hook `window.__advance(detik, step)` yang deterministik.
-  - Ambil screenshot Playwright (Chromium swiftshader) di beberapa langkah waktu, lalu periksa dengan mata.
-  - Tampilkan HUD tabrakan langsung (Box3 puppet vs obstacles & posisi padi) dan pastikan nol tabrakan.
-  - Periksa console: tidak boleh ada geometri NaN atau error shader.
-
-### [2026-12-22] #043 — Bloom membuat seluruh layar hitam (NaN dari helai padi)
-- **Gejala:** Setelah EffectComposer + UnrealBloomPass dipasang, frame jadi hitam total; tanpa bloom gambar normal.
-- **Akar Masalah:** Helai padi instanced yang tipis/meruncing menghasilkan beberapa piksel NaN (normal degenerate). Di render 8-bit biasa tidak terlihat, tetapi bloom mem-blur NaN itu ke semua mip → seluruh layar NaN → hitam. Juga: `gl.readPixels` setelah composer tanpa `preserveDrawingBuffer` selalu 0, jadi jangan dipakai untuk debug.
-- **Aturan Permanen:** Setiap material dengan geometri tipis (windify) wajib menyaring `isnan/isinf` di akhir fragment shader. Debug layar hitam dengan bisection `scene.children` + baca piksel lewat `drawImage` kanvas di task yang sama dengan render. Preset malam: bloom ≤ 0.55, threshold ≥ 0.9, lentera aksen kecil — jangan sampai karakter "menyala".
-
-### [2026-12-22] #044 — Gerakan Terasa Kaku/Linear ("motion kurang, gerakan jangan linear")
-- **Gejala:** Saat aksi berganti, pose berpindah instan (pop); flip kertas berputar linear; lompat tanpa antisipasi dan tanpa pendaratan; gerak tanam bibit naik-turun linear; jalan langsung kecepatan penuh lalu berhenti mendadak.
-- **Akar Masalah:** Pose ditulis langsung dari fungsi pose aksi baru tanpa transisi, dan semua interpolasi memakai `t` linear. Tidak ada follow-through untuk bagian sekunder (handuk, kepala, topi, bibit) dan tidak ada squash & stretch.
-- **Aturan Permanen:** **Tidak ada gerak linear.** Pakai `src/three/motion.js`:
-  - `PoseBlender` setiap kali aksi berganti (`start()` lalu `apply(dt)` setelah pose baru ditulis) — termasuk untuk gambar yang sedang keluar saat flip kertas.
-  - `keys(k, frames)` pose-to-pose dengan easing per segmen: antisipasi `inBack`, overshoot `outBack`, slow-in/out `inOutSine`/`inOutCubic` (contoh: `posePlantSide`/`plantReach` — badan naik saat mengambil bibit, turun cepat saat menancap, tangan jauh menyodorkan bibit, kepala bergerak berlawanan).
-  - `Spring` (lag) untuk bagian sekunder: handuk, kepala, topi, ikat bibit.
-  - `SquashStretch` saat lompat (jongkok antisipasi → tuck → squash saat mendarat), flip kertas `inCubic` masuk / `outBack` keluar, `travelSpeed` untuk ramp percepatan/perlambatan jalan, langkah mundur saat menanam juga di-ease.
-  - **QA numerik:** rekam lompatan sudut per frame di seluruh demo lewat `window.__joints()`; lompatan besar hanya boleh pada aksi cepat yang di-blur. Sebelum perbaikan `armR` melompat 2,49 rad/frame, sesudah 0,51 rad/frame.
-
-### [2026-12-22] #045 — Motion Blur Wajib untuk Gerak Cepat
-- **Gejala:** Tangan yang melambai cepat, flip, lompat, dan hentakan tanam terlihat "patah-patah" (strobing) karena tiap frame tajam.
-- **Akar Masalah:** Tidak ada motion blur sama sekali; blur layar penuh (post-process) bukan solusi karena ikut mengaburkan latar saat kamera bergerak.
-- **Aturan Permanen:** Gunakan `createMotionBlur(scene, puppets, opts)` dari `src/three/motion_blur.js`: blur **per bagian** multi-sample (shutter), N salinan transparan antara posisi sekarang dan posisi sesaat sebelumnya.
-  - Pakai ambang agar jalan biasa tetap tajam; nilai template: `{ minSpeed: 1.5, fullSpeed: 3.4, minSpin: 7, fullSpin: 16 }`.
-  - Abaikan teleport/reset/potongan kamera (kecepatan > `maxSpeed`) — itu bukan gerak.
-  - Ghost tanpa bayangan (`castShadow`/`receiveShadow` false, `userData.noShadow`), `depthWrite` off, `renderOrder` 1.
-  - Panggil `blur.update(dt)` setelah semua pose & posisi frame final, sebelum render. QA: `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat.
-
-### [2026-12-22] #046 — Gaya Karakter Bisa Dipilih: Paper (2.5D) atau 3D
-- **Gejala:** User ingin karakter tidak harus 2.5D — bisa 3D penuh kalau user mau — karena skill agent animasi sedang dikembangkan untuk banyak gaya.
-- **Akar Masalah:** Pose, IK, foot-lock, dan lapisan gerak terikat ke satu implementasi karakter (paper puppet); membuat versi 3D terpisah berisiko menulis ulang semua pose.
-- **Aturan Permanen:** Pakai **satu kontrak rig** untuk semua gaya: nama sendi sama (`hips`, `torso`, `head`, `hat`, `towel`, `armN/foreN/handN`, `armF/foreF/handF`, `thighN/shinN/footN`, `thighF/shinF/footF`, `bundle`, `pinch`; rotasi pada sumbu z lokal), marker sama (`footN.sole`, `footN.toe`, `footF.sole`, `footF.toe`, `handN.tip`), dan alias tampak depan (`armR=armN`, `armL=armF`, ...) yang **non-enumerable** agar loop (`PoseBlender`, `__joints`) tidak menggandakan sendi. Dengan begitu pose/IK/motion/blur dipakai ulang tanpa perubahan.
-  - Entry point: `createDarmo({ style: 'paper' | '3d' })`; template mendukung tombol 📄 Kertas / 🧊 3D, `?style=3d`, dan `window.__style(s)`.
-  - Di 3D, tampilan depan = badan diputar ke kamera (yaw `-π/2 + 0.55`) + pose lengan tampak depan dikonversi ke bidang frontal (`rotation.x`). Tanpa konversi ini lambaian menutupi wajah.
-  - Di 3D, berbalik = putaran badan ber-ease (`inOutBack`), bukan flip kertas.
-  - Karakter baru: buat versi paper **dan** versi 3D dari kontrak rig yang sama. Jika gaya tidak jelas, tanyakan user.
-
-### [2026-12-22] #047 — Motion Blur Harus Sebanding Kecepatan (Seperti Rana Kamera)
-- **Gejala:** Blur versi pertama nyala/mati dengan ambang kecepatan: gerak pelan sama sekali tidak blur, lewat ambang langsung muncul beberapa "hantu" yang jelas terpisah — tidak terasa nyata.
-- **Akar Masalah:** Panjang jejak dan jumlah salinan tidak dihitung dari kecepatan, tetapi dari ambang `minSpeed`/`fullSpeed` dan jumlah sampel tetap.
-- **Aturan Permanen:** Pakai model rana: setiap bagian menyimpan riwayat transform singkat; jejak = pose sepanjang interval `[now - shutter, now]` (shutter ≈ 1/42 s, rana 180°). Panjang jejak = kecepatan × shutter (translasi + rotasi × radius), jumlah salinan = panjang / spacing (maks `samples`), opasitas merata dan memudar di ujung, jejak pendek lebih samar. Tidak ada ambang on/off. QA: `__blurStats()` per langkah (contoh terukur: jalan ≤ 11 cm, tanam ≤ 8 cm, lambai/lompat ≈ 33 cm).
-
-### [2026-12-22] #048 — Tekstur & Shading Terasa Kurang (Warna Rata, Bayangan Abu-abu)
-- **Gejala:** Permukaan berwarna polos, bayangan hanya versi gelap dari warna dasar, bentuk 3D kurang terbaca.
-- **Akar Masalah:** `MeshToonMaterial` polos tanpa map; gradient map hanya mengubah kecerahan (bukan hue); tekstur prosedural pertama terlalu halus sehingga hilang oleh mipmap pada jarak kamera normal.
-- **Aturan Permanen:** (1) Semua material toon lewat `toon()`/`stylizeToon()`: bayangan dikalikan `uShadeTint` (ungu), sisi terang `uLitTint` (hangat), tepi terminator bergoyang (kesan dilukis), sheen fresnel pada sisi terang, pantulan tanah dari bawah — warnanya diatur light kit per preset. (2) Setiap permukaan besar wajib punya map dari `texture_lib.js` (`grass`, `soil`, `mud`, `wood`, `thatch`, `bark`, `leaf`, `fabric`, `plaid`, `paper`); ukuran tile 1–3 m dan kontras dinaikkan (`DEFAULT_CONTRAST`) agar tetap terbaca dari jauh, rata-rata kecerahan tetap ~0,85 supaya warna material yang menentukan hue. (3) Boneka kertas: gradasi volume (cahaya kunci + bayangan inti ungu) dan serat kertas di-overlay `source-atop` agar siluet tetap persis. (4) Verifikasi dengan screenshot jarak normal DAN close-up.
-
-### [2026-12-22] #049 — Jalan Terasa Aneh → Pakai Motion Capture Mixamo (Retarget)
-- **Gejala:** Siklus jalan prosedural (sinus) terasa robotik: tidak ada heel-strike, dorongan jari kaki, atau putaran pinggul yang alami.
-- **Akar Masalah:** Gerak jalan manusia terlalu kompleks untuk beberapa fungsi sinus.
-- **Aturan Permanen:** Gerak lokomotif (jalan/lari/idle) diambil dari klip Mixamo, lalu di-retarget ke rig Apixora dengan `src/three/mixamo_retarget.js`:
-  - Tungkai di-retarget berdasarkan **arah tulang** (aman untuk proporsi dan bind pose berbeda, misalnya T-pose Mixamo vs lengan menggantung).
-  - Pinggul, badan, dan kepala di-retarget dengan **delta rotasi** dari bind pose.
-  - Mode `planar` untuk boneka kertas.
-  - Mixamo menghadap +z, rig menghadap +x. Sisi N (dekat kamera) = sisi KANAN karakter.
-  - Klip harus *in place*. Perpindahan dihasilkan oleh foot-lock (tidak ada kaki tergelincir), dan kaki tumpu = sol terendah (`stanceFoot`).
-  - Klip disimpan ringkas sebagai JSON (`src/assets/motions/`), tanpa mesh, 30 fps.
-  - Untuk membawa benda, redam ayunan lengan itu (slerp ke rest) dan tekuk siku. Jangan kunci pose kaku.
-  - Klip Mixamo lain (tanam, lambai, lompat) perlu diunduh user dari mixamo.com (butuh login), lihat README.
-- **Catatan PoseBlender:** blend sekarang memakai quaternion penuh. Blend `rotation.z` akan merusak pose 3D dan Mixamo.
-
-### [2026-12-22] #050 — Motion Blur Terlalu Besar (Preferensi User)
-- **Gejala:** User menilai blur rana 1/42 s terlalu besar.
-- **Aturan Permanen:** Default untuk proyek kartun:
-  - `shutter` 0.012 (≈1/84 s, rana ~90°), `opacity` 0.32, `samples` 6.
-  - Naikkan hanya bila user meminta. Blur harus "terasa", bukan "terlihat sebagai jejak".
-
-### [2026-12-22] #051 — Tanah Terlalu Datar
-- **Gejala:** Tepian, pematang, dan terasering berupa kotak datar sempurna, sehingga dunia terasa seperti maket.
-- **Akar Masalah:** Daratan dibangun dari `BoxGeometry` dan plane datar, tanpa variasi tinggi.
-- **Aturan Permanen:**
-  - Daratan dibangun dari **satu fungsi tinggi ber-seed** (`src/three/terrain.js`: `fbm`, `valueNoise`, `heightfieldGeometry`, `paramGridGeometry`). Fungsi yang sama dipakai mesh DAN `groundAt()`, jadi kaki karakter selalu menapak.
-  - Amplitudo kecil (6–14 cm) di area aksi, bukit bergelombang (sampai ±3 m) di kejauhan.
-  - Pematang berpenampang trapesium:
-    - puncak sedikit cembung
-    - tinggi bergelombang ±2–3 cm
-    - garis dan lebar sedikit goyang
-    - lereng menembus di bawah tepi air (tidak ada celah)
-  - Rumput dan tanah memakai vertex bersama (tidak ada retak atau z-fighting).
-  - Air sawah tetap rata sempurna. Lumpur boleh bergelombang tapi selalu di bawah air.
-  - Tinggi tanah dikunci di titik yang dipakai sebagai konstanta oleh skrip (titik lompat, titik mendarat).
-  - Properti diletakkan di titik terendah di bawah alasnya.
-  - Contact shadow di-drape mengikuti permukaan.
-
-### [2026-12-22] #052 — Shading Terlalu Kartun → Mode Render "Realistis"
-- **Gejala:** User ingin shading yang lebih realistis daripada cel shading dengan garis tinta.
-- **Aturan Permanen:**
-  - Render style bisa dipilih lewat `src/three/render_style.js`: `'toon'` atau `'realistic'`.
-  - Mode realistis menukar `MeshToonMaterial` → `MeshStandardMaterial` di tempat (bisa ditukar balik). Warna, map, vertex color, transparansi, dan patch shader (angin, sanitizer NaN, bounce) dipertahankan.
-  - Mode realistis menyembunyikan hull tinta dan rim kertas.
-  - Light kit `setRealism(0..1)` mengatur:
-    - cahaya lingkungan PMREM dari shader langit (di-bake ulang saat preset berubah)
-    - GTAO (ambient occlusion)
-    - hemisphere turun dan matahari naik
-    - bayangan netral gelap, bukan ungu
-    - air dengan fresnel Schlick, tanpa pita kartun
-  - **Tone mapping: pakai `NeutralToneMapping` (exposure ~0.82), JANGAN ACES.** ACES membuat hijau sawah pucat seperti pastel. Lingkungan terlalu terang (`environmentIntensity` > 0.5) juga membuat gambar datar.
-  - Boneka kertas otomatis diganti ke karakter 3D di mode realistis.
-  - Objek baru (ganti karakter, ghost motion blur) wajib `look.refresh()`.
-
-### [2026-12-22] #053 — Tekstur Foto Poly Haven untuk Mode Realistis
-- **Permintaan:** "Pakai tekstur dari Poly Haven biar lebih nyata".
-- **Aturan Permanen:**
-  - Tekstur foto CC0 disimpan di `src/assets/textures/polyhaven/`, beserta LICENSE.md dan pemetaan jenis tekstur → aset.
-  - Setiap set berisi albedo dan normal OpenGL (`nor_gl`) 512 px, plus roughness 256 px. Totalnya sekitar 1 MB, dan disematkan ke HTML lewat loader esbuild `.jpg: dataurl`.
-  - `src/three/photo_textures.js` → `photoMaps(kind, repeat)`. Kuncinya sama dengan jenis di `texture_lib`, jadi `render_style` menukar tekstur lukis ke tekstur fotonya secara otomatis saat mode realistis. Repeat-nya ikut tekstur asli.
-  - Untuk memilih foto lain per material, isi `material.userData.photo = '<kind>'`. Isi `'none'` untuk mempertahankan tekstur lukis (contoh: motif kotak sarung).
-  - **Warna albedo foto JANGAN dikalikan penuh dengan warna toon.** Foto hijau/cokelat jadi gelap dan butek. Pakai tint sebagian per jenis (`KIND_TINT`: rumput 0.62, tanah 0.35). Foto putih/abu (katun) boleh tint penuh.
-  - Daun pohon tetap memakai tekstur prosedural. Foto daun hutan terlihat seperti lumpur di bola daun.
-  - Unduh hanya dari `api.polyhaven.com` / `dl.polyhaven.org`. Kedua host ini harus diizinkan di environment.
-- **Bug ikutan:** cek tabrakan padi memakai kotak seluruh badan. Akibatnya, pinggiran caping yang melayang jauh di atas ujung padi dianggap menabrak. Sekarang yang dicek hanya pinggul dan kaki.
-
-### [2026-12-22] #054 — Model Karakter Detail untuk Mode Realistis (`darmo_real`)
-- **Gejala:** User ingin model karakter lebih detail dan realistis. Model 3D toon hanya kapsul, bola, dan kerucut dengan kepala besar.
-- **Akar Masalah:** shading PBR menonjolkan bentuk. Primitif polos dan proporsi kartun langsung terlihat "mainan".
-- **Aturan Permanen:**
-  - Mode realistis memakai `createDarmo({ style: 'real' })` (`src/assets/characters/darmo_real.js`). Mode kartun tetap memakai `darmo_3d` (toon) atau boneka kertas. Jangan menimpa model toon.
-  - Kontrak rig WAJIB sama: nama dan posisi joint, marker sole/toe/tip, alias, `state`, dan `redraw()`. Dengan begitu pose, IK, foot-lock, retarget Mixamo, spring, dan blur tetap jalan tanpa perubahan.
-  - Detail dibuat prosedural:
-    - **Kepala:** sphere yang di-*sculpt* dengan fungsi `headShape(dir)`: lekuk mata, tulang alis, tulang pipi, rahang, dan dagu. Pakai fungsi yang sama untuk menempatkan mata, hidung, bibir, dan telinga (`headPoint`) supaya semuanya menempel di wajah.
-    - **Badan dan anggota tubuh:** lathe dengan profil anatomi (dada, betis, otot lengan bawah) plus lipatan kain (`folds`).
-    - **Warna kulit:** vertex color untuk pipi kemerahan, bayangan janggut tipis, garis dahi, dan lumpur di telapak kaki.
-    - **Wajah:** kelopak mata berupa tutup setengah bola yang berputar untuk berkedip. Jangan men-scale bola mata.
-  - **Proporsi realistis:** kepala sekitar 23 cm (sekitar 1/7,5 tinggi badan), leher pendek, bahu miring ke leher.
-  - **Ujung lathe yang terbuka (lengan baju) wajib ditutup kubah**, karena potongan rata terlihat seperti kotak.
-  - **Warna kulit kartun (#d9965c) terlihat seperti plastik oranye di bawah PBR.** Pakai sawo matang yang lebih netral (#c4855a).
-  - `smoothSeams()` meratakan normal di jahitan UV lathe dan sphere supaya tidak ada garis.
-- **QA:** `window.__frozen = true` menghentikan loop real-time, supaya `__cam` + screenshot menangkap frame yang sama. Tanpa ini karakter terus berjalan keluar bingkai di swiftshader yang lambat.
-
-### [2026-12-22] #055 — Padi Lebih Natural
-- **Gejala:** "Padi nya juga kurang enak di lihat". Setiap rumpun hanya ~7 helai plane datar yang seragam di grid sempurna. Hasilnya seperti strip/sisir rumput hijau, kaku, satu warna, tanpa struktur rumpun.
-- **Akar Masalah:** `riceClumpGeometry` memakai `PlaneGeometry` 1 kolom (penampang datar), panjang dan lengkung hampir sama, warna hanya gradasi pangkal→ujung. Satu geometri yang sama di-instance ribuan kali dengan tint yang hampir sama.
-- **Aturan Permanen:**
-  - **Rumpun = anakan (tiller):** pangkal sempit (helai mulai ≤ 1,2 cm dari pusat), lalu mengipas keluar. 13–16 daun per rumpun, panjang bervariasi. Daun dalam (muda) tegak. Daun luar condong dan merunduk di sepertiga atas: sudut `theta = theta0 + bend·s^1.8`, ujung tetap di atas air.
-  - **Helai daun:** 3 vertex per baris (tepi, tulang daun, tepi). Kedua tepi diangkat sepanjang normal daun, jadi penampangnya berbentuk V dan menangkap cahaya. Helai sempit di pelepah, paling lebar di ~30–50 %, lalu meruncing. Twist ringan sepanjang helai.
-  - **Ujung daun = SATU vertex** dengan dua segitiga yang tidak degenerate. Lebar baris tidak pernah nol (+1,2 mm). Normal nol diganti (0,1,0). Sanitizer NaN di `windify` tetap wajib (#043).
-  - **Warna per vertex:**
-    - hue berbeda per daun (hijau kebiruan ↔ hijau kekuningan)
-    - fake AO: pangkal/dalam rumpun gelap (×0,42)
-    - pelepah pucat di dekat air
-    - ujung lebih terang
-    - ±15 % daun dengan ujung kering kuning-cokelat
-    - tulang daun sedikit lebih terang dari tepinya
-  - **Penanaman:** tetap berbaris (tandur/legowo). Posisi grid tidak diubah karena dipakai QA tabrakan; RNG kedua dipakai untuk variasi. Pecah kesan mekanis dengan:
-    - 3 varian geometri (seed/droop/spread berbeda) sebagai InstancedMesh terpisah
-    - yaw acak
-    - condong ±4,5°
-    - skala tinggi dan lebar acak
-    - tint per rumpun
-  - **Anggaran:** petak dekat 7 segmen per daun, petak jauh (z < −5) 4 segmen (sedikit lebih tinggi/rapat). Total padi + bibit + rumput ≈ 440 rb segitiga. Batas < 600 rb.
-  - Pangkal tetap di y=0 agar `windify` (lentur ∝ y²) bekerja. Mode realistis: `userData.roughness = 0.62` (daun berlilin).
-  - Opsi baru `riceClumpGeometry`: `segments`, `droop` (0 = rumput tegak, 1 = padi merunduk), `spread`, `dry`. Rumput tepian/bibit/ikatan bibit memakai droop rendah.
-
-### [2026-12-22] #056 — Optimasi Engine 3D (Draw Call, Segitiga, Kualitas Adaptif)
-- **Gejala:** mode Realistis butuh sekitar 1.700 draw call dan 2,8 juta segitiga per frame. Karakter detail terdiri dari 147 potongan mesh. Setiap potongan digambar ulang di pass utama, pass bayangan, dan pass normal AO, lalu dikloning lagi oleh motion blur.
-- **Ukur dulu sebelum mengoptimasi:** `renderer.info` dengan `autoReset = false`, lalu `info.reset()` → `kit.render()` → baca `render.calls` dan `render.triangles`. Lalu rinci per objek tingkat atas scene: jumlah mesh terlihat, yang memberi bayangan, dan jumlah segitiga. Dari situ terlihat sumber bebannya.
-- **Aturan Permanen:**
-  - Rig karakter WAJIB memanggil `mergeRigMeshes(rig)` (`src/three/optimize.js`) di akhir konstruktor. Potongan yang diam relatif terhadap joint-nya digabung jadi satu mesh per (joint, material). Joint tetap ada, jadi pose dan IK aman. `rig.meshes` diganti supaya blur ikut hemat.
-  - Bagian yang dianimasikan di `redraw()` (kelopak mata, bibir bawah, mulut, alis) WAJIB diberi `userData.dynamic = true` supaya tidak ikut digabung.
-  - Hull tinta ikut digabung terpisah dan tetap ber-flag `isHull`.
-  - Properti statis (pohon, gubuk, awan, bangau) → `return mergeStaticGroup(g)`.
-  - Material ber-angin (`windify` → `userData.wind`), InstancedMesh, dan Points tidak boleh digabung, karena goyangan angin membaca `position.y` lokal.
-  - Objek yang dirujuk langsung oleh kode (misal `lantern.mesh` untuk `getWorldPosition`) WAJIB `userData.dynamic = true`. Kalau tidak, referensinya terlepas dari scene.
-  - **Bayangan:** shadow map 2048 (3072 = 2,25× fill tanpa beda terlihat). Petak padi jauh `castShadow = false`.
-  - **Detail tanah:** grid sekitar 0,18 m di dekat kamera, lebih kasar di luar.
-  - **Detail padi:** daun dekat 6 segmen, daun jauh 4 segmen.
-  - **Light kit:** lerp dan dorongan uniform penuh hanya jalan selama transisi preset atau realism (`busy` sekitar 5 detik). Saat diam, hanya update arah kamera dan posisi lentera.
-  - **HUD:** `innerHTML` hanya ditulis saat teksnya berubah, supaya tidak ada DOM churn tiap frame.
-  - **Kualitas adaptif:** `createPerfGovernor({ levels, targetFps: 50, apply })`. Kalau FPS < 44 selama jendela 1,5 detik, kualitas turun satu level (resolusi `dpr`, AO, ukuran shadow map). Kalau FPS > 58 selama 3 jendela berturut-turut, kualitas naik lagi. Ada cool-down supaya tidak berkedip. `?quality=low` memaksa level rendah, `window.__quality(n)` dipakai untuk QA, dan HUD menampilkan `Q<n>`.
-- **Hasil (mode Realistis):**
-  - draw call 1.701 → 1.041
-  - segitiga 2,78 juta → 2,50 juta
-  - mesh karakter 147 → 58
-  - mesh karakter toon 109 → 79
-  - Visual tidak berubah, dan tetap tidak ada tabrakan.
+**Dunia three.js: toon / realistis (SKILL.md Workflow 4)**
+- #035 Karakter 2D di 3D = boneka kertas (slab tipis + rim), bukan billboard. #036 Kontur tertutup: hindari RDP/bevel NaN.
+- #037 InstancedMesh count dinamis: `frustumCulled = false`. #038 IK tandur: badan menunduk dulu agar tangan sampai lumpur.
+- #039 Setiap objek wajib bayangan (cast + contact blob). #040 Tidak ada objek/padi menembus lantai, sawah, atau gubuk.
+- #041 Light kit: rim di luar tinta, bayangan ungu, glow tetap berwarna (HDR), preset day/dusk/night. #042 QA three.js: hook `__advance`, screenshot, HUD tabrakan nol.
+- #043 Bloom hitam = piksel NaN; sanitasi di shader. #044 Tidak ada gerak linear: `PoseBlender`, `keys()` + easing, `Spring`, squash.
+- #045 #047 #050 Motion blur per bagian, panjang = kecepatan × shutter (default 0.012), tanpa ambang on/off.
+- #046 Gaya karakter dipilih: `paper` / `3d` / `real`, satu kontrak rig. #048 Shading painterly: bayangan bergeser hue, tekstur prosedural kontras.
+- #049 Jalan/idle/lari = klip Mixamo di-retarget + foot-lock. #051 Tanah tidak datar: satu fungsi tinggi untuk mesh dan `groundAt`.
+- #052 Mode realistis: PBR + `NeutralToneMapping` (bukan ACES) + cahaya langit + GTAO, tanpa tinta. #053 Tekstur foto Poly Haven (CC0) tint sebagian.
+- #054 Karakter realistis `darmo_real`: wajah sculpted, proporsi orang dewasa, rig sama. #055 Padi = rumpun anakan, daun melengkung terlipat, 3 varian.
+- #056 Performa: `mergeRigMeshes` / `mergeStaticGroup`, governor kualitas adaptif; ukur `renderer.info` sebelum dan sesudah.

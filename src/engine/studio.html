@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apixora Studio</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0b0e17; color: #e8ebf3; font: 16px/1.5 system-ui, sans-serif; }
+    #setup { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 24px; margin: 0 0 4px; }
+    p { margin: 0 0 18px; color: #b6bfd3; }
+    label { display: block; font-weight: 600; margin: 18px 0 6px; }
+    small { font-weight: 400; color: #b6bfd3; }
+    textarea, input[type=file] { width: 100%; box-sizing: border-box; background: #161c2c; color: inherit; border: 1px solid #38445f; border-radius: 9px; padding: 12px; font: 16px/1.4 ui-monospace, monospace; }
+    textarea { min-height: 220px; resize: vertical; }
+    button { width: 100%; min-height: 50px; margin-top: 20px; border: 0; border-radius: 10px; background: #ffd166; color: #14181f; font: 600 17px system-ui, sans-serif; cursor: pointer; }
+    button.alt { background: #161c2c; color: inherit; border: 1px solid #38445f; margin-top: 10px; }
+    :focus-visible { outline: 3px solid #7fb4ff; outline-offset: 2px; }
+    #err { margin-top: 14px; color: #ffb4a2; white-space: pre-wrap; }
+    #warn { margin-top: 10px; color: #ffe08a; font-size: 14px; white-space: pre-wrap; }
+    #copyFix { display: none; margin-top: 10px; background: #2c3550; color: #ffd166; border: 1px solid #ffd166; }
+    iframe { display: none; border: 0; width: 100%; height: 100dvh; }
+    #back { display: none; position: fixed; right: 8px; top: 8px; z-index: 2; font-size: 14px; width: auto; min-height: 44px; padding: 0 16px; margin: 0; background: #2c3550; color: #fff; }
+    body.play #setup { display: none; } body.play iframe, body.play #back { display: block; }
+  </style>
+</head>
+<body>
+  <main id="setup">
+    <h1>Apixora Studio</h1>
+    <p>Beri file <a href="./PROMPT_AI.md" download style="color:#ffd166">PROMPT_AI.md</a> dan naskahmu ke ChatGPT, Gemini, atau AI lain. Tempel balasannya di sini, lalu tonton dan rekam videonya.</p>
+    <label for="sb">1. Storyboard (JSON)</label>
+    <textarea id="sb" spellcheck="false" placeholder='{ "title": "...", "scenes": [ ... ] }'></textarea>
+    <label for="au">2. Suara narator <small>(MP3, boleh kosong)</small></label>
+    <input id="au" type="file" accept="audio/*,.mp3,.m4a,.wav" />
+    <label for="srt">3. Subtitle <small>(SRT, boleh kosong)</small></label>
+    <input id="srt" type="file" accept=".srt,text/plain,application/x-subrip" />
+    <button id="go">Tonton video</button>
+    <button id="demo" class="alt">Isi dengan contoh</button>
+    <div id="err" role="alert"></div>
+    <button id="copyFix" class="alt">Salin Prompt Perbaikan untuk AI</button>
+    <div id="warn"></div>
+  </main>
+  <iframe id="view" title="Pemutar video" allow="autoplay"></iframe>
+  <button id="back">Ubah</button>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>

@@ -239,6 +239,7 @@ const CYAN = [0.16, 0.70, 1.0], AMBER = [1.0, 0.58, 0.16], EARTH = [0.62, 0.90, 
 
 export default {
   id: 'bunker_potongan',
+  snowFrom: G - 0.35, // sceneProps.snow hanya menutup permukaan tanah, ruangan tetap kering
   title: 'Potongan Bunker',
   desc: 'belahan tanah seperti rumah boneka: rumput, pohon, lapisan tanah dan batu, bunker beton dua lantai berisi enam ruangan menyala dan satu keluarga',
   safeZone: { xMin: -4.0, xMax: 2.8, zMin: -1.7, zMax: -0.45 },

@@ -315,3 +315,17 @@ export function getLighting(id, progress = 0) {
   if (!LIGHTING_PRESETS[id]) throw new Error(`Unknown lighting "${id}". Available: timelapse, ${Object.keys(LIGHTING_PRESETS).join(', ')}`);
   return LIGHTING_PRESETS[id];
 }
+
+/** What any place looks like when the sun is gone: starlight, a black sky, only lamps and windows left. */
+const NO_SUN = {
+  sunColor: [0.09, 0.12, 0.22], skyColor: [0.055, 0.085, 0.17], groundColor: [0.03, 0.035, 0.065], fogColor: [0.018, 0.028, 0.065], skyTop: [0.004, 0.008, 0.028], skyHorizon: [0.022, 0.036, 0.085],
+  sunGlow: [0, 0, 0], stars: 1.5, emissive: 1, lampGlow: 1.7, charBoost: 0.44, charRim: 0.5, exposure: 1.15,
+};
+/** sceneProps.dark: 0 = the preset as it is, 1 = no sun. Works in every world; animate it to switch the sun off or on. */
+export function withoutSun(preset, k) {
+  if (!(k > 0)) return preset;
+  const q = Math.min(1, k), out = { ...preset };
+  for (const [key, v] of Object.entries(NO_SUN)) { const a = preset[key] ?? (Array.isArray(v) ? v : 1); out[key] = Array.isArray(v) ? v.map((n, i) => a[i] + (n - a[i]) * q) : a + (v - a) * q; }
+  for (const disc of ['sunDisc', 'moonDisc']) if (preset[disc]) out[disc] = [preset[disc][0], preset[disc][1], preset[disc][2] * (1 - q)];
+  return out;
+}

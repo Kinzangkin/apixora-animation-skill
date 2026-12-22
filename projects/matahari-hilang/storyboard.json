@@ -1,0 +1,933 @@
+{
+ "resolution": [1080, 1920],
+ "title": "Bagaimana Jika Matahari Hilang Selama 7 Hari",
+ "character": "bocah_sekolah",
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "dialogue": [],
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "shot": "as_matahari",
+   "sceneProps": {
+    "matahari": "1>0 @.44-.7",
+    "lightScale": "1>0 @.44-.7"
+   }
+  },
+  {
+   "id": "bumi_hidup",
+   "start": 2.9,
+   "shot": "as_hidup",
+   "transitionIn": "dissolve .3"
+  },
+  {
+   "id": "belum_tahu",
+   "start": 4.16,
+   "shot": "dt_anak"
+  },
+  {
+   "id": "langit_biru",
+   "start": 6.53,
+   "shot": "dt_wide"
+  },
+  {
+   "id": "burung",
+   "start": 7.8,
+   "shot": "dt_burung"
+  },
+  {
+   "id": "belum_sadar",
+   "start": 9.35,
+   "shot": "dt_keluarga",
+   "acting": "9.35 happy; 10.77 look_up .5; 11.69 wonder .5",
+   "sceneProps": {
+    "dark": 0
+   }
+  },
+  {
+   "id": "cahaya",
+   "start": 12.38,
+   "shot": "as_cahaya",
+   "sceneProps": {
+    "cahaya": "0.08>0.97 linear"
+   }
+  },
+  {
+   "id": "gelap",
+   "start": 16.45,
+   "shot": "dt_gelap_wide",
+   "sceneProps": {
+    "dark": "0>1 @.72-.86",
+    "burung": 0
+   }
+  },
+  {
+   "id": "bulan",
+   "start": 19.4,
+   "shot": "as_bulan"
+  },
+  {
+   "id": "padam_bumi",
+   "start": 21.34,
+   "shot": "as_gelap"
+  },
+  {
+   "id": "orbit",
+   "start": 23.07,
+   "shot": "as_orbit",
+   "sceneProps": {
+    "orbit": "0>2 @0-1 linear"
+   }
+  },
+  {
+   "id": "melesat",
+   "start": 27.08,
+   "shot": "as_laju"
+  },
+  {
+   "id": "hari1",
+   "start": 29.34,
+   "shot": "dt_anak",
+   "sceneProps": {
+    "dark": 1,
+    "burung": 0
+   },
+   "acting": "29.34 look_up; 30.37 scared .6"
+  },
+  {
+   "id": "jam12",
+   "start": 31.78,
+   "shot": "dt_jam12"
+  },
+  {
+   "id": "listrik",
+   "start": 34.51,
+   "shot": "kr_gelap_wide"
+  },
+  {
+   "id": "berharap",
+   "start": 35.91,
+   "shot": "kr_orang",
+   "acting": "35.91 look_up; 37.11 shrug .5"
+  },
+  {
+   "id": "hari2",
+   "start": 38.41,
+   "shot": "dt_sawah",
+   "sceneProps": {
+    "dark": 1,
+    "burung": 0
+   }
+  },
+  {
+   "id": "hutan",
+   "start": 41.12,
+   "shot": "dt_pohon",
+   "sceneProps": {
+    "dark": 1,
+    "burung": 0
+   }
+  },
+  {
+   "id": "oksigen",
+   "start": 43.73,
+   "shot": "kr_hp",
+   "acting": "43.73 surprised; 44.66 idle .5"
+  },
+  {
+   "id": "cadangan",
+   "start": 45.29,
+   "shot": "as_hidup",
+   "sceneProps": {
+    "lightScale": 0.12,
+    "lampu": 1
+   }
+  },
+  {
+   "id": "bukan_udara",
+   "start": 48.03,
+   "shot": "kr_jendela"
+  },
+  {
+   "id": "panas",
+   "start": 49.65,
+   "shot": "dt_petani_cu",
+   "sceneProps": {
+    "dark": 1,
+    "snow": 0,
+    "napas": 1
+   }
+  },
+  {
+   "id": "hari3",
+   "start": 50.92,
+   "shot": "dt_keluarga",
+   "sceneProps": {
+    "dark": 1,
+    "snow": 0.2,
+    "napas": 1,
+    "burung": 0
+   },
+   "acting": "50.92 idle; 51.26 sad .5",
+   "extras": [
+    {
+     "character": "bocah_sekolah",
+     "position": [
+      0.02,
+      2.95
+     ],
+     "mood": "sad"
+    },
+    {
+     "character": "ibu_hijab",
+     "position": [
+      0.66,
+      2.45
+     ],
+     "mood": "sad"
+    }
+   ]
+  },
+  {
+   "id": "nol",
+   "start": 51.87,
+   "shot": "as_beku",
+   "sceneProps": {
+    "es": "0.05>0.42 linear"
+   }
+  },
+  {
+   "id": "desa_salju",
+   "start": 54.31,
+   "shot": "dt_beku_wide",
+   "sceneProps": {
+    "dark": 1,
+    "snow": "0.25>0.85"
+   }
+  },
+  {
+   "id": "embun",
+   "start": 56.53,
+   "shot": "dt_embun"
+  },
+  {
+   "id": "danau",
+   "start": 58.22,
+   "shot": "dt_kolam",
+   "sceneProps": {
+    "dark": 1,
+    "snow": "0.1>0.95"
+   }
+  },
+  {
+   "id": "sepi",
+   "start": 60.67,
+   "shot": "kr_sepi"
+  },
+  {
+   "id": "berebut",
+   "start": 62.07,
+   "shot": "kr_api_wide"
+  },
+  {
+   "id": "hangat",
+   "start": 64.48,
+   "shot": "kr_api_cu",
+   "acting": "64.48 sad; 65.63 hold_item .5"
+  },
+  {
+   "id": "hari7",
+   "start": 66.17,
+   "shot": "kr_padam"
+  },
+  {
+   "id": "minus18",
+   "start": 67.81,
+   "shot": "kr_mobil",
+   "sceneProps": {
+    "emissiveScale": 0.12,
+    "lampGlowScale": 0.35
+   }
+  },
+  {
+   "id": "tak_kembali",
+   "start": 69.83,
+   "shot": "as_terbit",
+   "sceneProps": {
+    "matahari": 0,
+    "lightScale": 0.12
+   }
+  },
+  {
+   "id": "minus70",
+   "start": 71.69,
+   "shot": "as_beku",
+   "sceneProps": {
+    "es": "0.4>1 linear"
+   }
+  },
+  {
+   "id": "laut_es",
+   "start": 74.74,
+   "shot": "dl_es_wide"
+  },
+  {
+   "id": "berakhir",
+   "start": 77.03,
+   "shot": "kr_beku_jauh"
+  },
+  {
+   "id": "belum",
+   "start": 78.36,
+   "shot": "dt_api"
+  },
+  {
+   "id": "bawah_kaki",
+   "start": 79.32,
+   "shot": "as_potong"
+  },
+  {
+   "id": "inti",
+   "start": 81.05,
+   "shot": "as_inti"
+  },
+  {
+   "id": "turun_bunker",
+   "start": 83.19,
+   "shot": "bc_turun",
+   "sceneProps": {
+    "dark": 0.75,
+    "snow": 1
+   }
+  },
+  {
+   "id": "hidup_bunker",
+   "start": 85.18,
+   "shot": "bd_keluarga"
+  },
+  {
+   "id": "dasar_laut",
+   "start": 86.82,
+   "shot": "dl_turun"
+  },
+  {
+   "id": "makhluk",
+   "start": 88.39,
+   "shot": "dl_ikan"
+  },
+  {
+   "id": "hari8",
+   "start": 91.29,
+   "shot": "dt_beku_wide",
+   "sceneProps": {
+    "dark": 1,
+    "snow": 1,
+    "saljuTurun": 0.2
+   }
+  },
+  {
+   "id": "menyala",
+   "start": 92.59,
+   "shot": "as_terbit",
+   "sceneProps": {
+    "matahari": "0>1 @.2-.55",
+    "lightScale": "0.03>1 @.2-.55"
+   }
+  },
+  {
+   "id": "selamat",
+   "start": 94.62,
+   "shot": "dt_matahari_kembali"
+  },
+  {
+   "id": "belum_tentu",
+   "start": 95.65,
+   "shot": "dt_keluarga",
+   "sceneProps": {
+    "dark": 0,
+    "snow": 1,
+    "napas": 1,
+    "burung": 0
+   },
+   "lighting": "dt_pagi",
+   "acting": "95.65 cheer; 95.97 surprised .4",
+   "extras": [
+    {
+     "character": "bocah_sekolah",
+     "position": [
+      0.02,
+      2.95
+     ],
+     "mood": "surprised"
+    },
+    {
+     "character": "ibu_hijab",
+     "position": [
+      0.66,
+      2.45
+     ],
+     "mood": "surprised"
+    }
+   ]
+  },
+  {
+   "id": "delapan_belas",
+   "start": 96.58,
+   "shot": "as_jauh"
+  },
+  {
+   "id": "putih",
+   "start": 99.22,
+   "shot": "dt_pantul"
+  },
+  {
+   "id": "pantul",
+   "start": 101.56,
+   "shot": "as_pantul"
+  },
+  {
+   "id": "pulang",
+   "start": 103.52,
+   "shot": "kr_pagi"
+  },
+  {
+   "id": "dingin",
+   "start": 105.01,
+   "shot": "dt_petani_cu",
+   "sceneProps": {
+    "dark": 0,
+    "snow": 1,
+    "napas": 1
+   },
+   "lighting": "dt_pagi",
+   "acting": "105.01 look_up; 105.74 sad .5"
+  },
+  {
+   "id": "oh_ya",
+   "start": 106.55,
+   "shot": "dt_langit_pagi"
+  },
+  {
+   "id": "berangkat",
+   "start": 109.11,
+   "shot": "as_cahaya",
+   "sceneProps": {
+    "matahari": 1,
+    "cahaya": 0
+   }
+  },
+  {
+   "id": "jadi",
+   "start": 110.94,
+   "shot": "dt_anak",
+   "acting": "110.94 look_up; 111.45 think .4",
+   "sceneProps": {
+    "burung": 0
+   }
+  },
+  {
+   "id": "yakin",
+   "start": 111.92,
+   "shot": "dt_langit",
+   "sceneProps": {
+    "dark": "0>1 @.80-.93"
+   },
+   "end": 114.8
+  }
+ ],
+ "sound": {
+  "music": [
+   [
+    0.0,
+    "misteri",
+    0.9
+   ],
+   [
+    16.45,
+    "hening",
+    0
+   ],
+   [
+    18.81,
+    "badai",
+    0.7
+   ],
+   [
+    29.34,
+    "sepi",
+    0.8
+   ],
+   [
+    50.92,
+    "misteri",
+    0.85
+   ],
+   [
+    66.17,
+    "badai",
+    0.6
+   ],
+   [
+    77.96,
+    "hening",
+    0
+   ],
+   [
+    79.32,
+    "harapan",
+    0.8
+   ],
+   [
+    91.29,
+    "hening",
+    0
+   ],
+   [
+    92.95,
+    "puncak",
+    0.85
+   ],
+   [
+    96.58,
+    "misteri",
+    0.75
+   ],
+   [
+    106.55,
+    "harapan",
+    0.7
+   ],
+   [
+    111.92,
+    "hening",
+    0
+   ]
+  ],
+  "ambience": {
+   "birds": [
+    [
+     0.0,
+     0
+    ],
+    [
+     6.43,
+     0
+    ],
+    [
+     6.64,
+     0.8
+    ],
+    [
+     12.31,
+     0.6
+    ],
+    [
+     12.45,
+     0
+    ],
+    [
+     16.45,
+     0
+    ],
+    [
+     16.55,
+     0.7
+    ],
+    [
+     18.25,
+     0.6
+    ],
+    [
+     18.81,
+     0
+    ],
+    [
+     106.49,
+     0
+    ],
+    [
+     106.59,
+     0.7
+    ],
+    [
+     108.98,
+     0.5
+    ],
+    [
+     109.23,
+     0
+    ],
+    [
+     110.94,
+     0
+    ],
+    [
+     111.02,
+     0.6
+    ],
+    [
+     113.86,
+     0.5
+    ],
+    [
+     114.16,
+     0
+    ]
+   ],
+   "hum": [
+    [
+     0.0,
+     0.8
+    ],
+    [
+     4.06,
+     0.5
+    ],
+    [
+     4.26,
+     0
+    ],
+    [
+     12.38,
+     0.7
+    ],
+    [
+     16.35,
+     0.5
+    ],
+    [
+     16.45,
+     0
+    ],
+    [
+     19.36,
+     0.7
+    ],
+    [
+     29.34,
+     0.6
+    ],
+    [
+     29.34,
+     0
+    ],
+    [
+     51.87,
+     0.5
+    ],
+    [
+     54.24,
+     0
+    ],
+    [
+     71.69,
+     0.6
+    ],
+    [
+     74.74,
+     0
+    ],
+    [
+     79.32,
+     0.8
+    ],
+    [
+     86.39,
+     0.5
+    ],
+    [
+     91.18,
+     0.5
+    ],
+    [
+     91.29,
+     0
+    ],
+    [
+     96.58,
+     0.5
+    ],
+    [
+     99.14,
+     0
+    ]
+   ],
+   "wind": [
+    [
+     0.0,
+     0
+    ],
+    [
+     50.83,
+     0
+    ],
+    [
+     51.08,
+     0.4
+    ],
+    [
+     58.22,
+     0.6
+    ],
+    [
+     70.29,
+     0.9
+    ],
+    [
+     78.8,
+     0.6
+    ],
+    [
+     79.43,
+     0
+    ],
+    [
+     91.29,
+     0.5
+    ],
+    [
+     94.62,
+     0.3
+    ],
+    [
+     103.52,
+     0.4
+    ],
+    [
+     106.49,
+     0.2
+    ],
+    [
+     106.59,
+     0
+    ]
+   ],
+   "city": [
+    [
+     0.0,
+     0
+    ],
+    [
+     34.42,
+     0
+    ],
+    [
+     34.62,
+     0.5
+    ],
+    [
+     38.41,
+     0.4
+    ],
+    [
+     38.41,
+     0
+    ]
+   ],
+   "crickets": [
+    [
+     0.0,
+     0
+    ],
+    [
+     29.34,
+     0
+    ],
+    [
+     29.52,
+     0.5
+    ],
+    [
+     34.42,
+     0.4
+    ],
+    [
+     34.62,
+     0
+    ],
+    [
+     38.41,
+     0.3
+    ],
+    [
+     43.72,
+     0.2
+    ],
+    [
+     43.74,
+     0
+    ]
+   ],
+   "gemuruh": [
+    [
+     0.0,
+     0.5
+    ],
+    [
+     2.05,
+     0
+    ],
+    [
+     23.07,
+     0
+    ],
+    [
+     24.72,
+     0.7
+    ],
+    [
+     29.34,
+     0.5
+    ],
+    [
+     29.34,
+     0
+    ],
+    [
+     80.8,
+     0
+    ],
+    [
+     81.05,
+     0.7
+    ],
+    [
+     83.11,
+     0
+    ]
+   ],
+   "ocean": [
+    [
+     0.0,
+     0
+    ],
+    [
+     74.74,
+     0
+    ],
+    [
+     74.9,
+     0.6
+    ],
+    [
+     76.98,
+     0.4
+    ],
+    [
+     77.07,
+     0
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    0.01,
+    "boom",
+    0.8
+   ],
+   [
+    1.28,
+    "lampoff"
+   ],
+   [
+    1.43,
+    "boom"
+   ],
+   [
+    12.38,
+    "whoosh",
+    0.5
+   ],
+   [
+    18.73,
+    "lampoff"
+   ],
+   [
+    18.77,
+    "boom"
+   ],
+   [
+    20.7,
+    "lampoff",
+    0.4
+   ],
+   [
+    25.25,
+    "whoosh"
+   ],
+   [
+    27.08,
+    "whoosh",
+    0.7
+   ],
+   [
+    49.82,
+    "whoosh",
+    0.4
+   ],
+   [
+    57.38,
+    "sparkle",
+    0.6
+   ],
+   [
+    59.53,
+    "glass",
+    0.4
+   ],
+   [
+    66.98,
+    "lampoff"
+   ],
+   [
+    67.08,
+    "boom",
+    0.5
+   ],
+   [
+    76.07,
+    "glass",
+    0.3
+   ],
+   [
+    85.46,
+    "pintu",
+    0.5
+   ],
+   [
+    93.01,
+    "ignite"
+   ],
+   [
+    93.07,
+    "boom",
+    0.8
+   ],
+   [
+    94.62,
+    "sparkle",
+    0.6
+   ],
+   [
+    101.56,
+    "sparkle",
+    0.6
+   ],
+   [
+    111.92,
+    "whoosh",
+    0.3
+   ],
+   [
+    114.27,
+    "lampoff"
+   ],
+   [
+    114.32,
+    "boom",
+    0.8
+   ]
+  ]
+ }
+}

@@ -53,7 +53,8 @@ try {
       return { cap: window.__captionAt(t), mean: sum / (d.length / 4), white: (100 * white) / (d.length / 4) };
     }, { t: times[i], i, w, h });
     const light = scene.lighting || storyboard.lighting || 'golden_hour';
-    const [lo, hi] = LIMITS[light] || LIGHTING_PRESETS[light]?.luma || [10, 205];
+    let [lo, hi] = LIMITS[light] || LIGHTING_PRESETS[light]?.luma || [10, 205];
+    if (scene.sceneProps?.dark) lo = Math.min(lo, 5); // the sun is switched off in this scene
     const problem = m.mean > hi ? 'TOO BRIGHT' : m.mean < lo ? 'TOO DARK' : m.white > 6 ? 'BLOWN WHITES' : '';
     const covered = m.cap && m.cap.face > 0.12 ? `teks menutupi wajah ${Math.round(m.cap.face * 100)}% (pindahkan tokoh/kamera, atau "caption": "atas")` : '';
     if (problem) bad++;

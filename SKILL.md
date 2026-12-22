@@ -48,6 +48,7 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 | `acting` | detik absolut dari `cues` | relatif dari awal adegan: `"+0.4 wave; +1.5 happy .6"` |
 | Yang bicara | `dialogue` | `speaker` di adegan |
 
+   Belum ada rekaman tetapi ceritanya panjang? Tulis `narasi.txt` (paragraf dipisah baris kosong), jalankan `python3 scripts/narrate.py projects/<slug>` untuk `narasi.mp3` + `subtitle.srt`, lalu ikuti jalur SRT.
 2. Lihat waktu narasi: `npm run -s cues -- projects/<slug>`. Di jalur TTS, ulangi `voice` setiap kali `text` berubah.
 3. Tulis storyboard **format ringkas**: pakai `shot` dari `catalog`, tulis hanya yang berbeda. Untuk opening TikTok/Reels, buka langsung di visual terkuat (`black .25` maks atau tanpa fade-in) + audio hook di 0,3 dtk pertama.
 4. Validasi cepat: `npm run -s validate -- projects/<slug>` — pastikan 0 error sebelum snapshot.

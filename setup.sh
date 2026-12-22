@@ -21,7 +21,7 @@ fi
 
 # 2. Python: edge-tts (free neural voices), numpy + scipy (soundtrack)
 echo "[2/3] Installing edge-tts..."
-pip3 install --quiet --upgrade edge-tts numpy scipy
+pip3 install --quiet --upgrade edge-tts numpy scipy pyworld librosa
 
 # 3. Node dependencies + a browser for rendering. A system Chrome/Chromium is just as good as Playwright's own.
 echo "[3/3] Installing Node dependencies & Chromium..."

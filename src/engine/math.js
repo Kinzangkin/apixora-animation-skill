@@ -436,6 +436,32 @@ export function createMeshBuilder(gl, defaultSurface = null) {
     const before = surf; surf = name;
     try { fn(); } finally { surf = before; }
   }
+  /**
+   * Ball whose colour, height and material depend on the place: planets, moon, sun, ice shells, cloud layers, terrain domes.
+   * fn(lat, lon, dir) in degrees -> { col, h = 0 (fraction of r), mat } or null for a hole. Smooth between points.
+   */
+  function addGlobe(cx, cy, cz, r, fn, segs = 180, rings = 90, mat = [0.8, 0, 0]) {
+    const grid = [];
+    for (let j = 0; j <= rings; j++) for (let i = 0; i <= segs; i++) {
+      const la = Math.PI / 2 - (j / rings) * Math.PI, lo = (i / segs) * Math.PI * 2 - Math.PI, d = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
+      const o = fn((la * 180) / Math.PI, (lo * 180) / Math.PI, d);
+      grid.push(o && { o, d, p: d.map((v) => v * r * (1 + (o.h || 0))) });
+    }
+    const at2 = (i, j) => grid[j * (segs + 1) + ((i % segs) + segs) % segs], ids = grid.map((g, k) => {
+      if (!g) return -1;
+      const j = Math.floor(k / (segs + 1)), i = k % (segs + 1); let n = g.d;
+      if (j > 0 && j < rings) { // relief bends the light
+        const [e, w, u, l] = [at2(i + 1, j) || g, at2(i - 1, j) || g, at2(i, j - 1) || g, at2(i, j + 1) || g], q = cross(sub(e.p, w.p), sub(u.p, l.p)), len = Math.hypot(...q);
+        if (len > 1e-9) n = q.map((v) => v / len);
+      }
+      return pushVert(cx + g.p[0], cy + g.p[1], cz + g.p[2], ...n, 0, 0, ...g.o.col, ...(g.o.mat || mat));
+    });
+    for (let j = 0; j < rings; j++) for (let i = 0; i < segs; i++) {
+      const a = ids[j * (segs + 1) + i], b = ids[j * (segs + 1) + i + 1], c = ids[(j + 1) * (segs + 1) + i], d = ids[(j + 1) * (segs + 1) + i + 1];
+      if (a >= 0 && b >= 0 && c >= 0 && j) indices.push(a, c, b);
+      if (b >= 0 && c >= 0 && d >= 0 && j < rings - 1) indices.push(b, c, d);
+    }
+  }
   const longest = (sx, sy, sz) => (sx >= sy && sx >= sz ? 0 : sy >= sz ? 1 : 2);
   /** A material may carry a surface name as 4th value: [rough, metal, emissive, 'beton'] */
   const textured = (fn, axisOf = () => 0) => (...a) => {
@@ -448,7 +474,7 @@ export function createMeshBuilder(gl, defaultSurface = null) {
   return {
     addBox: textured(addBox, boxAxis), addBevelBox: textured(addBevelBox, boxAxis), addSphere: textured(addSphere), addQuad: textured(addQuad), addTri: textured(addTri), addRock: textured((...a) => { const before = surf; if (!surf || surf === 'auto') surf = 'batu'; try { addRock(...a); } finally { surf = before; } }),
     addCylinder: textured(addCylinder, (x, y, z, r, l, axis) => (axis === 'y' ? 1 : 2)), addLathe: textured(addLathe, () => 1), addGableRoof: textured(addGableRoof), addLightCone, addTube, addLeaf, addLeafCore, addRibbon,
-    surface, at, build,
+    addGlobe: textured(addGlobe), surface, at, build,
   };
 }
 

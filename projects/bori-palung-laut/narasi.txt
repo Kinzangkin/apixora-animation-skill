@@ -1,0 +1,25 @@
+[tegang] Di tempat ini, setiap kuku jempolmu ditindih beban satu mobil. (0.4) [berat] Dan robot ini disuruh turun ke sana. (0.6)
+
+[cerah] Namanya Bori. [biasa] Misinya: menyentuh titik terdalam di laut. [berat] Hampir sebelas kilometer ke bawah. (0.5)
+
+[biasa] Dua ratus meter. (0.3) [pelan] Cahaya matahari mulai menyerah. (0.4) [berat] Seribu meter. (0.3) [bisik] Gelap total. Untuk selamanya. (0.6)
+
+[tegang] Tapi... ada satu cahaya kecil. (0.4) [cerah] Bori mendekat. (0.5) [kaget] Itu bukan lampu. Itu umpan! (0.6)
+
+[cepat] Bori kabur, makin dalam. [biasa] Tiga ribu delapan ratus meter. [pelan] Sedalam bangkai kapal Titanic. (0.5)
+
+[berat] Enam ribu meter. (0.4) [kaget] Krek. (0.4) [tegang] Badan bajanya mulai penyok. (0.6)
+
+[biasa] Delapan ribu meter. [tegang] Bori hampir remuk. (0.4) [tanya] Lalu, siapa yang lewat dengan santai? (0.4) [cerah] Seekor ikan. Kecil, pucat, lembek seperti jeli. (0.5)
+
+[tanya] Kok dia tidak hancur? (0.4) [cepat] Karena tubuhnya tidak punya rongga udara. [biasa] Laut menekan dari luar, cairan di tubuhnya menahan dari dalam. (0.5)
+
+[cerah] Bori punya ide. (0.3) [cepat] Ia mengisi badannya yang kosong dengan minyak. (0.4) [tegang] Tekanan naik... (0.5) [cerah] dan Bori bertahan! (0.6)
+
+[berat] Sembilan ribu meter. [biasa] Kalau Gunung Everest ditaruh di sini, puncaknya masih tenggelam dua kilometer. [bisik] Bahkan ikan pun sudah tidak ada. (0.6)
+
+[pelan] Sepuluh ribu sembilan ratus meter. (0.5) [berat] Dasar. (0.6) [bisik] Sunyi. Dingin. Hampir tak ada yang pernah sampai ke sini. (0.6)
+
+[tegang] Lalu, lampu Bori menangkap sesuatu. (0.5) [tanya] Makhluk baru? (0.6) [berat] Bukan. (0.5) [pelan] Kantong plastik. (0.8)
+
+[biasa] Ini sungguhan. Tahun dua ribu sembilan belas, seorang penyelam menemukan sampah plastik di dasar palung ini. (0.5) [bisik] Ternyata, sebelum Bori sampai... (0.4) [berat] sampah kita sudah tiba duluan.

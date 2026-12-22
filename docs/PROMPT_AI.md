@@ -36,7 +36,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `transitionIn`: `"dissolve .5"`, `"black .25"`, atau `"white .4"`. Pindah lapisan tanpa potongan: `"turun 1.1"` (kamera turun ke tempat berikutnya) atau `"naik 1.1"`. Dua shot di tempat yang sama: `"kamera .8"` (kamera meluncur, tokoh tidak dobel). `fadeOut`: detik, untuk adegan terakhir.
 - `cast` (opsional, untuk cerita >1 tokoh): `{ "kakek": "elder_keeper", "anak": "bocah_sekolah" }`, lalu di tiap adegan isi `"character": "kakek"`.
 - `dialogue`: rentang detik saat **tokoh sendiri** bicara (mulut bergerak). Narator jangan dimasukkan. Untuk multi-tokoh, tulis `[mulai, selesai, "nama_cast"]`.
-- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`; tambahan per tempat:
+- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`, `dark`, `snow`, `emissiveScale`; tambahan per tempat:
   - lighthouse_coast: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `postLantern`, `beamSpeed`, `stream`, `glitter`
   - lantern_room: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `matchLight`, `sparkAt`
   - coastal_village: `villagers`, `fireflyCount`
@@ -48,6 +48,10 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - bor_lubang: `zona`, `turun`, `gali`, `serpih`, `air`, `pipa`, `panas`, `es`, `terowongan`, `jepit`, `redup`, `gempa`, `gelombang`, `lampuY`, `cacing`
   - bumi_belah: `ruang`, `buka`, `arah`, `lapis`, `gelombang`, `titik`, `target`, `apel`, `kilau`
   - menara_salju: `salju`, `asap`, `tua`, `aurora`
+  - angkasa: `matahari`, `cahaya`, `es`, `lampu`, `potong`, `laju`, `orbit`, `pantul`, `jarak`, `putar`
+  - desa_tropis: `burung`, `embun`, `es`, `napas`, `saljuTurun`, `api`
+  - kota_raya: `lalu`, `api`, `napas`, `saljuTurun`, `tumpukan`, `hp`
+  - dasar_laut: `asap`, `makhluk`, `panas`, `ikan`, `permukaan`, `gunung`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -230,6 +234,70 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `ms_jalan`: jauh; pekerja lalu-lalang di antara pipa, truk, dan pintu menara
 - `ms_malam`: jauh; malam kutub, menara menyala di bawah aurora
 - `ms_sepi`: jauh; menara tua yang ditinggalkan dalam kabut salju
+
+### Luar Angkasa
+**matahari yang bisa padam, bumi dengan benua asli, awan, lampu kota, es dari kutub, bulan berkawah, irisan inti bumi, orbit yang lepas; tanpa tokoh**
+- `as_matahari`: dekat; matahari raksasa mendidih memenuhi layar, lalu padam (matahari 1>0)
+- `as_hidup`: sedang; bumi biru yang hidup, berputar pelan
+- `as_cahaya`: jauh; cahaya terakhir berjalan dari matahari ke bumi, ekornya makin dekat (cahaya 0>1)
+- `as_gelap`: sedang; sinar di bumi padam, lampu kota menyala
+- `as_bulan`: dekat; bulan berkawah kehilangan cahaya
+- `as_orbit`: jauh; bumi lepas dari orbit dan melesat lurus (orbit 0>2)
+- `as_laju`: sedang; bumi gelap melesat, garis cahaya lewat
+- `as_beku`: sedang; es menjalar dari kutub sampai seluruh bumi putih (es 0>1)
+- `as_potong`: sedang; bumi teriris, mantel dan inti menyala
+- `as_inti`: dekat; inti bumi berpijar di dalam irisan
+- `as_terbit`: jauh; matahari menyala lagi di balik bumi beku (matahari 0>1)
+- `as_jauh`: jauh; bumi beku di depan, matahari tinggal titik kecil
+- `as_pantul`: sedang; bumi putih memantulkan sinar matahari ke angkasa
+
+### Desa Tropis
+**kampung kayu Nusantara di tepi kolam teratai: rumah panggung, sawah, kelapa, perahu; bisa siang, tanpa matahari, beku, dan fajar**
+- `dt_wide`: jauh; seluruh desa siang hari, matahari di langit, burung terbang. Pembuka; padamkan matahari dengan dark 0>1
+- `dt_burung`: dekat; tiga burung bernyanyi di dahan mangga
+- `dt_anak` (ada tokoh): sedang; anak sekolah menatap langit
+- `dt_keluarga` (ada tokoh): sedang; bapak, ibu, dan anak menatap langit gelap
+- `dt_gelap_wide`: jauh; desa tanpa matahari, hanya lampu dan jendela
+- `dt_jam12`: jauh; langit penuh bintang, desa jadi siluet kecil di bawah
+- `dt_sawah`: dekat; padi di petak sawah
+- `dt_pohon`: dekat; dahan dan tajuk pohon mangga dari bawah
+- `dt_embun`: makro; tetes embun di daun talas membeku jadi kristal es
+- `dt_beku_wide`: jauh; desa membeku: salju, es di atap, kolam jadi es
+- `dt_kolam`: dekat rendah; kolam teratai membeku
+- `dt_petani_cu` (ada tokoh): dekat; petani muda kedinginan, napas berembun
+- `dt_api` (ada tokoh): sedang; keluarga menghangatkan diri di api unggun di tengah salju
+- `dt_matahari_kembali`: jauh; matahari menyala lagi di atas desa beku (dark 1>0)
+- `dt_pantul`: dekat rendah; salju berkilau memantulkan matahari
+- `dt_langit_pagi` (ada tokoh): sedang; anak dari belakang menatap matahari pagi, tanpa salju
+- `dt_langit`: langit; matahari di tengah, pucuk kelapa di tepi bawah. Untuk kalimat penutup; padamkan dengan dark 0>1
+
+### Kota Raya
+**jalan utama kota besar: menara kaca, reklame, mobil dan bus, monumen berlidah api emas; bisa siang, gelap berlampu, mati listrik, dan beku**
+- `kr_wide`: jauh; jalan raya siang hari, lalu lintas ramai menuju monumen
+- `kr_gelap_wide`: jauh; siang tanpa matahari: langit hitam, jendela dan lampu kota menyala, mobil lewat
+- `kr_jendela`: jauh; mendongak ke jendela menara dan langit penuh bintang
+- `kr_orang` (ada tokoh): sedang; tiga warga di trotoar menatap langit yang gelap
+- `kr_hp` (ada tokoh): dekat; wajah diterangi layar ponsel di jalan yang gelap
+- `kr_sepi`: jauh; jalan raya kosong tertutup salju, mobil terkubur, maju pelan
+- `kr_mobil`: dekat; mobil merah terkubur salju di tepi jalan
+- `kr_api_wide` (ada tokoh): sedang; warga berebut hangat mengelilingi tong api di kota yang beku
+- `kr_api_cu` (ada tokoh): dekat; wajah anak diterangi api, tangan mendekat ke tong
+- `kr_padam`: jauh; listrik kota padam, tinggal bintang
+- `kr_beku_jauh`: jauh; dari ketinggian, seluruh kota dan monumen membeku
+- `kr_pagi`: jauh; matahari kembali menyala di atas kota yang masih beku
+
+### Dasar Laut
+**palung laut gelap: cerobong hidrotermal berasap, cacing tabung merah, kepiting, ikan pemancing, ubur-ubur; permukaan 1 = laut membeku di bawah bintang (pakai snow)**
+- `dl_wide`: jauh; cerobong hidrotermal berasap di kegelapan total, penuh kehidupan
+- `dl_cerobong`: sedang; mulut cerobong menyemburkan asap hitam, retakan bara
+- `dl_cacing`: dekat; cacing tabung raksasa berjumbai merah bergoyang
+- `dl_kepiting`: dekat; kepiting pucat berjalan menyamping di depan bara
+- `dl_ikan`: sedang; cahaya kecil mendekat dari gelap, ternyata ikan pemancing bergigi
+- `dl_ubur`: sedang; ubur-ubur bercahaya berdenyut di atas cerobong
+- `dl_jauh`: sangat jauh; pulau cahaya kecil di kegelapan yang luas, kamera mundur
+- `dl_turun`: jauh; kamera tenggelam dari air gelap menuju cahaya cerobong
+- `dl_es_wide`: jauh; permukaan laut membeku di bawah bintang, gunung es muncul, perahu terjebak
+- `dl_es_dekat`: dekat; dari tepi air, es merambat mendekati kamera
 
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)

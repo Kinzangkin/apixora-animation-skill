@@ -1,5 +1,7 @@
 # Skill Modeling Karakter & Environment (Apixora)
 
+> **Merancang tema baru?** Buat brief dulu dengan `WORLD_DESIGN_SKILL.md`. **Jangan memodel yang sudah ada:** lihat `npm run -s assets -- properti`, lalu pasang dengan `place(b, 'rumah_kubah', [x, z], { ry, s, ... })`.
+
 > **WAJIB DIBACA** sebelum membuat atau mengubah aset di `src/assets/`. Contoh jadi: `lighthouse_coast.js`, `lantern_room.js`, `coastal_village.js`, `elder_keeper.js`.
 
 ## 1. Urutan kerja: besar, sedang, kecil
@@ -33,20 +35,39 @@ Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + 
 
 ## 4. Warna & material
 - Warna mesh adalah **linear**: putih cat `0.80`, batu `0.27`, kayu `0.28/0.16/0.08`, besi `0.06`. Hindari nilai di atas `0.85`, karena langsung hangus kena lampu.
-- `mat = [rough, metal, emissive]`. Emissive jendela `0.6-0.8`, bohlam `1.6-2.2`. Nilai di atas `2.5` tetap menyala walau `emissive` preset 0 (khusus lampu mercusuar dan kunang-kunang).
+- `mat = [rough, metal, emissive, 'permukaan']`; nilai keempat boleh kosong. Emissive jendela `0.6-0.8`, bohlam `1.6-2.2`. Nilai di atas `2.5` tetap menyala walau `emissive` preset 0 (khusus lampu mercusuar dan kunang-kunang).
+- **Permukaan:** `polos`, `kayu`, `beton`, `batu`, `bata`, `tanah`, `rumput`, `logam`, `plester`, `aspal`, atau `auto` (serat kayu hanya untuk warna cokelat). Contoh: `b.addBevelBox(0, 1, 0, 4, 2, .4, col, [.9, 0, 0, 'beton'])`, atau untuk satu kelompok: `b.surface('logam', () => { ... })`.
+- Tentukan permukaan untuk **lantai, dinding, dan bidang besar**; benda kecil dan mainan warna biarkan polos. Serat kayu mengikuti sisi terpanjang. `addRock` otomatis `batu`; bagian menyala selalu polos. Pola baru di `src/engine/surfaces.js` harus tetap halus.
+- **Bayangan celah** muncul otomatis di sudut dan sambungan, jadi benda harus benar-benar bersentuhan, bukan melayang 1 cm.
 
-## 5. Karakter 2D (`src/assets/characters/rig.js`)
-- **Gerakkan target tangan/kaki, bukan memutar lengan kaku.** `drawLimb(root, target, { bend })` menghitung siku dan lutut.
-- Cek arah `bend`: siku jatuh ke **bawah/luar** badan, tidak pernah ke atas saat tangan menunjuk.
-- **Bedakan siluet tiap tokoh:** tinggi, lebar badan (`build`), rambut/topi, pakaian, dan pose.
-- **Arah hadap & Multi-Angle (`facing`):** isi `look` (-1..1) untuk 3/4 view, dan dukung `characterProps.facing` (`"front"` | `"side"` | `"back"`) supaya karakter bisa berjalan menyamping (*side profile*) atau membelakangi kamera (*over-the-shoulder*) tanpa tampak datar.
+## 5. Karakter 2D
+- **Tokoh baru = satu entri di `src/assets/characters/people.js`.** Tidak perlu kode gambar atau pendaftaran. Pilihan rambut, pakaian, topi, dan barang ada di awal `person_rig.js` (`PERSON_DEFAULTS`, `HAIR_STYLES`, `OUTFITS`, `HATS`, `HELD`).
+- **Bedakan siluet tiap tokoh:** `height`, `build`, rambut/topi, pakaian, `held`. Anak kecil: `height .7`, `headScale 1.3`. Robot: `body: 'robot'`.
+- Semua tokoh `people.js` memakai pose yang sama (`PERSON_POSES`) dan mendukung `facing` `"front"`, `"side"`, `"back"`. `elder_keeper` punya rig dan pose sendiri.
+- Pilihan belum ada (misal topi baru)? Tambahkan satu cabang di `person_rig.js`; jangan menyalin rig.
+- Pose baru = angka di `PERSON_POSES`. Gerakkan **target** tangan/kaki; siku dan lutut dihitung otomatis. Siku jatuh ke **bawah/luar** badan.
 - Emosi dibaca berurutan dari pose badan, alis, lalu mata dan mulut. Adegan sedih harus terbaca walau wajahnya ditutup.
 - Kaki yang menapak diam total. Sol tepat di `y = 0` rig (dasar canvas).
+- Lihat hasilnya: `npm run -s assets -- tokoh`.
 
-## 6. Menambah aset baru
-1. Buat file di `src/assets/environments/` atau `characters/`. Environment mengekspor `meta` (`groundY`, `safeZone`, `lampPositions`), `render()`, dan bila lampunya berubah, `getLamps(t, props)` (maksimal 4 lampu `[x, y, z, intensitas]`).
-2. Daftarkan satu baris di `ENVIRONMENTS` / `CHARACTERS` (`src/engine/renderer.js`) dan di `src/assets/registry.json`.
-3. Render dan **lihat** (langkah 7). Uji dari jarak jauh dan dekat.
+## 6. Menambah dunia dan properti
+1. **Dunia:** `npm run -s new-world -- <id> "Judul"` menyalin template dan mendaftarkannya. Isi satu file `src/assets/worlds/<id>.js`:
+
+| Kunci | Isi |
+|---|---|
+| `id`, `title`, `desc` | nama dan penjelasan singkat |
+| `safeZone`, `lamps` | area berdiri tokoh; maksimal 4 lampu `[x, y, z, intensitas]` |
+| `build(b, place)` | benda diam: `b` = alat di bagian 2, `place` = properti perpustakaan |
+| `meshes`, `animate({ draw, mesh, life, t, speed, p })` | benda bergerak, halo, partikel; `p` = `sceneProps` |
+| `sceneProps` | nama kontrol yang boleh dipakai storyboard |
+| `crowd` | warga latar; disembunyikan dengan `sceneProps.crowd: false` (pakai ini di close-up dan dialog). `turn: true` = berjalan bolak-balik dalam `range` |
+| `lighting` | `{ preset_id: { base: 'golden_hour', ...ubahan, luma: [min, maks] } }` |
+| `shots` | minimal 8 framing dengan `desc` |
+
+2. **Properti:** satu fungsi di `src/assets/props/`, dimodel di titik nol menghadap +z, dengan opsi warna dan ukuran supaya bisa dipakai ulang di tema lain.
+3. **Lihat** dari jauh dan dekat: `npm run -s assets -- <id dunia>` atau `-- properti`.
+
+Dunia lama (`src/assets/environments/`: kota dan mercusuar) tetap berjalan, tetapi jangan dijadikan contoh struktur.
 
 ## 7. Wajib dilihat sebelum bilang selesai
 ```bash

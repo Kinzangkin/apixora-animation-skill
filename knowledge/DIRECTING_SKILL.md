@@ -20,13 +20,23 @@ Buat tabel ini dulu, baru storyboard:
 
 ## 2. Akting: pose ke pose
 `"acting": "22.6 soft_smile; 22.9 talk_open .5; 24.3 talk_heart .55 look=-.3"` (angka pose apa pun boleh ditimpa)
-- `t` = detik absolut, ambil dari `npm run -s cues`. **Pose berubah 0,1-0,2 detik sebelum kata penting.**
+- **Jalur SRT:** `t` = detik absolut, ambil dari `npm run -s cues`. **Jalur TTS:** pakai detik relatif dari awal adegan, `"+0.4 wave; +1.5 happy .6"`, karena waktu pastinya baru ada setelah suara dibuat.
+- **Pose berubah 0,1-0,2 detik sebelum kata penting.**
 - `src/engine/acting.js` otomatis memberi ancang-ancang, lewat sedikit, lalu mendarat. Urutannya: mata, kepala, badan, tangan.
 - Shot dengan tokoh lebih dari 2 detik butuh minimal **satu perubahan pose**. Ayunan sinus bukan akting.
 - `dur` 0,2-0,35 = kaget; 0,5-0,7 = normal; 1,0-1,4 = lelah atau sedih.
 - Beri **tahan** (diam) setelah momen emosional. Tidak semua detik harus bergerak.
-- Tambah pose baru di `ELDER_POSES` (angka, bukan gambar baru) supaya bisa dicampur dengan pose lain.
+- Nama pose tiap tokoh ada di `npm run -s catalog`. `elder_keeper` dan tokoh `people.js` punya daftar pose berbeda.
+- Tambah pose baru di `PERSON_POSES` (atau `ELDER_POSES`) (angka, bukan gambar baru) supaya bisa dicampur dengan pose lain.
 - Kaki berjalan mengikuti jarak tempuh, jadi atur kecepatan lewat `heroPosition`, bukan kecepatan kaki.
+
+**Dua tokoh atau lebih dalam satu frame:** isi `extras` di adegan (maksimal 3).
+```jsonc
+{ "shot": "city_hero_ms", "acting": "+0.3 explain", "extras": [{ "character": "robot_ladang", "position": [0.75, 2.5], "acting": "+0.6 think; +1.8 happy" }] }
+```
+- Beri jarak sekitar 1 m antar tokoh, mundurkan kamera atau pakai lensa 35mm.
+- Yang mendengar juga berakting: beri reaksi 0,3-0,6 detik setelah kata penting.
+- Selingi: berdua, dekat pembicara, dekat reaksi. Posisi kiri/kanan tiap tokoh jangan bertukar.
 
 ## 3. Kamera & transisi
 - Default: **potong langsung.** `"transitionIn": "dissolve .5"` untuk lompatan waktu/tempat, `black` untuk babak baru, `white` untuk ledakan cahaya. Maksimal sepertiga dari semua shot.

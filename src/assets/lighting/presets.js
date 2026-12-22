@@ -1,4 +1,6 @@
 // High-contrast 2.5D lighting presets (cool shadows vs warm highlights).
+// A world adds its own in its file: lighting: { my_dusk: { base: 'golden_hour', fogColor: [...], luma: [lo, hi] } }
+import { WORLDS } from '../worlds/index.js';
 
 export const LIGHTING_PRESETS = {
   golden_hour: {
@@ -280,6 +282,12 @@ export const LIGHTING_PRESETS = {
     charRim: 1.45,
   },
 };
+
+for (const w of WORLDS) for (const [id, { base, ...over }] of Object.entries(w.lighting || {})) {
+  if (LIGHTING_PRESETS[id]) throw new Error(`World "${w.id}": lighting id "${id}" is already used`);
+  if (base && !LIGHTING_PRESETS[base]) throw new Error(`World "${w.id}": lighting base "${base}" not found`);
+  LIGHTING_PRESETS[id] = { ...LIGHTING_PRESETS[base || 'golden_hour'], label: id, ...over };
+}
 
 /** Day/night time-lapse: sun and moon orbit several times during one scene. */
 function timelapse(progress, cycles = 6) {

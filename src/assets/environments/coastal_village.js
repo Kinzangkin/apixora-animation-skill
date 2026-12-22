@@ -13,7 +13,7 @@ const mul = (c, f) => c.map((v) => v * f);
 
 export function createCoastalVillageEnvironment(gl) {
   const fx = createCoastFx(gl);
-  const b = createMeshBuilder(gl);
+  const b = createMeshBuilder(gl, 'auto'); // wood grain on brown parts
   const TIMBER = [0.16, 0.09, 0.05], STONE = [0.25, 0.25, 0.28], IRON = [0.06, 0.07, 0.09], GLASS = [1.0, 0.62, 0.24];
   const W = [0.8, 0, 0];
 

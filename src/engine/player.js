@@ -1,13 +1,22 @@
 // One player for everything: headless MP4 frames, snapshot checks and the interactive Director Preview.
 import { createStudioRenderer } from './renderer.js';
 import { expandStoryboard, evaluateFrame, sceneAt, totalDuration, transitionAt } from './timeline.js';
+import { formatOf } from './format.js';
+import { createCaptionPlacer } from './caption_place.js';
 import { drawTikTokCaption } from '../assets/ui/tiktok_captions.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const embedded = globalThis.__APIXORA_PROJECT__ || null; // set by scripts/build_preview.mjs
 const headless = params.get('headless') === '1';
-const W = Number(params.get('w') || 720), H = Number(params.get('h') || 1280);
+// Blocking on purpose: the format decides the canvas size, and only the local dev server uses this path
+const json = (u) => { try { const x = new XMLHttpRequest(); x.open('GET', u, false); x.send(); return x.status === 200 ? JSON.parse(x.responseText) : null; } catch { return null; } };
+const projectPath = !headless && !embedded && params.get('project') ? `/${params.get('project').replace(/^\/+/, '')}` : null;
+const linked = projectPath ? [json(`${projectPath}/storyboard.json`), json(`${projectPath}/output/timings.json`)] : null;
+const fmtOf = () => { try { return formatOf(embedded?.storyboard || linked?.[0] || {}, params.get('format') || embedded?.format); } catch (e) { $('msg').textContent = e.message; return formatOf(); } };
+const format = fmtOf();
+const W = Number(params.get('w') || format.w), H = Number(params.get('h') || format.h);
+document.documentElement.style.setProperty('--ar', String(W / H));
 
 for (const id of ['gl', 'ui']) { $(id).width = W; $(id).height = H; }
 if (headless) Object.assign($('stage').style, { width: `${W}px`, height: `${H}px` });
@@ -15,10 +24,20 @@ else document.body.classList.add('preview');
 
 const uiCtx = $('ui').getContext('2d');
 const hold = Object.assign(document.createElement('canvas'), { width: W, height: H }), holdCtx = hold.getContext('2d');
+let placeCaption = null;
 let renderer, storyboard = null, timings = null;
 try { renderer = createStudioRenderer($('gl')); } catch (e) { $('msg').textContent = `Preview tidak bisa jalan di browser ini: ${e.message}`; throw e; }
 
-window.__loadProject = (sb, tm) => { storyboard = expandStoryboard(sb); timings = tm; return true; };
+window.__loadProject = (sb, tm) => {
+  storyboard = expandStoryboard(sb); timings = tm; placeCaption = createCaptionPlacer(renderer, W, H);
+  renderer.setDetail(storyboard.detail !== 'ringan' && params.get('detail') !== 'ringan');
+  return true;
+};
+/** Share of the caption that lies over a character / a face in this scene (snapshot QA) */
+window.__captionAt = (sec) => {
+  if (storyboard.captions === false || !(timings?.words || []).some((w) => sec >= w.start && sec <= w.end + 0.15)) return null;
+  return placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index);
+};
 window.__renderAtTime = (sec) => {
   if (!storyboard) return;
   const tr = transitionAt(storyboard, timings, sec);
@@ -36,7 +55,7 @@ window.__renderAtTime = (sec) => {
     else { uiCtx.fillStyle = tr.type === 'white' ? '#fff3d6' : '#000'; uiCtx.fillRect(0, 0, W, H); }
     uiCtx.globalAlpha = 1;
   }
-  if (storyboard.captions !== false) drawTikTokCaption(uiCtx, W, H, timings?.words || [], sec, storyboard.captionStyle || {});
+  if (storyboard.captions !== false && timings?.words?.length) drawTikTokCaption(uiCtx, W, H, timings.words, sec, { ...storyboard.captionStyle, y: placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index).y });
 };
 
 function startPreview(raw, tm, audioUrl) {
@@ -113,13 +132,10 @@ function startPreview(raw, tm, audioUrl) {
 
 if (!headless) {
   if (embedded) startPreview(embedded.storyboard, embedded.timings, embedded.audio);
-  else if (params.get('project')) {
-    const p = `/${params.get('project').replace(/^\/+/, '')}`;
-    const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([json(`${p}/storyboard.json`), json(`${p}/output/timings.json`)]).then(([sb, tm]) => {
-      if (!sb) { $('msg').textContent = `Storyboard tidak ditemukan: ${p}/storyboard.json`; return; }
-      startPreview(sb, tm, tm ? `${p}/output/voice.mp3` : null);
-    });
+  else if (linked) {
+    const [sb, tm] = linked;
+    if (!sb) $('msg').textContent = `Storyboard tidak ditemukan: ${projectPath}/storyboard.json`;
+    else startPreview(sb, tm, tm ? `${projectPath}/output/voice.mp3` : null);
   }
 }
 window.__studioReady = true;

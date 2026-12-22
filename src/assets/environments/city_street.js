@@ -5,6 +5,7 @@ import { createMeshBuilder, mat4 } from '../../engine/math.js';
 
 export const CITY_STREET_META = {
   id: 'city_street',
+  urbanNpcs: true,
   groundY: 0.06,
   safeZone: { xMin: -3.2, xMax: 3.2, zMin: 2.25, zMax: 4.4 },
   lampPositions: [
@@ -27,10 +28,10 @@ export function createCityStreetEnvironment(gl) {
   const city = createMeshBuilder(gl);
 
   // Sidewalks & Glossy Asphalt Road
-  city.addBox(0, -0.05, 4.2, 46, 0.22, 4.8, [0.42, 0.44, 0.52], [0.72, 0.0, 0.0]);
+  city.addBox(0, -0.05, 4.2, 46, 0.22, 4.8, [0.42, 0.44, 0.52], [0.72, 0.0, 0.0, 'beton']);
   city.addBox(0, 0.07, 1.85, 46, 0.08, 0.24, [0.60, 0.62, 0.68], [0.58, 0.0, 0.0]);
-  city.addBox(0, -0.10, -2.0, 46, 0.16, 7.6, [0.11, 0.13, 0.19], [0.22, 0.22, 0.0]);
-  city.addBox(0, -0.05, -7.6, 46, 0.22, 3.8, [0.40, 0.42, 0.50], [0.72, 0.0, 0.0]);
+  city.addBox(0, -0.10, -2.0, 46, 0.16, 7.6, [0.11, 0.13, 0.19], [0.22, 0.22, 0.0, 'aspal']);
+  city.addBox(0, -0.05, -7.6, 46, 0.22, 3.8, [0.40, 0.42, 0.50], [0.72, 0.0, 0.0, 'beton']);
   city.addBox(0, 0.07, -5.75, 46, 0.08, 0.24, [0.60, 0.62, 0.68], [0.58, 0.0, 0.0]);
 
   for (let x = -20; x <= 20; x += 2.6) {
@@ -52,7 +53,7 @@ export function createCityStreetEnvironment(gl) {
   buildingSpecs.forEach((b, idx) => {
     const zCenter = -11.8 - (idx % 2) * 0.5;
     const frontZ = zCenter + b.d / 2;
-    city.addBox(b.x, b.h / 2, zCenter, b.w, b.h, b.d, b.col, [0.72, 0.05, 0.0]);
+    city.addBox(b.x, b.h / 2, zCenter, b.w, b.h, b.d, b.col, [0.72, 0.05, 0.0, 'plester']);
     city.addBox(b.x, b.h + 0.15, zCenter, b.w + 0.28, 0.32, b.d + 0.28, [0.18, 0.22, 0.30], [0.55, 0.15, 0.0]);
     city.addBox(b.x, 1.25, frontZ + 0.03, b.w * 0.80, 2.15, 0.1, [1.0, 0.84, 0.48], [0.10, 0.3, 0.65]);
     city.addBox(b.x, 2.58, frontZ + 0.58, b.w * 0.88, 0.26, 1.15, b.awning, [0.55, 0.0, 0.05]);

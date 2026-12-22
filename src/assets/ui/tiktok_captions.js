@@ -1,14 +1,14 @@
 // Reusable TikTok / IG Reels Dynamic Word-Highlighted Captions Overlay
-// Renders cleanly inside the 9:16 safe zone (above TikTok bottom UI bar).
+// style.y = centre of the line (0..1 of the height), chosen per scene by src/engine/caption_place.js.
 
 export function drawTikTokCaption(ctx, width, height, words, currentSec, style = {}) {
   if (!words || words.length === 0) return;
 
-  let fontSize = style.fontSize || Math.round(width * 0.058);
+  let fontSize = style.fontSize || Math.round(Math.min(width, height) * 0.058);
   const accentColor = style.accentColor || '#ffca28';
   const textColor = style.textColor || '#ffffff';
   const strokeColor = style.strokeColor || '#0f172a';
-  const wordsPerGroup = style.wordsPerGroup || 4;
+  const wordsPerGroup = style.wordsPerGroup || (width > height ? 6 : 4);
 
   // Find active word index
   let activeIdx = -1;
@@ -21,7 +21,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   if (activeIdx === -1) return;
 
   // Group by meaning and width: new group after a sentence end, or when the line would get too long
-  const maxChars = style.maxChars || 20;
+  const maxChars = style.maxChars || (width > height ? 34 : 20);
   let groupStart = 0, chars = 0;
   for (let i = 0; i <= activeIdx; i++) {
     const len = words[i].word.length;
@@ -57,8 +57,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   }
   const { gap: spaceW, w: widths, total: totalW } = m;
 
-  // Position safely at 77% height (inside TikTok/Reels safe zone)
-  const y = Math.round(height * 0.77);
+  const y = Math.round(height * (style.y ?? 0.77));
   let x = (width - totalW) / 2;
 
   // Soft dark pill backdrop for maximum readability

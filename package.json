@@ -1,6 +1,6 @@
 {
   "name": "apixora-animation-skill",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Zero-DB, model-agnostic 2.5D AI Animation Studio (3D Living Environments + 2D Illustrated Characters + Auto Voice Actor + Self-Improving Knowledge Log) for TikTok, Instagram Reels, and YouTube Shorts.",
@@ -16,6 +16,9 @@
     "catalog": "node scripts/catalog.mjs",
     "validate": "node scripts/validate_storyboard.mjs",
     "build-studio": "node scripts/build_studio.mjs",
+    "assets": "node scripts/asset_sheet.mjs",
+    "new-world": "node scripts/new_world.mjs",
+    "test": "node --test tests/*.test.mjs",
     "render-three": "node scripts/render_three.mjs"
   },
   "dependencies": {

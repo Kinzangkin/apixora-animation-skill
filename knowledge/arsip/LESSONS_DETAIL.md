@@ -443,8 +443,54 @@
 - **Akar Masalah:** (1) kamera follow membingkai tokoh hampir setinggi layar, jadi tidak ada ruang bebas di atas maupun bawah; (2) kotak teks dengan `left:50%` dibatasi setengah lebar stage, jadi patah 3 baris dan menjulang; (3) ukuran tokoh diukur dari satu Box3 dunia (termasuk bagian tersembunyi), terlalu kasar.
 - **Aturan Permanen:** (a) kamera film memanggil `frameForCaptions(dt)` di dalam `simStep`: tokoh dijaga di `SUBJECT_ZONE` per orientasi (9:16 y 0,10–0,665; 16:9 0,05–0,79; 1:1 0,05–0,71) dengan `camera.setViewOffset` (lens shift) dan dolly mundur bila terlalu tinggi; (b) `planCaptions()` mensimulasikan film sekali dan untuk setiap kalimat memilih slot (`CAPTION_SLOTS`, semua di luar zona UI aplikasi) yang paling sedikit menutupi tokoh, diukur per mesh yang terlihat (`screenRect`); dijalankan ulang saat format berganti; (c) `width: max-content; max-width: 86%` untuk kotak teks; (d) QA: `window.__captionQA` (cover per kalimat) dan `__liveCover()` harus ≈0 di semua format; `render_three.mjs` memberi WARNING bila > 3%.
 
+### [2026-12-22] #069 — Tokoh Kota Kaku & Tidak Bisa Berpose
+- **Gejala:** `hero_streetwear` mengabaikan `acting` dan `facing`. Shot dari belakang tetap menampilkan wajah.
+- **Akar Masalah:** Tiap tokoh digambar dengan kode sendiri; hanya Kakek yang punya sendi dan pose.
+- **Aturan Permanen:** Tokoh baru = satu entri di `people.js` yang digambar oleh `person_rig.js`.
 
-### [2026-12-22] #069 — Lens shift merusak rasio kamera; film narasi penuh
+### [2026-12-22] #070 — AI Bingung Saat Diminta Tema Baru
+- **Gejala:** Tema seperti "pedesaan futuristik" tidak punya panduan; AI harus menebak aset apa yang dibutuhkan.
+- **Aturan Permanen:** Ikuti `knowledge/WORLD_DESIGN_SKILL.md`: tiga ciri khas, aturan 60/30/10, lalu brief ke user sebelum membuat.
+
+### [2026-12-22] #071 — Aset Lama Tidak Bisa Dipakai Ulang
+- **Akar Masalah:** Rumah, tong, dan lampu menyatu di dalam satu file environment, dan pendaftaran aset tersebar di beberapa file.
+- **Aturan Permanen:** Benda berulang jadi properti di `src/assets/props/`. Satu dunia (set, warga, cahaya, shot) = satu file di `src/assets/worlds/`.
+
+### [2026-12-22] #072 — Proyek TTS Gagal Validasi & Snapshot Salah Adegan
+- **Gejala:** `demo-city` gagal validasi karena tidak punya `start`. `snapshot --shots explain` menampilkan `night_showcase`.
+- **Akar Masalah:** Validator dan `--shots` hanya mengenal `start` di storyboard, padahal waktu TTS ada di `output/timings.json`.
+- **Aturan Permanen:** Tidak ada `start` di semua adegan = jalur TTS. Jangan mencampur kedua jalur dalam satu storyboard.
+
+### [2026-12-22] #073 — Nama Karangan Lolos Validasi
+- **Gejala:** Pose, mood, dan `sceneProps` yang tidak ada tetap dianggap "OK", lalu diam-diam diabaikan saat render.
+- **Aturan Permanen:** Ambil nama dari `npm run -s catalog`. Validator wajib menolak nama yang tidak dikenal.
+
+### [2026-12-22] #074 — Dua Tokoh Tidak Bisa Tampil Bersama
+- **Akar Masalah:** `cast` hanya memilih satu tokoh per adegan.
+- **Aturan Permanen:** Tokoh tambahan dalam frame yang sama ditulis di `extras` (maksimal 3).
+
+### [2026-12-22] #075 — Daftar Aset Macet & Tokoh Buram Setelah Tokoh Baru Ditambahkan
+- **Gejala:** `catalog` dan `build-studio` berhenti dengan error, dan semua tokoh tampak lebih buram saat close-up.
+- **Akar Masalah:** Tokoh three.js dan `farmer_darmo` tidak punya `CHARACTER_POSES`. `fitCanvas` mengecilkan kanvas tokoh dari 1024x1536 menjadi 512x768.
+- **Aturan Permanen:** Jalankan `npm test` setelah mengubah `registry.json` atau renderer. Kanvas tokoh biasa selalu memakai `CHAR_RES`.
+
+### [2026-12-22] #076 — Mesin Utama 2.5D
+- **Gejala:** User lebih suka tampilan 2.5D; three.js detail tetapi terlihat kurang bagus. Panduan lama justru mengarahkan proyek baru ke three.js.
+- **Aturan Permanen:** Semua video baru memakai 2.5D tanpa bertanya. Keunggulan three.js (tekstur, bayangan celah, format, penempatan teks) dibawa ke 2.5D. three.js hanya bila diminta.
+
+### [2026-12-22] #077 — Tekstur Prosedural Halus
+- **Akar Masalah:** Pola yang lebih kecil dari satu piksel berkedip saat kamera bergerak, dan pori atau pola yang kuat mengalahkan bentuk benda.
+- **Aturan Permanen:** Setiap lapis noise di `surfaces.js` memudar menurut ukuran piksel (`fw`). Koordinat tekstur ikut benda, bukan dunia, supaya tidak bergeser saat benda bergerak.
+
+### [2026-12-22] #078 — Bayangan Celah Mengotori Tokoh
+- **Akar Masalah:** Tokoh 2D ikut tercatat di kedalaman, sehingga efek dari kedalaman menggelapkan tepinya.
+- **Aturan Permanen:** Tokoh menulis alpha 0 dan benda terang dilewati. Efek layar baru wajib memeriksa hal yang sama.
+
+### [2026-12-22] #079 — Subtitle Menutupi Warga
+- **Gejala:** Teks menjauhi tokoh utama, tetapi menutupi kaki warga dan wajah petani yang lewat.
+- **Aturan Permanen:** `renderer.measure()` mengukur semua orang yang cukup besar di layar. Satu posisi per adegan supaya teks tidak melompat; wajah dihitung jauh lebih mahal daripada kaki.
+
+### [2026-12-22] #080 — Lens shift merusak rasio kamera; film narasi penuh
 - **Gejala:** di film Rahasia Sawah 9:16, Pak Darmo terlalu besar dan kepalanya tertutup judul; `camera.aspect` terbaca 1.
 - **Akar Masalah:** `camera.setViewOffset(1, 1, 0, shift, 1, 1)` juga menyetel `aspect = fullWidth/fullHeight` = 1, jadi framing dihitung untuk layar persegi.
 - **Aturan Permanen:** panggil `setViewOffset(stageW, stageH, 0, shift * stageH, stageW, stageH)`. Zona subjek atas ≥ 0,27 (9:16) / 0,29 (16:9) bila ada judul/chip. Film panjang: satu adegan per span `timings.json`, `createFilm({segments})` supaya seek hanya mensimulasi dari awal adegan (~0,3 s/lompatan).

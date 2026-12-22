@@ -1,32 +1,34 @@
 ---
 name: apixora-animation-studio
-description: Animation studio as code for YouTube (16:9), Shorts / Reels / TikTok (9:16) and feeds (1:1, 4:5). Two engines that share assets and lessons — the 2.5D engine (storyboard → preview → MP4) and the three.js film world (toon or realistic, HTML preview with timeline → MP4 + SRT). Use for scripts and story ideas, new videos, visual revisions, new assets, previews, MP4 renders and upload packaging.
+description: Animation studio as code for Shorts / Reels / TikTok (9:16), YouTube (16:9) and feeds (1:1, 4:5). Main engine is 2.5D (textured 3D worlds + 2D illustrated characters, storyboard → preview → MP4); a three.js film world is available on request. Use for scripts and story ideas, new videos, visual revisions, new assets, previews, MP4 renders and upload packaging.
 ---
 
-# Apixora Animation Studio (skill v4 · 2026-12-22)
+# Apixora Animation Studio (skill v5 · 2026-12-22)
 
 Pakai skill ini untuk naskah/ide video, revisi visual, menambah aset, pratinjau, render MP4, dan paket upload.
 
-## Pilih mesin dulu
-| Kebutuhan | Mesin | Mulai dari |
-|---|---|---|
-| Short naratif dengan narasi + subtitle kata, banyak set/tokoh 2D (gaya Penjaga Lampu) | **2.5D engine** | bagian "Video baru" |
-| Dunia 3D kartun/realistis, tokoh 3D bergerak (Pak Darmo, sawah), YouTube 16:9 maupun 9:16 | **Film three.js** | bagian "Workflow 4" |
-| Video HTML yang diputar langsung di browser (tanpa MP4) | 2.5D, HTML | bagian "Workflow 3" |
+## Mesin: 2.5D untuk semua video baru
+Keputusan user 2026-12-22. **Jangan tanya mesin mana**, langsung pakai 2.5D.
 
-Kedua mesin: **pratinjau dulu, MP4 hanya bila user minta**, teks tidak boleh menutupi tokoh, dan setiap revisi dicatat sebagai pelajaran.
+| Kebutuhan | Pakai |
+|---|---|
+| Video baru, tema dan format apa pun, dengan atau tanpa tokoh | **2.5D**: bagian "Video baru"; tempat baru lewat `knowledge/WORLD_DESIGN_SKILL.md` |
+| Video HTML yang diputar langsung di browser (tanpa MP4) | 2.5D, bagian "Workflow 3" |
+| User **meminta** three.js, atau melanjutkan proyek three.js yang sudah ada | bagian "Workflow 4" |
+
+Satu proyek = satu mesin; properti dan tokoh keduanya tidak bisa dicampur. Selalu: **pratinjau dulu, MP4 hanya bila user minta**, teks tidak boleh menutupi wajah tokoh, dan setiap revisi dicatat sebagai pelajaran.
 
 ## Baca hanya yang perlu
 | Tugas | Baca |
 |---|---|
 | Semua tugas | file ini + `knowledge/LESSONS_LEARNED.md` (ringkas) |
 | Video baru / ubah cerita | `knowledge/DIRECTING_SKILL.md`, lalu `npm run -s catalog` dan `npm run -s cues -- projects/<slug>` |
+| **Tema atau tempat yang belum ada** | `knowledge/WORLD_DESIGN_SKILL.md`, lalu `knowledge/MODELING_SKILL.md` |
 | Buat/ubah model 3D atau tokoh | `knowledge/MODELING_SKILL.md` + **satu** file aset yang mirip |
 | Framing baru yang tidak ada di katalog | `knowledge/CAMERA_SKILL.md` |
 | Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
-| Dunia three.js (toon / realistis), karakter 3D, padi | bagian **Workflow 4** di bawah + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
 | Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
-| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | bagian **Workflow 4** (langkah F1–F6) |
+| three.js (hanya bila diminta) | bagian **Workflow 4** + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
 | Upload & monetisasi (format, safe zone, SRT, kebijakan platform) | bagian **Paket upload** di bawah |
 
 **Jangan dibaca kecuali sedang diperbaiki:** `src/engine/*`, `registry.json`, `output/timings.json`, `preview.html`, `knowledge/arsip/`, `README.md`. Untuk satu aset: `npm run -s catalog -- <id>`. Untuk kode, cari dengan `grep` lalu baca potongannya saja.
@@ -34,16 +36,24 @@ Kedua mesin: **pratinjau dulu, MP4 hanya bila user minta**, teks tidak boleh men
 ## Aturan Keputusan Aset (WAJIB sebelum buat aset besar)
 Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s catalog`:
 - **Jangan langsung menghabiskan token membuat aset 3D/2D baru tanpa izin.**
-- Tawarkan dulu 2 opsi singkat ke user: **(A)** buat aset baru sesuai `MODELING_SKILL.md` (disimpan reusable di repo), atau **(B)** adaptasi cerita ke set & tokoh yang sudah ada.
+- Tawarkan dulu 2 opsi singkat ke user: **(A)** buat dunia/tokoh baru, sertakan brief singkat dari `WORLD_DESIGN_SKILL.md` (tersimpan reusable di repo), atau **(B)** adaptasi cerita ke set & tokoh yang sudah ada.
 
 ## Video baru
-1. Buat `projects/<slug>/` berisi `storyboard.json` + narasi & `.srt` (atau `"text"` per scene untuk TTS).
-2. Waktu narasi: `python3 scripts/srt_to_timings.py projects/<slug>` (atau `scripts/generate_voice.py`), lalu `npm run -s cues -- projects/<slug>`.
-3. Tulis storyboard **format ringkas**: pakai `shot` dari katalog (`src/assets/packs/*/shots.js`), tulis hanya yang berbeda. Untuk opening TikTok/Reels, buka langsung di visual terkuat (`black .25` maks atau tanpa fade-in) + audio hook di 0,3 dtk pertama.
+1. Buat `projects/<slug>/`, lalu pilih **satu** jalur waktu. Jangan dicampur:
+
+| | **Jalur SRT** (user punya rekaman suara) | **Jalur TTS** (suara dibuat otomatis) |
+|---|---|---|
+| Isi storyboard | `audioFile` + `srtFile`, tiap adegan punya `start`, adegan terakhir `end` | `"text"` di tiap adegan, **tanpa `start` dan `end`** di mana pun |
+| Buat waktu | `python3 scripts/srt_to_timings.py projects/<slug>` **sebelum** menulis adegan | tulis adegan dulu, lalu `npm run -s voice -- projects/<slug>` |
+| `acting` | detik absolut dari `cues` | relatif dari awal adegan: `"+0.4 wave; +1.5 happy .6"` |
+| Yang bicara | `dialogue` | `speaker` di adegan |
+
+2. Lihat waktu narasi: `npm run -s cues -- projects/<slug>`. Di jalur TTS, ulangi `voice` setiap kali `text` berubah.
+3. Tulis storyboard **format ringkas**: pakai `shot` dari `catalog`, tulis hanya yang berbeda. Untuk opening TikTok/Reels, buka langsung di visual terkuat (`black .25` maks atau tanpa fade-in) + audio hook di 0,3 dtk pertama.
 4. Validasi cepat: `npm run -s validate -- projects/<slug>` — pastikan 0 error sebelum snapshot.
 5. `npm run -s snapshot -- projects/<slug>`, lalu buka **satu** gambar `output/contact_sheet.jpg`. Perbaiki semua masalah sekaligus, cek ulang dengan `--shots id1,id2` saja.
 6. `npm run -s soundtrack -- projects/<slug>` dan `npm run -s build-preview -- projects/<slug> --standalone`, kirim `output/preview.html` ke user.
-7. **Tunggu user setuju.** Baru `./scripts/build_short.sh projects/<slug>` untuk MP4 1080×1920. Jangan render tanpa diminta.
+7. **Tunggu user setuju.** Baru `./scripts/build_short.sh projects/<slug>` untuk MP4 (tambahkan `--format 16:9` bila perlu). Jangan render tanpa diminta.
 
 ```jsonc
 { "title": "...", "character": "elder_keeper", "audioFile": "narasi.mp3", "srtFile": "subtitle.srt",
@@ -59,14 +69,25 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 ```
 - `end` diisi otomatis dari `start` adegan berikutnya; hanya adegan terakhir yang butuh `end`.
 - `acting`: `detik pose [durasi] [kanal=nilai]`, dipisah `;`. Angka berubah: `"dari>ke @mulai-selesai"` (0..1 dalam adegan).
+- `extras`: sampai 3 tokoh tambahan dalam frame yang sama, misal `"extras": [{ "character": "gadis_desa", "position": [0.7, 2.5], "acting": "+0.2 laugh", "facing": "side" }]`. `position` = `[x, z]`.
+- `format`: `"9:16"` (bawaan), `"16:9"`, `"1:1"`, `"4:5"`. Format lain dari storyboard yang sama: tambahkan `--format 16:9` pada `snapshot`, `build-preview`, `render`, atau `build_short.sh`. Format lebar memperlihatkan lebih banyak sisi kiri dan kanan, jadi selalu cek snapshot-nya.
+- **Subtitle** otomatis menjauhi tokoh, satu posisi per adegan. Paksa dengan `"caption": "atas"`, `"bawah"`, atau angka 0.05-0.95 (tinggi layar). Snapshot menulis "teks menutupi wajah" bila masih kena: ubah `caption`, posisi tokoh, atau kamera.
+- `"detail": "ringan"` mematikan tekstur dan bayangan celah, untuk pratinjau di HP yang lambat.
+- `resolution`: dirender lebih kecil (9:16: 720×1280) lalu diperbesar ke 1080×1920. Isi `"resolution": [1080, 1920]` untuk hasil lebih tajam (lebih lambat); nilainya harus sebentuk dengan `format`.
 - `characterProps.facing`: `"front"` (default), `"side"` (profil samping), atau `"back"` (over-the-shoulder).
-- Tidak ada shot yang cocok? Isi `environment`, `lighting`, `camera: {from,to,lookFrom,lookTo,lensMm}`, `heroPosition`. Setelah disetujui, simpan ke `src/assets/packs/<pack>/shots.js` dan daftarkan di `src/assets/shots.js`.
+- Tidak ada shot yang cocok? Isi `environment`, `lighting`, `camera: {from,to,lookFrom,lookTo,lensMm}`, `heroPosition`. Setelah disetujui, simpan ke `shots` di file dunianya (`src/assets/worlds/<id>.js`), atau `src/assets/packs/<pack>/shots.js` untuk kota dan mercusuar.
 
 ## Tanpa clone (user pakai HP + ChatGPT/Gemini)
 `docs/PROMPT_AI.md` dan `docs/index.html` otomatis di-generate dari kode (single source of truth). Setelah mengubah engine, shot, atau pose: jalankan `npm run -s build-studio`. Studio HP memvalidasi JSON otomatis dan menyediakan tombol **Salin Prompt Perbaikan untuk AI** jika ada error.
 
 ## Aset baru
-Satu file di `src/assets/`, daftarkan di `ENVIRONMENTS`/`CHARACTERS`/`CHARACTER_POSES` (`src/engine/renderer.js`) dan `registry.json`. Pakai ulang yang ada; jangan menulis engine, shader, atau rig di `preview.html`.
+| Butuh | Cukup ubah | Lihat hasilnya |
+|---|---|---|
+| Dunia baru | `npm run -s new-world -- <id> "Judul"`, lalu isi **satu file** `src/assets/worlds/<id>.js` (set, warga, cahaya, shot) | `npm run -s assets -- <id>` |
+| Tokoh baru | satu entri di `src/assets/characters/people.js` | `npm run -s assets -- tokoh` |
+| Properti baru | satu fungsi di `src/assets/props/` | `npm run -s assets -- properti` |
+
+Shot, cahaya, dan `sceneProps` dunia otomatis masuk ke `catalog`, validator, snapshot, dan `PROMPT_AI.md`. Gambar hasil `assets` ada di `output/assets/`; **buka gambarnya**. Setelah selesai: `npm test`. Jangan menulis engine, shader, atau rig di `preview.html`.
 
 ## Revisi
 1. Cari penyebabnya, ubah bagian itu saja, jalankan `npm run -s validate` lalu cek dengan `snapshot --shots <id>`.
@@ -86,6 +107,8 @@ Satu file di `src/assets/`, daftarkan di `ENVIRONMENTS`/`CHARACTERS`/`CHARACTER_
 4. Scene > 7 detik memakai `shots` (sub-shot). Lihat LESSONS #061–#066.
 
 ## Workflow 4: Film three.js (toon / realistis) — pratinjau HTML → MP4
+> Hanya bila user meminta three.js atau melanjutkan proyek three.js yang sudah ada. Selain itu pakai 2.5D.
+
 **Prinsip:** satu halaman = pratinjau = sumber MP4. Revisi dicek di pratinjau HTML. MP4 dirender sekali, hanya bila user minta. Jangan membangun ulang renderer atau rig: pakai ulang `src/three/*` dan aset di `knowledge/ASSET_LIBRARY.md`.
 
 ### Gaya (tanyakan bila user belum menyebut)

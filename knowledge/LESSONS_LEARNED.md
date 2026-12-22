@@ -12,17 +12,25 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #013 Mulut hanya bergerak di rentang `dialogue`. Saat narator bicara, tokoh berakting.
 - #009 Kaki yang menapak diam total. #024 Siku menekuk ke bawah/luar.
 
+**Mesin & tekstur**
+- #076 Mesin utama = 2.5D untuk semua video baru (keputusan user). three.js hanya bila diminta.
+- #077 Tekstur permukaan harus halus dan menghilang sebelum lebih kecil dari piksel, supaya tidak berkedip atau ramai. `auto` melewati logam (kuningan bukan kayu).
+- #078 Bayangan celah tidak boleh mengenai tokoh 2D (alpha 0) dan benda menyala.
+
 **Cahaya**
 - #022 #018 Malam harus gelap. Snapshot menolak luma di luar batas.
 - #001 Tokoh terpisah dari latar lewat rim light. #019 Tidak ada partikel tanpa alasan cerita.
 
 **Model & tokoh**
+- #069 Tokoh baru = satu entri di `people.js`, bukan rig baru. #070 Tema baru: brief dari `WORLD_DESIGN_SKILL.md` dulu, ubah siluetnya, bukan hanya lampunya.
+- #071 Dunia = satu file di `src/assets/worlds/`; benda berulang diambil dari `src/assets/props/`.
 - #023 #014 Ikuti `MODELING_SKILL.md`: satu siluet, tepi bevel, cahaya aditif.
 - #002 #020 NPC = rig 2D bersendi, bukan kotak. #004 Sol sepatu tepat di dasar canvas.
 - #003 Bayangan tokoh menghadap matahari. #005 Environment wajib punya `safeZone` dan `groundY`.
 
 **Kamera, subtitle, suara**
 - #025 #012 Cek kepala, tangan, dan subtitle tidak terpotong di frame 9:16.
+- #079 Posisi subtitle dipilih per adegan dan wajib menghitung warga serta orang lewat, bukan hanya tokoh utama dan `extras`.
 - #028 Proyek cerita wajib punya blok `sound`.
 
 **Teknis**
@@ -31,6 +39,9 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #031 Validasi dulu dengan `npm run -s validate -- projects/<slug>` sebelum `snapshot`.
 - #032 Opening TikTok/Reels: hindari `black` > 0,35 dtk di awal; buka langsung dengan visual + audio hook.
 - #033 Pisahkan shot per world pack (`src/assets/packs/*/shots.js`), dukung `cast` multi-tokoh & `facing` (`front`/`side`/`back`), dan jalankan `npm run -s build-studio` agar `docs/PROMPT_AI.md` tidak basi.
+- #072 Pilih satu jalur waktu: SRT (`start` di semua adegan) atau TTS (`text`, tanpa `start`, acting relatif `+0.4`).
+- #075 Tokoh baru di `registry.json` wajib lolos `npm test`, `catalog`, dan `build-studio`. Ukuran kanvas tokoh lewat `fitCanvas` (2x), jangan diset manual: close-up jadi buram.
+- #073 Nama pose, mood, dan `sceneProps` harus ada di `catalog`; jangan mengarang. #074 Tokoh kedua dalam frame memakai `extras`.
 
 **Video HTML padi (engine 2.5D)**
 - #057 Jeda narasi ElevenLabs dipadatkan (cut jeda > 0,35 dtk) sebelum timing. #058 Kata panjang di subtitle wajib auto-fit.
@@ -39,7 +50,7 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #063 Spasi subtitle wajib bertahan dari outline tebal. #064 Scene > 7 dtk dipecah jadi sub-shot.
 - #065 Hewan penarik alat wajib ada pengendalinya. #066 Air sawah beriak + pantulan langit; ikatan bibit bukan jamur.
 
-**Dunia three.js: toon / realistis (SKILL.md Workflow 4)**
+**Dunia three.js, hanya bila diminta (SKILL.md Workflow 4)**
 - #035 Karakter 2D di 3D = boneka kertas (slab tipis + rim), bukan billboard. #036 Kontur tertutup: hindari RDP/bevel NaN.
 - #037 InstancedMesh count dinamis: `frustumCulled = false`. #038 IK tandur: badan menunduk dulu agar tangan sampai lumpur.
 - #039 Setiap objek wajib bayangan (cast + contact blob). #040 Tidak ada objek/padi menembus lantai, sawah, atau gubuk.
@@ -53,4 +64,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #056 Performa: `mergeRigMeshes` / `mergeStaticGroup`, governor kualitas adaptif; ukur `renderer.info` sebelum dan sesudah.
 - #067 Film three.js: satu halaman = pratinjau HTML = sumber MP4. Simulasi dt tetap + `resetFilm()` + seeded random; revisi di HTML, render sekali (`render-three`).
 - #068 Teks tidak boleh menutupi tokoh: kamera menjaga tokoh di zona bebas teks (lens shift + mundur, `frameForCaptions`), `caption_layout.js` memilih slot per kalimat, QA `__captionQA` harus 0. Kotak teks `width: max-content` (bukan dibatasi `left:50%`).
-- #069 `camera.setViewOffset(1,1,…)` mengubah `camera.aspect` jadi 1 (tokoh terpotong/kebesaran di 9:16). Pakai ukuran stage: `setViewOffset(W, H, 0, shift*H, W, H)`. Film panjang: satu adegan per span narasi, film `segments` supaya seek cepat.
+- #080 `camera.setViewOffset(1,1,…)` mengubah `camera.aspect` jadi 1 (tokoh terpotong/kebesaran di 9:16). Pakai ukuran stage: `setViewOffset(W, H, 0, shift*H, W, H)`. Film panjang: satu adegan per span narasi, film `segments` supaya seek cepat.

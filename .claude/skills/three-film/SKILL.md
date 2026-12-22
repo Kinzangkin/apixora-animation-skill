@@ -1,6 +1,6 @@
 ---
 name: three-film
-description: Shortcut to the repo skill for three.js films (toon or realistic world, Pak Darmo rigs): HTML preview with a scrubbable timeline, then MP4 for YouTube 16:9 or Shorts/Reels/TikTok 9:16. Use for any three.js video, preview, revision or MP4 request in this repo.
+description: Shortcut to the repo skill for three.js films (toon or realistic world, Pak Darmo rigs): HTML preview with a scrubbable timeline, then MP4 for YouTube 16:9 or Shorts/Reels/TikTok 9:16. Use only when the user asks for three.js or continues an existing three.js project; every other video uses the 2.5D engine in the root SKILL.md.
 ---
 
 Ikuti **`SKILL.md` → "Workflow 4: Film three.js"** dan **"Paket upload"** di root repo. Itulah satu-satunya sumber aturan, jadi jangan menyalin isinya ke sini.

@@ -1,8 +1,13 @@
-# Apixora Animation Studio (`apixora-animation-skill`) · skill v4
+# Apixora Animation Studio (`apixora-animation-skill`) · skill v5
 
-Studio animasi berbasis kode, **tanpa database**, dan **model-agnostic**, untuk video **YouTube (16:9)**, **Shorts / Reels / TikTok (9:16)** dan feed (1:1, 4:5). Ada dua mesin yang berbagi aset dan pelajaran:
-- **2.5D engine:** dunia 3D + tokoh 2D ilustratif, dari naskah/storyboard ke MP4.
-- **Film three.js:** dunia toon atau realistis dengan tokoh 3D (Pak Darmo: kertas, 3D, detail). Pratinjau HTML dengan timeline untuk revisi, lalu MP4 + SRT dari halaman yang sama.
+Studio animasi berbasis kode, **tanpa database**, dan **model-agnostic**, untuk **Shorts / Reels / TikTok (9:16)**, **YouTube (16:9)** dan feed (1:1, 4:5).
+- **Mesin utama, 2.5D:** dunia 3D bertekstur + tokoh 2D ilustratif, dari naskah/storyboard ke MP4. Dipakai untuk semua video baru.
+- **Film three.js:** dunia toon atau realistis dengan tokoh 3D. Tetap tersedia, dipakai bila diminta.
+
+### Baru di v5 (2026-12-22)
+- **Tekstur permukaan** (kayu, beton, batu, bata, tanah, rumput, logam, plester, aspal) dan **bayangan celah** di mesin 2.5D, tanpa file gambar. Bisa dimatikan dengan `"detail": "ringan"`.
+- **Semua format dari satu storyboard:** `"format": "16:9"` atau `--format 16:9`.
+- **Subtitle menjauhi tokoh** secara otomatis, dan snapshot memperingatkan bila wajah masih tertutup.
 
 ### Baru di v4 (2026-12-22)
 - **Pratinjau = MP4 untuk three.js:** `dist/<slug>.html` bisa diputar dan digeser per frame, dengan ganti format dan safe zone. `npm run render-three` merender halaman yang sama ke MP4 (9:16 / 16:9 / 1:1 / 4:5), plus `.srt` dan suara efek yang dirender offline (−14 LUFS).
@@ -12,6 +17,7 @@ Studio animasi berbasis kode, **tanpa database**, dan **model-agnostic**, untuk 
 
 ## Fitur Utama
 - **Reusable Asset Code Library (`src/assets/`):** Komponen 3D environment, karakter 2D, NPC 2D ilustratif, preset pencahayaan, dan subtitle TikTok yang fleksibel & terus bertambah tanpa coding dari nol.
+- **Dunia baru dari tema apa pun:** AI menerjemahkan tema menjadi brief dan daftar aset (`knowledge/WORLD_DESIGN_SKILL.md`), lalu menyusunnya dari perpustakaan properti dan tokoh yang bisa diatur. Satu dunia = satu file di `src/assets/worlds/`.
 - **Sinematik WebGL2 2.5D Engine (`src/engine/`):** HDR + MSAA 4x, 8-tap Poisson soft shadows, cahaya lampu lokal, sinar & pendar aditif, *sun-facing 2D silhouette shadow casters*, *grounded dual-foot Contact AO*, *dynamic cylindrical 3D shading* pada karakter 2D, *GPU Depth of Field (Bokeh)*, dan *ACES + Vibrance/Contrast grading*.
 - **Auto Voice Actor + Word-Synced Captions (`scripts/generate_voice.py`):** Menggunakan `edge-tts` gratis (suara Indonesia `id-ID-ArdiNeural` / `id-ID-GadisNeural` & Inggris) + otomatis menghitung durasi tiap scene dan timestamp per kata untuk *lip-sync* & subtitle TikTok.
 - **Akting pose ke pose:** tokoh bereaksi per kata dengan gerakan yang punya ancang-ancang dan jeda (`src/engine/acting.js`).
@@ -37,12 +43,18 @@ bash setup.sh
 # Lihat semua adegan dalam satu gambar
 npm run snapshot -- projects/penjaga-lampu-terakhir
 
+# Lihat properti dan tokoh yang tersedia
+npm run assets -- properti
+npm run assets -- tokoh
+
 # Buat satu file preview interaktif (bisa dibuka di HP)
 npm run build-preview -- projects/penjaga-lampu-terakhir --standalone
 
-# Render video demo (otomatis generate suara voice actor + render 1080x1920 MP4)
+# Render video demo (otomatis generate suara voice actor + render MP4 1080x1920; YouTube: tambahkan --format 16:9)
 ./scripts/build_short.sh projects/demo-city
 ```
 
 Lalu cukup beri prompt naskah ke AI Agent favoritmu (Claude Code / Antigravity / Cursor / Codex):
 > *"Buatkan video short 25 detik di jalanan kota malam neon tentang tips produktivitas untuk programmer, pakai gaya hero jaket biru dan suara Ardi."*
+
+> *"Buat dunia baru: pasar malam di bulan. Tunjukkan brief-nya dulu."*

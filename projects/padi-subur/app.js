@@ -669,7 +669,16 @@ async function tryAutoAudio() {
       audioUrl = 'output/narasi.mp3';
     }
     $('syncInfo').textContent = 'Memuat narasi…';
-    const ab = await (await fetch(audioUrl)).arrayBuffer();
+    let ab;
+    if (audioUrl.startsWith('data:')) {
+      // decode embedded base64 directly (fetch of data: URLs can be blocked by a page CSP)
+      const bin = atob(audioUrl.slice(audioUrl.indexOf(',') + 1));
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      ab = u8.buffer;
+    } else {
+      ab = await (await fetch(audioUrl)).arrayBuffer();
+    }
     ensureAudio();
     narration = await actx.decodeAudioData(ab);
     setTiming({ spans: tm.spans, total: tm.total }, `✅ Narasi Fahri tersinkron (${fmt(tm.total)}, ${scenes.length} adegan, jeda dipadatkan)`);
@@ -687,12 +696,21 @@ function startRecording() {
   recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
   const chunks = [];
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  recorder.onstop = () => {
+  recorder.onstop = async () => {
     const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `rahasia-sawah-pak-darmo.${(recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm'}`;
-    a.click();
+    const filename = `rahasia-sawah-pak-darmo.${(recorder.mimeType || '').includes('mp4') ? 'mp4' : 'webm'}`;
+    // Inside the claude.ai artifact viewer, files are saved through the `downloads` capability
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
+    if (dl) {
+      try { await dl.save({ filename, data: blob }); $('syncInfo').textContent = '✅ Video tersimpan'; }
+      catch (e) { $('syncInfo').textContent = e && e.code === 'host_unavailable' ? 'Aplikasi ini tidak bisa menyimpan file — buka di browser.' : 'Video tidak tersimpan (' + (e && e.code || 'gagal') + ')'; }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
     recorder = null;
     $('recBtn').textContent = '⏺ Rekam & Unduh';
     $('recBtn').classList.remove('on');

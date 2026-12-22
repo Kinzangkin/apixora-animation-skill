@@ -196,7 +196,7 @@ export function createStudioRenderer(canvas) {
       vec3 proj = lightSpacePos.xyz / lightSpacePos.w;
       proj = proj * 0.5 + 0.5;
       if (proj.z > 1.0 || proj.x < 0.0 || proj.x > 1.0 || proj.y < 0.0 || proj.y > 1.0) return 0.0;
-      float bias = max(0.0016 * (1.0 - dot(N, L)), 0.0005);
+      float nl = clamp(dot(N, L), 0.1, 1.0), bias = 0.0003 + 0.0007 * min(sqrt(1.0 - nl * nl) / nl, 6.0); // follows the slope: a fixed bias prints a woven pattern on tilted faces
       vec2 texel = 1.0 / vec2(textureSize(uShadowMap, 0));
       const vec2 poisson[8] = vec2[](
         vec2(-0.942, -0.399), vec2(0.945, -0.768), vec2(-0.094, 0.929), vec2(0.544, 0.493),

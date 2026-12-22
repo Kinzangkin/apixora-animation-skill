@@ -1,9 +1,15 @@
 // Every self-contained world. One import + one name in the list = shots, lighting, catalog, validator and PROMPT_AI all know it.
 // Create a new one with:  npm run -s new-world -- <id> "Judul"
 import future_village from './future_village.js';
+import bunker_proyek from './bunker_proyek.js';
+import bunker_dalam from './bunker_dalam.js';
+import bunker_potongan from './bunker_potongan.js';
 
 export const WORLDS = [
   future_village,
+  bunker_proyek,
+  bunker_dalam,
+  bunker_potongan,
 ];
 
 /** Shots inherit the world's id as environment, so a world file never repeats it. */

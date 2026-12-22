@@ -15,6 +15,11 @@ import sys
 from pathlib import Path
 
 import edge_tts
+import edge_tts.communicate as _edge
+
+# edge-tts only trusts certifi; also honour the machine's own CA file (company or cloud proxies). Verification stays on.
+if os.environ.get("SSL_CERT_FILE") and hasattr(_edge, "SSL_CTX"):
+    _edge.SSL_CTX.load_verify_locations(os.environ["SSL_CERT_FILE"])
 
 
 def get_audio_duration(path: Path) -> float:
@@ -111,7 +116,15 @@ async def main():
         part_mp3 = parts_dir / f"scene_{idx:02d}.mp3"
 
         if text:
-            words = await synth_scene(text, voice, rate, pitch, part_mp3)
+            for attempt in range(4):  # the free service sometimes drops a connection: wait and try again
+                try:
+                    words = await synth_scene(text, voice, rate, pitch, part_mp3)
+                    break
+                except Exception as e:
+                    if attempt == 3:
+                        raise
+                    print(f"  retry {attempt + 1}: {type(e).__name__}")
+                    await asyncio.sleep(3 * (attempt + 1))
             dur = get_audio_duration(part_mp3)
             # Fallback word timing estimation if WordBoundary events are absent
             if not words:

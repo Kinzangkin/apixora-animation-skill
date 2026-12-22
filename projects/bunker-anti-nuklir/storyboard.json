@@ -1,0 +1,33 @@
+{
+  "title": "Bunker Anti Nuklir: Dari Lubang Sampai Pintu Baja",
+  "character": "mandor",
+  "voice": "id-ID-ArdiNeural",
+  "voiceRate": "+17%",
+  "cast": { "mandor": "mandor", "ibu": "ibu_hijab" },
+  "sound": {
+    "music": [[0, "misteri", 0.8], [4.2, "aksi", 0.8], [24.6, "misteri", 0.8], [32.4, "harapan", 0.8]],
+    "ambience": {
+      "birds": [[0, 0.4], [2.2, 0], [4.2, 0], [4.4, 0.2], [28.6, 0.2], [28.8, 0]],
+      "mesin": [[0, 0], [4.1, 0], [4.4, 0.8], [18, 0.8], [18.4, 0.5], [24.5, 0.6], [24.8, 0.2], [28.6, 0.2], [28.8, 0]],
+      "wind": [[0, 0], [28.6, 0], [28.9, 0.6], [32.2, 0.4], [32.5, 0]],
+      "gemuruh": [[0, 0], [28.6, 0], [29, 0.8], [32.2, 0.5], [32.6, 0]],
+      "hum": [[0, 0], [1.6, 0], [3, 0.5], [4.2, 0], [32.2, 0], [32.5, 0.9], [40.9, 0.5]]
+    },
+    "sfx": [[0.05, "whoosh"], [4.2, "klakson", 0.5], [5.4, "gali", 0.6], [7.2, "gali"], [8.6, "gali", 0.7], [10.1, "dentang", 0.6], [11.2, "las", 0.8], [12.6, "tuang"], [15.4, "dentang", 0.4], [21.2, "dentang"], [21.25, "boom", 0.6], [21.7, "gali", 0.7], [23.2, "gali", 0.5], [28.7, "sirene", 0.7], [38.65, "pintu"], [39.85, "putar", 0.7]]
+  },
+  "scenes": [
+    { "id": "rahasia", "caption": "atas", "shot": "bc_turun", "text": "Di bawah rumput ini, ada ruangan yang bisa menahan radiasi nuklir." },
+    { "id": "buka", "shot": "bp_gali_waktu", "text": "Begini cara membangunnya." },
+    { "id": "gali", "caption": "atas", "shot": "bp_ember", "text": "Pertama, tanah digali lebih dari tiga meter." },
+    { "id": "besi", "shot": "bp_besi", "text": "Lalu dipasang anyaman besi," },
+    { "id": "molen", "caption": "atas", "shot": "bp_molen", "text": "dan dituang beton yang sangat tebal." },
+    { "id": "dinding", "shot": "bp_dinding_waktu", "text": "Dindingnya naik, lapis demi lapis." },
+    { "id": "pintu", "shot": "bp_pintu", "text": "Pintunya baja, diturunkan dengan crane." },
+    { "id": "timbun", "shot": "bp_timbun_waktu", "text": "Terakhir, semuanya ditimbun tanah lagi." },
+    { "id": "mandor", "shot": "bp_ms", "character": "mandor", "acting": "+0 explain; +1.8 point_up .5; +3.4 proud .5", "speaker": "mandor", "text": "Tiap sembilan senti tanah padat, memotong radiasi jadi setengahnya!" },
+    { "id": "radiasi", "transitionIn": "dissolve .3", "shot": "bc_rad", "text": "Jadi di dalam, radiasinya tinggal sangat sedikit." },
+    { "id": "filter", "shot": "bd_filter", "text": "Udaranya disaring," },
+    { "id": "rak", "shot": "bd_rak", "text": "makanan dan air disimpan berminggu-minggu." },
+    { "id": "tutup", "shot": "bd_pintu", "sceneProps": { "pintu": "1>0 @.1-.9" }, "text": "Semoga, pintu ini tidak pernah perlu ditutup.", "fadeOut": 0.7 }
+  ]
+}

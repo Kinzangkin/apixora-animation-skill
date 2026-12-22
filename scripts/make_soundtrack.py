@@ -5,9 +5,10 @@ Everything is generated from code (no samples), so there is nothing to license.
 Driven by "sound" in storyboard.json:
   "music":    [[start, mood, level], ...]   moods: sepi, waktu, badai, hening, harapan, puncak, penutup,
                                           ceria, futuristik (synth), misteri, aksi (drums)
-  "ambience": {"ocean"|"wind"|"rain"|"birds"|"crickets"|"city"|"hum": [[t, level], ...]}
+  "ambience": {"ocean"|"wind"|"rain"|"birds"|"crickets"|"city"|"hum"|"mesin"|"gemuruh": [[t, level], ...]}
   "sfx":      [[t, name, gain?], ...]       match, ignite, step, laugh, thunder, glass, lampoff, sparkle, swarm, boom,
-                                          whoosh, beep, pop, chime
+                                          whoosh, beep, pop, chime, gali (bucket in soil), tuang (wet concrete), dentang (steel hit),
+                                          pintu (blast door shuts), sirene, klakson, putar (hand wheel), las (sparks)
 Usage: python3 scripts/make_soundtrack.py projects/<slug>
 """
 import hashlib, json, shutil, subprocess, sys
@@ -152,6 +153,14 @@ if "city" in A:
 if "hum" in A:
     for c in (0, 1): amb[:, c] += sum(np.sin(2 * np.pi * f * tt + c) * a for f, a in [(98, 0.030), (147.3 + c * 0.4, 0.016), (294.6, 0.007)]) * (0.8 + 0.2 * np.sin(2 * np.pi * tt / 5)) * curve(A["hum"])
 
+if "mesin" in A:  # diesel machines working nearby: firing pulses, body rattle, slow revs
+    w = noise(); rev_ = 27 * (1 + 0.16 * np.sin(2 * np.pi * tt / 4.3) + 0.07 * np.sin(2 * np.pi * tt / 1.7)); ph = 2 * np.pi * np.cumsum(rev_) / SR
+    body = np.tanh(2.2 * (np.sin(ph) + 0.6 * np.sin(2 * ph + 0.4) + 0.35 * np.sin(3 * ph + 1.1))); knock = np.clip(np.sin(ph * 2), 0, 1) ** 6
+    for c in (0, 1): amb[:, c] += filt(body * 0.075 + filt(w[:, c], [300, 1500], "band") * knock * 0.13 + filt(w[:, c], [60, 260], "band") * 0.05, 1800, "low") * curve(A["mesin"])
+if "gemuruh" in A:  # deep rumble felt through concrete
+    w = noise(); g = 0.7 + 0.3 * np.sin(2 * np.pi * tt / 2.9)
+    for c in (0, 1): amb[:, c] += (filt(w[:, c], [28, 110], "band") * 0.42 * g + np.sin(2 * np.pi * 43 * tt + c) * 0.03) * curve(A["gemuruh"])
+
 # ---------------- effects ----------------
 def T(d): return np.arange(int(d * SR)) / SR
 def n_(d): return rng.standard_normal(int(d * SR))
@@ -183,6 +192,18 @@ def fx(name):
                 d = 0.13; t = T(d); f = f0 * (1.18 - 0.05 * i); s = sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 18)) + n_(d) * 0.4
                 out.append((off + i * 0.19, (filt(s, [600, 1000], "band") + 0.5 * filt(s, [1050, 1500], "band")) * np.sin(np.pi * t / d) ** 1.2 * 0.17 * (1 - i * 0.1), pan))
         return out
+    metal = lambda fs, d, k, v: sum(np.sin(2 * np.pi * f * T(d) + i) * np.exp(-T(d) * k * (1 + i * 0.55)) for i, f in enumerate(fs)) * v
+    if name == "gali": t = T(1.1); g = np.exp(-((t - 0.4) / 0.28) ** 2) * (0.6 + 0.4 * filt(np.abs(n_(1.1)), 30, "low") / 0.8); return [(0, filt(n_(1.1), [180, 1500], "band") * g * 0.9 + filt(n_(1.1), [2200, 6000], "band") * g * 0.12, 0.15), (0.02, metal((310, 842, 1390), 0.4, 13, 0.07), 0.15)]
+    if name == "tuang":
+        d = 3.2; t = T(d); e = np.clip(t / 0.4, 0, 1) * np.clip((d - t) / 0.7, 0, 1); out = [(0, filt(n_(d), [160, 1100], "band") * e * (0.55 + 0.25 * np.sin(2 * np.pi * 5.3 * t) * np.sin(2 * np.pi * 1.9 * t)) * 0.7, 0)]
+        for _ in range(34): q = T(0.12); f = rng.uniform(140, 420); out.append((rng.uniform(0.2, d - 0.6), np.sin(2 * np.pi * np.cumsum(f * (1 + q * 5)) / SR) * np.exp(-q * 34) * 0.2, rng.uniform(-0.4, 0.4)))
+        return out
+    if name == "dentang": return [(0, metal((214, 538, 921, 1477, 2260), 1.9, 3.0, 0.17), 0.1), (0, filt(n_(0.12), [900, 6000], "band") * np.exp(-T(0.12) * 60) * 0.5, 0.1)]
+    if name == "pintu": t = T(2.6); return [(0, filt(n_(0.9), [90, 380], "band") * np.sin(np.pi * T(0.9) / 0.9) * 0.45, -0.1), (0.85, np.sin(2 * np.pi * np.cumsum(62 * np.exp(-t * 2) + 36) / SR) * np.exp(-t * 2.3) * 1.0 + filt(n_(2.6), [120, 900], "band") * np.exp(-t * 11) * 0.8, 0), (0.85, metal((93, 171, 288, 441, 707), 2.8, 1.7, 0.15), 0), (1.45, metal((640, 1312, 2105), 0.35, 16, 0.12), 0.2), (1.62, metal((610, 1250, 2010), 0.35, 16, 0.12), 0.2)]
+    if name == "sirene": d = 4.4; t = T(d); f = 330 + 190 * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.8; ph = 2 * np.pi * np.cumsum(f) / SR; return [(0, filt(np.tanh(1.6 * (np.sin(ph) + 0.4 * np.sin(2 * ph))), [260, 1700], "band") * np.sin(np.pi * t / d) ** 0.7 * 0.22, -0.35)]
+    if name == "klakson": t = T(0.42); e = np.clip(t / 0.02, 0, 1) * np.clip((0.42 - t) / 0.05, 0, 1); return [(k, filt(np.tanh(2 * (np.sin(2 * np.pi * 311 * t) + np.sin(2 * np.pi * 392 * t))), 2200, "low") * e * 0.16, -0.3) for k in (0, 0.55)]
+    if name == "putar": return [(i * 0.13, metal((420 + i * 14, 1180, 1960), 0.16, 30, 0.10), 0.1) for i in range(9)] + [(0, filt(n_(1.25), [700, 1900], "band") * np.sin(np.pi * T(1.25) / 1.25) * 0.07, 0.1)]
+    if name == "las": t = T(1.3); return [(0, filt(n_(1.3), [1800, 9000], "band") * (rng.random(len(t)) > 0.25) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 50 * t))) * np.sin(np.pi * t / 1.3) ** 0.4 * 0.16, 0.25)]
     raise SystemExit(f"Unknown sfx: {name}")
 for ev in snd.get("sfx", []):
     for dt, x, pan in fx(ev[1]):

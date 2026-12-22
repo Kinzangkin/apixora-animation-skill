@@ -17,8 +17,8 @@ export const PERSON_DEFAULTS = {
   age: 0, facing: 'front', dir: null, look: 0,
 };
 export const HAIR_STYLES = ['short', 'messy', 'spiky', 'parted', 'curly', 'long', 'bob', 'bun', 'ponytail', 'hijab', 'bald'];
-export const OUTFITS = ['shirt', 'jacket', 'vest', 'overalls', 'dress', 'uniform', 'suit', 'robe'];
-export const HATS = ['none', 'cap', 'straw', 'beanie', 'helmet', 'peci', 'headband'];
+export const OUTFITS = ['shirt', 'jacket', 'vest', 'overalls', 'dress', 'uniform', 'suit', 'robe', 'safety'];
+export const HATS = ['none', 'cap', 'straw', 'beanie', 'helmet', 'peci', 'headband', 'hardhat'];
 export const HELD = ['none', 'tablet', 'phone', 'book', 'basket', 'hoe', 'staff', 'flower', 'lantern'];
 
 // lh/rh = left/right hand targets, lb/rb = elbow side, eye 0..1.3, joy 1 = smiling arcs, mouth -1 sad .. 1 smile, gape = open mouth.
@@ -203,7 +203,7 @@ function torso(ctx, c, f, sitting = false) {
     ctx.strokeStyle = 'rgba(20,12,50,0.28)'; ctx.lineWidth = 4; for (const k of [-0.4, 0.1, 0.55]) line(ctx, [[k * 60, -220], [k * flare + sway, hem + 8]]);
     ctx.fillStyle = c.accent; ctx.globalAlpha = 0.8; ctx.fillRect(-150, hem - 16, 300, 7); ctx.globalAlpha = 1; ctx.restore();
   }
-  const main = { shirt: c.topColor, overalls: c.topColor, vest: back ? c.outfitColor : c.topColor, uniform: c.topColor }[c.outfit] || c.outfitColor;
+  const main = { shirt: c.topColor, overalls: c.topColor, safety: back ? c.outfitColor : c.topColor, vest: back ? c.outfitColor : c.topColor, uniform: c.topColor }[c.outfit] || c.outfitColor;
   shape(); ctx.fillStyle = main; ctx.fill();
   ctx.save(); shape(); ctx.clip(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6;
   const mid = side ? 26 : 0;
@@ -211,7 +211,7 @@ function torso(ctx, c, f, sitting = false) {
     if (c.outfit === 'jacket') { // open jacket over a tee, zip edges, pockets
       ctx.fillStyle = c.topColor; ctx.beginPath(); ctx.moveTo(-26 * B + mid, -380); ctx.lineTo(-20 * B + mid, -180); ctx.lineTo(20 * B + mid, -180); ctx.lineTo(26 * B + mid, -380); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.lineWidth = 4.5; for (const s of side ? [1] : [-1, 1]) line(ctx, [[s * 60 * B, -236], [s * 38 * B, -222]]);
-    } else if (c.outfit === 'vest') {
+    } else if (c.outfit === 'vest' || c.outfit === 'safety') {
       ctx.fillStyle = c.outfitColor; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 30 * B + mid, -384); ctx.quadraticCurveTo(s * 14 * B + mid, -290, s * 24 * B + mid, -176); ctx.lineTo(s * 140, -176); ctx.lineTo(s * 140, -384); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     } else if (c.outfit === 'uniform') {
       ctx.fillStyle = c.outfitColor; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(mid - 9, -352); ctx.lineTo(mid + 9, -352); ctx.lineTo(mid + 14, -272); ctx.lineTo(mid, -256); ctx.lineTo(mid - 14, -272); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -222,6 +222,12 @@ function torso(ctx, c, f, sitting = false) {
     } else if (c.outfit === 'robe') {
       ctx.fillStyle = c.topColor; ctx.beginPath(); ctx.moveTo(-34 * B + mid, -384); ctx.lineTo(8 + mid, -290); ctx.lineTo(34 * B + mid, -384); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = c.accent; ctx.fillRect(-120, -250, 240, 24); ctx.lineWidth = 4; ctx.strokeRect(-120, -250, 240, 24);
     } else if (c.outfit === 'shirt') { ctx.strokeStyle = 'rgba(20,12,50,0.45)'; ctx.lineWidth = 4; line(ctx, [[mid, -350], [mid, -186]]); ctx.fillStyle = OUTLINE; for (const y of [-326, -290, -254]) { blob(ctx, mid + 8, y, 3.5); ctx.fill(); } }
+  }
+  if (c.outfit === 'safety') { // hi-vis vest: reflective band around the belly, two bands over the shoulders
+    const bands = () => { ctx.beginPath(); if (back) ctx.rect(-140, -250, 280, 24); else for (const s of [-1, 1]) ctx.rect(s > 0 ? 25 * B + mid : -160, -250, 160 - 25 * B - s * mid, 24); };
+    bands(); ctx.fillStyle = '#f3e35a'; ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#eef3f6'; for (const s of back ? [0] : [-1, 1]) ctx.fillRect(s ? (s > 0 ? 27 * B + mid : -160) : -140, -243, s ? 158 - 27 * B - s * mid : 280, 10);
+    for (const s of side && !back ? [1] : [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 44 * B, -386); ctx.lineTo(s * 62 * B, -386); ctx.lineTo(s * 58 * B, -250); ctx.lineTo(s * 40 * B, -250); ctx.closePath(); ctx.fillStyle = '#f3e35a'; ctx.fill(); ctx.lineWidth = 4; ctx.stroke(); }
+    if (!back) { box(ctx, (side ? 34 : 30) * B, -316, 22 * B, 26, 4); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke(); ctx.fillStyle = c.accent; ctx.fillRect((side ? 34 : 30) * B + 4, -311, 22 * B - 8, 6); }
   }
   if (c.outfit === 'overalls') {
     ctx.fillStyle = c.outfitColor; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6;
@@ -355,6 +361,14 @@ function hat(ctx, c, f, W, fx, back) {
   if (c.hat === 'beanie') { ctx.beginPath(); ctx.moveTo(-W - 6, -36); ctx.bezierCurveTo(-W - 4, -126, W + 4, -126, W + 6, -36); ctx.closePath(); paint(ctx, H, 8); box(ctx, -W - 11, -58, (W + 11) * 2, 28, 13); paint(ctx, mixHex(H, '#ffffff', 0.2), 7.5); }
   if (c.hat === 'peci') { ctx.beginPath(); ctx.moveTo(-W + 2, -38); ctx.lineTo(-W + 14, -106); ctx.quadraticCurveTo(0, -122, W - 14, -106); ctx.lineTo(W - 2, -38); ctx.quadraticCurveTo(0, -50, -W + 2, -38); ctx.closePath(); paint(ctx, H, 8); }
   if (c.hat === 'headband') { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 24; ctx.beginPath(); ctx.moveTo(-W, -34); ctx.quadraticCurveTo(0, -52, W, -34); ctx.stroke(); ctx.strokeStyle = c.accent; ctx.lineWidth = 13; ctx.stroke(); }
+  if (c.hat === 'hardhat') { // site helmet: shell, three ribs, brim, headlamp-free front badge
+    const w = W + 9; ctx.beginPath(); ctx.moveTo(-w, -40); ctx.bezierCurveTo(-w - 2, -136, w + 2, -136, w, -40); ctx.quadraticCurveTo(0, -56, -w, -40); ctx.closePath(); paint(ctx, H, 8);
+    ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(14,12,44,0.16)'; ctx.fillRect(-w - 4, -140, w * 0.62, 110); ctx.fillStyle = 'rgba(255,255,255,0.55)'; blob(ctx, w * 0.45, -92, 9, 17, -0.5); ctx.fill(); ctx.restore();
+    const r = back ? 0 : fx * 0.8; ctx.beginPath(); ctx.moveTo(r - 15, -50); ctx.quadraticCurveTo(r * 0.7 - 15, -112, r * 0.3 - 11, -118); ctx.lineTo(r * 0.3 + 11, -118); ctx.quadraticCurveTo(r * 0.7 + 15, -112, r + 15, -50); ctx.closePath(); paint(ctx, mixHex(H, '#ffffff', 0.25), 5.5);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * w * 0.62 + r * 0.4, -54); ctx.quadraticCurveTo(s * w * 0.58 + r * 0.3, -88, s * w * 0.40 + r * 0.2, -104); ctx.stroke(); }
+    if (!back) { ctx.beginPath(); const b = side ? 34 : 0; ctx.moveTo(-w - 6 + b * 0.6, -44); ctx.quadraticCurveTo(r + b, -72, w + 6 + b, -44); ctx.quadraticCurveTo(w + 14 + b, -34, w + 2 + b, -31); ctx.quadraticCurveTo(r + b, -56, -w - 2 + b * 0.6, -31); ctx.quadraticCurveTo(-w - 14 + b * 0.6, -34, -w - 6 + b * 0.6, -44); ctx.closePath(); paint(ctx, dark(H, 0.12), 7); if (!side) { blob(ctx, r, -78, 11); paint(ctx, c.accent, 5); } }
+    else { box(ctx, -w - 4, -50, w * 2 + 8, 14, 7); paint(ctx, dark(H, 0.12), 6); }
+  }
   if (c.hat === 'helmet') { blob(ctx, 0, -8, 106, 108); ctx.fillStyle = 'rgba(170,225,255,0.20)'; ctx.fill(); ctx.strokeStyle = H; ctx.lineWidth = 13; ctx.stroke(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; blob(ctx, 0, -8, 114, 116); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, -8, 84, -0.42 * Math.PI, -0.18 * Math.PI); ctx.stroke(); }
 }
 

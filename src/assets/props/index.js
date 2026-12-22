@@ -1,6 +1,8 @@
 // The prop library: compose a world from these before modelling anything new. Contact sheet: npm run -s assets -- properti
 // size = [width, height, depth] in metres. A character is 1.7 m tall. Every prop stands on y = 0 and faces +z unless noted.
 import * as B from './buildings.js';
+import * as K from './bunker.js';
+import * as M from './machines.js';
 import * as N from './nature.js';
 import * as L from './plants.js';
 import * as R from './trees.js';
@@ -47,6 +49,24 @@ export const PROPS = {
   mobil_terbang: P('kendaraan', V.mobilTerbang, [2.6, 1.3, 1.3], 'mobil terbang, hadap +x, melayang', 'col roof trim (warna)'),
   gerobak: P('kendaraan', V.gerobak, [2.4, 1.4, 1.3], 'gerobak dorong', "col rim (warna), load 'jerami'|'buah'|'none'"),
   perahu: P('kendaraan', V.perahu, [3.1, 0.85, 1.7], 'perahu kayu sepanjang x', 'L, col stripe (warna), sail (warna atau null)'),
+  dinding_beton: P('bunker', K.dindingBeton, [4, 2.8, 0.6], 'ruas dinding beton tebal: garis bekisting, lubang tie-rod, sambungan', "w h d, col (warna), seed, detail (0.3-1)"),
+  besi_beton: P('bunker', K.besiBeton, [4, 2.6, 0.4], 'anyaman besi beton berdiri, dua lapis, diikat kawat', "w h d gap, col (warna), seed, detail (0.3-1)"),
+  pintu_baja: P('bunker', K.pintuBaja, [2.4, 2.7, 0.9], 'kusen baja tebal pintu anti ledakan + daun pintu tertutup', "w h, col trim (warna), leaf (true/false: false = kusen saja)"),
+  pintu_baja_daun: P('bunker', K.pintuBajaDaun, [2.1, 2.3, 0.75], 'daun pintu anti ledakan dengan roda putar dan batang kunci; mesh terpisah, engsel di origin, daun ke +x; bergerak: PINTU di bunker.js', "w h, col trim (warna), wheel bolts (true/false)"),
+  ranjang_susun: P('bunker', K.ranjangSusun, [2.1, 1.9, 1.0], 'ranjang susun rangka baja, kasur, bantal, selimut, tangga', "col cloth (warna), tiers, seed"),
+  rak_logistik: P('bunker', K.rakLogistik, [2.0, 2.1, 0.6], 'rak baja penuh kaleng makanan, galon air, kotak', "w h, col (warna), seed"),
+  filter_udara: P('bunker', K.filterUdara, [1.6, 2.1, 0.9], 'mesin filter udara bunker: tabung filter, kipas, engkol, manometer, pipa', "col trim (warna), glow (angka)"),
+  generator: P('bunker', K.generator, [1.9, 1.4, 1.0], 'generator diesel: mesin, tangki, radiator, panel, knalpot', "col (warna), glow (angka)"),
+  tangki_air: P('bunker', K.tangkiAir, [1.3, 2.0, 1.3], 'tangki air tegak: rusuk, keran, pipa, penunjuk isi', "r h, col (warna)"),
+  panel_kontrol: P('bunker', K.panelKontrol, [2.2, 1.7, 0.9], 'meja kendali: layar, tombol, tuas, telepon merah', "col trim (warna), glow (angka)"),
+  meja_makan: P('bunker', K.mejaMakan, [1.7, 1.1, 1.5], 'meja lipat, dua bangku, panci, piring, lentera', "col (warna), glow (angka)"),
+  lampu_bunker: P('bunker', K.lampuBunker, [0.5, 0.3, 0.22], 'lampu dinding berkerangkeng, menempel di dinding, menghadap +z', "col (warna), glow (angka)"),
+  pipa_udara: P('bunker', K.pipaUdara, [0.8, 2.6, 0.8], 'cerobong udara di permukaan tanah: pipa bengkok, saringan, flensa', "h r, col (warna)"),
+  tangga_besi: P('bunker', K.tanggaBesi, [0.6, 3.0, 0.25], 'tangga besi tegak menempel dinding', "h, col (warna), cage (true/false: kandang pengaman)"),
+  ekskavator: P('alat_berat', M.ekskavator, [5.6, 3.0, 2.2], 'ekskavator rantai, hadap +x (bergerak: MESIN.ekskavator)', 'col trim (warna), seed'),
+  dump_truck: P('alat_berat', M.dumpTruck, [5.2, 2.7, 2.1], 'truk pengangkut tanah, hadap +x (bergerak: MESIN.dump_truck)', 'col trim (warna), seed'),
+  truk_molen: P('alat_berat', M.trukMolen, [5.6, 3.1, 2.1], 'truk molen beton, hadap +x (bergerak: MESIN.truk_molen)', 'col trim (warna), seed'),
+  crane: P('alat_berat', M.craneProyek, [5.0, 7.5, 2.2], 'mobil crane berlengan rangka, hadap +x (bergerak: MESIN.crane)', 'col trim (warna), seed'),
 };
 
 /** place(b, 'pohon', [2, -3], { ry: 0.4, s: 1.2, style: 'pinus' })   position = [x, z] or [x, y, z]; default y = 0.06 (floor). */

@@ -68,6 +68,11 @@ Kamera ada di **+z** dan melihat ke **-z**. Lantai atas di `y = 0.06`, tinggi or
 4. `crowd`, gerakan (`animate`), dua `lighting` (dengan batas `luma`), lalu 8 `shots`.
 5. Lihat lagi, perbaiki sekaligus. Terakhir `npm test` dan `npm run -s build-studio`.
 
+## 5b. Tema proses (membangun, merakit, memasak)
+- Satu angka `tahap` 0..n di `sceneProps` menggerakkan seluruh urutan, termasuk nilai antaranya. Shot time-lapse cukup `"tahap": "1>2 @.05-.95"`. Contoh: `bunker_proyek.js`.
+- Pisahkan **proses** (luar), **hasil** (dalam), dan **potongan** (tembus pandang) menjadi dunia terpisah; pakai properti yang sama.
+- Mesin bergerak: `MESIN.<id>.meshes` + `.draw(d, mesh, base, pose)` di `src/assets/props/machines.js`; pintu baja: `PINTU` di `bunker_pintu.js`.
+
 ## 6. Contoh brief
 Properti bertanda **baru** harus dimodel kalau belum ada di perpustakaan.
 
@@ -79,6 +84,7 @@ Properti bertanda **baru** harus dimodel kalau belum ada di perpustakaan.
 | Sekolah | gedung panjang berjendela, tiang bendera, lapangan | gedung kelas | bendera, papan nama | krem, bata, hijau + kuning | bocah, guru | daun, murid lewat, bendera | ceria; birds |
 | Luar angkasa | kawah, modul bulat, planet besar di langit | modul pangkalan | roket (**baru**), piringan antena | abu bulan, putih, hitam + oranye | penjelajah, robot | debu, robot, satelit | futuristik; hum |
 | Bawah laut | karang bercabang, gelembung, kapal karam | kapal karam (**baru**) | karang, rumput laut | biru tua, toska, pasir + koral | penyelam | gelembung, ikan, rumput laut | misteri; hum |
+| Bunker (sudah jadi: `bunker_proyek`, `bunker_dalam`, `bunker_potongan`) | pintu baja beroda, lubang berlapis tanah, dinding beton tebal | potongan rumah bawah tanah | ekskavator, dump truck, molen, crane, isi bunker | beton, tanah, kuning alat + lampu hangat | mandor, pekerja proyek | gali, tuang, crane, debu | aksi, misteri; mesin, hum |
 | Kerajaan kuno | gerbang besar, atap bertumpuk, patung | gerbang istana (**baru**) | obor, patung, tangga batu | batu, merah tua, kayu + emas | raja, prajurit | api obor, panji, burung | puncak; wind |
 | Padang salju | cemara bersalju, kabin berasap, gunung putih | kabin kayu | cemara putih, manusia salju (**baru**) | putih kebiruan, kayu, hijau tua + oranye jendela | anak berkupluk, kakek | salju turun, asap, awan | harapan; wind |
 

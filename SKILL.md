@@ -84,3 +84,5 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
 4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
 5. Lihat LESSONS #035–#046.
+
+- **Lokomotif = Mixamo (LESSONS #049):** jalan/idle/lari memakai klip Mixamo yang di-retarget (`mixamo_retarget.js`) + foot-lock; gerak khusus (tanam, lambai, lompat) boleh keyframe `keys()` sampai user menyediakan FBX Mixamo-nya. Motion blur default halus: `shutter 0.012` (LESSONS #050).

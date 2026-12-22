@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toon, inked, addOutline, createSky, createToonWater, windify, toonGradient, stylizeToon, contactShadow, shadowCatcher, enableShadows } from '../../three/toon_kit.js';
 import { makeTexture } from '../../three/texture_lib.js';
+import { fbm, noise1, valueNoise, smoothstep, samples, heightfieldGeometry, paramGridGeometry, drapeDecal } from '../../three/terrain.js';
 
 export const PADDY = {
   dikeZ: 0.8, dikeW: 0.62, dikeTop: 0.14,
@@ -17,12 +18,140 @@ export const PADDY = {
   plotL: { x0: -6.2, x1: -0.3, z0: -4.6, z1: 0.49 },
 };
 
+// ---------------------------------------------------------------------------------------
+// Organic land model (LESSONS_LEARNED: "tanah tidak se flat itu"): ONE height function builds every land mesh AND answers
+// groundAt(), so feet, props, tufts and contact shadows sit exactly on the bumpy surface.
+//  - land: seeded fbm mounds (5-12 cm near the action) growing into 1-3 m rolling hills far away
+//  - dikes (pematang): rounded trapezoid section, wavy top (+-2.5 cm), wobbly line/width
+//  - mud under the water: subtle bumps that always stay below PADDY.waterY (water is level)
+// ---------------------------------------------------------------------------------------
+const DIKE_BOTTOM = -0.17;                // buried base of dikes/pads (below mud + land)
+const REGION = { x: 12.25, z0: -10.7, z1: PADDY.dikeZ }; // paddy block = outer dike centre lines
+const HOP_SPOTS = [[3.4, PADDY.dikeZ], [-3.4, PADDY.dikeZ]]; // scripted take-off/landing heights
+
+/** rounded slope: 0 at the shoulder, 1 at the buried base (gentle round-over at the top) */
+const slopeF = (t) => { const c = 0.25; return (Math.sqrt(t * t + c * c) - c) / (Math.sqrt(1 + c * c) - c); };
+
+// dikes: axis 'x' runs along x at z=c; axis 'z' runs along z at x=c. `reach` = centre -> water edge.
+// Ends are extended into the crossing dike (or the bank) and taper away inside it.
+const DIKES = [
+  { axis: 'x', c: PADDY.dikeZ, s0: -12.7, s1: 12.7, w: PADDY.dikeW, reach: 0.31, seed: 1, main: true },
+  { axis: 'x', c: -4.9, s0: -12.7, s1: 12.7, w: 0.5, reach: 0.3, seed: 2 },
+  { axis: 'x', c: -10.7, s0: -12.7, s1: 12.7, w: 0.5, reach: 0.3, seed: 3 },
+  { axis: 'z', c: -12.25, s0: -11.15, s1: 1.25, w: 0.5, reach: 0.3, seed: 4 },
+  { axis: 'z', c: 12.25, s0: -11.15, s1: 1.25, w: 0.5, reach: 0.3, seed: 5 },
+  { axis: 'z', c: 0, s0: -5.1, s1: 1.0, w: 0.5, reach: 0.3, seed: 6 },
+  { axis: 'z', c: -6.5, s0: -5.1, s1: 1.0, w: 0.5, reach: 0.3, seed: 7 },
+  { axis: 'z', c: 6.5, s0: -5.1, s1: 1.0, w: 0.5, reach: 0.3, seed: 8 },
+  { axis: 'z', c: 0, s0: -10.9, s1: -4.7, w: 0.5, reach: 0.3, seed: 9 },
+].map((d) => {
+  const ht = d.w * 0.33;
+  // the slope must still be above the water at the plot edge (+5 cm for the wobble): no gap/crack
+  const frac = 0.52; // (lowest top - waterY) / (top - bottom), wobble included
+  return { ...d, ht, hb: ht + (d.reach + 0.05 - ht) / frac };
+});
+
+function dikeFrame(d, s) {
+  const end = Math.min(s - d.s0, d.s1 - s);
+  let env = smoothstep(0.3, 1.0, end);
+  if (d.main) for (const [hx] of HOP_SPOTS) env *= smoothstep(0.15, 0.6, Math.abs(s - hx));
+  const top = PADDY.dikeTop + (0.018 * noise1(s * 0.55, d.seed) + 0.008 * noise1(s * 2.1, d.seed + 3)) * env
+    - 0.07 * (1 - smoothstep(0, 0.55, end)); // ends sink inside the crossing dike (its ink hull too)
+  const e = smoothstep(0, 0.22, end); // taper into the crossing dike / bank
+  return {
+    T: DIKE_BOTTOM + (top - DIKE_BOTTOM) * e,
+    off: 0.028 * noise1(s * 0.35, d.seed + 7) + 0.008 * noise1(s * 1.7, d.seed + 9),
+    ws: 1 + 0.07 * noise1(s * 0.5, d.seed + 11),
+  };
+}
+function dikeProfile(d, f, lat) {
+  const ht = d.ht * f.ws, hb = d.hb * f.ws, a = Math.abs(lat);
+  const shoulder = f.T - 0.01;
+  if (a <= ht) return f.T - 0.01 * (a / ht) * (a / ht); // slightly crowned top
+  const t = Math.min(1, (a - ht) / (hb - ht));
+  return shoulder - (shoulder - DIKE_BOTTOM) * slopeF(t);
+}
+function dikeHeight(d, x, z) {
+  const s = d.axis === 'x' ? x : z, across = d.axis === 'x' ? z : x;
+  if (s < d.s0 || s > d.s1 || Math.abs(across - d.c) > d.hb * 1.06 + 0.03) return -Infinity;
+  const f = dikeFrame(d, s), lat = across - d.c - f.off;
+  if (Math.abs(lat) > d.hb * f.ws) return -Infinity;
+  return dikeProfile(d, f, lat);
+}
+
+// props standing inside a paddy get a raised, rounded earth pad (superellipse mound)
+const SCENERY = {
+  hut: [-4.2, -7.4],
+  trees: [[-8, -12, 1.4, 1], [-5.5, -13, 1.1, 2], [5, -12.5, 1.3, 3], [8.5, -11.5, 1.2, 4], [10.6, 2.9, 1.2, 5], [-10.4, 3.0, 1.3, 6], [-9, 4.5, 1.1, 7], [9, 5, 1.2, 8]],
+  palms: [[-2.5, -12, 3.6, 1], [2.6, -11.8, 3.2, 2], [7.4, -7.6, 3.4, 3], [-7.4, -7.9, 3.0, 4]],
+  egrets: [[-2.6, -1.6, 0.6], [-4.4, -3.1, 2.4]],
+};
+const inPlot = (x, z) => z > -10.4 && z < 0.49 && Math.abs(x) > 0.3 && Math.abs(x) < 12;
+const PAD_TOP = 0.125, PAD_FLAT = 0.7, PAD_EDGE = 1.08;
+const PADS = [];
+if (inPlot(...SCENERY.hut)) PADS.push({ x: SCENERY.hut[0], z: SCENERY.hut[1], a: 1.3, b: 1.05 });
+for (const [x, z, sc] of SCENERY.trees) if (inPlot(x, z)) PADS.push({ x, z, a: 0.9 * sc, b: 0.9 * sc });
+for (const [x, z] of SCENERY.palms) if (inPlot(x, z)) PADS.push({ x, z, a: 0.65, b: 0.65 });
+const padR = (p, x, z) => Math.pow(Math.pow(Math.abs(x - p.x) / p.a, 4) + Math.pow(Math.abs(z - p.z) / p.b, 4), 0.25);
+function padHeight(p, x, z) {
+  const r = padR(p, x, z);
+  if (r >= PAD_EDGE) return -Infinity;
+  const topY = PAD_TOP + 0.006 * fbm(x * 2, z * 2, { octaves: 2, seed: 31 });
+  if (r <= PAD_FLAT) return topY;
+  return topY - (topY - DIKE_BOTTOM) * slopeF((r - PAD_FLAT) / (PAD_EDGE - PAD_FLAT));
+}
+
+/** distance from the paddy block (outer dike centre lines) */
+const regionDist = (x, z) => Math.hypot(Math.max(0, Math.abs(x) - REGION.x), Math.max(0, z - REGION.z1, REGION.z0 - z));
+const inRegion = (x, z) => Math.abs(x) <= REGION.x && z >= REGION.z0 && z <= REGION.z1;
+
+/** rice-terrace staircase carved into the hill behind the plots (wavy, hand-built lips) */
+export function terraceInfo(x, z) {
+  if (z > -13) return null;
+  const t = (-z - 14.5 - 0.45 * valueNoise(x * 0.12, z * 0.06, 41)) / 2.6; // 0..6 across the six steps
+  const k = Math.floor(t), fr = t - k;
+  const half = (34 - 3 * Math.min(5, Math.max(0, t))) / 2 + 0.9 * valueNoise(x * 0.05, z * 0.2, 43);
+  const m = (1 - smoothstep(half - 1.5, half + 1.0, Math.abs(x))) * smoothstep(-0.6, -0.1, t) * (1 - smoothstep(6.2, 7.0, t));
+  return { t, k, fr, m };
+}
+
+/** natural land outside the paddy block */
+export function landHeight(x, z) {
+  const d = regionDist(x, z);
+  // small mounds/dips near the action (6-14 cm), wavelength ~1.5 m, plus lumps
+  const amp = 0.06 + 0.08 * smoothstep(0.5, 4, d);
+  const n = (fbm(x * 0.7, z * 0.7, { octaves: 3, seed: 11 }) + 0.35 * fbm(x * 2.3, z * 2.3, { octaves: 2, seed: 12 })) / 1.1;
+  // rolling hills further away (up to ~3 m)
+  const far = Math.pow(smoothstep(2, 24, d), 1.3);
+  const hills = (fbm(x * 0.045, z * 0.045, { octaves: 3, seed: 7 }) * 0.5 + 0.55) * 3.2 * far;
+  let h = amp * n + hills;
+  const ti = terraceInfo(x, z);
+  if (ti) {
+    const { t, k, fr, m } = ti;
+    // hillside: keeps climbing behind the terraces, saturating so the far hill/volcano stay visible
+    const hs = 5 * Math.tanh((0.6 * Math.max(0, t) + 0.3 * smoothstep(-0.3, 0.3, t)) / 5) + hills;
+    // terrace: flat-ish step, rounded riser (~35 cm) at each lip, 0.6 m per step
+    const terr = t < 0 ? 0 : t >= 6 ? 3.6 + 0.6 * (t - 6) : 0.6 * (k + smoothstep(0, 0.13, fr)) + 0.02 * fbm(x * 0.8, z * 0.8, { octaves: 2, seed: 44 });
+    h = amp * n * (1 - 0.7 * m) + hs + (terr - hs) * m;
+  }
+  // meet the dikes gently: at the dike line the land sits just below dike-foot level
+  const rim = smoothstep(0.15, 0.9, d);
+  return h * rim + (Math.min(h, 0.015) - 0.015) * (1 - rim);
+}
+
+/** mud bed under the water: subtle bumps, always well below the water surface */
+export function mudHeight(x, z) {
+  let k = 1;
+  for (const [hx, hz] of [[3.4, -0.25]]) k *= smoothstep(0.35, 1.0, Math.hypot(x - hx, z - hz)); // hop landing = PADDY.mudY
+  return PADDY.mudY + 0.014 * fbm(x * 1.3, z * 1.3, { octaves: 2, seed: 5 }) * k;
+}
+
+/** real walkable surface height everywhere (dike tops incl. wobble, banks, pads, mud) */
 export function groundAt(x, z) {
-  if (Math.abs(z - PADDY.dikeZ) <= PADDY.dikeW / 2) return PADDY.dikeTop;
-  if (z > PADDY.dikeZ) return 0.0;
-  if (Math.abs(x) < 0.3 && z > -4.6) return PADDY.dikeTop;
-  if (z > -4.6 && z < 0.5) return PADDY.mudY;
-  return 0.0;
+  let h = inRegion(x, z) ? mudHeight(x, z) : landHeight(x, z);
+  for (const d of DIKES) { const y = dikeHeight(d, x, z); if (y > h) h = y; }
+  for (const p of PADS) { const y = padHeight(p, x, z); if (y > h) h = y; }
+  return h;
 }
 
 function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -88,7 +217,7 @@ function tree(x, z, s = 1, seed = 1) {
     b.position.set((r() - 0.5) * 0.7 * s, (1.25 + r() * 0.55) * s, (r() - 0.5) * 0.5 * s);
     b.scale.y = 0.85; g.add(b);
   }
-  g.position.set(x, 0, z);
+  g.position.set(x, 0, z); g.userData.cs = cs;
   return g;
 }
 
@@ -109,7 +238,7 @@ function palm(x, z, h = 3.2, seed = 2) {
     m.rotation.order = 'ZXY';
     g.add(m);
   }
-  g.position.set(x, 0, z);
+  g.position.set(x, 0, z); g.userData.cs = cs;
   return g;
 }
 
@@ -124,7 +253,7 @@ function gubuk(x, z) {
   const roof = inked(new THREE.ConeGeometry(1.35, 0.9, 4, 1), '#e6c47a', { outline: 0.03, map: makeTexture('thatch', { repeat: [4, 2] }) });
   roof.position.y = 1.78; roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.82); g.add(roof);
   const cs = contactShadow(1.25, 1.0, 0.5); cs.position.y = 0.01; g.add(cs);
-  g.position.set(x, 0, z); g.rotation.y = 0.3;
+  g.position.set(x, 0, z); g.rotation.y = 0.3; g.userData.cs = cs;
   return g;
 }
 
@@ -183,14 +312,38 @@ export function buildPaddyToon(scene) {
   const rim = new THREE.DirectionalLight('#bfe0ff', 0.7);
   rim.position.set(-6, 5, -10); scene.add(rim);
   const sunDirRef = sunDir;
+  // surface helpers: decals drape on land/dikes or lie on the water; props sit on the lowest
+  // point under their base so they never float on a bump
+  const surfaceAt = (x, z) => Math.max(groundAt(x, z), PADDY.waterY);
+  const seat = (x, z, rr = 0) => { let h = groundAt(x, z); for (let k = 0; k < 8 && rr > 0; k++) { const a = k * Math.PI / 4; h = Math.min(h, groundAt(x + Math.cos(a) * rr, z + Math.sin(a) * rr)); } return h; };
 
-  // ground: bank in front, mud bed under the plots, land behind
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 30), toon('#a9e07e', { map: makeTexture('grass', { repeat: [20, 10] }) }));
-  bank.position.set(0, -0.5, PADDY.dikeZ + PADDY.dikeW / 2 + 15); bank.receiveShadow = true; scene.add(bank);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), toon('#a0d878', { map: makeTexture('grass', { repeat: [20, 20] }) }));
-  back.position.set(0, -0.5, -41); // starts behind the far plots (z < -11) so it never covers their water back.receiveShadow = true; scene.add(back);
-  const mud = new THREE.Mesh(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), toon('#8f7150', { map: makeTexture('mud', { repeat: [16, 8] }) }));
-  mud.position.set(0, PADDY.mudY - 0.04, -4); mud.receiveShadow = true; scene.add(mud);
+  // ground: ONE organic terrain mesh (land everywhere outside the paddy block; inside the
+  // block it drops out of sight under the mud, the switch happens hidden inside the dikes)
+  const xs = samples([[-60, -30, 3], [-30, -13, 0.4], [-13, -7, 0.25], [-7, 7, 0.14], [7, 13, 0.25], [13, 30, 0.4], [30, 60, 3]], [-12.35, -12.45, 12.35, 12.45]);
+  const zs = samples([[-110, -45, 3], [-45, -32, 0.5], [-32, -13, 0.13], [-13, -10.9, 0.2], [-10.8, 0.9, 0.6], [1.0, 8, 0.14], [8, 14, 0.35], [14, 40, 1.5]], [-10.8, -10.9, 0.9, 1.0]);
+  const terrainH = (x, z) => (Math.abs(x) < 12.35 && z > -10.8 && z < 0.9 ? -0.4 : landHeight(x, z));
+  const terrainGeo = heightfieldGeometry(xs, zs, terrainH, { tile: 3 });
+  { // vertex tint: dips a bit darker/greener, crests sun-bleached -> bumps read even in flat light
+    const pos = terrainGeo.attributes.position, col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const n = fbm(x * 0.7, z * 0.7, { octaves: 3, seed: 11 }), m = fbm(x * 0.18, z * 0.18, { octaves: 2, seed: 21 });
+      let k = 0.94 + 0.09 * n + 0.04 * m, warm = 1 + 0.04 * m;
+      const ti = terraceInfo(x, z);
+      if (ti && ti.t >= 0 && ti.t < 6) { // alternate terrace greens, darker earthy risers
+        const riser = 1 - smoothstep(0.1, 0.16, ti.fr);
+        k *= 1 + ti.m * ((ti.k % 2 ? -0.05 : 0.04) - 0.12 * riser); warm += ti.m * 0.12 * riser;
+      }
+      col[i * 3] = k * warm; col[i * 3 + 1] = k; col[i * 3 + 2] = k * (0.96 - 0.03 * n);
+    }
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+  const terrain = new THREE.Mesh(terrainGeo, toon('#a6dc7a', { map: makeTexture('grass', { repeat: [1, 1] }), vertexColors: true }));
+  terrain.receiveShadow = true; terrain.castShadow = true; scene.add(terrain);
+  // mud bed under the plots (bumps stay below the water; edges end inside the dikes)
+  const mudGeo = heightfieldGeometry(samples([[-REGION.x, REGION.x, 0.25]]), samples([[REGION.z0, REGION.z1, 0.25]]), (x, z) => mudHeight(x, z) - 0.04, { tile: 3.75 });
+  const mud = new THREE.Mesh(mudGeo, toon('#8f7150', { map: makeTexture('mud', { repeat: [1, 1] }) }));
+  mud.receiveShadow = true; scene.add(mud);
 
   // water plots
   const plots = [PADDY.plotR, PADDY.plotL, { x0: -12, x1: -6.8, z0: -4.6, z1: 0.49 }, { x0: 6.8, x1: 12, z0: -4.6, z1: 0.49 },
@@ -204,42 +357,49 @@ export function buildPaddyToon(scene) {
     scene.add(w, sc);
   }
 
-  // dikes (pematang): earthy rounded boxes with a grassy top strip
-  const dikeMat = toon('#b98b5e', { map: makeTexture('soil', { repeat: [14, 1] }) });
-  const addDike = (x, z, w, d) => {
-    const m = new THREE.Mesh(new RoundedBoxGeometry(w, 0.32, d, 3, 0.08), dikeMat);
-    m.position.set(x, PADDY.dikeTop - 0.16, z); m.receiveShadow = true; m.castShadow = true; addOutline(m, 0.02);
-    const top = new THREE.Mesh(new RoundedBoxGeometry(w * 0.98, 0.05, d * 0.7, 2, 0.02), toon('#93d56c', { map: makeTexture('grass', { repeat: [9, 1] }) }));
-    top.position.set(x, PADDY.dikeTop - 0.022, z); top.receiveShadow = true; // top surface == dikeTop (feet + contact shadow sit on it)
-    scene.add(m, top);
-  };
-  addDike(0, PADDY.dikeZ, 25, PADDY.dikeW);
-  addDike(0, -4.9, 25, 0.5);
-  addDike(0, -10.7, 25, 0.5);
-  for (const x of [0, -6.5, 6.5]) addDike(x, -2.05, 0.5, 5.3);
-  for (const x of [0]) addDike(x, -7.8, 0.5, 5.3);
+  // dikes (pematang): rounded trapezoid section, wavy top, wobbly line; grass on the top
+  // strip shares the same vertices as the earthen sides (one mesh, two material groups -> no
+  // seam, no z-fighting). The section is exactly dikeProfile(), i.e. what groundAt() returns.
+  const soilMat = toon('#b98b5e', { map: makeTexture('soil', { repeat: [1, 1] }) });
+  const dikeGrassMat = toon('#93d56c', { map: makeTexture('grass', { repeat: [1, 1] }) });
+  const US = [-2, -1.8, -1.6, -1.42, -1.27, -1.15, -1.06, -1, -0.66, -0.33, 0, 0.33, 0.66, 1, 1.06, 1.15, 1.27, 1.42, 1.6, 1.8, 2];
+  for (const d of DIKES) {
+    const n = Math.ceil((d.s1 - d.s0) / 0.12), vs = [];
+    for (let k = 0; k <= n; k++) vs.push(d.s0 + (d.s1 - d.s0) * k / n);
+    const latOf = (u, f) => { const a = Math.abs(u), ht = d.ht * f.ws, hb = d.hb * f.ws; return Math.sign(u) * (a <= 1 ? a * ht : ht + (a - 1) * (hb - ht)); };
+    const geo = paramGridGeometry(US, vs, (u, sv) => {
+      const f = dikeFrame(d, sv), lat = latOf(u, f), y = dikeProfile(d, f, lat), across = d.c + f.off + lat;
+      return d.axis === 'x' ? [sv, y, across] : [across, y, sv];
+    }, {
+      groupOf: (u, sv) => (Math.abs(u) < 1.12 + 0.1 * noise1(sv * 2.3, d.seed + (u > 0 ? 50 : 70)) ? 1 : 0), // ragged grass edge
+      uvOf: (u, sv, p) => { const f = dikeFrame(d, sv), lat = latOf(u, f); return [sv / 1.5, Math.sign(lat) * (Math.abs(lat) + (f.T - p[1])) / 1.5]; },
+      flip: d.axis === 'x',
+    });
+    const m = new THREE.Mesh(geo, [soilMat, dikeGrassMat]);
+    m.receiveShadow = true; m.castShadow = true; addOutline(m, 0.02);
+    scene.add(m);
+  }
 
-  // Props that stand inside a paddy get a raised earth pad, and every prop registers a
-  // footprint so plants are never scattered through it (no rice growing through the hut).
+  // Props that stand inside a paddy get a raised earth pad (same rounded profile as groundAt),
+  // and every prop registers a footprint so plants are never scattered through it.
   const footprints = [];
-  const inPlot = (x, z) => z > -10.4 && z < 0.49 && Math.abs(x) > 0.3 && Math.abs(x) < 12;
-  const addPad = (x, z, w, d) => {
-    const pad = new THREE.Mesh(new RoundedBoxGeometry(w, 0.3, d, 3, 0.1), toon('#b98b5e', { map: makeTexture('soil', { repeat: [2, 1] }) }));
-    pad.position.set(x, -0.03, z); addOutline(pad, 0.02);
-    const grass = new THREE.Mesh(new RoundedBoxGeometry(w * 0.94, 0.05, d * 0.94, 2, 0.02), toon('#93d56c', { map: makeTexture('grass', { repeat: [3, 3] }) }));
-    grass.position.set(x, 0.1, z);
-    scene.add(pad, grass);
-  };
-  const SCENERY = {
-    hut: [-4.2, -7.4],
-    trees: [[-8, -12, 1.4, 1], [-5.5, -13, 1.1, 2], [5, -12.5, 1.3, 3], [8.5, -11.5, 1.2, 4], [10.6, 2.9, 1.2, 5], [-10.4, 3.0, 1.3, 6], [-9, 4.5, 1.1, 7], [9, 5, 1.2, 8]],
-    palms: [[-2.5, -12, 3.6, 1], [2.6, -11.8, 3.2, 2], [7.4, -7.6, 3.4, 3], [-7.4, -7.9, 3.0, 4]],
-    egrets: [[-2.6, -1.6, 0.6], [-4.4, -3.1, 2.4]],
-  };
-  footprints.push({ x: SCENERY.hut[0], z: SCENERY.hut[1], r: 1.35 });
-  if (inPlot(...SCENERY.hut)) addPad(SCENERY.hut[0], SCENERY.hut[1], 2.6, 2.1);
-  for (const [x, z, sc] of SCENERY.trees) { footprints.push({ x, z, r: 0.8 * sc }); if (inPlot(x, z)) addPad(x, z, 1.8 * sc, 1.8 * sc); }
-  for (const [x, z] of SCENERY.palms) { footprints.push({ x, z, r: 0.6 }); if (inPlot(x, z)) addPad(x, z, 1.3, 1.3); }
+  const padGrassMat = toon('#93d56c', { map: makeTexture('grass', { repeat: [1, 1] }) });
+  for (const p of PADS) {
+    const us = [], vs = [];
+    for (let k = 0; k <= 26; k++) { us.push(p.x + (k / 26 * 2 - 1) * p.a * PAD_EDGE); vs.push(p.z + (k / 26 * 2 - 1) * p.b * PAD_EDGE); }
+    const geo = paramGridGeometry(us, vs, (x, z) => [x, Math.max(DIKE_BOTTOM - 0.03, padHeight(p, x, z)), z], {
+      groupOf: (x, z) => (padR(p, x, z) < PAD_FLAT + 0.12 ? 1 : 0),
+      uvOf: (x, z) => [x / 1.5, -z / 1.5],
+    });
+    const m = new THREE.Mesh(geo, [soilMat, padGrassMat]);
+    m.receiveShadow = true; m.castShadow = true; addOutline(m, 0.02);
+    scene.add(m);
+  }
+  // footprint radius covers the pad wherever it is above the water (rice never pokes through)
+  const padFoot = (x, z) => { const p = PADS.find((q) => q.x === x && q.z === z); return p ? 0.93 * 0.841 * Math.hypot(p.a, p.b) : 0; };
+  footprints.push({ x: SCENERY.hut[0], z: SCENERY.hut[1], r: Math.max(1.35, padFoot(...SCENERY.hut)) });
+  for (const [x, z, sc] of SCENERY.trees) footprints.push({ x, z, r: Math.max(0.8 * sc, padFoot(x, z)) });
+  for (const [x, z] of SCENERY.palms) footprints.push({ x, z, r: Math.max(0.6, padFoot(x, z)) });
   for (const [x, z] of SCENERY.egrets) footprints.push({ x, z, r: 0.3 }); // egrets wade: water, but no rice through the body
   const blocked = (x, z) => footprints.some((f) => Math.hypot(x - f.x, z - f.z) < f.r);
 
@@ -264,14 +424,15 @@ export function buildPaddyToon(scene) {
   const r = rand(77), M = new THREE.Matrix4();
   for (let i = 0; i < 260; i++) {
     const x = (r() - 0.5) * 22, z = PADDY.dikeZ + 0.45 + r() * 7;
-    M.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion(), new THREE.Vector3(1, 0.7 + r(), 1));
+    M.compose(new THREE.Vector3(x, groundAt(x, z) - 0.01, z), new THREE.Quaternion(), new THREE.Vector3(1, 0.7 + r(), 1));
     tufts.setMatrixAt(i, M);
   }
   tufts.receiveShadow = true; scene.add(tufts);
   const flowerColors = ['#ffd84d', '#ff8fb1', '#ffffff'];
   for (let i = 0; i < 40; i++) {
     const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035, 0), toon(flowerColors[i % 3]));
-    f.position.set((r() - 0.5) * 20, 0.12, PADDY.dikeZ + 0.6 + r() * 6); scene.add(f);
+    const fx = (r() - 0.5) * 20, fz = PADDY.dikeZ + 0.6 + r() * 6;
+    f.position.set(fx, groundAt(fx, fz) + 0.06, fz); scene.add(f);
   }
 
   // seedling bundles waiting on the dike
@@ -280,14 +441,15 @@ export function buildPaddyToon(scene) {
     const b = new THREE.Group();
     const roots = inked(new THREE.CylinderGeometry(0.06, 0.07, 0.07, 8), '#c9a97a', { outline: 0.01 }); roots.position.y = 0.035; b.add(roots);
     const blades = new THREE.Mesh(riceClumpGeometry({ height: 0.28, blades: 9, seed: 40 + i, base: '#3f9e48', tip: '#c5ec7a' }), riceMaterial()); blades.position.y = 0.05; b.add(blades);
-    b.position.set(4.3 + i * 0.28, PADDY.dikeTop, PADDY.dikeZ + 0.12 - i * 0.05);
+    const bx = 4.3 + i * 0.28, bz = PADDY.dikeZ + 0.12 - i * 0.05;
+    b.position.set(bx, seat(bx, bz, 0.07), bz);
     const cs = contactShadow(0.13); cs.position.y = 0.004; b.add(cs);
-    scene.add(b);
+    scene.add(b); drapeDecal(cs, surfaceAt, 0.006);
     obstacles.push({ name: 'ikatan bibit', box: new THREE.Box3().setFromCenterAndSize(b.position.clone().add(new THREE.Vector3(0, 0.15, 0)), new THREE.Vector3(0.18, 0.3, 0.18)) });
   }
 
   // scenery
-  const hut = gubuk(...SCENERY.hut); scene.add(hut);
+  const hut = gubuk(...SCENERY.hut);
   // hanging lantern (emissive HDR colour -> glow keeps its colour) + warm point light
   const lanternGlass = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.25, 0.15, 0.05) });
   const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 10), lanternGlass);
@@ -301,15 +463,12 @@ export function buildPaddyToon(scene) {
   const ffGeo = new THREE.BufferGeometry(); ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
   const ffMat = new THREE.PointsMaterial({ color: new THREE.Color(2.2, 2.0, 0.6), size: 0.09, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const fireflies = new THREE.Points(ffGeo, ffMat); fireflies.userData.noShadow = true; fireflies.frustumCulled = false; scene.add(fireflies);
-  const onPad = (o, x, z) => { if (inPlot(x, z)) o.position.y = 0.125; return o; };
-  onPad(hut, ...SCENERY.hut);
-  for (const [x, z, s, sd] of SCENERY.trees) scene.add(onPad(tree(x, z, s, sd), x, z));
-  for (const [x, z, h, sd] of SCENERY.palms) scene.add(onPad(palm(x, z, h, sd), x, z));
-  // terraces climbing the hill behind
-  for (let i = 0; i < 6; i++) {
-    const t = new THREE.Mesh(new RoundedBoxGeometry(34 - i * 3, 0.6, 3, 2, 0.15), toon(i % 2 ? '#93d56c' : '#a6e07a', { map: makeTexture('grass', { repeat: [16, 1] }) }));
-    t.position.set(0, 0.3 + i * 0.6, -16 - i * 2.6); t.receiveShadow = true; addOutline(t, 0.04); scene.add(t);
-  }
+  // seat every prop on the real surface (lowest point under its base: never floats)
+  const place = (o, x, z, rr) => { o.position.y = seat(x, z, rr); scene.add(o); if (o.userData.cs) drapeDecal(o.userData.cs, surfaceAt); return o; };
+  place(hut, ...SCENERY.hut, 0.9);
+  for (const [x, z, s, sd] of SCENERY.trees) place(tree(x, z, s, sd), x, z, 0.14 * s);
+  for (const [x, z, h, sd] of SCENERY.palms) place(palm(x, z, h, sd), x, z, 0.09);
+  // (the rice terraces are carved into the terrain itself: see terraceInfo / landHeight)
   const hill = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), toon('#82c066', { map: makeTexture('grass', { repeat: [10, 5] }) }));
   hill.position.set(-14, -18, -48); hill.scale.set(1.4, 1, 0.6); scene.add(hill);
   const volcano = new THREE.Mesh(new THREE.ConeGeometry(26, 22, 32, 1, true), toon('#7d9cc4'));

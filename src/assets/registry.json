@@ -456,9 +456,10 @@
       ],
       "reuseHint": "Fast motion MUST be blurred: call blur.update(dt) after all poses are final, before rendering. Never use full-screen blur (it smears the background when the camera moves).",
       "defaults": {
-        "shutter": 0.024,
-        "samples": 10,
-        "spacing": 0.007
+        "shutter": 0.012,
+        "samples": 6,
+        "spacing": 0.008,
+        "opacity": 0.32
       }
     },
     {
@@ -472,6 +473,35 @@
         "TEXTURE_KINDS"
       ],
       "reuseHint": "toon(color,{map: makeTexture('grass',{repeat:[20,10]})}); tile 1–3 m."
+    },
+    {
+      "id": "mixamo_retarget",
+      "file": "src/three/mixamo_retarget.js",
+      "type": "motion_retarget",
+      "description": "Retarget klip Mixamo ke rig Apixora (paper planar / 3D): tungkai berbasis arah tulang, pinggul/badan/kepala delta rotasi; Mixamo +z → rig +x; N = kanan.",
+      "exports": [
+        "createMixamoSource(clipsJson)",
+        "retargetPose(src, rig, {planar, weight, skip})",
+        "stanceFoot(rig)"
+      ],
+      "reuseHint": "src.sample('walk', t); restPose(P); retargetPose(src, P, {planar: !is3D}); foot-lock dengan stanceFoot()."
+    },
+    {
+      "id": "terrain",
+      "file": "src/three/terrain.js",
+      "type": "terrain",
+      "description": "Tanah organik ber-seed: valueNoise/fbm, heightfieldGeometry (grid tak seragam), paramGridGeometry (pematang/pad trapesium, grup rumput+tanah tanpa retak), drapeDecal (contact shadow mengikuti tanah).",
+      "exports": [
+        "valueNoise",
+        "fbm",
+        "noise1",
+        "smoothstep",
+        "samples",
+        "heightfieldGeometry",
+        "paramGridGeometry",
+        "drapeDecal"
+      ],
+      "reuseHint": "Satu fungsi tinggi untuk mesh dan groundAt(); air tetap rata (LESSONS #051)."
     }
   ],
   "fonts": [
@@ -480,6 +510,22 @@
       "file": "src/assets/fonts/baloo2-800-latin.woff2",
       "license": "OFL-1.1",
       "description": "Baloo 2 ExtraBold (latin) cartoon UI font. Import via esbuild loader .woff2 -> dataurl (configured in scripts/build_html_short.mjs) and register with FontFace."
+    }
+  ],
+  "motions": [
+    {
+      "id": "mixamo_xbot_clips",
+      "file": "src/assets/motions/mixamo_xbot_clips.json",
+      "clips": [
+        "walk",
+        "idle",
+        "run"
+      ],
+      "fps": 30,
+      "inPlace": true,
+      "source": "three.js examples Xbot.glb (Mixamo)",
+      "license": "Mixamo: royalty-free use in projects; do not redistribute standalone",
+      "readme": "src/assets/motions/README.md"
     }
   ]
 }

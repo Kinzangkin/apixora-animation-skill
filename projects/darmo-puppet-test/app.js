@@ -7,10 +7,12 @@ import { createLightKit } from '../../src/three/light_kit.js';
 import { ease, keys, Spring, PoseBlender, SquashStretch, travelSpeed } from '../../src/three/motion.js';
 import { createMotionBlur } from '../../src/three/motion_blur.js';
 import { planeAngle } from '../../src/three/paper_puppet.js';
+import { createMixamoSource, retargetPose, stanceFoot } from '../../src/three/mixamo_retarget.js';
+import mixamoClips from '../../src/assets/motions/mixamo_xbot_clips.json';
 import { buildPaddyToon, groundAt, PADDY } from '../../src/assets/environments/paddy_toon.js';
 import { createDarmo } from '../../src/assets/characters/darmo_3d.js';
 import {
-  poseIdleFront, poseWaveFront, poseWalkSide, posePlantSide, plantReach,
+  poseIdleFront, restPose, poseWaveFront, poseWalkSide, posePlantSide, plantReach,
 } from '../../src/assets/characters/darmo_paper.js';
 
 new FontFace('Baloo 2', `url(${fontUrl})`, { weight: '800' }).load().then((f) => document.fonts.add(f)).catch(() => {});
@@ -40,6 +42,10 @@ scene.add(darmo.root);
 const darmoBlob = contactShadow(0.38, 0.22, 0.6);
 scene.add(darmoBlob);
 
+/* ------------------------------ Mixamo motion (retargeted onto the rig) ------------------------------ */
+const mixamo = createMixamoSource(mixamoClips);
+const WALK_CLIP = 'walk';
+
 /* ------------------------------ motion layer ------------------------------ */
 // nothing moves linearly: pose changes are blended with easing, secondary parts lag on springs,
 // the body squashes/stretches on the hop, fast parts get motion blur.
@@ -65,7 +71,7 @@ function lagJoints(P, view, dt) {
   }
 }
 function resetLag(view) { springs[lagKey(view)] = {}; }
-const BLUR_OPTS = { shutter: 0.024, samples: 10, spacing: 0.007 }; // real shutter: streak = velocity × 1/42 s
+const BLUR_OPTS = { shutter: 0.012, samples: 6, spacing: 0.008, opacity: 0.32 }; // subtle real shutter (≈1/84 s): streak = velocity × shutter
 function makeMotion() {
   squash = new SquashStretch(darmo.root, { freq: 3.2, damping: 0.32 });
   if (blur) scene.remove(blur.group);
@@ -210,8 +216,23 @@ function updateActor(t, dt) {
     if (actor.mode === 'wave') poseWaveFront(P, t); else poseIdleFront(P, t);
     groundPuppet(P);
   } else if (actor.mode === 'walk' || actor.mode === 'hop') {
-    if (actor.mode === 'walk') actor.phase += dt * WALK_FREQ * Math.PI * 2 * 0.55 * travelSpeed(actor.x - actor.walkFrom, actor.walkTo - actor.x, { accel: 0.6, decel: 0.9, min: 0.22 });
-    const stance = poseWalkSide(P, actor.phase, t, { carry: actor.carry });
+    const ramp = travelSpeed(actor.x - actor.walkFrom, actor.walkTo - actor.x, { accel: 0.6, decel: 0.9, min: 0.22 });
+    let stance;
+    if (actor.mode === 'walk') {
+      // Mixamo walk cycle (motion capture), played at its natural rate, slowed by the start/stop ramp;
+      // foot-lock below turns the captured leg motion into travel, so the feet never slide.
+      actor.phase += dt * (Math.PI * 2 / mixamo.duration(WALK_CLIP)) * ramp;
+      restPose(P);
+      mixamo.sample(WALK_CLIP, (actor.phase / (Math.PI * 2)) * mixamo.duration(WALK_CLIP));
+      retargetPose(mixamo, P, { planar: !darmo.is3D });
+      if (actor.carry) {
+        // carrying the seedling bundle: the captured swing is damped and the elbow bends a little
+        const I = new THREE.Quaternion();
+        P.joints.armF.quaternion.slerp(I, 0.45);
+        P.joints.foreF.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.55));
+      }
+      stance = stanceFoot(P);
+    } else stance = poseWalkSide(P, actor.phase, t, { carry: actor.carry });
     if (actor.mode === 'hop') {
       const h = actor.hopT, J = P.joints;
       // crouch (anticipation) -> tuck in the air -> crouch on landing (follow-through) -> stand

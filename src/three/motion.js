@@ -71,25 +71,28 @@ export class Spring {
  * then apply(dt) after the new pose was written: angles are blended from the remembered pose.
  */
 export class PoseBlender {
+  // blends full joint quaternions (works for z-only paper joints and for 3D / Mixamo poses)
   constructor(joints, { duration = 0.32, easing = 'outBack', overshoot = 1.15 } = {}) {
     this.joints = joints; this.duration = duration; this.easing = easing; this.overshoot = overshoot;
     this.last = new Map(); this.from = null; this.t = 1;
   }
   start({ duration = this.duration, easing = this.easing, overshoot = this.overshoot } = {}) {
     if (!this.last.size) return;
-    this.from = new Map(this.last); this.t = 0; this.d = duration; this.e = easing; this.s = overshoot;
+    this.from = new Map([...this.last].map(([k, q]) => [k, q.clone()])); this.t = 0; this.d = duration; this.e = easing; this.s = overshoot;
   }
   apply(dt) {
     if (this.from && this.t < 1) {
       this.t = Math.min(1, this.t + dt / this.d);
       const w = this.e === 'outBack' ? ease.outBack(this.t, this.s) : ease[this.e](this.t);
       for (const [name, j] of Object.entries(this.joints)) {
-        const a0 = this.from.get(name);
-        if (a0 !== undefined) j.rotation.z = a0 + (j.rotation.z - a0) * w;
+        const q0 = this.from.get(name);
+        if (q0) j.quaternion.copy(q0.clone().slerp(j.quaternion, w)); // w>1 = overshoot (extrapolated)
       }
       if (this.t >= 1) this.from = null;
     }
-    for (const [name, j] of Object.entries(this.joints)) this.last.set(name, j.rotation.z);
+    for (const [name, j] of Object.entries(this.joints)) {
+      const q = this.last.get(name); if (q) q.copy(j.quaternion); else this.last.set(name, j.quaternion.clone());
+    }
   }
   get busy() { return !!this.from; }
 }

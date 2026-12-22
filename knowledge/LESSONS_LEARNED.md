@@ -279,3 +279,40 @@
 - **Gejala:** Permukaan berwarna polos, bayangan hanya versi gelap dari warna dasar, bentuk 3D kurang terbaca.
 - **Akar Masalah:** `MeshToonMaterial` polos tanpa map; gradient map hanya mengubah kecerahan (bukan hue); tekstur prosedural pertama terlalu halus sehingga hilang oleh mipmap pada jarak kamera normal.
 - **Aturan Permanen:** (1) Semua material toon lewat `toon()`/`stylizeToon()`: bayangan dikalikan `uShadeTint` (ungu), sisi terang `uLitTint` (hangat), tepi terminator bergoyang (kesan dilukis), sheen fresnel pada sisi terang, pantulan tanah dari bawah — warnanya diatur light kit per preset. (2) Setiap permukaan besar wajib punya map dari `texture_lib.js` (`grass`, `soil`, `mud`, `wood`, `thatch`, `bark`, `leaf`, `fabric`, `plaid`, `paper`); ukuran tile 1–3 m dan kontras dinaikkan (`DEFAULT_CONTRAST`) agar tetap terbaca dari jauh, rata-rata kecerahan tetap ~0,85 supaya warna material yang menentukan hue. (3) Boneka kertas: gradasi volume (cahaya kunci + bayangan inti ungu) dan serat kertas di-overlay `source-atop` agar siluet tetap persis. (4) Verifikasi dengan screenshot jarak normal DAN close-up.
+
+### [2026-12-22] #049 — Jalan Terasa Aneh → Pakai Motion Capture Mixamo (Retarget)
+- **Gejala:** Siklus jalan prosedural (sinus) terasa robotik: tidak ada heel-strike, dorongan jari kaki, atau putaran pinggul yang alami.
+- **Akar Masalah:** Gerak jalan manusia terlalu kompleks untuk beberapa fungsi sinus.
+- **Aturan Permanen:** Gerak lokomotif (jalan/lari/idle) diambil dari klip Mixamo, lalu di-retarget ke rig Apixora dengan `src/three/mixamo_retarget.js`:
+  - Tungkai di-retarget berdasarkan **arah tulang** (aman untuk proporsi dan bind pose berbeda, misalnya T-pose Mixamo vs lengan menggantung).
+  - Pinggul, badan, dan kepala di-retarget dengan **delta rotasi** dari bind pose.
+  - Mode `planar` untuk boneka kertas.
+  - Mixamo menghadap +z, rig menghadap +x. Sisi N (dekat kamera) = sisi KANAN karakter.
+  - Klip harus *in place*. Perpindahan dihasilkan oleh foot-lock (tidak ada kaki tergelincir), dan kaki tumpu = sol terendah (`stanceFoot`).
+  - Klip disimpan ringkas sebagai JSON (`src/assets/motions/`), tanpa mesh, 30 fps.
+  - Untuk membawa benda, redam ayunan lengan itu (slerp ke rest) dan tekuk siku. Jangan kunci pose kaku.
+  - Klip Mixamo lain (tanam, lambai, lompat) perlu diunduh user dari mixamo.com (butuh login), lihat README.
+- **Catatan PoseBlender:** blend sekarang memakai quaternion penuh. Blend `rotation.z` akan merusak pose 3D dan Mixamo.
+
+### [2026-12-22] #050 — Motion Blur Terlalu Besar (Preferensi User)
+- **Gejala:** User menilai blur rana 1/42 s terlalu besar.
+- **Aturan Permanen:** Default untuk proyek kartun:
+  - `shutter` 0.012 (≈1/84 s, rana ~90°), `opacity` 0.32, `samples` 6.
+  - Naikkan hanya bila user meminta. Blur harus "terasa", bukan "terlihat sebagai jejak".
+
+### [2026-12-22] #051 — Tanah Terlalu Datar
+- **Gejala:** Tepian, pematang, dan terasering berupa kotak datar sempurna, sehingga dunia terasa seperti maket.
+- **Akar Masalah:** Daratan dibangun dari `BoxGeometry` dan plane datar, tanpa variasi tinggi.
+- **Aturan Permanen:**
+  - Daratan dibangun dari **satu fungsi tinggi ber-seed** (`src/three/terrain.js`: `fbm`, `valueNoise`, `heightfieldGeometry`, `paramGridGeometry`). Fungsi yang sama dipakai mesh DAN `groundAt()`, jadi kaki karakter selalu menapak.
+  - Amplitudo kecil (6–14 cm) di area aksi, bukit bergelombang (sampai ±3 m) di kejauhan.
+  - Pematang berpenampang trapesium:
+    - puncak sedikit cembung
+    - tinggi bergelombang ±2–3 cm
+    - garis dan lebar sedikit goyang
+    - lereng menembus di bawah tepi air (tidak ada celah)
+  - Rumput dan tanah memakai vertex bersama (tidak ada retak atau z-fighting).
+  - Air sawah tetap rata sempurna. Lumpur boleh bergelombang tapi selalu di bawah air.
+  - Tinggi tanah dikunci di titik yang dipakai sebagai konstanta oleh skrip (titik lompat, titik mendarat).
+  - Properti diletakkan di titik terendah di bawah alasnya.
+  - Contact shadow di-drape mengikuti permukaan.

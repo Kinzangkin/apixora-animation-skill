@@ -533,3 +533,7 @@
 - **Gejala:** beberapa bagian musik dan efek menutupi narator.
 - **Akar Masalah:** volume musik diatur dari rata-rata seluruh film, jadi suasana "puncak" dan "aksi" naik sampai 2,6 dB di atas narator; semburan air juga.
 - **Aturan Permanen:** pembatas `level()` menurunkan apa pun di atas batas, lebih rendah saat ada narasi. Matikan hanya bila perlu dengan `"sound": { "rata": false }`.
+
+### [2026-12-22] #095 — Narasi terasa tiba-tiba
+- Gejala: draf pertama Bori ke palung laut: hook tidak nyambung, Bori kabur lalu langsung "3.800 meter", badan penyok tanpa sebab.
+- Perbaikan: hook = tokoh + misi + bahaya; kata penghubung di setiap perpindahan; sebab (badan berongga udara) diceritakan sebelum akibat (penyok), lalu dipakai lagi untuk solusinya.

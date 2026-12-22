@@ -79,3 +79,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #092 Narasi otomatis terasa datar bila dibaca satu nada: beri `[mood]` dan `(jeda)` per kalimat di `narasi.txt` (lihat `scripts/narrate.py`). Ganti rekaman = simpan `timings.json` lama, lalu `scripts/retime.py` menggeser semua adegan. Batas suara gratis tetap ada; untuk emosi penuh pakai ElevenLabs (`ELEVENLABS.txt`).
 - #093 Naskah untuk ElevenLabs: satu paragraf utuh tanpa enter; jeda lewat `...` dan tanda emosi.
 - #094 Rekaman ElevenLabs tanpa SRT, naskah sama: `scripts/align.py` (cari waktu kata) → `srt_to_timings.py` → `retime.py`. Cocokkan awal frasa dengan jeda di `silencedetect`.
+- #095 Naskah harus mengalir: tiap kalimat disambung sebab-akibat atau waktu (jadi, tapi, akibatnya, lalu, ternyata), bukan potongan fakta. Hook langsung menyebut tokoh, misi, dan bahayanya; tiap kejadian (mis. badan penyok) dijelaskan sebabnya sebelum terjadi.

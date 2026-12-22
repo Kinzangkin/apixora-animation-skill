@@ -1,25 +1,25 @@
-[tegang] Di tempat ini, setiap kuku jempolmu ditindih beban satu mobil. (0.4) [berat] Dan robot ini disuruh turun ke sana. (0.6)
+[berat] Robot ini disuruh turun ke titik terdalam di laut. (0.35) [tegang] Masalahnya, makin dalam ia turun, makin kuat air meremukkan badannya. (0.35) [bisik] Dan di dasar sana, rasanya seperti satu mobil menindih setiap kuku jempolmu. (0.6)
 
-[cerah] Namanya Bori. [biasa] Misinya: menyentuh titik terdalam di laut. [berat] Hampir sebelas kilometer ke bawah. (0.5)
+[cerah] Nama robot itu Bori. [biasa] Untuk sampai ke dasar, ia harus turun hampir sebelas kilometer. [cerah] Jadi, Bori menarik napas, lalu melompat. (0.5)
 
-[biasa] Dua ratus meter. (0.3) [pelan] Cahaya matahari mulai menyerah. (0.4) [berat] Seribu meter. (0.3) [bisik] Gelap total. Untuk selamanya. (0.6)
+[biasa] Awalnya, air masih biru dan terang. [pelan] Tapi setelah dua ratus meter, cahaya matahari mulai memudar. (0.3) [berat] Dan begitu melewati seribu meter, semuanya gelap total. (0.5)
 
-[tegang] Tapi... ada satu cahaya kecil. (0.4) [cerah] Bori mendekat. (0.5) [kaget] Itu bukan lampu. Itu umpan! (0.6)
+[tegang] Di tengah kegelapan itu, Bori melihat satu cahaya kecil. (0.35) [cerah] Karena penasaran, ia pun mendekat. (0.5) [kaget] Ternyata, itu umpan di kepala ikan pemangsa! (0.5)
 
-[cepat] Bori kabur, makin dalam. [biasa] Tiga ribu delapan ratus meter. [pelan] Sedalam bangkai kapal Titanic. (0.5)
+[cepat] Bori langsung kabur, lalu melanjutkan perjalanannya ke bawah. [biasa] Tak lama kemudian, ia sampai di tiga ribu delapan ratus meter, [pelan] sedalam bangkai kapal Titanic. (0.5)
 
-[berat] Enam ribu meter. (0.4) [kaget] Krek. (0.4) [tegang] Badan bajanya mulai penyok. (0.6)
+[biasa] Tapi semakin dalam Bori turun, semakin banyak air yang menindihnya dari atas. (0.3) [tegang] Padahal, badan Bori kosong, isinya cuma udara. Jadi, tidak ada yang menahan dari dalam. (0.35) [berat] Akibatnya, di enam ribu meter... (0.4) [kaget] krek! Badan bajanya mulai penyok. (0.6)
 
-[biasa] Delapan ribu meter. [tegang] Bori hampir remuk. (0.4) [tanya] Lalu, siapa yang lewat dengan santai? (0.4) [cerah] Seekor ikan. Kecil, pucat, lembek seperti jeli. (0.5)
+[tegang] Meski begitu, Bori tetap turun, sampai di delapan ribu meter ia hampir remuk. (0.4) [tanya] Tapi anehnya, tepat di depannya, seekor ikan berenang dengan santai. [cerah] Padahal badannya kecil, dan lembek seperti jeli. (0.5)
 
-[tanya] Kok dia tidak hancur? (0.4) [cepat] Karena tubuhnya tidak punya rongga udara. [biasa] Laut menekan dari luar, cairan di tubuhnya menahan dari dalam. (0.5)
+[tanya] Kenapa ikan itu tidak hancur? (0.35) [cepat] Karena tubuhnya tidak berongga udara seperti Bori, tapi penuh cairan. [biasa] Jadi saat laut menekan dari luar, cairan itu balas menahan dari dalam. (0.5)
 
-[cerah] Bori punya ide. (0.3) [cepat] Ia mengisi badannya yang kosong dengan minyak. (0.4) [tegang] Tekanan naik... (0.5) [cerah] dan Bori bertahan! (0.6)
+[cerah] Dari situ, Bori dapat ide. [cepat] Ia meniru ikan itu, dengan mengisi badannya yang kosong dengan minyak. (0.35) [tegang] Lalu, ia mencoba turun lagi... (0.5) [cerah] dan kali ini, badannya bertahan! (0.5)
 
-[berat] Sembilan ribu meter. [biasa] Kalau Gunung Everest ditaruh di sini, puncaknya masih tenggelam dua kilometer. [bisik] Bahkan ikan pun sudah tidak ada. (0.6)
+[biasa] Bori pun terus turun, melewati sembilan ribu meter. [berat] Saking dalamnya, kalau Gunung Everest ditaruh di dasar palung ini, puncaknya masih tenggelam dua kilometer. (0.5)
 
-[pelan] Sepuluh ribu sembilan ratus meter. (0.5) [berat] Dasar. (0.6) [bisik] Sunyi. Dingin. Hampir tak ada yang pernah sampai ke sini. (0.6)
+[pelan] Sampai akhirnya, di hampir sebelas ribu meter, kaki Bori menyentuh dasar. (0.5) [bisik] Di sini sunyi, dingin, dan hampir tidak ada manusia yang pernah datang. (0.5)
 
-[tegang] Lalu, lampu Bori menangkap sesuatu. (0.5) [tanya] Makhluk baru? (0.6) [berat] Bukan. (0.5) [pelan] Kantong plastik. (0.8)
+[tegang] Tapi saat Bori menyalakan lampunya, ada sesuatu yang bergerak pelan. (0.4) [tanya] Apakah itu makhluk baru? (0.5) [berat] Ternyata bukan. (0.4) [pelan] Itu kantong plastik. (0.7)
 
-[biasa] Ini sungguhan. Tahun dua ribu sembilan belas, seorang penyelam menemukan sampah plastik di dasar palung ini. (0.5) [bisik] Ternyata, sebelum Bori sampai... (0.4) [berat] sampah kita sudah tiba duluan.
+[biasa] Dan bagian ini bukan karangan. Pada tahun dua ribu sembilan belas, seorang penjelajah benar-benar menemukan sampah plastik di dasar palung ini. (0.5) [bisik] Jadi, jauh sebelum Bori sampai ke sana... (0.4) [berat] sampah kita sudah tiba duluan.

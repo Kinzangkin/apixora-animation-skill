@@ -17,6 +17,7 @@ Pakai skill ini untuk naskah/ide video short, revisi visual, atau menambah aset 
 | Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
 | Dunia three.js (toon / realistis), karakter 3D, padi | bagian **Workflow 4** di bawah + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
 | Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
+| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | **Workflow 4** langkah 8–9 |
 
 **Jangan dibaca kecuali sedang diperbaiki:** `src/engine/*`, `registry.json`, `output/timings.json`, `preview.html`, `knowledge/arsip/`, `README.md`. Untuk satu aset: `npm run -s catalog -- <id>`. Untuk kode, cari dengan `grep` lalu baca potongannya saja.
 
@@ -85,7 +86,8 @@ Satu file di `src/assets/`, daftarkan di `ENVIRONMENTS`/`CHARACTERS`/`CHARACTER_
 7a. **Pilih gaya render:** `toon` (cel + tinta) atau `realistic` lewat `createRenderStyle({ renderer, scene, kit }).set(mode)` (`src/three/render_style.js`). Mode realistis memakai PBR `MeshStandardMaterial`, `NeutralToneMapping` (jangan ACES), cahaya langit PMREM, GTAO, tekstur foto Poly Haven (`photo_textures.js`), dan karakter detail `createDarmo({ style: 'real' })`. **Jika user tidak menyebutkan gaya, tanyakan dulu.** Panggil `look.refresh()` setelah menambah objek (LESSONS #052–#054).
 7b. **Padi:** `riceClumpGeometry` membuat rumpun anakan: pangkal rapat, daun melengkung dan terlipat di tengah, warna bervariasi, 3 varian per petak. Pangkal daun di y=0 supaya angin tetap bekerja (LESSONS #055).
 7c. **Performa WAJIB:** `mergeRigMeshes(rig)` di akhir setiap konstruktor rig (bagian animasi diberi `userData.dynamic`), `mergeStaticGroup(g)` untuk properti diam, dan `createPerfGovernor` di loop render. Ukur `renderer.info` sebelum dan sesudah optimasi (LESSONS #056).
-8. Bundel: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html`.
+8. **Film = satu halaman untuk pratinjau dan MP4 (`src/three/film.js` + `film_ui.js`, LESSONS #067):** semua gerak lewat `simStep(dt)` dengan dt tetap; `resetFilm()` mengembalikan semua state ke t=0; tanpa `Math.random`/`performance.now` di simulasi (pakai `seededRandom`). Suara lewat `sfx(name)` (tercatat untuk MP4), teks lewat `say()` (jadi `.srt`). Pratinjau: `node scripts/build_html_short.mjs projects/<slug>` → `dist/<slug>.html` (putar, geser timeline, ganti 9:16/16:9/1:1/4:5, tombol ▦ Safe; `?lab=1` = taman uji interaktif lama). **Revisi selalu di pratinjau HTML, jangan render ulang untuk mengecek.**
+9. **MP4 hanya bila user minta:** `npm run -s render-three -- projects/<slug> --format 9x16|16x9 [--draft] [--from a --to b] [--look realistic] [--style real]` → `output/<slug>_<format>.mp4` + `.srt` (suara efek dirender offline + `output/narasi.mp3` bila ada, −14 LUFS). Cek dulu dengan `--draft --from --to` beberapa detik.
 
 ### QA Wajib (Workflow 4)
 1. Hook `window.__advance(detik, step)` deterministik + screenshot Playwright (swiftshader) di beberapa langkah waktu.
@@ -93,6 +95,7 @@ Satu file di `src/assets/`, daftarkan di `ENVIRONMENTS`/`CHARACTERS`/`CHARACTER_
 3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
 4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
 5. Screenshot close-up: set `window.__frozen = true` dulu (loop real-time berhenti), lalu `__advance` → `__cam` → screenshot. Uji kedua gaya render (`window.__look('toon'|'realistic')`) dan catat `renderer.info.render.calls` dan `triangles`.
-6. Lihat LESSONS #035–#056 (ringkas di `LESSONS_LEARNED.md`, detail di `arsip/LESSONS_DETAIL.md`).
+6. Film: seek maju lalu mundur ke detik yang sama harus identik piksel (selisih 0). **Teks tidak boleh menutupi tokoh:** `window.__captionQA` harus cover ≈0 di 9:16, 16:9 dan 1:1 (LESSONS #068); tokoh baru ikut diukur di `frameForCaptions`/`planCaptions`.
+7. Lihat LESSONS #035–#068 (ringkas di `LESSONS_LEARNED.md`, detail di `arsip/LESSONS_DETAIL.md`).
 
 - **Lokomotif = Mixamo (LESSONS #049):** jalan/idle/lari memakai klip Mixamo yang di-retarget (`mixamo_retarget.js`) + foot-lock; gerak khusus (tanam, lambai, lompat) boleh keyframe `keys()` sampai user menyediakan FBX Mixamo-nya. Motion blur default halus: `shutter 0.012` (LESSONS #050).

@@ -61,6 +61,8 @@ export function createMotionBlur(scene, puppets, { shutter = 0.024, samples = 10
     group,
     get stats() { return lastStats; },
     set enabled(v) { enabled = !!v; },
+    /** forget the transform history (film seek / timeline reset) */
+    reset() { now = 0; for (const e of entries) { e.hist.length = 0; e.ghosts.forEach((g) => { g.visible = false; }); } lastStats = { parts: 0, copies: 0, maxLen: 0 }; },
     /** call once per frame after every pose/position is final, before rendering */
     update(dt) {
       if (dt <= 0) return;

@@ -6,6 +6,9 @@ import { tick, contactShadow, enableShadows } from '../../src/three/toon_kit.js'
 import { createLightKit } from '../../src/three/light_kit.js';
 import { createRenderStyle } from '../../src/three/render_style.js';
 import { createPerfGovernor } from '../../src/three/optimize.js';
+import { createFilm, renderSoundtrack, seededRandom } from '../../src/three/film.js';
+import { createFilmUI } from '../../src/three/film_ui.js';
+import { CAPTION_SLOTS, screenRect, slotRect, coverage, applySlot } from '../../src/three/caption_layout.js';
 import { ease, keys, Spring, PoseBlender, SquashStretch, travelSpeed } from '../../src/three/motion.js';
 import { createMotionBlur } from '../../src/three/motion_blur.js';
 import { planeAngle } from '../../src/three/paper_puppet.js';
@@ -19,10 +22,20 @@ import {
 
 new FontFace('Baloo 2', `url(${fontUrl})`, { weight: '800' }).load().then((f) => document.fonts.add(f)).catch(() => {});
 
+/* ------------------------------ mode ------------------------------ */
+// default: FILM (deterministic timeline; the preview page IS the MP4 source, see scripts/render_three.mjs)
+// ?lab=1: the old interactive playground (buttons, orbit camera, real-time loop)
+// ?capture=1&format=9x16|16x9|1x1|4x5: used by the renderer (no controls, full quality)
+const Q = new URLSearchParams(location.search);
+const LAB = Q.has('lab');
+const CAPTURE = Q.get('capture') === '1';
+document.body.classList.add(LAB ? 'lab' : 'film'); if (CAPTURE) document.body.classList.add('capture');
+const stage = document.getElementById('stage');
+
 /* ------------------------------ renderer ------------------------------ */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setPixelRatio(CAPTURE ? window.devicePixelRatio || 1 : Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping; // keep flat cartoon colours
 renderer.shadowMap.enabled = true;
@@ -31,13 +44,13 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 800);
 const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 1.6; controls.maxDistance = 16;
+controls.enabled = LAB; controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 1.6; controls.maxDistance = 16;
 let userCamUntil = 0;
 controls.addEventListener('start', () => { userCamUntil = performance.now() + 9000; });
 
 const world = buildPaddyToon(scene);
 // character style: 'paper' (2.5D puppet) or '3d' (full 3D toon) — same rig, same motion
-let style = new URLSearchParams(location.search).get('style') === '3d' ? '3d' : 'paper';
+let style = ['3d', 'real'].includes(Q.get('style')) ? Q.get('style') : 'paper';
 let darmo = createDarmo({ style, thickness: 0.026 });
 scene.add(darmo.root);
 // soft contact shadow under the feet (on the dike or on the water surface)
@@ -100,12 +113,14 @@ window.__blurStats = () => blur.stats;
 window.__joints = () => { const P = darmo.active(); const o = { view: darmo.view, flip: darmo.flipper.rotation.y, sq: darmo.root.scale.y, x: actor.x, y: actor.y, z: actor.z }; for (const [n, j] of Object.entries(P.joints)) o[n] = j.rotation.z; return o; };
 
 let kit = null;
+let stageW = window.innerWidth, stageH = window.innerHeight;
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  const w = stageW, h = stageH;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   if (kit) kit.setSize(w, h);
 }
-window.addEventListener('resize', resize); resize();
+if (LAB) window.addEventListener('resize', () => { stageW = window.innerWidth; stageH = window.innerHeight; resize(); });
+resize();
 kit = createLightKit({ renderer, scene, camera, world }); window.__kit = kit; window.__scene = scene;
 // render style: 'toon' (cel + ink) or 'realistic' (PBR + ACES + sky light + AO)
 const look = createRenderStyle({ renderer, scene, kit });
@@ -119,7 +134,7 @@ const QUALITY = [
   { dpr: 1, ao: false, shadow: 1024 },
   { dpr: 0.8, ao: false, shadow: 1024 },
 ];
-const qParam = new URLSearchParams(location.search).get('quality');
+const qParam = CAPTURE ? 'max' : Q.get('quality');
 const governor = createPerfGovernor({
   levels: QUALITY, targetFps: 50, start: qParam === 'low' ? 3 : 0,
   apply(q) {
@@ -138,39 +153,49 @@ function audio() {
   if (ac && ac.state === 'suspended') ac.resume();
   return ac;
 }
-function noiseBurst({ dur = 0.08, f = 800, q = 1, type = 'bandpass', gain = 0.3, sweep = 0 } = {}) {
-  if (!soundOn || !ac || ac.state !== 'running') return;
-  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+// synth voices take (ctx, when, out) so the same sounds play live AND render offline into the MP4
+function noiseBurst(c, when, out, { dur = 0.08, f = 800, q = 1, type = 'bandpass', gain = 0.3, sweep = 0 } = {}) {
+  const n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
-  const src = ac.createBufferSource(); src.buffer = buf;
-  const flt = ac.createBiquadFilter(); flt.type = type; flt.frequency.value = f; flt.Q.value = q;
-  if (sweep) flt.frequency.exponentialRampToValueAtTime(f * sweep, ac.currentTime + dur);
-  const g = ac.createGain(); g.gain.value = gain;
-  src.connect(flt).connect(g).connect(ac.destination); src.start();
+  const src = c.createBufferSource(); src.buffer = buf;
+  const flt = c.createBiquadFilter(); flt.type = type; flt.frequency.setValueAtTime(f, when); flt.Q.value = q;
+  if (sweep) flt.frequency.exponentialRampToValueAtTime(f * sweep, when + dur);
+  const g = c.createGain(); g.gain.value = gain;
+  src.connect(flt).connect(g).connect(out); src.start(when);
 }
-function tone({ f0 = 300, f1 = 120, dur = 0.1, gain = 0.25, type = 'sine' } = {}) {
-  if (!soundOn || !ac || ac.state !== 'running') return;
-  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
-  o.frequency.setValueAtTime(f0, ac.currentTime); o.frequency.exponentialRampToValueAtTime(f1, ac.currentTime + dur);
-  g.gain.setValueAtTime(gain, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
-  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur + 0.02);
+function tone(c, when, out, { f0 = 300, f1 = 120, dur = 0.1, gain = 0.25, type = 'sine' } = {}) {
+  const o = c.createOscillator(), g = c.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+  g.gain.setValueAtTime(gain, when); g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+  o.connect(g).connect(out); o.start(when); o.stop(when + dur + 0.02);
 }
-const SFX = {
-  stepDry: () => { noiseBurst({ dur: 0.06, f: 500, q: 0.7, gain: 0.22 }); tone({ f0: 110, f1: 60, dur: 0.07, gain: 0.18 }); },
-  stepWet: () => { noiseBurst({ dur: 0.16, f: 1400, q: 1.2, gain: 0.2, sweep: 0.5 }); tone({ f0: 200, f1: 90, dur: 0.08, gain: 0.08 }); },
-  plant: () => { tone({ f0: 620, f1: 180, dur: 0.09, gain: 0.22 }); noiseBurst({ dur: 0.12, f: 1800, q: 1.5, gain: 0.15, sweep: 0.6 }); },
-  flip: () => noiseBurst({ dur: 0.14, f: 2500, q: 0.6, type: 'highpass', gain: 0.12, sweep: 2 }),
-  hop: () => tone({ f0: 300, f1: 640, dur: 0.18, gain: 0.12, type: 'triangle' }),
-  splash: () => { noiseBurst({ dur: 0.3, f: 1200, q: 0.8, gain: 0.3, sweep: 0.4 }); tone({ f0: 180, f1: 70, dur: 0.15, gain: 0.15 }); },
-  chirp: () => { tone({ f0: 2800, f1: 3800, dur: 0.07, gain: 0.04, type: 'sine' }); setTimeout(() => tone({ f0: 3000, f1: 4200, dur: 0.06, gain: 0.035 }), 110); },
+const SYNTH = {
+  stepDry: (c, w, o) => { noiseBurst(c, w, o, { dur: 0.06, f: 500, q: 0.7, gain: 0.22 }); tone(c, w, o, { f0: 110, f1: 60, dur: 0.07, gain: 0.18 }); },
+  stepWet: (c, w, o) => { noiseBurst(c, w, o, { dur: 0.16, f: 1400, q: 1.2, gain: 0.2, sweep: 0.5 }); tone(c, w, o, { f0: 200, f1: 90, dur: 0.08, gain: 0.08 }); },
+  plant: (c, w, o) => { tone(c, w, o, { f0: 620, f1: 180, dur: 0.09, gain: 0.22 }); noiseBurst(c, w, o, { dur: 0.12, f: 1800, q: 1.5, gain: 0.15, sweep: 0.6 }); },
+  flip: (c, w, o) => noiseBurst(c, w, o, { dur: 0.14, f: 2500, q: 0.6, type: 'highpass', gain: 0.12, sweep: 2 }),
+  hop: (c, w, o) => tone(c, w, o, { f0: 300, f1: 640, dur: 0.18, gain: 0.12, type: 'triangle' }),
+  splash: (c, w, o) => { noiseBurst(c, w, o, { dur: 0.3, f: 1200, q: 0.8, gain: 0.3, sweep: 0.4 }); tone(c, w, o, { f0: 180, f1: 70, dur: 0.15, gain: 0.15 }); },
+  chirp: (c, w, o) => { tone(c, w, o, { f0: 2800, f1: 3800, dur: 0.07, gain: 0.04 }); tone(c, w + 0.11, o, { f0: 3000, f1: 4200, dur: 0.06, gain: 0.035 }); },
 };
+// every sound is logged with its film time (for the MP4 soundtrack); it plays live only during real-time playback
+const soundLog = [];
+let film = null;
+function sfx(name) {
+  soundLog.push({ name, t: clockT });
+  if (!soundOn || CAPTURE || (film && (!film.playing || film.fastForward))) return;
+  const c = audio(); if (!c || c.state !== 'running') return;
+  SYNTH[name](c, c.currentTime, c.destination);
+}
+const SFX = Object.fromEntries(Object.keys(SYNTH).map((k) => [k, () => sfx(k)]));
 
 /* ------------------------------ actor ------------------------------ */
-const actor = {
+const freshActor = () => ({
   x: -3.4, z: PADDY.dikeZ, y: PADDY.dikeTop, facing: 1, mode: 'idle', phase: 0, stance: null, lastStanceX: null,
   carry: true, plantK: 0, planted: false, plantsDone: 0, plantTarget: 0, hopT: 0, hopFrom: null, hopTo: null,
   spinUntil: 0, flip: null, talkUntil: 0,
-};
+});
+const actor = freshActor();
 const WALK_FREQ = 1.55; // rad/s of phase per... (cycle = 2π)
 
 function setView(view, facing = actor.facing) {
@@ -336,7 +361,8 @@ function updateActor(t, dt) {
 const PLANT_PERIOD = 1.9;
 
 /* ------------------------------ demo timeline ------------------------------ */
-const say = (txt) => { const b = document.getElementById('bubble'); b.textContent = txt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
+const captionLog = []; // film captions with their times (exported as .srt next to the MP4)
+const say = (txt) => { captionLog.push({ t: clockT, text: txt }); const b = document.getElementById('bubble'); b.textContent = txt; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); };
 const STEPS = [
   { id: 'walk', enter() { Object.assign(actor, { x: -3.4, walkFrom: -3.4, walkTo: 3.4, z: PADDY.dikeZ, mode: 'walk', carry: true, stance: null }); world.clearSeedlings(); darmo.setView('side'); actor.facing = 1; say('Pak Darmo berjalan di pematang…'); },
     run() { return actor.x >= 3.4; } },
@@ -356,18 +382,28 @@ const STEPS = [
   { id: 'proud', enter() { actor.mode = 'wave'; setView('front'); actor.talkUntil = clockT + 2; say('"Rapi kan? Jajar legowo!"'); }, dur: 3.2 },
 ];
 let stepIdx = 0, stepT = 0, clockT = 0, demoOn = true;
+let filmEnd = null; // film time the last step finished (film mode holds the last pose instead of looping)
 function startStep(i) { stepIdx = i % STEPS.length; stepT = 0; STEPS[stepIdx].enter(); }
 function runTimeline(dt) {
   if (!demoOn) return;
   stepT += dt;
   const s = STEPS[stepIdx];
+  if (!LAB && filmEnd !== null) { if (s.run) s.run(dt); return; }
   const done = s.run ? s.run(dt) : stepT >= s.dur;
-  if (done) startStep(stepIdx + 1);
+  if (done) { if (!LAB && stepIdx === STEPS.length - 1) filmEnd = clockT; else startStep(stepIdx + 1); }
 }
 
 /* ------------------------------ camera ------------------------------ */
 const camTarget = new THREE.Vector3(), camPos = new THREE.Vector3();
+// film opening: a slow crane down from a wide establishing view, then the follow camera takes over
+const INTRO = { dur: 2.6, from: new THREE.Vector3(-6.5, 4.2, 10.5), to: new THREE.Vector3(-2.3, 1.9, 6.4) };
 function autoCamera(dt) {
+  if (!LAB && clockT < INTRO.dur) {
+    const k = ease.inOutCubic(clockT / INTRO.dur), wide = camera.aspect < 1 ? 1.35 : 1;
+    camera.position.lerpVectors(INTRO.from, INTRO.to, k).multiplyScalar(1).sub(new THREE.Vector3(actor.x, 0, actor.z)).multiplyScalar(wide).add(new THREE.Vector3(actor.x, 0, actor.z));
+    camTarget.set(actor.x + 0.4 * (1 - k), actor.y + 0.85, actor.z); controls.target.copy(camTarget); camera.lookAt(camTarget);
+    return;
+  }
   const portrait = camera.aspect < 1;
   const k = portrait ? 1.45 : 1;
   const plant = actor.mode === 'plant';
@@ -376,8 +412,8 @@ function autoCamera(dt) {
   const want = new THREE.Vector3(actor.x + (plant ? 0.3 * actor.facing : 0), actor.y + (plant ? 0.55 : 0.85), actor.z);
   camTarget.lerp(want, Math.min(1, dt * 3));
   if (userCamUntil !== Infinity) controls.target.copy(camTarget);
-  if (performance.now() > userCamUntil) {
-    camPos.copy(want).add(off.multiplyScalar(k));
+  if (!LAB || performance.now() > userCamUntil) {
+    camPos.copy(want).add(off.multiplyScalar(k * (LAB ? 1 : camFrame.zoom)));
     camera.position.lerp(camPos, Math.min(1, dt * 2));
   }
 }
@@ -435,33 +471,129 @@ const thick = document.getElementById('thick'), thickVal = document.getElementBy
 thick.oninput = () => { const t = Number(thick.value) / 100; darmo.setThickness(t); thickVal.textContent = `${(t * 100).toFixed(1)} cm`; };
 window.addEventListener('pointerdown', () => audio(), { once: true });
 
-/* ------------------------------ loop ------------------------------ */
-let last = performance.now(), chirpAt = 3;
-startStep(0);
-camera.position.set(-2.3, 1.9, 6.4); camTarget.set(actor.x, 1, actor.z);
-let hudLast = '';
-function frame(now) {
-  if (window.__frozen) { last = now; requestAnimationFrame(frame); return; } // QA: hold the frame for screenshots
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+/* ------------------------------ caption-safe framing (film) ------------------------------ */
+// The camera operator keeps Pak Darmo inside the zone the captions never use: a lens shift moves him
+// up/down in the frame, a slow dolly backs off when he is too tall for the zone. Part of the simulation,
+// so it is deterministic (same framing in the preview and the MP4).
+const SUBJECT_ZONE = { portrait: [0.1, 0.665], landscape: [0.05, 0.79], square: [0.05, 0.71] };
+const camFrame = { shift: 0, zoom: 1 };
+function frameForCaptions(dt) {
+  if (LAB) return;
+  const [top, bottom] = SUBJECT_ZONE[stage.dataset.orient || 'portrait'];
+  camera.setViewOffset(1, 1, 0, camFrame.shift, 1, 1);
+  camera.updateMatrixWorld(); darmo.root.updateMatrixWorld(true);
+  const r = screenRect(darmo.active().root, camera, 0.01);
+  if (!r) return;
+  const h = r.y1 - r.y0, room = bottom - top;
+  if (h > room) camFrame.zoom = Math.min(2.4, camFrame.zoom + (h / room - 1) * Math.min(1, dt * 2));      // too tall: back off
+  else if (h < room * 0.8 && camFrame.zoom > 1) camFrame.zoom = Math.max(1, camFrame.zoom - (1 - h / room) * Math.min(1, dt * 0.6));
+  const err = r.y1 > bottom ? r.y1 - bottom : r.y0 < top ? r.y0 - top : 0;                          // >0: too low -> move image up
+  camFrame.shift = THREE.MathUtils.clamp(camFrame.shift + err * Math.min(1, dt * 6), -0.3, 0.3);
+  camera.setViewOffset(1, 1, 0, camFrame.shift, 1, 1);
+}
+
+/* ------------------------------ simulation step (shared by lab loop and film clock) ------------------------------ */
+let chirpAt = 3, rng = seededRandom(7), hudLast = '';
+function simStep(dt) {
   clockT += dt; tick(clockT);
   runTimeline(dt);
   updateActor(clockT, dt);
   blur.update(dt);
   world.update(clockT);
   autoCamera(dt);
-  controls.update();
+  if (LAB) controls.update(); else { camera.lookAt(controls.target); frameForCaptions(dt); }
   kit.update(dt);
-  kit.render();
-  if (clockT > chirpAt) { SFX.chirp(); chirpAt = clockT + 3 + Math.random() * 5; }
-  if (!qParam) governor.frame(dt);
-  fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
-  const hits = collisionCheck();
-  const hudText = `${hits.length ? `⚠️ Tabrakan: ${hits.join(', ')}` : '✅ Tanpa tabrakan'} · ${fps} fps · Q${governor.level}`;
-  if (hudText !== hudLast) { hud.innerHTML = hudText; hud.classList.toggle('bad', hits.length > 0); hudLast = hudText; } // no DOM churn every frame
-  window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
-  requestAnimationFrame(frame);
+  if (clockT > chirpAt) { SFX.chirp(); chirpAt = clockT + 3 + rng() * 5; } // seeded: same chirps every run
 }
-requestAnimationFrame(frame);
+// caption slot per caption (planned so no caption covers Pak Darmo; see src/three/caption_layout.js)
+let captionPlan = [];
+function planCaptions() {
+  const slots = CAPTION_SLOTS[stage.dataset.orient || 'portrait'], bubble = document.getElementById('bubble');
+  const sw = stage.clientWidth || 1, sh = stage.clientHeight || 1, acc = [];
+  let size = null, last = -1, n = 0;
+  resetFilm();
+  while (clockT < film.duration) {
+    simStep(film.dt);
+    const i = captionLog.length - 1; if (i < 0 || (++n % 2 && i === last)) continue; // every 2nd step is plenty
+    if (i !== last) { last = i; size = [bubble.offsetWidth / sw, bubble.offsetHeight / sh]; acc[i] = slots.map(() => ({ sum: 0, max: 0, n: 0 })); }
+    darmo.root.updateMatrixWorld(true); camera.updateMatrixWorld();
+    const subj = screenRect(darmo.active().root, camera);
+    slots.forEach((sl, k) => { const c = coverage(slotRect(sl, size[0], size[1]), subj); const a = acc[i][k]; a.sum += c; a.n++; a.max = Math.max(a.max, c); });
+  }
+  captionPlan = acc.map((a) => { let best = 0, bs = Infinity; a.forEach((x, k) => { const sc = x.max + x.sum / Math.max(1, x.n) + k * 1e-3; if (sc < bs) { bs = sc; best = k; } }); return slots[best]; });
+  window.__captionQA = acc.map((a, i) => ({ t: +captionLog[i].t.toFixed(2), text: captionLog[i].text, slot: captionPlan[i].id, cover: +a[slots.indexOf(captionPlan[i])].max.toFixed(3) }));
+}
+function renderFrame() {
+  const ci = captionLog.length - 1;
+  if (!LAB && ci >= 0 && captionPlan[ci]) applySlot(document.getElementById('bubble'), captionPlan[ci]);
+  kit.render();
+  const hits = collisionCheck();
+  if (LAB) {
+    const hudText = `${hits.length ? `⚠️ Tabrakan: ${hits.join(', ')}` : '✅ Tanpa tabrakan'} · ${fps} fps · Q${governor.level}`;
+    if (hudText !== hudLast) { hud.innerHTML = hudText; hud.classList.toggle('bad', hits.length > 0); hudLast = hudText; } // no DOM churn every frame
+  }
+  window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
+}
+// back to t = 0: actor, springs, pose blending, blur history, seedlings, camera, captions, sounds
+function resetFilm() {
+  camFrame.shift = 0; camFrame.zoom = 1; if (!LAB) camera.clearViewOffset();
+  clockT = 0; filmEnd = null; chirpAt = 3; rng = seededRandom(7); soundLog.length = 0; captionLog.length = 0; hitLog = new Set(); window.__hitInfo = [];
+  for (const k of Object.keys(actor)) delete actor[k];
+  Object.assign(actor, freshActor());
+  for (const P of darmo.is3D ? [darmo.side] : [darmo.front, darmo.side]) { restPose(P); P.joints.hips.position.y = P.joints.hips.userData.rest.y; }
+  darmo.setView('side'); darmo.root.rotation.set(0, 0, 0); darmo.root.scale.set(1, 1, 1);
+  darmo.flipper.rotation.set(0, darmo.is3D ? yaw3D('side', 1) : 0, 0);
+  makeBlenders(); springs = { front: {}, side: {} };
+  squash = new SquashStretch(darmo.root, { freq: 3.2, damping: 0.32 }); blur.reset();
+  world.clearSeedlings(); world.update(0);
+  stepIdx = 0; stepT = 0; demoOn = true; startStep(0);
+  camera.position.copy(INTRO.from); camTarget.set(actor.x, 1, actor.z); controls.target.copy(camTarget);
+  autoCamera(0); camera.lookAt(controls.target);
+}
+
+/* ------------------------------ loop ------------------------------ */
+startStep(0);
+camera.position.set(-2.3, 1.9, 6.4); camTarget.set(actor.x, 1, actor.z);
+const startLight = Q.get('light'); if (['day', 'dusk', 'night'].includes(startLight)) { kit.apply(startLight, true); document.querySelectorAll('.light').forEach((b) => b.classList.toggle('on', b.id === startLight + 'Btn')); }
+if (Q.get('look') === 'realistic') setLook('realistic', true);
+
+if (LAB) {
+  let last = performance.now();
+  const frame = (now) => {
+    if (window.__frozen) { last = now; requestAnimationFrame(frame); return; } // QA: hold the frame for screenshots
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    simStep(dt); renderFrame();
+    if (!qParam) governor.frame(dt);
+    fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+} else {
+  // FILM: one deterministic clock drives the preview and the MP4 render
+  if (CAPTURE) governor.force(0);
+  const CHAPTERS = [{ t: 0, label: 'Berjalan di pematang' }];
+  film = createFilm({ duration: 120, fps: Number(Q.get('fps')) || 30, reset: resetFilm, step: (dt) => simStep(dt), render: renderFrame, onTime: (t) => ui && ui.update && ui.update(t) });
+  // measure the story length once (the steps decide it: walk until the end of the dike, 7 seedlings, …)
+  const STEP_LABEL = { walk: 'Berjalan di pematang', greet: 'Menyapa penonton', hop: 'Turun ke sawah', plant: 'Menanam mundur (tandur)', proud: 'Penutup' };
+  let prev = null;
+  const probe = (dt) => { simStep(dt); if (STEPS[stepIdx].id !== prev) { prev = STEPS[stepIdx].id; if (clockT > 0.01) CHAPTERS.push({ t: +clockT.toFixed(2), label: STEP_LABEL[prev] || prev }); } };
+  const t0 = performance.now();
+  resetFilm(); while (filmEnd === null && clockT < 120) probe(film.dt);
+  film.duration = Math.ceil(((filmEnd ?? clockT) + 0.8) * film.fps) / film.fps; // short hold on the last pose
+  window.__filmMeasureMs = Math.round(performance.now() - t0);
+  var ui = createFilmUI({ film, stage, format: Q.get('format') || '9x16', chapters: CHAPTERS, capture: CAPTURE,
+    onResize: (w, h) => { stageW = w; stageH = h; resize(); if (window.__filmReady) { const keep = film.t; planCaptions(); film.restart(); film.seek(keep); } } });
+  planCaptions(); film.restart(); film.seek(Number(Q.get('t')) || 0);
+  window.__soundtrack = async () => { const keep = film.t; film.seek(film.duration); const ev = soundLog.slice(); film.seek(keep); return renderSoundtrack(ev, SYNTH, film.duration); };
+  window.__liveCover = () => { const b = document.getElementById('bubble').getBoundingClientRect(), r = stage.getBoundingClientRect();
+    darmo.root.updateMatrixWorld(true); camera.updateMatrixWorld();
+    return coverage({ x0: (b.left - r.left) / r.width, x1: (b.right - r.left) / r.width, y0: (b.top - r.top) / r.height, y1: (b.bottom - r.top) / r.height }, screenRect(darmo.active().root, camera)); };
+  window.__captions = () => { const keep = film.t; film.seek(film.duration); const c = captionLog.slice(); film.seek(keep); return c; };
+  window.__filmReady = true;
+  const loop = (now) => { if (film.playing) { film.tick(now); if (!qParam) governor.frame(1 / 60); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  window.addEventListener('pointerdown', () => audio());
+}
 
 // test hook: jump the demo to a step and advance simulated time deterministically
 window.__cam = (pos, tgt) => { userCamUntil = Infinity; camera.position.set(...pos); controls.target.set(...tgt); camTarget.set(...tgt); controls.update(); kit.update(0.016); kit.render(); };
@@ -483,7 +615,7 @@ window.__advance = (sec, fromStep) => {
     startStep(i);
   }
   const step = 1 / 60;
-  for (let s = 0; s < sec; s += step) { clockT += step; tick(clockT); runTimeline(step); updateActor(clockT, step); blur.update(step); world.update(clockT); autoCamera(step); kit.update(step); }
+  for (let s = 0; s < sec; s += step) simStep(step);
   controls.update(); kit.render();
   window.__state = { t: clockT, step: STEPS[stepIdx].id, x: actor.x, hits: [...hitLog], seedlings: world.seedlingPositions().length };
   return window.__state;

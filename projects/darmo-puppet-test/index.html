@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uji Coba Pak Darmo — Boneka Kertas 3D</title>
+<title>Film Pak Darmo — Pratinjau</title>
 <style>
   :root { --ink: #1d1a24; --cream: #fff8e7; --yellow: #ffd54a; --green: #5cbf5a; --blue: #2f6fb0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #cfeeff; font-family: 'Baloo 2', 'Nunito', 'Trebuchet MS', system-ui, sans-serif; color: var(--ink); }
-  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #stage { position: fixed; inset: 0; background: #000; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  body.film { background: #15131b; }
+  body.film #title, body.film #hud, body.film #bar { display: none; }
+  /* film captions scale with the video (--u = 1% of the short side), portrait: lower third just above the TikTok/Reels UI zone; landscape: bottom like subtitles */
+  body.film #bubble { position: absolute; top: auto; bottom: 20.5%; font-size: calc(var(--u) * 5.2); padding: calc(var(--u) * 1.4) calc(var(--u) * 3.6) calc(var(--u) * 1); border-width: calc(var(--u) * .7); border-radius: calc(var(--u) * 4); box-shadow: 0 calc(var(--u) * 1.1) 0 var(--ink); width: max-content; max-width: 86%; /* left:50% would cap the width at half the stage */ white-space: normal; text-align: center; }
+  body.film #stage[data-orient=landscape] #bubble { bottom: 6%; font-size: calc(var(--u) * 4.6); }
+  body.film #stage[data-orient=square] #bubble { bottom: 8%; font-size: calc(var(--u) * 4.4); }
+  body.capture #bubble.pop { animation: none; }
   .card { position: fixed; background: var(--cream); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); }
   #title { top: 12px; left: 12px; padding: 6px 14px 4px; max-width: min(92vw, 420px); }
   #title b { display: block; font-size: clamp(17px, 4.4vw, 24px); line-height: 1.05; }
@@ -28,10 +36,10 @@
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
+<div id="stage"><canvas id="gl"></canvas>
 <div id="title" class="card"><b>Pak Darmo · Boneka Kertas 3D</b><span>Uji coba gaya kartun (three.js) · geser layar untuk putar kamera</span></div>
 <div id="hud" class="card">…</div>
-<div id="bubble" class="card">Memuat…</div>
+<div id="bubble" class="card">Memuat…</div></div>
 <div id="bar" class="card">
   <button id="demoBtn">▶ Demo</button>
   <button id="plantBtn">🌱 Tanam</button>

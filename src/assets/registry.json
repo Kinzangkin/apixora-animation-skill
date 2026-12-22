@@ -713,6 +713,38 @@
         "createPerfGovernor({levels, targetFps, start, apply}) -> {frame(dt), force(level), level, fps}"
       ],
       "reuseHint": "Panggil mergeRigMeshes di akhir setiap konstruktor rig; tandai bagian animasi userData.dynamic. Lihat LESSONS #056."
+    },
+    {
+      "id": "film",
+      "file": "src/three/film.js",
+      "type": "timeline",
+      "description": "Film deterministik: satu halaman = pratinjau HTML (putar/geser/ganti format) = sumber MP4 via scripts/render_three.mjs. UI di src/three/film_ui.js.",
+      "exports": [
+        "createFilm({duration, fps, reset, step, render, onTime}) -> {seek(t), frame(i), play(), pause(), toggle(), restart(), t, dt, duration, fastForward}",
+        "renderSoundtrack(events, synth, duration) -> base64 WAV",
+        "seededRandom(seed)",
+        "FORMATS",
+        "createFilmUI({film, stage, onResize, format, chapters, capture}) (film_ui.js)"
+      ],
+      "usedBy": [
+        "projects/darmo-puppet-test"
+      ]
+    },
+    {
+      "id": "caption_layout",
+      "file": "src/three/caption_layout.js",
+      "type": "layout",
+      "description": "Teks/caption tidak menutupi tokoh: kotak layar tokoh (mesh terlihat), slot caption per orientasi di luar zona UI aplikasi, skor tutupan.",
+      "exports": [
+        "CAPTION_SLOTS",
+        "screenRect(objects, camera, pad)",
+        "slotRect(slot, w, h)",
+        "coverage(captionRect, subjectRect)",
+        "applySlot(el, slot)"
+      ],
+      "usedBy": [
+        "projects/darmo-puppet-test"
+      ]
     }
   ],
   "fonts": [

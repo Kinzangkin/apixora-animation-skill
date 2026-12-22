@@ -611,7 +611,7 @@ export function buildPaddyToon(scene) {
     seedlingPositions: () => seedBorn.map((s) => s.pos),
     plantSeedling(pos, t) {
       if (seedlings.count >= 256) return;
-      seedBorn.push({ pos: pos.clone(), t, yaw: Math.random() * 6.28 });
+      seedBorn.push({ pos: pos.clone(), t, yaw: ((Math.sin(pos.x * 127.1 + pos.z * 311.7) * 43758.5453) % 1 + 1) * 3.14 }); // deterministic yaw (film seek)
       seedlings.count = seedBorn.length;
     },
     clearSeedlings() { seedBorn.length = 0; seedlings.count = 0; },

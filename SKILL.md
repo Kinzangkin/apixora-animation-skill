@@ -1,6 +1,6 @@
 ---
 name: apixora-animation-studio
-description: Create 9:16 2.5D animated short videos (3D environments + 2D acted characters + narration + music + captions) from a script, using a reusable code library of shots, sets and rigs.
+description: Create animated videos for YouTube (16:9), Shorts/Reels/TikTok (9:16) and feeds from a script, using a reusable code library of shots, sets and rigs: the 2.5D engine (storyboard → MP4) and the three.js film world (HTML preview → MP4, see .claude/skills/three-film).
 ---
 
 # Apixora 2.5D Animation Studio
@@ -17,7 +17,7 @@ Pakai skill ini untuk naskah/ide video short, revisi visual, atau menambah aset 
 | Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
 | Dunia three.js (toon / realistis), karakter 3D, padi | bagian **Workflow 4** di bawah + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
 | Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
-| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | **Workflow 4** langkah 8–9 |
+| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | `.claude/skills/three-film/SKILL.md` (skill khusus) + **Workflow 4** langkah 8–9 |
 
 **Jangan dibaca kecuali sedang diperbaiki:** `src/engine/*`, `registry.json`, `output/timings.json`, `preview.html`, `knowledge/arsip/`, `README.md`. Untuk satu aset: `npm run -s catalog -- <id>`. Untuk kode, cari dengan `grep` lalu baca potongannya saja.
 

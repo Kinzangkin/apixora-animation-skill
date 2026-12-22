@@ -278,32 +278,69 @@ export function createRicePaddyEnvironment(gl) {
 
   /* ---------------- Sheaves (ikatan padi) ---------------- */
   const SHB = createMeshBuilder(gl);
-  SHB.addCylinder(0, 0.32, 0, 0.11, 0.5, 'y', [0.78, 0.62, 0.22], [0.75, 0, 0], 10);
-  SHB.addCylinder(0, 0.36, 0, 0.12, 0.05, 'y', [0.45, 0.30, 0.15], [0.8, 0, 0], 10);
-  SHB.addSphere(0, 0.66, 0, 0.17, 0.16, 0.17, [0.92, 0.72, 0.22], [0.6, 0, 0.04], 10, 6);
+  // Bundle of straw tapering to the tie, then a fountain of drooping golden panicles
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2;
+    const r0 = 0.12, r1 = 0.05;
+    const x0 = Math.cos(a) * r0, z0 = Math.sin(a) * r0, x1 = Math.cos(a) * r1, z1 = Math.sin(a) * r1;
+    SHB.addQuad([x0 - z0 * 0.25, 0.0, z0 + x0 * 0.25], [x0 + z0 * 0.25, 0.0, z0 - x0 * 0.25], [x1 + z1 * 0.3, 0.42, z1 - x1 * 0.3], [x1 - z1 * 0.3, 0.42, z1 + x1 * 0.3], [Math.cos(a), 0.2, Math.sin(a)], [0.80, 0.66, 0.30], [0.8, 0, 0]);
+    // drooping panicle
+    const tipX = Math.cos(a) * 0.3, tipZ = Math.sin(a) * 0.3;
+    const midX = Math.cos(a) * 0.16, midZ = Math.sin(a) * 0.16;
+    const px = -Math.sin(a) * 0.03, pz = Math.cos(a) * 0.03;
+    SHB.addQuad([x1 + px, 0.42, z1 + pz], [x1 - px, 0.42, z1 - pz], [midX - px, 0.66, midZ - pz], [midX + px, 0.66, midZ + pz], [0, 1, 0], [0.93, 0.74, 0.24], [0.6, 0, 0.03]);
+    SHB.addQuad([midX + px, 0.66, midZ + pz], [midX - px, 0.66, midZ - pz], [tipX - px * 0.5, 0.48, tipZ - pz * 0.5], [tipX + px * 0.5, 0.48, tipZ + pz * 0.5], [0, 1, 0], [0.95, 0.76, 0.22], [0.6, 0, 0.03]);
+  }
+  SHB.addCylinder(0, 0.3, 0, 0.085, 0.05, 'y', [0.45, 0.30, 0.15], [0.8, 0, 0], 10); // tie
   const sheafMesh = SHB.build();
 
   /* ---------------- Fauna ---------------- */
-  // Water buffalo (kerbau) + wooden plow
+  // Water buffalo (kerbau) + wooden plow (bajak) — facing +x
   const BFB = createMeshBuilder(gl);
-  const buf = [0.24, 0.24, 0.27];
-  BFB.addSphere(0, 0.88, 0, 0.78, 0.42, 0.4, buf, [0.75, 0, 0], 14, 10);
-  BFB.addSphere(0.72, 0.98, 0, 0.32, 0.3, 0.28, buf, [0.75, 0, 0], 12, 8);   // shoulders hump
-  BFB.addSphere(1.05, 0.86, 0, 0.24, 0.2, 0.18, [0.28, 0.28, 0.31], [0.75, 0, 0], 12, 8); // head
-  BFB.addSphere(1.25, 0.8, 0, 0.1, 0.1, 0.12, [0.40, 0.36, 0.36], [0.6, 0, 0], 8, 6);   // muzzle
-  BFB.addCylinder(1.0, 1.08, 0.0, 0.035, 0.95, 'z', [0.82, 0.80, 0.72], [0.4, 0, 0], 8); // horns
-  BFB.addSphere(0.95, 1.12, 0.48, 0.05, 0.12, 0.05, [0.82, 0.80, 0.72], [0.4, 0, 0], 6, 4);
-  BFB.addSphere(0.95, 1.12, -0.48, 0.05, 0.12, 0.05, [0.82, 0.80, 0.72], [0.4, 0, 0], 6, 4);
-  BFB.addBox(0.62, 1.32, 0, 0.08, 0.08, 0.9, [0.52, 0.36, 0.2], [0.8, 0, 0]);            // yoke
-  BFB.addBox(-0.55, 0.9, 0, 1.8, 0.06, 0.06, [0.52, 0.36, 0.2], [0.8, 0, 0]);             // plow beam
-  BFB.addBox(-1.4, 0.55, 0, 0.08, 0.75, 0.08, [0.52, 0.36, 0.2], [0.8, 0, 0]);            // plow handle
-  BFB.addBox(-1.3, 0.18, 0, 0.3, 0.06, 0.16, [0.55, 0.58, 0.62], [0.3, 0.7, 0]);           // blade
+  const buf = [0.23, 0.23, 0.26], bufDark = [0.17, 0.17, 0.2], horn = [0.86, 0.83, 0.74];
+  BFB.addSphere(0.0, 0.86, 0, 0.82, 0.38, 0.36, buf, [0.7, 0, 0], 16, 10);        // barrel body
+  BFB.addSphere(-0.62, 0.9, 0, 0.36, 0.34, 0.33, buf, [0.7, 0, 0], 12, 8);        // rump
+  BFB.addSphere(0.55, 0.98, 0, 0.4, 0.36, 0.34, buf, [0.7, 0, 0], 12, 8);         // shoulder hump
+  BFB.addSphere(0.0, 0.66, 0, 0.6, 0.16, 0.26, [0.30, 0.28, 0.30], [0.8, 0, 0], 12, 6); // belly
+  BFB.addSphere(0.95, 0.86, 0, 0.2, 0.17, 0.17, buf, [0.7, 0, 0], 10, 8);         // neck
+  BFB.addSphere(1.2, 0.74, 0, 0.27, 0.16, 0.15, buf, [0.7, 0, 0], 12, 8);         // long head (lowered)
+  BFB.addSphere(1.43, 0.69, 0, 0.11, 0.1, 0.12, [0.42, 0.38, 0.38], [0.6, 0, 0], 10, 6); // muzzle
+  BFB.addSphere(1.24, 0.8, 0.13, 0.03, 0.03, 0.03, [0.05, 0.05, 0.05], [0.2, 0, 0], 6, 4); // eyes
+  BFB.addSphere(1.24, 0.8, -0.13, 0.03, 0.03, 0.03, [0.05, 0.05, 0.05], [0.2, 0, 0], 6, 4);
+  [1, -1].forEach((sd) => {
+    BFB.addSphere(1.08, 0.84, sd * 0.2, 0.05, 0.03, 0.1, bufDark, [0.8, 0, 0], 8, 5); // ear
+    // Crescent horns: chain of spheres sweeping sideways, back and up
+    for (let k = 0; k <= 7; k++) {
+      const u = k / 7;
+      const ang = u * 2.3;
+      const hx = 1.12 - Math.sin(ang) * 0.18 - u * 0.12;
+      const hy = 0.9 + (1 - Math.cos(ang)) * 0.12 + u * 0.05;
+      const hz = sd * (0.12 + u * 0.38 - Math.max(0, u - 0.7) * 0.25);
+      const r = 0.05 * (1 - u * 0.65);
+      BFB.addSphere(hx, hy, hz, r, r, r, horn, [0.4, 0, 0], 8, 5);
+    }
+  });
+  // Upper legs (static) + hooves are animated separately
+  [[0.55, 0.2], [0.55, -0.2], [-0.6, 0.2], [-0.6, -0.2]].forEach(([x, z]) => BFB.addCylinder(x, 0.52, z, 0.1, 0.34, 'y', buf, [0.7, 0, 0], 8));
+  // Wooden yoke on the neck, rope traces and plow
+  BFB.addBox(0.78, 1.28, 0, 0.09, 0.08, 0.95, [0.55, 0.38, 0.2], [0.8, 0, 0]);
+  [0.35, -0.35].forEach((z) => BFB.addCylinder(0.8, 1.12, z, 0.025, 0.32, 'y', [0.55, 0.38, 0.2], [0.8, 0, 0], 6));
+  for (let k = 0; k < 10; k++) {
+    // plow beam sloping down from the yoke to the share
+    const u = k / 9;
+    BFB.addBox(0.7 - u * 2.0, 1.22 - u * 0.95, 0, 0.24, 0.07, 0.07, [0.5, 0.34, 0.18], [0.8, 0, 0]);
+  }
+  BFB.addBox(-1.38, 0.32, 0, 0.42, 0.08, 0.2, [0.6, 0.62, 0.66], [0.3, 0.7, 0]); // iron share
+  for (let k = 0; k < 6; k++) BFB.addBox(-1.45 - k * 0.07, 0.4 + k * 0.12, 0, 0.07, 0.14, 0.06, [0.5, 0.34, 0.18], [0.8, 0, 0]); // handle
+  BFB.addBox(-1.84, 1.1, 0, 0.06, 0.06, 0.34, [0.5, 0.34, 0.18], [0.8, 0, 0]); // hand grip
   const buffaloMesh = BFB.build();
   const LGB = createMeshBuilder(gl);
-  LGB.addCylinder(0, 0.25, 0, 0.075, 0.5, 'y', buf, [0.75, 0, 0], 8);
+  LGB.addCylinder(0, 0.2, 0, 0.075, 0.36, 'y', buf, [0.7, 0, 0], 8);
+  LGB.addCylinder(0, 0.03, 0, 0.085, 0.06, 'y', [0.12, 0.11, 0.12], [0.6, 0, 0], 8); // hoof
   const legMesh = LGB.build();
   const TLB = createMeshBuilder(gl);
   TLB.addCylinder(0, 0.0, 0, 0.02, 0.5, 'y', buf, [0.75, 0, 0], 6);
+  TLB.addSphere(0, -0.28, 0, 0.04, 0.08, 0.04, bufDark, [0.8, 0, 0], 6, 4);
   const tailMesh = TLB.build();
   const MUD = createMeshBuilder(gl);
   MUD.addSphere(0, 0, 0, 0.05, 0.04, 0.05, [0.42, 0.30, 0.18], [0.6, 0.2, 0], 6, 4);
@@ -365,7 +402,9 @@ export function createRicePaddyEnvironment(gl) {
 
   // Brown planthopper (wereng)
   const WRB = createMeshBuilder(gl);
-  WRB.addSphere(0, 0, 0, 0.022, 0.012, 0.012, [0.50, 0.36, 0.16], [0.5, 0, 0.25], 6, 4);
+  WRB.addSphere(0, 0, 0, 0.03, 0.016, 0.016, [0.62, 0.44, 0.18], [0.5, 0, 0.6], 6, 4);
+  WRB.addQuad([-0.01, 0.012, 0], [0.03, 0.012, 0], [0.01, 0.014, 0.035], [-0.02, 0.013, 0.03], [0, 1, 0], [0.85, 0.80, 0.62], [0.3, 0, 0.5]);
+  WRB.addQuad([0.03, 0.012, 0], [-0.01, 0.012, 0], [-0.02, 0.013, -0.03], [0.01, 0.014, -0.035], [0, 1, 0], [0.85, 0.80, 0.62], [0.3, 0, 0.5]);
   const werengMesh = WRB.build();
 
   // Clouds
@@ -489,10 +528,10 @@ export function createRicePaddyEnvironment(gl) {
       const bz = -1.2;
       const step = Math.sin(t * 5.2);
       drawMesh(buffaloMesh, mat4.trs(bx, FIELD_Y + Math.abs(step) * 0.02, bz, 0, 1, 1, 1));
-      [[0.55, 0.22, 1], [0.55, -0.22, -1], [-0.5, 0.22, -1], [-0.5, -0.22, 1]].forEach(([dx, dz, ph]) => {
-        drawMesh(legMesh, mat4.trs(bx + dx + step * ph * 0.06, FIELD_Y + Math.max(0, step * ph) * 0.07, bz + dz, 0, 1, 1, 1));
+      [[0.55, 0.2, 1], [0.55, -0.2, -1], [-0.6, 0.2, -1], [-0.6, -0.2, 1]].forEach(([dx, dz, ph]) => {
+        drawMesh(legMesh, mat4.trs(bx + dx + step * ph * 0.1, FIELD_Y + Math.max(0, step * ph) * 0.09, bz + dz, 0, 1, 1, 1));
       });
-      drawMesh(tailMesh, mat4.trs(bx - 0.78, FIELD_Y + 0.45, bz + Math.sin(t * 3) * 0.05, 0, 1, 1, 1));
+      drawMesh(tailMesh, mat4.trs(bx - 0.95, FIELD_Y + 0.98, bz + Math.sin(t * 3) * 0.06, 0, 1, 1, 1));
       if (!isShadowPass) {
         for (let k = 0; k < 6; k++) {
           const ph = (t * 1.5 + k / 6) % 1;
@@ -549,10 +588,10 @@ export function createRicePaddyEnvironment(gl) {
     for (let i = 0; i < nW; i++) {
       const a = i * 2.39996 + t * (1.2 + (i % 5) * 0.3);
       const r = 0.3 + (i % 9) * 0.32;
-      const x = -1.9 + Math.cos(a) * r + Math.sin(t * 9 + i) * 0.05;
-      const z = 0.4 + Math.sin(a) * r * 0.8;
-      const y = 0.25 + ((i * 37) % 60) / 100 + Math.sin(t * 11 + i) * 0.06;
-      drawMesh(werengMesh, mat4.trs(x, y, z, a, 1.6, 1.6, 1.6));
+      const x = -1.6 + Math.cos(a) * r * 1.2 + Math.sin(t * 9 + i) * 0.05;
+      const z = 1.0 + Math.sin(a) * r * 0.7;
+      const y = 0.3 + ((i * 37) % 70) / 100 + Math.sin(t * 11 + i) * 0.08;
+      drawMesh(werengMesh, mat4.trs(x, y, z, a + t * 3, 2.4, 2.4, 2.4));
     }
 
     // Clouds drifting

@@ -8,7 +8,7 @@ Before generating any storyboard, modifying shaders, or creating new 3D/2D asset
 2. Read `knowledge/STYLE_GUIDE.md` for locked-in visual quality rules.
 3. Read `knowledge/CAMERA_SKILL.md` for 3D cinematography rules (shot types, camera moves, focal length mm, Ease In/Out, Rule of Thirds, 180-Degree Rule) and reuse `src/engine/camera.js`.
 4. Read `knowledge/LESSONS_LEARNED.md` to avoid repeating previously fixed visual bugs.
-5. Read `src/assets/registry.json` to **reuse existing modular assets** instead of coding from scratch.
+5. Read `src/assets/registry.json` to **reuse existing modular assets** instead of coding from scratch (reuse → extend → create order in `knowledge/ASSET_LIBRARY.md`).
 
 ## Quick Commands
 - One-time cloud/local setup: `bash setup.sh`

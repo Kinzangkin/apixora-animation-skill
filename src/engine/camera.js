@@ -84,7 +84,9 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
     // Explicit eased move between two camera poses: { from: {pos, target}, to: {pos, target} }
     const a = config.from || { pos: [0, 1.6, 7.5], target: subjectPos };
     const b = config.to || a;
-    const lerp3 = (u, v) => u.map((x, i) => x + (v[i] - x) * p);
+    // ease: 'linear' keeps a tracking shot locked to a subject that moves linearly
+    const k = config.ease === 'linear' ? Math.max(0, Math.min(1, rawProgress)) : p;
+    const lerp3 = (u, v) => u.map((x, i) => x + (v[i] - x) * k);
     camPos = lerp3(a.pos, b.pos);
     camTarget = lerp3(a.target, b.target);
   } else {

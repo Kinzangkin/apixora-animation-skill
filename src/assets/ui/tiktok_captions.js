@@ -33,9 +33,13 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
 
   // Auto-fit: shrink font so the whole caption group always stays inside 88% of the frame width
   const measure = () => {
-    const sw = ctx.measureText(' ').width;
+    // Heavy fonts have a narrow space glyph and the thick outline + 1.12x pop of the
+    // active word eat it entirely ("BIBITNYASAMA"). Enforce a gap that survives both.
+    const sw = Math.max(ctx.measureText(' ').width, fontSize * 0.2) + ctx.lineWidth * 0.5 + fontSize * 0.12;
     const ws = group.map((w) => ctx.measureText(w.word.toUpperCase()).width);
-    return { sw, ws, tw: ws.reduce((a, b) => a + b, 0) + sw * (group.length - 1) };
+    // the active word is drawn 1.12x larger: reserve that extra width so it never overlaps neighbours
+    const ws2 = ws.map((w, i) => (groupStart + i === activeIdx ? w * 1.12 : w));
+    return { sw, ws: ws2, tw: ws2.reduce((a, b) => a + b, 0) + sw * (group.length - 1) };
   };
   let m = measure();
   const maxW = width * 0.88;
@@ -67,12 +71,13 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
     const scale = isCurrent ? 1.12 : 1.0;
 
     ctx.save();
+    const base = widths[idx] / scale; // unscaled glyph width
     ctx.translate(x + widths[idx] / 2, y);
     ctx.scale(scale, scale);
     ctx.strokeStyle = strokeColor;
-    ctx.strokeText(label, -widths[idx] / 2, 0);
+    ctx.strokeText(label, -base / 2, 0);
     ctx.fillStyle = isCurrent ? accentColor : textColor;
-    ctx.fillText(label, -widths[idx] / 2, 0);
+    ctx.fillText(label, -base / 2, 0);
     ctx.restore();
 
     x += widths[idx] + spaceW;

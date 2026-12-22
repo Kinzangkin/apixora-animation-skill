@@ -84,7 +84,8 @@
         "spiderWeb",
         "wereng",
         "lanternLit"
-      ]
+      ],
+      "reuseHint": "Any agriculture/village topic (rice, irrigation, pests, harvest, village life). Drive everything via sceneProps; add new props here instead of a new environment."
     }
   ],
   "characters": [
@@ -136,7 +137,7 @@
       "id": "farmer_darmo",
       "file": "src/assets/characters/farmer_darmo.js",
       "type": "2d_rig",
-      "description": "Indonesian rice farmer 2D rig (512x768) with caping hat, towel, sarung, bare muddy feet (0px gap). Variants: 'darmo' and 'neighbor' (red cap, orange shirt). Multi-angle front/side/back with pose-to-pose actions (plant, sow, harvest with sickle).",
+      "description": "Indonesian rice farmer 2D rig (sprite canvas 768x896 for wide poses) with caping hat, towel, sarung, bare muddy feet (0px gap). Variants: 'darmo' and 'neighbor' (red cap, orange shirt). Multi-angle front/side/back with pose-to-pose actions (plant, sow, harvest with sickle).",
       "moods": [
         "calm_smile",
         "proud",
@@ -166,7 +167,13 @@
         "hatColor",
         "towelColor",
         "sarungColor"
-      ]
+      ],
+      "spriteCanvas": [
+        768,
+        896
+      ],
+      "extentsFile": "src/assets/characters/rig_extents.json",
+      "reuseHint": "Any farmer/villager: change variant + colors via characterProps (shirtColor, hatColor, sarungColor ...) instead of drawing a new character."
     }
   ],
   "npcPacks": [

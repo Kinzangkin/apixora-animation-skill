@@ -151,3 +151,31 @@
 ### [2026-12-21] #028 — Adegan "Malam" Masih Terlihat Siang
 - **Gejala:** Preset malam awal (`exposure 1.2`, `sunGlow` terang) membuat langit tampak biru siang.
 - **Aturan Permanen:** Preset malam untuk lingkungan terbuka luas: `exposure ≤ 1.0`, `skyHorizon ≤ 0.2`, `sunGlow` (bulan) ≤ 0.7, dan cahaya hangat hanya dari lentera (`lanternLit`).
+
+### [2026-12-21] #029 — Karakter 2D Terpotong (Kanvas Sprite Terlalu Sempit)
+- **Gejala:** Tangan/tubuh Pak Darmo terpotong lurus saat pose menyemprot, menunjuk, menanam, memanen, menabur, dan heran.
+- **Akar Masalah:** Semua rig digambar di kanvas tetap 512×768 (quad ±0,76 unit). Hasil ukur menunjukkan 7 pose lebih lebar dari itu (menyemprot −0,91…+1,09 unit). Rig juga memakai `translate(256, 768)` hard-coded.
+- **Aturan Permanen:**
+  - Ukuran kanvas sprite diatur per karakter (`SPRITE_SIZES` di `renderer.js`, `spriteCanvas` di registry). Quad dan `uTexelStep` mengikuti ukuran kanvas dengan skala dunia tetap (2,28/768 unit per px), sehingga tinggi karakter tidak berubah.
+  - Rig wajib menggambar relatif ke `ctx.canvas.width/height`, bukan ke angka 512/768.
+  - Setiap menambah pose, jalankan `node scripts/measure_rig_extents.mjs`. Skrip memberi WARNING bila ada pose yang menyentuh tepi kanvas.
+  - Karakter tetap digambar dengan **JavaScript (Canvas 2D)**, bukan PNG, agar bisa berkedip, bicara, dan berganti warna tanpa file gambar.
+
+### [2026-12-21] #030 — Kamera Terlalu Dekat Memotong Karakter di Tepi Frame
+- **Gejala:** Scene 2, 4, 10, 11, 16, 17, dan 21 memotong lengan atau badan di tepi kiri/kanan frame 9:16.
+- **Akar Masalah:** Posisi kamera dipilih dengan perkiraan. Frame portrait sangat sempit (35mm ≈ ±0,19 × jarak), dan dolly-in mendorong karakter keluar frame di akhir gerakan.
+- **Aturan Permanen:** Sebelum screenshot, jalankan `node scripts/qa_framing.mjs projects/<slug>` sampai muncul `framing OK`. Skrip memproyeksikan ukuran asli tiap pose (`rig_extents.json`) melalui kamera di progres 0/0,5/1 untuk setiap scene dan shot. Medium close-up yang sengaja memotong kaki diberi tanda `"framing": "closeup"`. Two-shot di portrait: jarak antartokoh ≤ 2,7 m dan lensa ≤ 28mm.
+
+### [2026-12-21] #031 — Spasi Subtitle Hilang ("BIBITNYASAMA")
+- **Akar Masalah:** Spasi font tebal sempit, lalu habis termakan outline tebal dan pembesaran 1,12× pada kata aktif.
+- **Aturan Permanen:** Jarak antarkata = max(spasi, 0,2em) + ½ lineWidth + 0,12em. Lebar kata aktif dihitung ×1,12 saat layout, bukan hanya saat menggambar.
+
+### [2026-12-21] #032 — Scene Panjang Terasa Statis → Sub-Shot
+- **Aturan Permanen:** Scene di atas ±7 detik wajib punya `shots: [{at, camera, hero?, aperture?}]` (cut di tengah scene dengan dip lembut). Kamera dan tokoh memakai progres lokal shot; props tetap memakai progres scene. Subjek kecil (jaring laba-laba, capung, wereng, bibit) **wajib** mendapat insert ECU (lensa 45mm+, jarak < 1,5 m, `hero: null`). Kalau tidak, subjeknya tidak terlihat sama sekali.
+
+### [2026-12-21] #033 — Hewan Penarik Alat Harus Ada Pengendalinya
+- **Gejala:** Kerbau membajak sendirian, bentuknya bulat seperti gumpalan, dan petani hanya berdiri.
+- **Aturan Permanen:** Kerbau dibangun dari bagian anatomi (badan, punuk, leher menunduk, tanduk sabit, kaki dengan kuku, kuk, balok bajak, pegangan). Petani berjalan (`walk`) di belakang pegangan (x = buffaloX − 2,05). Gunakan `propsEase: "linear"` dan kamera `ease: "linear"` agar kerbau, petani, dan kamera tracking bergerak bersamaan tanpa slip.
+
+### [2026-12-21] #034 — Air Sawah Datar Seperti Plastik & Ikatan Padi Seperti Jamur
+- **Aturan Permanen:** Material air (mat.x < 0,1, mat.y > 0,45, normal ke atas) diberi riak normal + pantulan langit Fresnel di shader. Ikatan padi dibuat dari quad jerami + malai merunduk + tali, bukan bola/silinder. Pakai ulang aset & props lewat `knowledge/ASSET_LIBRARY.md`; jangan membuat dari nol.

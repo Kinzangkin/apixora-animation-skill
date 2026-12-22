@@ -188,10 +188,11 @@ function captionWords(words) {
 const ease = (x) => { const t = Math.max(0, Math.min(1, x)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function evalProps(props, p) {
+function evalProps(props, p, linear = false) {
   const out = {};
+  const e = linear ? p : ease(p);
   for (const [k, v] of Object.entries(props || {})) {
-    out[k] = Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' ? lerp(v[0], v[1], ease(p)) : v;
+    out[k] = Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' ? lerp(v[0], v[1], e) : v;
   }
   return out;
 }
@@ -202,18 +203,33 @@ function sceneAt(sec) {
   return spans.length - 1;
 }
 
+// Sub-shots: a scene may list `shots: [{at, camera, hero, companion, focusDist, aperture}]`
+// where `at` is the fraction of the scene where the cut happens. Camera / hero
+// animate over the shot's own local progress; props keep the scene progress.
+function activeShot(sc, sp, sec) {
+  const prog = Math.max(0, Math.min(1, (sec - sp.start) / Math.max(0.01, sp.end - sp.start)));
+  if (!sc.shots || !sc.shots.length) return { shot: sc, local: prog, cutAt: sp.start, prog };
+  const bounds = [0, ...sc.shots.map((s) => s.at), 1];
+  let k = 0;
+  for (let i = 0; i < sc.shots.length; i++) if (prog >= sc.shots[i].at) k = i + 1;
+  const a = bounds[k], b = bounds[k + 1];
+  const local = Math.max(0, Math.min(1, (prog - a) / Math.max(0.001, b - a)));
+  const shot = k === 0 ? sc : { ...sc, ...sc.shots[k - 1] };
+  return { shot, local, cutAt: sp.start + a * (sp.end - sp.start), prog };
+}
+
 function frameOptions(sec) {
   const idx = sceneAt(sec);
-  const sc = scenes[idx];
+  const sc0 = scenes[idx];
   const sp = timing.spans[idx];
-  const prog = Math.max(0, Math.min(1, (sec - sp.start) / Math.max(0.01, sp.end - sp.start)));
-  const props = evalProps(sc.props, prog);
+  const { shot: sc, local, cutAt, prog } = activeShot(sc0, sp, sec);
+  const props = evalProps(sc0.props, prog, sc0.propsEase === 'linear');
 
   let heroPos = [1.7, 0, 2.6], showHero = false, mood = 'calm_smile', facing = 1;
   if (sc.hero) {
     showHero = true;
     const a = sc.hero.pos, b = sc.hero.to || sc.hero.pos;
-    heroPos = [lerp(a[0], b[0], prog), 0, lerp(a[1], b[1], prog)];
+    heroPos = [lerp(a[0], b[0], local), 0, lerp(a[1], b[1], local)];
     mood = sc.hero.mood;
     facing = sc.hero.facing ?? 1;
   }
@@ -224,7 +240,7 @@ function frameOptions(sec) {
   let focusDist = sc.focusDist;
   if (focusDist == null) {
     const cam = sc.camera;
-    const cp = cam.from ? cam.from.pos.map((v, i) => lerp(v, (cam.to || cam.from).pos[i], ease(prog))) : null;
+    const cp = cam.from ? cam.from.pos.map((v, i) => lerp(v, (cam.to || cam.from).pos[i], ease(local))) : null;
     const subj = sc.hero ? [heroPos[0], 1.2, heroPos[2]] : cam.from ? cam.from.target : [0, 1, 0];
     focusDist = cp ? Math.hypot(cp[0] - subj[0], cp[1] - subj[1], cp[2] - subj[2]) : cam.radius || 6;
   }
@@ -233,8 +249,8 @@ function frameOptions(sec) {
   if (sc.fadeIn) fade *= Math.min(1, (sec - sp.start) / sc.fadeIn);
   if (sc.fadeOut) fade *= Math.min(1, Math.max(0, (sp.end - sec) / sc.fadeOut));
   // gentle dip at every hard cut keeps transitions soft
-  const sinceCut = sec - sp.start;
-  if (idx > 0 && sinceCut < 0.12) fade *= 0.55 + sinceCut * 3.75;
+  const sinceCut = sec - cutAt;
+  if ((idx > 0 || cutAt > sp.start) && sinceCut < 0.12) fade *= 0.55 + sinceCut * 3.75;
 
   return {
     idx, sc, sp, prog,
@@ -249,7 +265,7 @@ function frameOptions(sec) {
       heroPosition: heroPos,
       companion,
       cameraRig: sc.camera,
-      sceneProgress: prog,
+      sceneProgress: local,
       sceneProps: props,
       aperture: sc.aperture ?? 0.08,
       focusDist,

@@ -1,0 +1,118 @@
+{
+ "farmer_darmo": {
+  "calm_smile": {
+   "left": -0.463,
+   "right": 0.463,
+   "top": 2.031,
+   "clipped": false
+  },
+  "proud": {
+   "left": -0.481,
+   "right": 0.481,
+   "top": 2.031,
+   "clipped": false
+  },
+  "point": {
+   "left": -0.469,
+   "right": 0.962,
+   "top": 2.031,
+   "clipped": false
+  },
+  "wink": {
+   "left": -0.463,
+   "right": 0.463,
+   "top": 2.031,
+   "clipped": false
+  },
+  "worried": {
+   "left": -0.451,
+   "right": 0.588,
+   "top": 2.025,
+   "clipped": false
+  },
+  "amazed": {
+   "left": -0.807,
+   "right": 0.807,
+   "top": 2.048,
+   "clipped": false
+  },
+  "wise": {
+   "left": -0.469,
+   "right": 0.457,
+   "top": 2.031,
+   "clipped": false
+  },
+  "wave": {
+   "left": -0.463,
+   "right": 0.748,
+   "top": 2.031,
+   "clipped": false
+  },
+  "scoop": {
+   "left": -0.469,
+   "right": 0.463,
+   "top": 2.007,
+   "clipped": false
+  },
+  "spraying": {
+   "left": -0.908,
+   "right": 1.087,
+   "top": 2.025,
+   "clipped": false
+  },
+  "skeptic": {
+   "left": -0.457,
+   "right": 0.469,
+   "top": 2.025,
+   "clipped": false
+  },
+  "walk": {
+   "left": -0.511,
+   "right": 0.505,
+   "top": 2.025,
+   "clipped": false
+  },
+  "walk_sack": {
+   "left": -0.511,
+   "right": 0.505,
+   "top": 2.025,
+   "clipped": false
+  },
+  "plant": {
+   "left": -0.718,
+   "right": 0.891,
+   "top": 1.579,
+   "clipped": false
+  },
+  "sow": {
+   "left": -0.356,
+   "right": 1.045,
+   "top": 2.007,
+   "clipped": false
+  },
+  "harvest": {
+   "left": -0.588,
+   "right": 0.891,
+   "top": 1.787,
+   "clipped": false
+  },
+  "inspect": {
+   "left": -0.321,
+   "right": 0.796,
+   "top": 1.467,
+   "clipped": false
+  },
+  "back_idle": {
+   "left": -0.463,
+   "right": 0.463,
+   "top": 2.025,
+   "clipped": false
+  },
+  "back_walk": {
+   "left": -0.517,
+   "right": 0.511,
+   "top": 2.025,
+   "clipped": false
+  }
+ }
+}

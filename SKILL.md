@@ -12,7 +12,7 @@ Gunakan skill ini saat user memberikan **naskah/ide video short** (TikTok, Insta
 2. Baca **`knowledge/CAMERA_SKILL.md`** untuk aturan sinematografi kamera 3D (EWS/Wide/MS/CU/ECU, Dolly/Truck/Orbit/Crane, lensa mm, Ease In/Out, Camera Shake, Rule of Thirds, 180-Degree Rule) dan gunakan helper di `src/engine/camera.js`.
 3. Baca **`knowledge/LESSONS_LEARNED.md`** (termasuk aturan **Studio Look-Dev #021–#024**: True Bloom, Volumetric Beam, Ocean Water Shader, Multi-Angle Rig `front`/`side`/`back_ots`, Pose-to-Pose Keyframes, Fade Transitions, & SFX Ambience) agar tidak mengulang bug lama.
 4. Gunakan **`src/engine/animation.js`** untuk Pose-to-Pose Keyframes & 12 Principles of Animation (Anticipation, Follow-Through, Ease In/Out), dan **`scripts/generate_sfx_mix.py`** untuk mixing SFX & Ambience otomatis ke narasi.
-5. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada!
+5. Baca **`src/assets/registry.json`** untuk melihat daftar environment, karakter 2D, NPC pack, preset lighting, dan preset kamera yang **sudah tersedia**. **JANGAN coding ulang dari nol** kalau asetnya sudah ada! Panduan pakai-ulang/perluas/buat baru ada di **`knowledge/ASSET_LIBRARY.md`**.
 
 ---
 
@@ -59,3 +59,9 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
 1. Narasi eksternal (ElevenLabs): `python3 scripts/tighten_narration.py projects/<slug> narasi.mp3 --tempo 1.05` (memangkas jeda dan auto-sync 1 paragraf = 1 scene).
 2. Tulis `projects/<slug>/storyboard.json` + `app.js` + `index.html` (lihat `projects/padi-subur/` sebagai template), lalu preview dengan `npm run preview` → `/projects/<slug>/index.html`.
 3. Bundel ke 1 file offline: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html` (bisa diputar, direkam & diunduh langsung dari browser/HP).
+
+## QA Wajib Sebelum Kirim (Workflow 3)
+1. `node scripts/measure_rig_extents.mjs` bila pose karakter berubah (tidak boleh ada WARNING).
+2. `node scripts/qa_framing.mjs projects/<slug>` → harus `framing OK`.
+3. Screenshot setiap scene (dan setiap sub-shot), jadikan contact sheet, lalu periksa: karakter utuh, subtitle berspasi dan di dalam frame, subjek kecil terlihat, malam benar-benar gelap.
+4. Scene > 7 detik memakai `shots` (sub-shot). Lihat LESSONS #029–#034.

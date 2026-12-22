@@ -34,8 +34,8 @@
         "to": {
           "pos": [
             0,
-            3.0,
-            9.2
+            3.5,
+            11.0
           ],
           "target": [
             0,
@@ -47,14 +47,14 @@
       "hero": {
         "mood": "calm_smile",
         "pos": [
-          1.7,
+          1.45,
           2.6
         ]
       },
       "companion": {
         "mood": "skeptic",
         "pos": [
-          -1.7,
+          -1.45,
           2.7
         ],
         "props": {
@@ -89,43 +89,43 @@
       "lighting": "harvest_gold",
       "camera": {
         "move": "keyframed",
-        "lensMm": 35,
+        "lensMm": 24,
         "from": {
           "pos": [
-            0.2,
-            1.7,
-            8.4
+            -0.06999999999999999,
+            1.9,
+            11.4
           ],
           "target": [
-            0.2,
-            1.1,
-            1.8
+            -0.06999999999999999,
+            1.0,
+            2.4
           ]
         },
         "to": {
           "pos": [
-            1.1,
-            1.6,
-            6.4
+            -0.01999999999999999,
+            1.8,
+            11.3
           ],
           "target": [
-            1.4,
-            1.2,
-            2.2
+            -0.01999999999999999,
+            1.0,
+            2.4
           ]
         }
       },
       "hero": {
         "mood": "proud",
         "pos": [
-          1.7,
+          1.35,
           2.6
         ]
       },
       "companion": {
         "mood": "amazed",
         "pos": [
-          -1.5,
+          -1.25,
           2.8
         ],
         "props": {
@@ -143,7 +143,40 @@
         "birds": true
       },
       "info": "PANEN 2× LIPAT?!",
-      "sfx": "day"
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.5,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 30,
+            "from": {
+              "pos": [
+                1.2,
+                1.6,
+                7.4
+              ],
+              "target": [
+                1.45,
+                1.15,
+                2.4
+              ]
+            },
+            "to": {
+              "pos": [
+                1.3,
+                1.6,
+                6.9
+              ],
+              "target": [
+                1.45,
+                1.2,
+                2.4
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "reveal",
@@ -191,7 +224,8 @@
       "aperture": 0.3,
       "focusDist": 5.0,
       "sfx": "day",
-      "whoosh": true
+      "whoosh": true,
+      "framing": "closeup"
     },
     {
       "id": "seed_intro",
@@ -203,12 +237,12 @@
         "lensMm": 32,
         "from": {
           "pos": [
-            -2.4,
+            -2.9,
             1.5,
             7.0
           ],
           "target": [
-            -1.8,
+            -2.5,
             1.0,
             1.5
           ]
@@ -275,7 +309,7 @@
           ],
           "target": [
             1.55,
-            0.85,
+            1.0,
             3.1
           ]
         }
@@ -404,35 +438,41 @@
         "lensMm": 30,
         "from": {
           "pos": [
-            -3.2,
-            1.7,
-            7.4
+            -2.7,
+            1.8,
+            3.8
           ],
           "target": [
-            -1.5,
-            0.5,
+            -5.9,
+            0.8,
             -1.2
           ]
         },
         "to": {
           "pos": [
-            1.2,
-            1.6,
-            7.0
+            4.3,
+            1.8,
+            3.8
           ],
           "target": [
-            1.5,
-            0.5,
+            1.1,
+            0.8,
             -1.2
           ]
-        }
+        },
+        "ease": "linear"
       },
       "hero": {
-        "mood": "back_idle",
+        "mood": "walk",
         "pos": [
-          -1.6,
-          2.45
-        ]
+          -6.55,
+          -1.02
+        ],
+        "to": [
+          0.45,
+          -1.02
+        ],
+        "facing": 1
       },
       "props": {
         "growth": 0.0,
@@ -448,7 +488,8 @@
         ]
       },
       "info": "Bajak → Garu → Ratakan",
-      "sfx": "day"
+      "sfx": "day",
+      "propsEase": "linear"
     },
     {
       "id": "leveling",
@@ -510,24 +551,24 @@
         "lensMm": 35,
         "from": {
           "pos": [
-            0.6,
+            0.9,
             1.6,
-            7.6
+            7.8
           ],
           "target": [
-            1.4,
+            1.9,
             1.3,
             2.4
           ]
         },
         "to": {
           "pos": [
-            1.2,
+            1.4,
             1.6,
-            6.6
+            7.4
           ],
           "target": [
-            1.6,
+            2.05,
             1.35,
             2.4
           ]
@@ -558,24 +599,24 @@
         "lensMm": 32,
         "from": {
           "pos": [
-            3.9,
-            1.35,
-            4.9
+            3.6,
+            1.45,
+            5.6
           ],
           "target": [
-            1.4,
-            0.65,
+            0.85,
+            0.6,
             1.0
           ]
         },
         "to": {
           "pos": [
-            2.9,
-            1.25,
-            4.5
+            3.3,
+            1.45,
+            5.9
           ],
           "target": [
-            1.1,
+            0.8,
             0.6,
             1.0
           ]
@@ -600,7 +641,40 @@
         "waterLevel": 0.5
       },
       "info": "JAJAR LEGOWO 2 : 1",
-      "sfx": "water"
+      "sfx": "water",
+      "shots": [
+        {
+          "at": 0.56,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 26,
+            "from": {
+              "pos": [
+                2.0,
+                4.6,
+                5.2
+              ],
+              "target": [
+                1.0,
+                0.1,
+                0.5
+              ]
+            },
+            "to": {
+              "pos": [
+                1.85,
+                4.2,
+                4.8
+              ],
+              "target": [
+                1.0,
+                0.1,
+                0.5
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "legowo_detail",
@@ -650,7 +724,40 @@
       },
       "info": "2–3 bibit per lubang",
       "legowoGuide": true,
-      "sfx": "day"
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.5,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 28,
+            "from": {
+              "pos": [
+                0.12,
+                0.75,
+                1.6
+              ],
+              "target": [
+                1.3,
+                0.6,
+                -4
+              ]
+            },
+            "to": {
+              "pos": [
+                0.12,
+                0.8,
+                0.9
+              ],
+              "target": [
+                1.5,
+                0.7,
+                -4
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "water_title",
@@ -719,7 +826,7 @@
         },
         "to": {
           "pos": [
-            0.35,
+            0.15,
             2.1,
             5.7
           ],
@@ -750,7 +857,8 @@
         ]
       },
       "info": "Basah – kering berselang",
-      "sfx": "day"
+      "sfx": "day",
+      "framing": "closeup"
     },
     {
       "id": "fertilizer",
@@ -775,12 +883,12 @@
           "pos": [
             0.9,
             1.5,
-            6.3
+            6.6
           ],
           "target": [
-            1.7,
+            1.5,
             0.9,
-            1.6
+            1.7
           ]
         }
       },
@@ -817,7 +925,40 @@
         "C"
       ],
       "info": "Pemupukan 3 tahap",
-      "sfx": "day"
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.44,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 32,
+            "from": {
+              "pos": [
+                3.6,
+                1.4,
+                6.4
+              ],
+              "target": [
+                1.45,
+                0.95,
+                2.15
+              ]
+            },
+            "to": {
+              "pos": [
+                3.3,
+                1.35,
+                6.0
+              ],
+              "target": [
+                1.45,
+                0.95,
+                2.15
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "over_fertilizer",
@@ -828,24 +969,24 @@
         "lensMm": 32,
         "from": {
           "pos": [
-            -3.4,
+            -2.6,
             1.7,
-            7.8
+            7.9
           ],
           "target": [
-            -1.8,
+            -1.45,
             0.8,
             1.0
           ]
         },
         "to": {
           "pos": [
-            -2.9,
+            -2.3,
             1.6,
-            7.0
+            7.2
           ],
           "target": [
-            -1.7,
+            -1.4,
             0.8,
             1.0
           ]
@@ -881,32 +1022,32 @@
       "fadeIn": 0.7,
       "camera": {
         "move": "keyframed",
-        "lensMm": 32,
-        "shake": 0.02,
+        "lensMm": 30,
         "from": {
           "pos": [
-            -0.3,
+            -0.75,
             1.6,
-            7.6
+            8.6
           ],
           "target": [
-            -1.5,
+            -1.35,
             0.9,
             1.2
           ]
         },
         "to": {
           "pos": [
-            -0.8,
+            -1.05,
             1.5,
-            6.7
+            8.0
           ],
           "target": [
-            -1.6,
+            -1.2999999999999998,
             0.9,
             1.3
           ]
-        }
+        },
+        "shake": 0.02
       },
       "hero": null,
       "companion": {
@@ -955,12 +1096,12 @@
         },
         "to": {
           "pos": [
-            2.5,
-            1.05,
-            4.7
+            2.7,
+            1.1,
+            5.0
           ],
           "target": [
-            1.3,
+            1.55,
             0.5,
             1.45
           ]
@@ -984,7 +1125,42 @@
       },
       "info": "Musuh alami: laba-laba & capung",
       "infoColor": "#4ade80",
-      "sfx": "day"
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.63,
+          "hero": null,
+          "aperture": 0.22,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 45,
+            "from": {
+              "pos": [
+                1.42,
+                0.64,
+                2.75
+              ],
+              "target": [
+                1.05,
+                0.44,
+                1.55
+              ]
+            },
+            "to": {
+              "pos": [
+                1.3,
+                0.58,
+                2.4
+              ],
+              "target": [
+                1.05,
+                0.43,
+                1.55
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "id": "pest_last",
@@ -1033,7 +1209,8 @@
       },
       "aperture": 0.3,
       "focusDist": 5.0,
-      "sfx": "day"
+      "sfx": "day",
+      "framing": "closeup"
     },
     {
       "id": "harvest",
@@ -1059,11 +1236,11 @@
         "to": {
           "pos": [
             2.6,
-            1.3,
-            4.7
+            1.4,
+            5.5
           ],
           "target": [
-            1.0,
+            1.1,
             0.85,
             1.1
           ]
@@ -1104,13 +1281,13 @@
       "lighting": "harvest_gold",
       "camera": {
         "move": "orbit_arc",
-        "lensMm": 35,
-        "radius": 7.2,
+        "lensMm": 32,
+        "radius": 8.3,
         "startAngle": -0.35,
         "arcSpan": 0.45,
         "height": 1.6,
         "subject": [
-          0.1,
+          -0.1,
           1.3,
           2.65
         ]
@@ -1118,14 +1295,14 @@
       "hero": {
         "mood": "calm_smile",
         "pos": [
-          1.0,
+          0.85,
           2.6
         ]
       },
       "companion": {
         "mood": "amazed",
         "pos": [
-          -0.9,
+          -0.75,
           2.75
         ],
         "props": {
@@ -1201,7 +1378,7 @@
         "lensMm": 28,
         "from": {
           "pos": [
-            1.0,
+            1.15,
             1.55,
             5.6
           ],
@@ -1245,7 +1422,8 @@
         "sheaves": 8,
         "birds": true
       },
-      "sfx": "day"
+      "sfx": "day",
+      "framing": "closeup"
     },
     {
       "id": "cta",
@@ -1262,19 +1440,19 @@
             7.4
           ],
           "target": [
-            1.7,
+            1.82,
             1.35,
             2.6
           ]
         },
         "to": {
           "pos": [
+            1.75,
             1.6,
-            1.6,
-            6.5
+            6.8
           ],
           "target": [
-            1.7,
+            1.85,
             1.4,
             2.6
           ]
@@ -1297,7 +1475,8 @@
         "sheaves": 8
       },
       "cta": true,
-      "sfx": "day"
+      "sfx": "day",
+      "framing": "closeup"
     }
   ],
   "captionReplace": [

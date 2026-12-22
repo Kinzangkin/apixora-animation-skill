@@ -127,6 +127,9 @@ export function createStudioRenderer(canvas) {
     uniform vec3 uLampColor;
     uniform vec3 uHeroPos;
     uniform vec4 uTint; // per-draw material tint (rgb, amount) e.g. rice ripening green -> gold
+    uniform float uTime;
+    uniform vec3 uSkyTopRef;
+    uniform vec3 uSkyHorizonRef;
     out vec4 fragColor;
 
     float calcShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
@@ -155,7 +158,21 @@ export function createStudioRenderer(canvas) {
       float emissive = vMat.z;
 
       vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
-      if (vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
+      // Water material (very smooth + reflective, facing up): animated ripples + Fresnel sky reflection
+      bool isWater = vMat.x < 0.1 && vMat.y > 0.45 && vNormal.y > 0.9;
+      if (isWater) {
+        vec2 q = vWorldPos.xz;
+        float tt = uTime;
+        vec2 w = vec2(
+          sin(q.x * 3.1 + tt * 1.3) + 0.5 * sin(q.x * 7.3 - q.y * 4.1 + tt * 2.1),
+          cos(q.y * 2.7 - tt * 1.1) + 0.5 * sin(q.y * 6.1 + q.x * 3.3 + tt * 1.7));
+        N = normalize(vec3(w.x * 0.03, 1.0, w.y * 0.03));
+        vec3 R = reflect(-V, N);
+        vec3 skyRef = mix(uSkyHorizonRef, uSkyTopRef, pow(clamp(R.y, 0.0, 1.0), 0.55));
+        float fres = 0.1 + 0.9 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+        baseCol = mix(baseCol, skyRef * 1.1, clamp(fres + 0.2, 0.0, 0.88) * (1.0 - uTint.a * 0.8));
+      }
+      if (!isWater && vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
         float grain = fract(sin(dot(floor(vWorldPos.xz * 28.0), vec2(12.9898, 78.233))) * 43758.5453);
         baseCol *= (0.93 + grain * 0.14);
       }
@@ -440,6 +457,22 @@ export function createStudioRenderer(canvas) {
   }
 
   const heroQuadVAO = makeQuadVAO(gl, 0.76, 2.28);
+  // Per-character sprite canvas sizes. Wide poses (bending, planting, sickle swing)
+  // need extra horizontal room or the 2D rig is clipped at the canvas edge.
+  // World scale stays 2.28/768 units per pixel so the character size is unchanged.
+  const SPRITE_SIZES = { farmer_darmo: [768, 896] };
+  const quadCache = {};
+  function spriteSize(id) { return SPRITE_SIZES[id] || [512, 768]; }
+  function quadFor(id) {
+    const [w, h] = spriteSize(id);
+    const k = w + 'x' + h;
+    if (!quadCache[k]) quadCache[k] = (w === 512 && h === 768) ? heroQuadVAO : makeQuadVAO(gl, 0.76 * w / 512, 2.28 * h / 768);
+    return quadCache[k];
+  }
+  function fitCanvas(canvas, id) {
+    const [w, h] = spriteSize(id);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
   const npcQuadVAO = makeQuadVAO(gl, 0.55, 1.85);
   const emptyVAO = gl.createVertexArray();
 
@@ -521,6 +554,7 @@ export function createStudioRenderer(canvas) {
 
     // Update 2D Character texture
     if (showHero) {
+      fitCanvas(heroCanvas, charId);
       drawCharacter(heroCtx, charId, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
       gl.bindTexture(gl.TEXTURE_2D, heroTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
@@ -532,6 +566,7 @@ export function createStudioRenderer(canvas) {
     if (comp) {
       const cxz = clampToSafeZone([comp.position[0], 0, comp.position[1]], activeEnv.meta.safeZone);
       compPos = [cxz[0], groundYAt(activeEnv, cxz[0], cxz[2]) - 0.004, cxz[2]];
+      fitCanvas(compCanvas, comp.character || charId);
       drawCharacter(compCtx, comp.character || charId, t + 0.9, comp.mood || 'calm_smile', comp.props || {}, null);
       gl.bindTexture(gl.TEXTURE_2D, compTex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, compCanvas);
@@ -630,13 +665,13 @@ export function createStudioRenderer(canvas) {
     gl.uniform1i(gl.getUniformLocation(shadowProg, 'uTex'), 0);
     if (showHero) {
       gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
-      gl.bindVertexArray(heroQuadVAO);
+      gl.bindVertexArray(quadFor(charId));
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     }
     if (compPos) {
       gl.bindTexture(gl.TEXTURE_2D, compTex);
       gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(compPos[0], compPos[1], compPos[2], sunYaw, 1, 1, 1));
-      gl.bindVertexArray(heroQuadVAO);
+      gl.bindVertexArray(quadFor(comp.character || charId));
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     }
 
@@ -680,6 +715,9 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunDir'), sDir);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyColor'), preset.skyColor);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uTime'), t);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyTopRef'), skyTop);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyHorizonRef'), skyHorizon);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uGroundColor'), preset.groundColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uFogDensity'), preset.fogDensity);
@@ -741,15 +779,16 @@ export function createStudioRenderer(canvas) {
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(spHeroLoc, 1.0);
     gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
-    gl.uniform2f(spTexelLoc, 1.0 / 512, 1.0 / 768);
-    gl.bindVertexArray(heroQuadVAO);
     // Draw back-to-front so the nearer character blends correctly
     const sprites = [];
-    if (showHero) sprites.push({ tex: heroTex, model: heroModel, pos: heroPos });
-    if (compPos) sprites.push({ tex: compTex, model: compModel, pos: compPos });
+    if (showHero) sprites.push({ tex: heroTex, model: heroModel, pos: heroPos, id: charId });
+    if (compPos) sprites.push({ tex: compTex, model: compModel, pos: compPos, id: comp.character || charId });
     sprites
       .sort((a, b) => Math.hypot(camPos[0] - b.pos[0], camPos[2] - b.pos[2]) - Math.hypot(camPos[0] - a.pos[0], camPos[2] - a.pos[2]))
       .forEach((sp) => {
+        const [sw, shh] = spriteSize(sp.id);
+        gl.uniform2f(spTexelLoc, 1.0 / sw, 1.0 / shh);
+        gl.bindVertexArray(quadFor(sp.id));
         gl.bindTexture(gl.TEXTURE_2D, sp.tex);
         gl.uniformMatrix4fv(spModelLoc, false, sp.model);
         gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);

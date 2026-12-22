@@ -53,7 +53,8 @@ export function farmerViewForMood(mood) {
 export function drawFarmer(ctx, t, mood = 'calm_smile', props = {}, talkAmplitude = null) {
   const base = FARMER_VARIANTS[props.variant || 'darmo'] || FARMER_VARIANTS.darmo;
   const cfg = { ...base, ...props };
-  ctx.clearRect(0, 0, 512, 768);
+  const CW = ctx.canvas.width, CH = ctx.canvas.height;
+  ctx.clearRect(0, 0, CW, CH);
   ctx.save();
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -63,7 +64,7 @@ export function drawFarmer(ctx, t, mood = 'calm_smile', props = {}, talkAmplitud
   const blink = blinkCycle > 3.74 && blinkCycle < 3.86 ? 0.1 : 1.0;
   const talk = talkAmplitude !== null ? Math.max(0, Math.min(1, talkAmplitude)) : 0;
 
-  ctx.translate(256, 768);
+  ctx.translate(CW / 2, CH);
   const view = farmerViewForMood(mood);
   if (view === 'side') drawSide(ctx, t, mood, cfg, blink);
   else if (view === 'back') drawBack(ctx, t, mood, cfg);

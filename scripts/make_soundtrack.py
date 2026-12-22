@@ -243,7 +243,20 @@ rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-9
 v = voice / (rms(voice[np.abs(voice) > 0.01])) * 0.13
 vs = np.stack([v, v], 1); vs = vs + rev(vs) * 0.05
 music *= 0.075 / rms(music)
-mix = vs + music * (1 - 0.55 * duck)[:, None] + amb * 0.8 * (1 - 0.35 * duck)[:, None] + fxm * (1 - 0.25 * duck)[:, None]
+# Levelling: no mood, ambience or effect may jump out. Everything above the ceiling is pulled down hard; the ceiling is lower while someone speaks.
+def heard(x, sec=0.12):  # short-term level as the ear hears it (deep rumble counts less)
+    y = np.stack([filt(x[:, c], 160, "high") for c in (0, 1)], 1) + x * 0.3; k = np.ones(int(sec * SR)); return np.sqrt(np.maximum(0, fftconvolve((y ** 2).mean(1), k / len(k), "same"))) + 1e-9
+def level(x, speaking, quiet, sec=0.12):
+    top = quiet + (speaking - quiet) * duck; g = np.minimum(1, (top / heard(x, sec))) ** 0.88
+    k = np.hanning(int(0.08 * SR)); return x * np.minimum(1, fftconvolve(g, k / k.sum(), "same"))[:, None]
+bed, back = music * (1 - 0.55 * duck)[:, None], amb * 0.8 * (1 - 0.35 * duck)[:, None] + fxm * (1 - 0.25 * duck)[:, None]
+RAW = (bed, back)
+if snd.get("rata", True): bed, back = level(bed, 0.026, 0.050, 0.6), level(back, 0.026, 0.060)
+if "--cek" in sys.argv:
+    H = [20 * np.log10(heard(x, 0.3) / 0.13) for x in (RAW[0], bed, RAW[1], back)]; L = lambda i, a: H[i][int(a * SR):int((a + 1) * SR)].max()
+    print("detik: musik sebelum>sesudah | efek sebelum>sesudah (dB dibanding narator)")
+    for a in range(0, int(END) - 1): print(f"{a:4d}: {L(0, a):6.1f} >{L(1, a):6.1f} | {L(2, a):6.1f} >{L(3, a):6.1f}")
+mix = vs + bed + back
 fade = np.clip((END - tt) / 1.6, 0, 1); mix *= fade[:, None]
 mix = np.tanh(mix * 1.5) / 1.5
 
@@ -254,4 +267,4 @@ if tm.exists():
     d = json.loads(tm.read_text("utf-8")); d["totalDuration"] = round(END, 3); tm.write_text(json.dumps(d, indent=2, ensure_ascii=False), "utf-8")
 sp = duck > 0.4
 (out.parent / "voice_mix.md5").write_text(hashlib.md5(out.read_bytes()).hexdigest())
-print(f"[Sound] {out} {END:.1f}s | voice over music while speaking: {20*np.log10(rms(vs[sp])/rms((music*(1-0.55*duck)[:,None])[sp])):.1f} dB, over ambience+fx: {20*np.log10(rms(vs[sp])/rms((amb*.8+fxm)[sp])):.1f} dB")
+print(f"[Sound] {out} {END:.1f}s | voice over music while speaking: {20*np.log10(rms(vs[sp])/rms(bed[sp])):.1f} dB, over ambience+fx: {20*np.log10(rms(vs[sp])/rms(back[sp])):.1f} dB")

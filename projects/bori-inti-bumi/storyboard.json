@@ -359,6 +359,11 @@
     0.6
    ],
    [
+    17.1,
+    "whoosh",
+    0.45
+   ],
+   [
     19.6,
     "semburan"
    ],
@@ -383,6 +388,11 @@
     0.7
    ],
    [
+    28.6,
+    "whoosh",
+    0.5
+   ],
+   [
     34,
     "uap",
     0.8
@@ -405,6 +415,11 @@
     40.3,
     "uap",
     0.6
+   ],
+   [
+    41.4,
+    "whoosh",
+    0.5
    ],
    [
     45.85,
@@ -444,6 +459,11 @@
     74.9,
     "dentang",
     0.3
+   ],
+   [
+    76.1,
+    "whoosh",
+    0.45
    ],
    [
     79.3,
@@ -525,26 +545,29 @@
   {
    "id": "jarak",
    "shot": "be_jarak",
-   "text": "Jaraknya enam ribu tiga ratus kilometer. Dan belum pernah ada yang berhasil."
+   "text": "Jaraknya enam ribu tiga ratus kilometer. Dan belum pernah ada yang berhasil.",
+   "transitionIn": "dissolve .6"
   },
   {
    "id": "akar",
    "shot": "bl_akar",
    "text": "Sepuluh meter. Masih mudah.",
-   "kedalaman": "8>11"
+   "kedalaman": "8>11",
+   "transitionIn": "dissolve .6"
   },
   {
    "id": "cacing",
    "shot": "bl_akar_cu",
    "text": "Cuma akar, batu, dan cacing.",
    "kedalaman": 12,
-   "acting": "+0 look_down; +.8 wave"
+   "acting": "+0 look_down; +.8 wave",
+   "transitionIn": "kamera .9"
   },
   {
    "id": "banjir",
    "shot": "bl_banjir",
    "text": "Tiga puluh meter. Air! Lubangnya kebanjiran.",
-   "kedalaman": 30,
+   "kedalaman": "12>30 @0-.3",
    "acting": "+0 drill; +2.3 surprised; +3.4 float",
    "heroPosition": {
     "from": [
@@ -565,26 +588,30 @@
    },
    "characterProps": {
     "basah": "0>1 @.46-.6"
-   }
+   },
+   "transitionIn": "turun 1.2"
   },
   {
    "id": "pipa",
    "shot": "bl_pipa",
    "text": "Solusinya, dinding lubang dilapisi pipa baja. Air tertahan, Bori turun lagi.",
    "kedalaman": "30>60 @.75-1",
-   "acting": "+0 float; +2.8 proud; +4.8 drill"
+   "acting": "+0 float; +2.8 proud; +4.8 drill",
+   "transitionIn": "kamera .9"
   },
   {
    "id": "panas",
    "shot": "bl_panas",
    "text": "Empat kilometer. Sedalam tambang terdalam di dunia.",
-   "kedalaman": "3400>4000 @0-.5"
+   "kedalaman": "60>4000 @0-.4",
+   "transitionIn": "turun 1.3"
   },
   {
    "id": "panas2",
    "shot": "bl_panas_ms",
    "text": "Batunya sekitar enam puluh derajat, dan Bori mulai kepanasan.",
-   "kedalaman": 4000
+   "kedalaman": 4000,
+   "transitionIn": "kamera 1"
   },
   {
    "id": "es",
@@ -598,70 +625,80 @@
    "characterProps": {
     "panas": "1>0 @.45-.8",
     "es": "0>1 @.6-1"
-   }
+   },
+   "transitionIn": "kamera .7"
   },
   {
    "id": "macet",
    "shot": "bl_macet",
    "text": "Dua belas kilometer. Seratus delapan puluh derajat. Tiba-tiba, bornya berhenti.",
-   "kedalaman": "11200>12200 @0-.68",
+   "kedalaman": "4000>12200 @0-.64",
    "acting": "+0 drill; +4.5 stuck .2",
    "sceneProps": {
     "turun": "0>.3 @0-.65 linear",
     "serpih": "1>0 @.6-.67",
     "jepit": "0>.12 @.66-1"
-   }
+   },
+   "transitionIn": "turun 1.3"
   },
   {
    "id": "jepit",
    "shot": "bl_jepit",
    "text": "Batu di sini sangat panas, sampai melunak seperti plastisin. Setiap digali, lubangnya menutup lagi.",
-   "kedalaman": 12200
+   "kedalaman": 12200,
+   "transitionIn": "kamera .8"
   },
   {
    "id": "menara",
    "shot": "ms_waktu",
-   "text": "Ini sungguhan. Di Rusia, manusia mengebor sekitar dua puluh tahun,"
+   "text": "Ini sungguhan. Di Rusia, manusia mengebor sekitar dua puluh tahun,",
+   "transitionIn": "black .6"
   },
   {
    "id": "tutup",
    "shot": "ms_tutup",
    "text": "dan berhenti di kedalaman ini.",
-   "kedalaman": 12200
+   "kedalaman": 12200,
+   "transitionIn": "dissolve .5"
   },
   {
    "id": "apel",
    "shot": "be_apel",
-   "text": "Padahal, itu belum satu persen perjalanan. Kalau bumi sebuah apel, kulitnya saja belum tembus."
+   "text": "Padahal, itu belum satu persen perjalanan. Kalau bumi sebuah apel, kulitnya saja belum tembus.",
+   "transitionIn": "dissolve .7"
   },
   {
    "id": "gagal",
    "shot": "bl_mandor",
    "text": "Bor lebih kuat? Gagal. Lebih dingin? Gagal.",
    "speaker": "mandor",
-   "voice": "id-ID-GadisNeural"
+   "voice": "id-ID-GadisNeural",
+   "transitionIn": "dissolve .5"
   },
   {
    "id": "buntu",
    "shot": "bl_buntu",
    "text": "Terus, bagaimana caranya?",
-   "kedalaman": 12200,
+   "kedalaman": "0>12200 @0-.45",
    "speaker": "narator",
-   "voice": "id-ID-GadisNeural"
+   "voice": "id-ID-GadisNeural",
+   "transitionIn": "turun 1.1"
   },
   {
    "id": "gempa",
    "shot": "bl_gempa",
    "text": "Lalu, tanah bergetar. Jawabannya datang dari hal yang kita takuti: gempa.",
    "kedalaman": 12200,
-   "acting": "+0 sad; +.9 surprised; +3.6 look_up; +4.9 wonder"
+   "acting": "+0 sad; +.9 surprised; +3.6 look_up; +4.9 wonder",
+   "transitionIn": "kamera .9"
   },
   {
    "id": "dengar",
    "shot": "bl_dengar",
    "text": "Getaran gempa menembus seluruh bumi. Jadi Bori berhenti menggali, dan mulai mendengarkan.",
    "kedalaman": 12200,
-   "acting": "+0 wonder; +2.4 listen"
+   "acting": "+0 wonder; +2.4 listen",
+   "transitionIn": "kamera 1"
   },
   {
    "id": "gelombang",
@@ -669,41 +706,49 @@
    "text": "Ada getaran yang berbelok. Ada yang hilang.",
    "sceneProps": {
     "lapis": 0
-   }
+   },
+   "transitionIn": "dissolve .8"
   },
   {
    "id": "nyala",
    "shot": "be_nyala",
-   "text": "Dari situ, isi bumi mulai terlihat."
+   "text": "Dari situ, isi bumi mulai terlihat.",
+   "transitionIn": "kamera .9"
   },
   {
    "id": "mantel",
    "shot": "be_mantel",
    "text": "Mantel, batu panas yang bergerak pelan.",
-   "kedalaman": "1000000>2800000"
+   "kedalaman": "12200>2800000",
+   "transitionIn": "dissolve .9"
   },
   {
    "id": "inti_luar",
    "shot": "be_inti_luar",
    "text": "Inti luar, lautan besi cair.",
-   "kedalaman": "2900000>5000000"
+   "kedalaman": "2900000>5000000",
+   "transitionIn": "turun 1.2"
   },
   {
    "id": "inti_dalam",
    "shot": "be_inti_dalam",
    "text": "Dan di tengahnya, bola logam padat, hampir sepanas permukaan matahari.",
-   "kedalaman": "5000000>5150000 @0-.4"
+   "kedalaman": "5000000>5150000 @0-.4",
+   "transitionIn": "turun 1.2"
   },
   {
    "id": "temu",
    "shot": "be_temu",
    "text": "Bori tidak pernah sampai ke sana. Tapi dia berhasil menemukannya.",
-   "acting": "+0 wonder; +2.6 happy"
+   "acting": "+0 wonder; +2.6 happy",
+   "transitionIn": "dissolve .8"
   },
   {
    "id": "kaki",
    "shot": "bl_kaki",
-   "text": "Dan semua itu, sekarang, ada tepat di bawah kakimu."
+   "text": "Dan semua itu, sekarang, ada tepat di bawah kakimu.",
+   "caption": "atas",
+   "transitionIn": "naik 1"
   }
  ]
 }

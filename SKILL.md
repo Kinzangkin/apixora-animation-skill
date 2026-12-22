@@ -72,6 +72,8 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 - `extras`: sampai 3 tokoh tambahan dalam frame yang sama, misal `"extras": [{ "character": "gadis_desa", "position": [0.7, 2.5], "acting": "+0.2 laugh", "facing": "side" }]`. `position` = `[x, z]`.
 - `format`: `"9:16"` (bawaan), `"16:9"`, `"1:1"`, `"4:5"`. Format lain dari storyboard yang sama: tambahkan `--format 16:9` pada `snapshot`, `build-preview`, `render`, atau `build_short.sh`. Format lebar memperlihatkan lebih banyak sisi kiri dan kanan, jadi selalu cek snapshot-nya.
 - **Subtitle** otomatis menjauhi tokoh, satu posisi per adegan. Paksa dengan `"caption": "atas"`, `"bawah"`, atau angka 0.05-0.95 (tinggi layar). Snapshot menulis "teks menutupi wajah" bila masih kena: ubah `caption`, posisi tokoh, atau kamera.
+- **Transisi yang cocok** (`transitionIn`): tempat sama `"kamera .8"`; turun/naik lapisan `"turun 1.2"` / `"naik 1"`; pindah tempat `"dissolve .6"`; masuk ke kisah nyata atau waktu lain `"black .6"`. Potongan langsung hanya untuk kejutan.
+- **Keseimbangan suara:** otomatis diratakan; periksa per detik dengan `python3 scripts/make_soundtrack.py projects/<slug> --cek`.
 - **Penghitung kedalaman:** `"kedalaman": "10>30"` (meter) di adegan menampilkan angka yang berjalan di kiri atas.
 - `"detail": "ringan"` mematikan tekstur dan bayangan celah, untuk pratinjau di HP yang lambat.
 - `resolution`: dirender lebih kecil (9:16: 720×1280) lalu diperbesar ke 1080×1920. Isi `"resolution": [1080, 1920]` untuk hasil lebih tajam (lebih lambat); nilainya harus sebentuk dengan `format`.

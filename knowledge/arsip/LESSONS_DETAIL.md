@@ -523,3 +523,13 @@
 ### [2026-12-22] #086 — Tokoh di ketinggian bebas dan akhir gerak kamera
 - **Gejala:** tokoh selalu berdiri di `groundY`; gambar kaki di penutup baru terlihat di detik terakhir.
 - **Aturan Permanen:** dunia lubang, air, atau ruang angkasa memakai `freeHeight: true`. Kamera `from/to` menerima `start` dan `end` (0..1) supaya gambar akhir sempat terbaca.
+
+### [2026-12-22] #087 — Transisi antarlapisan terasa tiba-tiba
+- **Gejala:** user merasa perpindahan lapisan tanah meloncat dan meminta transisi sederhana yang cocok.
+- **Akar Masalah:** semua adegan dipotong langsung, dan angka kedalaman ikut meloncat.
+- **Aturan Permanen:** `src/engine/travel.js`: `turun`/`naik` menggeser dua adegan dengan sambungan lembut, tokoh lama mengebor keluar dan tokoh baru jatuh masuk; `kamera` meluncurkan kamera dan posisi tokoh. Angka `kedalaman` dimulai dari nilai adegan sebelumnya. Cek 3-5 momen di tiap transisi dengan `snapshot --at`, termasuk teks yang dilewati wajah.
+
+### [2026-12-22] #088 — Backsound terlalu kencang
+- **Gejala:** beberapa bagian musik dan efek menutupi narator.
+- **Akar Masalah:** volume musik diatur dari rata-rata seluruh film, jadi suasana "puncak" dan "aksi" naik sampai 2,6 dB di atas narator; semburan air juga.
+- **Aturan Permanen:** pembatas `level()` menurunkan apa pun di atas batas, lebih rendah saat ada narasi. Matikan hanya bila perlu dengan `"sound": { "rata": false }`.

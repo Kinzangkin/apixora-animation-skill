@@ -33,7 +33,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - HP lambat: `"detail": "ringan"` di tingkat atas mematikan tekstur dan bayangan celah.
 - `start` = detik absolut, selalu naik. `end` hanya di adegan terakhir.
 - `acting` = `"detik pose durasi kanal=nilai"`, dipisah `;`. Detiknya absolut dan harus di dalam adegan itu. Durasi: .3 kaget, .6 normal, 1.2 sedih. Kanal opsional: `look` (-1 kiri..1 kanan), `lookY` (-1 atas..1 bawah), `tilt`, `tear` (0..1), `joy` (0..1).
-- `transitionIn`: `"dissolve .5"`, `"black .25"`, atau `"white .4"`. `fadeOut`: detik, untuk adegan terakhir.
+- `transitionIn`: `"dissolve .5"`, `"black .25"`, atau `"white .4"`. Pindah lapisan tanpa potongan: `"turun 1.1"` (kamera turun ke tempat berikutnya) atau `"naik 1.1"`. Dua shot di tempat yang sama: `"kamera .8"` (kamera meluncur, tokoh tidak dobel). `fadeOut`: detik, untuk adegan terakhir.
 - `cast` (opsional, untuk cerita >1 tokoh): `{ "kakek": "elder_keeper", "anak": "bocah_sekolah" }`, lalu di tiap adegan isi `"character": "kakek"`.
 - `dialogue`: rentang detik saat **tokoh sendiri** bicara (mulut bergerak). Narator jangan dimasukkan. Untuk multi-tokoh, tulis `[mulai, selesai, "nama_cast"]`.
 - `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`; tambahan per tempat:

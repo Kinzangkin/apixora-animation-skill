@@ -913,6 +913,11 @@ export function createStudioRenderer(canvas) {
         camPos[1] += dy; camTarget[1] += dy;
       }
       cineAperture = cine.aperture;
+      if (opts.cameraMix) { // "kamera" transition: glide from the previous shot's camera
+        const { camera, progress, w } = opts.cameraMix, o = evaluateCinematicCamera(camera, t, progress, [heroPos[0], 1.4, heroPos[2]]), mix = (a, b) => a + (b - a) * w;
+        camPos = camPos.map((v, i) => mix(v, o.camPos[i])); camTarget = camTarget.map((v, i) => mix(v, o.camTarget[i])); fovRad = mix(fovRad, o.fovRad);
+        if (o.aperture != null && cineAperture != null) cineAperture = mix(cineAperture, o.aperture);
+      }
     } else if (cameraPreset === 'beacon_reveal') {
       camPos = [
         -0.45 + Math.sin(t * 0.35) * 0.35,

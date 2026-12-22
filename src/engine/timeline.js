@@ -175,7 +175,7 @@ export function evaluateFrame(storyboard, timings, sec, forceIndex = null) {
   };
 }
 
-/** { type: 'dissolve' | 'black' | 'white', k: 0..1 remaining, from: previous index } or null */
+/** { type: 'dissolve' | 'kamera' | 'turun' | 'naik' | 'black' | 'white', k: 0..1 remaining, from: previous index } or null */
 export function transitionAt(storyboard, timings, sec) {
   const { index, scene, start, end } = sceneAt(storyboard, timings, sec);
   const tr = scene.transitionIn, dur = tr?.dur ?? 0.5;

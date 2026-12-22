@@ -38,3 +38,13 @@ test('bori: unknown mood falls back to idle, and a frame depends on t only', () 
   assert.equal(draw(7.3, 'drill', { panas: 0.4 }), draw(7.3, 'drill', { panas: 0.4 }));
   assert.notEqual(draw(2, 'idle'), draw(2.1, 'idle'));
 });
+
+test('transisi turun dan kamera: satu Bori, akhir tepat di posisi adegan baru', async () => {
+  const { carryHero, glideCamera } = await import('../src/engine/travel.js');
+  const cam = (z) => ({ from: [0, 1, z], to: [0, 1, z] });
+  const mk = (y, z) => ({ environment: 'bor_lubang', character: 'bori', showCharacter: true, heroPosition: [0, y, 0], sceneProps: {}, sceneProgress: 0, camera: cam(z) });
+  let a = mk(0, 5), b = mk(0, 5); carryHero(a, b, 1); assert.equal(b.heroPosition[1], 0);
+  a = mk(0, 5); b = mk(0, 5); carryHero(a, b, 0.5); assert.ok(a.heroPosition[1] < -2 && b.heroPosition[1] > 1);
+  a = mk(-4, 6); b = mk(-6, 4); glideCamera(a, b, 0); assert.equal(b.heroPosition[1], -4); assert.equal(b.cameraMix.w, 1);
+  a = mk(-4, 6); b = mk(-6, 4); glideCamera(a, b, 1); assert.equal(b.heroPosition[1], -6); assert.equal(b.cameraMix.w, 0);
+});

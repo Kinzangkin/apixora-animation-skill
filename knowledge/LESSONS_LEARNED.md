@@ -71,3 +71,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #084 Pratinjau HTML bisa bisu di penampil file aplikasi chat: `player.js` kini punya cadangan Web Audio. Saat mengirim pratinjau, kirim juga `voice.mp3` dan ingatkan tombol Putar.
 - #085 Billboard tokoh membuang alpha di bawah 0,08: cahaya lembut yang lebar di rig 2D menjadi kubah bertepi keras. Buat glow kecil di dalam badan; cahaya besar dibuat di dunia (`life.halo`).
 - #086 Tokoh yang harus melayang, terapung, atau turun: `freeHeight: true` di dunia, lalu `heroPosition` [x, y, z]. Kamera boleh diberi `start`/`end` agar berhenti sebelum adegan habis.
+- #087 Pindah lapisan/scene jangan dipotong langsung: pakai `transitionIn` `kamera` (tempat sama), `turun`/`naik` (antarlapisan), `dissolve` (pindah tempat). `dissolve` di tempat yang sama membuat tokoh dobel.
+- #088 Rata-rata dB menipu: musik "puncak" dan efek pendek bisa lebih keras dari narator. `make_soundtrack.py` kini meratakan musik dan efek; cek per detik dengan `--cek`.

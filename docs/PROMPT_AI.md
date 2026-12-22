@@ -98,6 +98,18 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - Berdiri: `calm_smile`, `neutral`, `talking`, `talk_open`, `talk_heart`, `hear_insult`, `soft_smile`, `gaze_sea`, `look_up`, `slow_walk`, `aging_walk`, `climb`, `match_prep`, `ignite_lamp`, `lamp_glow`, `relight_fail`, `relight_push`, `give_up`, `storm_struggle`, `wonder`, `wonder_tears`, `offer_palm`, `grateful`
 - Duduk: `defeated_sit`, `sit_whisper`, `sit_notice`, `sit_awe`
 
+**farmer_darmo** (Indonesian rice farmer 2D rig (sprite canvas 768x896 for wide poses) with caping hat, towel, sarung, bare muddy feet (0px gap). Variants: 'darmo' and 'neighbor' (red cap, orange shirt). Multi-angle front/side/back with pose-to-pose actions (plant, sow, harvest with sickle).)
+- Mood: `calm_smile`, `proud`, `point`, `wink`, `worried`, `amazed`, `wise`, `wave`, `scoop`, `spraying`, `skeptic`, `walk`, `walk_sack`, `plant`, `sow`, `harvest`, `inspect`, `back_idle`, `back_walk`
+
+**darmo_paper** (Pak Darmo as a paper puppet: body parts drawn in Canvas JS, silhouettes traced and extruded into thin slabs (~2.6 cm), in-plane wayang joints, 2-bone IK, rim light outside the ink. Front + side views swapped with a paper flip; live face (blink/talk/brow).)
+- Mood: 
+
+**darmo_3d** (Pak Darmo as a FULL 3D toon character built from cel-shaded primitives + ink outline (toon_kit). Same rig contract as darmo_paper (joint names, markers 'footN.sole'/'footN.toe'/'footF.sole'/'footF.toe'/'handN.tip', non-enumerable front-view aliases armR=armN, armL=armF, thighR=thighN ...), so every darmo_paper pose, IK, foot-lock, PoseBlender, spring lag and motion blur works unchanged. Front view = body turned toward the camera (yaw -PI/2+0.55) with front-view arm poses converted to the frontal plane (rotation.x) so a wave does not cover the face; turning = eased body turn (inOutBack) instead of a paper flip.)
+- Mood: 
+
+**darmo_real** (Pak Darmo model detail/realistis: kepala sculpted (mata berkedip, hidung, bibir, kumis, telinga, rambut), baju berkerah + kancing + saku + lipatan, tangan berjari, betis, kaki berjari + lumpur, sarung berlipat, handuk, caping anyaman. Kontrak rig sama dengan darmo_3d/darmo_paper.)
+- Mood: 
+
 ## Batasan
 Kalau cerita user butuh tokoh atau tempat yang belum ada di daftar di atas, katakan terus terang dan tawarkan 2 pilihan: (A) sesuaikan cerita ke set/tokoh yang tersedia, atau (B) buat aset baru di repo Apixora. Jangan mengarang nama shot atau pose.
 

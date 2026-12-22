@@ -50,7 +50,7 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
   let camPos = [0, 1.6, 7.5];
   let camTarget = [subjectPos[0] + thirdsX, subjectPos[1], subjectPos[2]];
 
-  if (config.from) {
+  if (Array.isArray(config.from)) { // (object `from` = move "keyframed" below)
     // Explicit shot: { from:[x,y,z], to:[x,y,z], lookFrom:[..], lookTo:[..] } — the most predictable option
     const mix = (a, b) => a.map((v, i) => v + (b[i] - v) * p);
     camPos = mix(config.from, config.to || config.from);
@@ -87,6 +87,15 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
       subjectPos[1] - 0.3 + p * 2.4,
       subjectPos[2] - 2.0,
     ];
+  } else if (move === 'keyframed') {
+    // Explicit eased move between two camera poses: { from: {pos, target}, to: {pos, target} }
+    const a = config.from || { pos: [0, 1.6, 7.5], target: subjectPos };
+    const b = config.to || a;
+    // ease: 'linear' keeps a tracking shot locked to a subject that moves linearly
+    const k = config.ease === 'linear' ? Math.max(0, Math.min(1, rawProgress)) : p;
+    const lerp3 = (u, v) => u.map((x, i) => x + (v[i] - x) * k);
+    camPos = lerp3(a.pos, b.pos);
+    camTarget = lerp3(a.target, b.target);
   } else {
     // Default: Smooth Dolly In with parallax
     camPos = [

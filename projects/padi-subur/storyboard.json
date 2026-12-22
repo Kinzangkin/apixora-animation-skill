@@ -1,0 +1,1496 @@
+{
+  "title": "Rahasia Sawah Pak Darmo",
+  "environment": "rice_paddy",
+  "character": "farmer_darmo",
+  "saturation": 1.26,
+  "contrast": 1.14,
+  "captionStyle": {
+    "accentColor": "#facc15",
+    "wordsPerGroup": 3
+  },
+  "audioHint": "Narasi ElevenLabs: 24 paragraf, 1 paragraf = 1 scene. Scene otomatis disinkronkan ke jeda antarparagraf.",
+  "scenes": [
+    {
+      "id": "hook_compare",
+      "text": "Sawah mereka bersebelahan. Bibitnya sama. Hujannya sama.",
+      "lighting": "paddy_morning",
+      "fadeIn": 0.6,
+      "title": "RAHASIA SAWAH PAK DARMO",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 24,
+        "from": {
+          "pos": [
+            0,
+            5.2,
+            12.5
+          ],
+          "target": [
+            0,
+            0.2,
+            -4
+          ]
+        },
+        "to": {
+          "pos": [
+            0,
+            3.5,
+            11.0
+          ],
+          "target": [
+            0,
+            0.5,
+            -2.5
+          ]
+        }
+      },
+      "hero": {
+        "mood": "calm_smile",
+        "pos": [
+          1.45,
+          2.6
+        ]
+      },
+      "companion": {
+        "mood": "skeptic",
+        "pos": [
+          -1.45,
+          2.7
+        ],
+        "props": {
+          "variant": "neighbor"
+        }
+      },
+      "props": {
+        "growth": 0.84,
+        "neighborGrowth": 0.62,
+        "neighborSickly": 0.8,
+        "waterLevel": 0.5,
+        "egrets": true,
+        "birds": true
+      },
+      "labels": [
+        {
+          "text": "Sawah Tetangga",
+          "x": 0.25,
+          "y": 0.47
+        },
+        {
+          "text": "Sawah Pak Darmo",
+          "x": 0.75,
+          "y": 0.47
+        }
+      ],
+      "sfx": "day"
+    },
+    {
+      "id": "hook_question",
+      "text": "Tapi kenapa... panen Pak Darmo selalu dua kali lipat?",
+      "lighting": "harvest_gold",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 24,
+        "from": {
+          "pos": [
+            -0.06999999999999999,
+            1.9,
+            11.4
+          ],
+          "target": [
+            -0.06999999999999999,
+            1.0,
+            2.4
+          ]
+        },
+        "to": {
+          "pos": [
+            -0.01999999999999999,
+            1.8,
+            11.3
+          ],
+          "target": [
+            -0.01999999999999999,
+            1.0,
+            2.4
+          ]
+        }
+      },
+      "hero": {
+        "mood": "proud",
+        "pos": [
+          1.35,
+          2.6
+        ]
+      },
+      "companion": {
+        "mood": "amazed",
+        "pos": [
+          -1.25,
+          2.8
+        ],
+        "props": {
+          "variant": "neighbor"
+        }
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.7,
+        "neighborRipeness": 0.7,
+        "neighborSickly": 0.6,
+        "neighborLodged": true,
+        "waterLevel": 0.0,
+        "birds": true
+      },
+      "info": "PANEN 2× LIPAT?!",
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.5,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 30,
+            "from": {
+              "pos": [
+                1.2,
+                1.6,
+                7.4
+              ],
+              "target": [
+                1.45,
+                1.15,
+                2.4
+              ]
+            },
+            "to": {
+              "pos": [
+                1.3,
+                1.6,
+                6.9
+              ],
+              "target": [
+                1.45,
+                1.2,
+                2.4
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "text": "Hari ini, Pak Darmo membuka rahasianya.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 50,
+        "from": {
+          "pos": [
+            2.2,
+            1.8,
+            8.2
+          ],
+          "target": [
+            1.7,
+            1.6,
+            2.6
+          ]
+        },
+        "to": {
+          "pos": [
+            2.0,
+            1.8,
+            7.4
+          ],
+          "target": [
+            1.7,
+            1.65,
+            2.6
+          ]
+        }
+      },
+      "hero": {
+        "mood": "wink",
+        "pos": [
+          1.7,
+          2.6
+        ]
+      },
+      "props": {
+        "growth": 0.84,
+        "waterLevel": 0.5
+      },
+      "aperture": 0.3,
+      "focusDist": 5.0,
+      "sfx": "day",
+      "whoosh": true,
+      "framing": "closeup"
+    },
+    {
+      "id": "seed_intro",
+      "text": "Rahasia pertama dimulai, sebelum benih menyentuh tanah.",
+      "lighting": "paddy_morning",
+      "chapter": "RAHASIA #1 · BENIH UNGGUL",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 32,
+        "from": {
+          "pos": [
+            -2.9,
+            1.5,
+            7.0
+          ],
+          "target": [
+            -2.5,
+            1.0,
+            1.5
+          ]
+        },
+        "to": {
+          "pos": [
+            1.6,
+            1.5,
+            7.0
+          ],
+          "target": [
+            2.0,
+            1.0,
+            1.5
+          ]
+        }
+      },
+      "hero": {
+        "mood": "walk_sack",
+        "pos": [
+          -2.6,
+          2.6
+        ],
+        "to": [
+          2.0,
+          2.6
+        ],
+        "facing": 1
+      },
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "waterLevel": 0.9,
+        "egrets": true,
+        "birds": true
+      },
+      "sfx": "day",
+      "whoosh": true
+    },
+    {
+      "id": "seed_salt",
+      "text": "Pak Darmo merendam benih di air garam. Benih yang mengapung dibuang, karena isinya kosong.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 35,
+        "from": {
+          "pos": [
+            2.7,
+            2.5,
+            7.6
+          ],
+          "target": [
+            1.55,
+            0.95,
+            3.0
+          ]
+        },
+        "to": {
+          "pos": [
+            2.3,
+            2.2,
+            6.6
+          ],
+          "target": [
+            1.55,
+            1.0,
+            3.1
+          ]
+        }
+      },
+      "hero": {
+        "mood": "scoop",
+        "pos": [
+          1.55,
+          2.95
+        ]
+      },
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "waterLevel": 0.9,
+        "seedBasin": true,
+        "seedSort": [
+          0.0,
+          0.55
+        ]
+      },
+      "info": "Air + garam = uji benih",
+      "sfx": "day"
+    },
+    {
+      "id": "seed_sink",
+      "text": "Yang tenggelam... itulah calon padi juara.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 45,
+        "from": {
+          "pos": [
+            2.3,
+            1.35,
+            5.0
+          ],
+          "target": [
+            1.55,
+            0.6,
+            3.5
+          ]
+        },
+        "to": {
+          "pos": [
+            2.1,
+            1.25,
+            4.6
+          ],
+          "target": [
+            1.55,
+            0.6,
+            3.5
+          ]
+        }
+      },
+      "hero": null,
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "waterLevel": 0.9,
+        "seedBasin": true,
+        "seedSort": [
+          0.55,
+          1.0
+        ]
+      },
+      "labels": [],
+      "aperture": 0.25,
+      "focusDist": 1.6,
+      "sfx": "water",
+      "seedDiagram": true
+    },
+    {
+      "id": "seedbed",
+      "text": "Benih disemai dulu, dua sampai tiga minggu.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 32,
+        "from": {
+          "pos": [
+            5.9,
+            1.6,
+            4.4
+          ],
+          "target": [
+            4.1,
+            0.0,
+            0.9
+          ]
+        },
+        "to": {
+          "pos": [
+            5.2,
+            1.25,
+            3.6
+          ],
+          "target": [
+            4.0,
+            0.0,
+            0.9
+          ]
+        }
+      },
+      "hero": null,
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "waterLevel": 0.4,
+        "seedbed": [
+          0.08,
+          1.0
+        ],
+        "birds": true
+      },
+      "info": "Persemaian: 14–21 hari",
+      "sfx": "day"
+    },
+    {
+      "id": "tilling",
+      "text": "Sementara itu, tanah dibajak, digaru, dan diratakan, sampai lembut seperti bubur.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            -2.7,
+            1.8,
+            3.8
+          ],
+          "target": [
+            -5.9,
+            0.8,
+            -1.2
+          ]
+        },
+        "to": {
+          "pos": [
+            4.3,
+            1.8,
+            3.8
+          ],
+          "target": [
+            1.1,
+            0.8,
+            -1.2
+          ]
+        },
+        "ease": "linear"
+      },
+      "hero": {
+        "mood": "walk",
+        "pos": [
+          -6.55,
+          -1.02
+        ],
+        "to": [
+          0.45,
+          -1.02
+        ],
+        "facing": 1
+      },
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "tilled": 1.0,
+        "buffalo": true,
+        "egrets": true,
+        "waterLevel": 0.3,
+        "seedbed": 1.0,
+        "buffaloX": [
+          -4.5,
+          2.5
+        ]
+      },
+      "info": "Bajak → Garu → Ratakan",
+      "sfx": "day",
+      "propsEase": "linear"
+    },
+    {
+      "id": "leveling",
+      "text": "Tanah yang rata membuat air terbagi sama ke seluruh petak.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 24,
+        "from": {
+          "pos": [
+            -2.0,
+            6.0,
+            10.5
+          ],
+          "target": [
+            0,
+            -0.2,
+            -6
+          ]
+        },
+        "to": {
+          "pos": [
+            1.5,
+            4.2,
+            8.0
+          ],
+          "target": [
+            0.5,
+            -0.2,
+            -5
+          ]
+        }
+      },
+      "hero": null,
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "tilled": [
+          0.5,
+          0.0
+        ],
+        "waterLevel": [
+          0.15,
+          1.0
+        ],
+        "egrets": true,
+        "birds": true,
+        "seedbed": 1.0
+      },
+      "sfx": "water"
+    },
+    {
+      "id": "planting_title",
+      "text": "Lalu, rahasia kedua: cara menanam.",
+      "lighting": "paddy_morning",
+      "chapter": "RAHASIA #2 · CARA MENANAM",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 35,
+        "from": {
+          "pos": [
+            0.9,
+            1.6,
+            7.8
+          ],
+          "target": [
+            1.9,
+            1.3,
+            2.4
+          ]
+        },
+        "to": {
+          "pos": [
+            1.4,
+            1.6,
+            7.4
+          ],
+          "target": [
+            2.05,
+            1.35,
+            2.4
+          ]
+        }
+      },
+      "hero": {
+        "mood": "point",
+        "pos": [
+          1.7,
+          2.6
+        ]
+      },
+      "props": {
+        "growth": 0.0,
+        "neighborGrowth": 0.0,
+        "waterLevel": 0.6,
+        "seedbed": 1.0
+      },
+      "sfx": "day",
+      "whoosh": true
+    },
+    {
+      "id": "planting",
+      "text": "Pak Darmo tidak menanam rapat-rapat. Ia memakai pola jajar legowo. Dua baris tanaman, lalu satu lorong kosong.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 32,
+        "from": {
+          "pos": [
+            3.6,
+            1.45,
+            5.6
+          ],
+          "target": [
+            0.85,
+            0.6,
+            1.0
+          ]
+        },
+        "to": {
+          "pos": [
+            3.3,
+            1.45,
+            5.9
+          ],
+          "target": [
+            0.8,
+            0.6,
+            1.0
+          ]
+        }
+      },
+      "hero": {
+        "mood": "plant",
+        "pos": [
+          0.95,
+          1.2
+        ],
+        "facing": 1
+      },
+      "props": {
+        "growth": 0.16,
+        "neighborGrowth": 0.16,
+        "neighborSickly": 0.0,
+        "plantedRows": [
+          0.08,
+          0.7
+        ],
+        "waterLevel": 0.5
+      },
+      "info": "JAJAR LEGOWO 2 : 1",
+      "sfx": "water",
+      "shots": [
+        {
+          "at": 0.56,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 26,
+            "from": {
+              "pos": [
+                2.0,
+                4.6,
+                5.2
+              ],
+              "target": [
+                1.0,
+                0.1,
+                0.5
+              ]
+            },
+            "to": {
+              "pos": [
+                1.85,
+                4.2,
+                4.8
+              ],
+              "target": [
+                1.0,
+                0.1,
+                0.5
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "legowo_detail",
+      "text": "Setiap rumpun cukup diisi dua sampai tiga bibit. Dengan begitu, semua padi mendapat sinar matahari, dan lebih mudah dirawat.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            3.4,
+            6.8,
+            4.6
+          ],
+          "target": [
+            3.2,
+            0,
+            -3.2
+          ]
+        },
+        "to": {
+          "pos": [
+            2.6,
+            4.6,
+            2.6
+          ],
+          "target": [
+            2.6,
+            0,
+            -3.0
+          ]
+        }
+      },
+      "hero": null,
+      "props": {
+        "growth": [
+          0.18,
+          0.5
+        ],
+        "neighborGrowth": [
+          0.18,
+          0.45
+        ],
+        "neighborSickly": 0.2,
+        "plantedRows": 1.0,
+        "waterLevel": 0.5
+      },
+      "info": "2–3 bibit per lubang",
+      "legowoGuide": true,
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.5,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 28,
+            "from": {
+              "pos": [
+                0.12,
+                0.75,
+                1.6
+              ],
+              "target": [
+                1.3,
+                0.6,
+                -4
+              ]
+            },
+            "to": {
+              "pos": [
+                0.12,
+                0.8,
+                0.9
+              ],
+              "target": [
+                1.5,
+                0.7,
+                -4
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "water_title",
+      "text": "Rahasia ketiga: jangan menenggelamkan padi terus-menerus.",
+      "lighting": "paddy_morning",
+      "chapter": "RAHASIA #3 · AIR & PUPUK",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 26,
+        "from": {
+          "pos": [
+            2.3,
+            0.42,
+            3.4
+          ],
+          "target": [
+            2.6,
+            0.15,
+            -3
+          ]
+        },
+        "to": {
+          "pos": [
+            2.3,
+            0.32,
+            2.4
+          ],
+          "target": [
+            2.6,
+            0.12,
+            -3
+          ]
+        }
+      },
+      "hero": null,
+      "props": {
+        "growth": 0.55,
+        "neighborGrowth": 0.5,
+        "neighborSickly": 0.3,
+        "waterLevel": [
+          1.0,
+          0.35
+        ]
+      },
+      "sfx": "water",
+      "whoosh": true
+    },
+    {
+      "id": "water_awd",
+      "text": "Cukup basah, macak-macak. Sesekali dikeringkan, supaya akarnya kuat dan dalam.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            0.1,
+            2.2,
+            6.4
+          ],
+          "target": [
+            2.6,
+            0.7,
+            -4
+          ]
+        },
+        "to": {
+          "pos": [
+            0.15,
+            2.1,
+            5.7
+          ],
+          "target": [
+            2.8,
+            0.6,
+            -4
+          ]
+        }
+      },
+      "hero": {
+        "mood": "back_idle",
+        "pos": [
+          0.9,
+          2.45
+        ]
+      },
+      "props": {
+        "growth": [
+          0.58,
+          0.66
+        ],
+        "neighborGrowth": 0.55,
+        "neighborSickly": 0.4,
+        "waterLevel": [
+          0.2,
+          0.0
+        ]
+      },
+      "info": "Basah – kering berselang",
+      "sfx": "day",
+      "framing": "closeup"
+    },
+    {
+      "id": "fertilizer",
+      "text": "Pupuk diberikan sedikit demi sedikit, tiga kali, sesuai umur tanaman. Pupuk kandang di awal, lalu urea, S P tiga puluh enam, dan K C L secukupnya.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 32,
+        "from": {
+          "pos": [
+            0.3,
+            1.55,
+            7.0
+          ],
+          "target": [
+            1.4,
+            0.9,
+            1.8
+          ]
+        },
+        "to": {
+          "pos": [
+            0.9,
+            1.5,
+            6.6
+          ],
+          "target": [
+            1.5,
+            0.9,
+            1.7
+          ]
+        }
+      },
+      "hero": {
+        "mood": "sow",
+        "pos": [
+          1.1,
+          2.15
+        ],
+        "facing": 1
+      },
+      "props": {
+        "growth": [
+          0.4,
+          0.8
+        ],
+        "neighborGrowth": [
+          0.4,
+          0.7
+        ],
+        "neighborSickly": 0.5,
+        "waterLevel": 0.2
+      },
+      "steps": [
+        "Pupuk kandang",
+        "Urea",
+        "SP-36",
+        "KCl"
+      ],
+      "stepWords": [
+        "kandang",
+        "urea",
+        "enam",
+        "C"
+      ],
+      "info": "Pemupukan 3 tahap",
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.44,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 32,
+            "from": {
+              "pos": [
+                3.6,
+                1.4,
+                6.4
+              ],
+              "target": [
+                1.45,
+                0.95,
+                2.15
+              ]
+            },
+            "to": {
+              "pos": [
+                3.3,
+                1.35,
+                6.0
+              ],
+              "target": [
+                1.45,
+                0.95,
+                2.15
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "over_fertilizer",
+      "text": "Kalau pupuknya berlebihan, padi justru mudah rebah, dan disukai hama.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 32,
+        "from": {
+          "pos": [
+            -2.6,
+            1.7,
+            7.9
+          ],
+          "target": [
+            -1.45,
+            0.8,
+            1.0
+          ]
+        },
+        "to": {
+          "pos": [
+            -2.3,
+            1.6,
+            7.2
+          ],
+          "target": [
+            -1.4,
+            0.8,
+            1.0
+          ]
+        }
+      },
+      "hero": null,
+      "companion": {
+        "mood": "worried",
+        "pos": [
+          -1.5,
+          2.6
+        ],
+        "props": {
+          "variant": "neighbor"
+        }
+      },
+      "props": {
+        "growth": 0.8,
+        "neighborGrowth": 0.85,
+        "neighborSickly": 0.9,
+        "neighborLodged": true,
+        "waterLevel": 0.5,
+        "wereng": 25
+      },
+      "info": "⚠ Pupuk berlebih → rebah & hama",
+      "infoColor": "#f87171",
+      "sfx": "day"
+    },
+    {
+      "id": "pest_night",
+      "text": "Suatu malam... wereng datang. Tetangga panik, dan menyemprot racun sebanyak-banyaknya.",
+      "lighting": "moonlit_paddy",
+      "fadeIn": 0.7,
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            -0.75,
+            1.6,
+            8.6
+          ],
+          "target": [
+            -1.35,
+            0.9,
+            1.2
+          ]
+        },
+        "to": {
+          "pos": [
+            -1.05,
+            1.5,
+            8.0
+          ],
+          "target": [
+            -1.2999999999999998,
+            0.9,
+            1.3
+          ]
+        },
+        "shake": 0.02
+      },
+      "hero": null,
+      "companion": {
+        "mood": "spraying",
+        "pos": [
+          -1.3,
+          2.5
+        ],
+        "props": {
+          "variant": "neighbor"
+        }
+      },
+      "props": {
+        "growth": 0.82,
+        "neighborGrowth": 0.85,
+        "neighborSickly": 0.9,
+        "neighborLodged": true,
+        "waterLevel": 0.5,
+        "wereng": [
+          20,
+          140
+        ],
+        "lanternLit": true
+      },
+      "sfx": "night"
+    },
+    {
+      "id": "pest_ipm",
+      "text": "Pak Darmo justru turun ke sawah setiap pagi. Mengamati, mencabut gulma, dan menjaga musuh alami, seperti laba-laba dan capung.",
+      "lighting": "paddy_morning",
+      "fadeIn": 0.6,
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            3.1,
+            1.25,
+            5.6
+          ],
+          "target": [
+            1.4,
+            0.55,
+            1.4
+          ]
+        },
+        "to": {
+          "pos": [
+            2.7,
+            1.1,
+            5.0
+          ],
+          "target": [
+            1.55,
+            0.5,
+            1.45
+          ]
+        }
+      },
+      "hero": {
+        "mood": "inspect",
+        "pos": [
+          1.75,
+          1.25
+        ],
+        "facing": -1
+      },
+      "props": {
+        "growth": 0.82,
+        "neighborGrowth": 0.8,
+        "neighborSickly": 0.6,
+        "waterLevel": 0.2,
+        "dragonflies": 5,
+        "spiderWeb": true
+      },
+      "info": "Musuh alami: laba-laba & capung",
+      "infoColor": "#4ade80",
+      "sfx": "day",
+      "shots": [
+        {
+          "at": 0.63,
+          "hero": null,
+          "aperture": 0.22,
+          "camera": {
+            "move": "keyframed",
+            "lensMm": 45,
+            "from": {
+              "pos": [
+                1.42,
+                0.64,
+                2.75
+              ],
+              "target": [
+                1.05,
+                0.44,
+                1.55
+              ]
+            },
+            "to": {
+              "pos": [
+                1.3,
+                0.58,
+                2.4
+              ],
+              "target": [
+                1.05,
+                0.43,
+                1.55
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pest_last",
+      "text": "Racun, ia pakai hanya kalau benar-benar perlu.",
+      "lighting": "paddy_morning",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 50,
+        "from": {
+          "pos": [
+            1.3,
+            1.8,
+            8.2
+          ],
+          "target": [
+            1.7,
+            1.6,
+            2.6
+          ]
+        },
+        "to": {
+          "pos": [
+            1.45,
+            1.8,
+            7.4
+          ],
+          "target": [
+            1.7,
+            1.65,
+            2.6
+          ]
+        }
+      },
+      "hero": {
+        "mood": "wise",
+        "pos": [
+          1.7,
+          2.6
+        ]
+      },
+      "props": {
+        "growth": 0.85,
+        "neighborGrowth": 0.8,
+        "waterLevel": 0.2,
+        "dragonflies": 2
+      },
+      "aperture": 0.3,
+      "focusDist": 5.0,
+      "sfx": "day",
+      "framing": "closeup"
+    },
+    {
+      "id": "harvest",
+      "text": "Seratus hari kemudian, saat sembilan puluh persen bulir sudah menguning, sabit pun diayunkan.",
+      "lighting": "harvest_gold",
+      "fadeIn": 0.7,
+      "chapter": "PANEN · 100 HARI",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 30,
+        "from": {
+          "pos": [
+            3.4,
+            4.6,
+            9.4
+          ],
+          "target": [
+            1.4,
+            0.6,
+            -1.0
+          ]
+        },
+        "to": {
+          "pos": [
+            2.6,
+            1.4,
+            5.5
+          ],
+          "target": [
+            1.1,
+            0.85,
+            1.1
+          ]
+        }
+      },
+      "hero": {
+        "mood": "harvest",
+        "pos": [
+          0.95,
+          1.25
+        ],
+        "facing": 1
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.72,
+        "neighborRipeness": 0.8,
+        "neighborSickly": 0.5,
+        "neighborLodged": true,
+        "waterLevel": 0.0,
+        "harvestCut": [
+          0.0,
+          0.16
+        ],
+        "sheaves": [
+          0,
+          6
+        ],
+        "birds": true
+      },
+      "info": "Panen saat ±90% bulir menguning",
+      "sfx": "day"
+    },
+    {
+      "id": "not_magic",
+      "text": "Ternyata, rahasianya bukan sihir.",
+      "lighting": "harvest_gold",
+      "camera": {
+        "move": "orbit_arc",
+        "lensMm": 32,
+        "radius": 8.3,
+        "startAngle": -0.35,
+        "arcSpan": 0.45,
+        "height": 1.6,
+        "subject": [
+          -0.1,
+          1.3,
+          2.65
+        ]
+      },
+      "hero": {
+        "mood": "calm_smile",
+        "pos": [
+          0.85,
+          2.6
+        ]
+      },
+      "companion": {
+        "mood": "amazed",
+        "pos": [
+          -0.75,
+          2.75
+        ],
+        "props": {
+          "variant": "neighbor"
+        }
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.72,
+        "neighborRipeness": 0.8,
+        "neighborLodged": true,
+        "waterLevel": 0.0,
+        "harvestCut": 0.16,
+        "sheaves": 8
+      },
+      "sfx": "day"
+    },
+    {
+      "id": "recap",
+      "text": "Benih pilihan. Jarak tanam yang tepat. Air yang bijak. Pupuk yang pas.",
+      "lighting": "harvest_gold",
+      "camera": {
+        "move": "orbit_arc",
+        "lensMm": 32,
+        "radius": 6.8,
+        "startAngle": 0.1,
+        "arcSpan": 0.5,
+        "height": 1.7,
+        "subject": [
+          1.6,
+          1.3,
+          2.6
+        ]
+      },
+      "hero": {
+        "mood": "proud",
+        "pos": [
+          1.7,
+          2.6
+        ]
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.72,
+        "neighborRipeness": 0.8,
+        "neighborLodged": true,
+        "waterLevel": 0.0,
+        "harvestCut": 0.16,
+        "sheaves": 8
+      },
+      "checklist": [
+        "Benih pilihan",
+        "Jarak tanam tepat",
+        "Air yang bijak",
+        "Pupuk yang pas"
+      ],
+      "checkWords": [
+        "Benih",
+        "Jarak",
+        "Air",
+        "Pupuk"
+      ],
+      "sfx": "day"
+    },
+    {
+      "id": "every_day",
+      "text": "Dan petani, yang mau datang setiap hari.",
+      "lighting": "harvest_gold",
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 28,
+        "from": {
+          "pos": [
+            1.15,
+            1.55,
+            5.6
+          ],
+          "target": [
+            3.0,
+            1.0,
+            -6
+          ]
+        },
+        "to": {
+          "pos": [
+            1.1,
+            1.75,
+            6.6
+          ],
+          "target": [
+            3.0,
+            1.4,
+            -6
+          ]
+        }
+      },
+      "hero": {
+        "mood": "back_walk",
+        "pos": [
+          1.6,
+          2.9
+        ],
+        "to": [
+          1.9,
+          2.15
+        ]
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.72,
+        "neighborRipeness": 0.8,
+        "waterLevel": 0.0,
+        "harvestCut": 0.16,
+        "sheaves": 8,
+        "birds": true
+      },
+      "sfx": "day",
+      "framing": "closeup"
+    },
+    {
+      "id": "cta",
+      "text": "Simpan video ini sebelum musim tanam berikutnya. Siapa tahu... sawahmu yang jadi juara!",
+      "lighting": "harvest_gold",
+      "fadeOut": 1.0,
+      "camera": {
+        "move": "keyframed",
+        "lensMm": 38,
+        "from": {
+          "pos": [
+            1.5,
+            1.6,
+            7.4
+          ],
+          "target": [
+            1.82,
+            1.35,
+            2.6
+          ]
+        },
+        "to": {
+          "pos": [
+            1.75,
+            1.6,
+            6.8
+          ],
+          "target": [
+            1.85,
+            1.4,
+            2.6
+          ]
+        }
+      },
+      "hero": {
+        "mood": "wave",
+        "pos": [
+          1.7,
+          2.6
+        ]
+      },
+      "props": {
+        "growth": 1.0,
+        "ripeness": 1.0,
+        "neighborGrowth": 0.72,
+        "neighborRipeness": 0.8,
+        "waterLevel": 0.0,
+        "harvestCut": 0.16,
+        "sheaves": 8
+      },
+      "cta": true,
+      "sfx": "day",
+      "framing": "closeup"
+    }
+  ],
+  "captionReplace": [
+    [
+      "S P tiga puluh enam,",
+      "SP-36,"
+    ],
+    [
+      "K C L",
+      "KCl"
+    ],
+    [
+      "sembilan puluh persen",
+      "90%"
+    ]
+  ]
+}

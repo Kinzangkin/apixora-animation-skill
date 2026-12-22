@@ -123,6 +123,65 @@
       "sceneProps": [
         "climb"
       ]
+    },
+    {
+      "id": "rice_paddy",
+      "file": "src/assets/environments/rice_paddy.js",
+      "description": "Living 3D Indonesian rice paddy: grassy bank + irrigation canal, pematang dikes, Darmo plot (jajar legowo 2:1) vs neighbour plot (dense/sickly/lodged), growth & ripeness tint (green->gold), reflective water level, tilled furrows, buffalo plow, egrets, birds, dragonflies, spider web, wereng swarm, salt-water seed basin, seedbed, sheaves, gubuk hut with lantern, palms, terraces & volcano.",
+      "groundY": 0.06,
+      "safeZone": {
+        "x": [
+          -8.5,
+          8.5
+        ],
+        "z": [
+          -3.0,
+          4.6
+        ]
+      },
+      "supportsTraffic": false,
+      "supportsNpcs": false,
+      "sceneProps": [
+        "growth",
+        "ripeness",
+        "neighborGrowth",
+        "neighborRipeness",
+        "neighborSickly",
+        "neighborLodged",
+        "plantedRows",
+        "harvestCut",
+        "sheaves",
+        "waterLevel",
+        "tilled",
+        "buffalo",
+        "buffaloX",
+        "egrets",
+        "birds",
+        "seedBasin",
+        "seedSort",
+        "seedbed",
+        "dragonflies",
+        "spiderWeb",
+        "wereng",
+        "lanternLit"
+      ],
+      "reuseHint": "Any agriculture/village topic (rice, irrigation, pests, harvest, village life). Drive everything via sceneProps; add new props here instead of a new environment."
+    },
+    {
+      "id": "paddy_toon",
+      "file": "src/assets/environments/paddy_toon.js",
+      "engine": "three",
+      "description": "three.js toon paddy world (cel shading + ink outline): pematang dikes, toon water plots (fresnel sky, banded ripples, edge foam, glints), instanced jajar-legowo rice with wind sway, runtime seedling planting, gubuk hut on an earth pad with lantern, trees, palms, terraces, volcano, clouds, egrets, fireflies. Props register footprints so plants never grow through them; groundAt(x,z) gives surface height.",
+      "exports": [
+        "buildPaddyToon",
+        "groundAt",
+        "PADDY",
+        "riceClumpGeometry"
+      ],
+      "uses": [
+        "toon_kit"
+      ],
+      "reuseHint": "Agriculture/village topics in the three.js toon style. Extend buildPaddyToon (new props register a footprint + contactShadow) instead of creating a new environment."
     }
   ],
   "characters": [
@@ -195,6 +254,176 @@
         "sit_notice",
         "sit_awe"
       ]
+    },
+    {
+      "id": "farmer_darmo",
+      "file": "src/assets/characters/farmer_darmo.js",
+      "type": "2d_rig",
+      "description": "Indonesian rice farmer 2D rig (sprite canvas 768x896 for wide poses) with caping hat, towel, sarung, bare muddy feet (0px gap). Variants: 'darmo' and 'neighbor' (red cap, orange shirt). Multi-angle front/side/back with pose-to-pose actions (plant, sow, harvest with sickle).",
+      "moods": [
+        "calm_smile",
+        "proud",
+        "point",
+        "wink",
+        "worried",
+        "amazed",
+        "wise",
+        "wave",
+        "scoop",
+        "spraying",
+        "skeptic",
+        "walk",
+        "walk_sack",
+        "plant",
+        "sow",
+        "harvest",
+        "inspect",
+        "back_idle",
+        "back_walk"
+      ],
+      "customizableProps": [
+        "variant",
+        "shirtColor",
+        "pantsColor",
+        "skinColor",
+        "hatColor",
+        "towelColor",
+        "sarungColor"
+      ],
+      "spriteCanvas": [
+        768,
+        896
+      ],
+      "extentsFile": "src/assets/characters/rig_extents.json",
+      "reuseHint": "Any farmer/villager: change variant + colors via characterProps (shirtColor, hatColor, sarungColor ...) instead of drawing a new character."
+    },
+    {
+      "id": "darmo_paper",
+      "file": "src/assets/characters/darmo_paper.js",
+      "type": "paper_puppet",
+      "engine": "three",
+      "description": "Pak Darmo as a paper puppet: body parts drawn in Canvas JS, silhouettes traced and extruded into thin slabs (~2.6 cm), in-plane wayang joints, 2-bone IK, rim light outside the ink. Front + side views swapped with a paper flip; live face (blink/talk/brow).",
+      "exports": [
+        "createDarmoPaper",
+        "restPose",
+        "poseIdleFront",
+        "poseWaveFront",
+        "poseWalkSide",
+        "posePlantSide",
+        "plantReach",
+        "LIMB",
+        "DARMO_PALETTE"
+      ],
+      "views": [
+        "front",
+        "side"
+      ],
+      "poses": [
+        "idle_front",
+        "wave_front",
+        "walk_side (returns stance foot)",
+        "plant_side (+ plantReach: IK hand to mud)"
+      ],
+      "uses": [
+        "paper_puppet"
+      ],
+      "reuseHint": "Any farmer/villager in the toon world: change DARMO_PALETTE / part draw functions or add pose functions here instead of a new character file.",
+      "styles": [
+        "paper",
+        "3d"
+      ],
+      "factory": "createDarmo({style})",
+      "factoryFile": "src/assets/characters/darmo_3d.js"
+    },
+    {
+      "id": "darmo_3d",
+      "file": "src/assets/characters/darmo_3d.js",
+      "type": "toon_3d",
+      "engine": "three",
+      "styles": [
+        "paper",
+        "3d"
+      ],
+      "factory": "createDarmo({style:'paper'|'3d'})",
+      "sharesRigWith": "darmo_paper",
+      "description": "Pak Darmo as a FULL 3D toon character built from cel-shaded primitives + ink outline (toon_kit). Same rig contract as darmo_paper (joint names, markers 'footN.sole'/'footN.toe'/'footF.sole'/'footF.toe'/'handN.tip', non-enumerable front-view aliases armR=armN, armL=armF, thighR=thighN ...), so every darmo_paper pose, IK, foot-lock, PoseBlender, spring lag and motion blur works unchanged. Front view = body turned toward the camera (yaw -PI/2+0.55) with front-view arm poses converted to the frontal plane (rotation.x) so a wave does not cover the face; turning = eased body turn (inOutBack) instead of a paper flip.",
+      "exports": [
+        "createDarmo3DRig",
+        "createDarmo3D",
+        "createDarmo"
+      ],
+      "rigContract": {
+        "joints": [
+          "hips",
+          "torso",
+          "head",
+          "hat",
+          "towel",
+          "armN",
+          "foreN",
+          "handN",
+          "armF",
+          "foreF",
+          "handF",
+          "thighN",
+          "shinN",
+          "footN",
+          "thighF",
+          "shinF",
+          "footF",
+          "bundle",
+          "pinch"
+        ],
+        "aliases": {
+          "armR": "armN",
+          "foreR": "foreN",
+          "handR": "handN",
+          "armL": "armF",
+          "foreL": "foreF",
+          "handL": "handF",
+          "thighR": "thighN",
+          "shinR": "shinN",
+          "footR": "footN",
+          "thighL": "thighF",
+          "shinL": "shinF",
+          "footL": "footF"
+        },
+        "markers": [
+          "footN.sole",
+          "footN.toe",
+          "footF.sole",
+          "footF.toe",
+          "handN.tip"
+        ],
+        "api": [
+          "root",
+          "joints",
+          "meshes",
+          "markers",
+          "state",
+          "redraw()",
+          "setThickness()",
+          "markerLocal()",
+          "worldOf()"
+        ]
+      },
+      "uses": [
+        "toon_kit",
+        "darmo_paper"
+      ],
+      "reuseHint": "Use createDarmo({style:'3d'}) when the user wants a 3D character; reuse darmo_paper pose functions. New characters: build a paper AND a 3D version on the same rig contract."
+    },
+    {
+      "id": "darmo_real",
+      "file": "src/assets/characters/darmo_real.js",
+      "type": "character_3d_detailed",
+      "description": "Pak Darmo model detail/realistis: kepala sculpted (mata berkedip, hidung, bibir, kumis, telinga, rambut), baju berkerah + kancing + saku + lipatan, tangan berjari, betis, kaki berjari + lumpur, sarung berlipat, handuk, caping anyaman. Kontrak rig sama dengan darmo_3d/darmo_paper.",
+      "exports": [
+        "createDarmoRealRig({state})",
+        "createDarmoReal()",
+        "via createDarmo({style:'real'}) di darmo_3d.js"
+      ],
+      "reuseHint": "Pakai untuk render_style 'realistic' (tanpa garis tinta). Lihat LESSONS #054."
     }
   ],
   "npcPacks": [
@@ -273,6 +502,21 @@
       "id": "room_storm",
       "file": "src/assets/lighting/presets.js",
       "description": "Lamp-lit interior with a moonless storm sky."
+    },
+    {
+      "id": "paddy_morning",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Fresh bright morning over rice fields, light haze."
+    },
+    {
+      "id": "harvest_gold",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Warm low golden sun for harvest scenes."
+    },
+    {
+      "id": "moonlit_paddy",
+      "file": "src/assets/lighting/presets.js",
+      "description": "Dark moonlit rice field night with warm hut lantern."
     }
   ],
   "cameraPresets": [
@@ -299,6 +543,10 @@
     {
       "id": "beacon_reveal",
       "description": "Low-angle upward tilt revealing both the elder character and the towering glowing lighthouse beacon."
+    },
+    {
+      "id": "cameraRig.keyframed",
+      "description": "Storyboard camera rig via src/engine/camera.js evaluateCinematicCamera: {move:'keyframed', lensMm, from:{pos,target}, to:{pos,target}, shake} with ease in/out (also orbit_arc, truck_follow, telephoto_cu...)."
     }
   ],
   "ui": [
@@ -306,6 +554,16 @@
       "id": "tiktok_captions",
       "file": "src/assets/ui/tiktok_captions.js",
       "description": "Dynamic word-highlighted subtitles inside the 9:16 safe zone."
+    },
+    {
+      "id": "html_live_player",
+      "file": "scripts/build_html_short.mjs",
+      "description": "Bundles projects/<slug>/app.js into a single offline HTML video player (narration embedded, auto-sync, SFX, record & download)."
+    },
+    {
+      "id": "darmo_puppet_test",
+      "file": "projects/darmo-puppet-test/app.js",
+      "description": "Prototype/template page for the three.js toon world + paper puppet (walk, paper flip, wave, planting with IK, collision HUD, __advance QA hook). Build: node scripts/build_html_short.mjs projects/darmo-puppet-test. Also: style toggle paper/3D (button, ?style=3d, window.__style(s)), motion layer (PoseBlender, spring lag on towel/head/hat/bundle, hop with anticipation/squash, eased flip, walk speed ramp), per-part motion blur, QA hooks window.__joints() and window.__blur()."
     }
   ],
   "sharedModules": [
@@ -323,6 +581,194 @@
       "id": "acting",
       "file": "src/engine/acting.js",
       "description": "Pose-to-pose spring animation with staggered channels. Every new character should expose numeric poses."
+    }
+  ],
+  "three": [
+    {
+      "id": "toon_kit",
+      "file": "src/three/toon_kit.js",
+      "description": "Toon toolkit: toonGradient/toon() cel shading, addOutline (inverted-hull ink), inked(), createSky + skyUniforms, createToonWater + waterUniforms (fresnel sky, banded ripples, edge foam, sun/lamp glints), windify (instanced plant wind sway), contactShadow (blob), shadowCatcher (ShadowMaterial for custom-shader surfaces), enableShadows(root), shadowTint/shadowMaterials, tick(t).",
+      "exports": [
+        "toonUniforms",
+        "stylizeToon(material,{sheen,bounce})"
+      ],
+      "shading": "painterly: hue-shifted violet shadows, warm lit tint, wobbly terminator, fresnel sheen, ground bounce (uniforms driven by light_kit)"
+    },
+    {
+      "id": "paper_puppet",
+      "file": "src/three/paper_puppet.js",
+      "description": "Paper puppet rig: createPaperPuppet({parts}) where each part = {parent, at, z, rect, draw(ctx,state), live, markers}; traceSilhouette (Moore neighbour), rdpClosed, chaikin, buildSlab (thin extrusion), rim ring (rimUniforms, rimMaterial: rim light outside the ink), solveIK2, planeAngle, markers named 'part.marker'."
+    },
+    {
+      "id": "light_kit",
+      "file": "src/three/light_kit.js",
+      "status": "stable",
+      "description": "Time-of-day light presets 'day', 'dusk', 'night' (warm key + violet fill, violet shadows, rim colour, sky/water colours, lantern, fireflies, stars) + EffectComposer with UnrealBloomPass (glow that keeps its colour).",
+      "exports": [
+        "setRealism(v, instant)",
+        "setAO(on)"
+      ]
+    },
+    {
+      "id": "motion",
+      "file": "src/three/motion.js",
+      "description": "Motion toolkit (12 principles in code, no linear motion): ease.* (linear, in/out/inOut Quad/Cubic, inOutSine, inBack = anticipation, outBack = overshoot, inOutBack, outElastic, outBounce); keys(k, frames) pose-to-pose keyframes [[t, value, easeName]] with per-segment easing (ease of a frame shapes the segment ending there, default inOutCubic); Spring (damped, freq Hz/damping) for follow-through & overlap; PoseBlender(joints) start()/apply(dt) blends joint rotation.z from the last rendered pose when the action changes (no pops, outBack default 0.32 s); SquashStretch(object) volume-preserving, spring-driven impact()/stretch()/release(); travelSpeed(done, remaining) accelerate/decelerate ramp for walking; lerp.",
+      "exports": [
+        "ease",
+        "keys",
+        "Spring",
+        "PoseBlender",
+        "SquashStretch",
+        "travelSpeed",
+        "lerp"
+      ],
+      "reuseHint": "Mandatory motion layer for every toon character: PoseBlender on action change, keys() for actions, Spring for secondary parts, SquashStretch for hops/landings, travelSpeed for walks."
+    },
+    {
+      "id": "motion_blur",
+      "file": "src/three/motion_blur.js",
+      "description": "Motion blur per bagian seperti rana kamera: jejak = kecepatan × shutter (riwayat transform), jumlah salinan sebanding panjang jejak, tanpa ambang on/off.",
+      "exports": [
+        "createMotionBlur"
+      ],
+      "reuseHint": "Fast motion MUST be blurred: call blur.update(dt) after all poses are final, before rendering. Never use full-screen blur (it smears the background when the camera moves).",
+      "defaults": {
+        "shutter": 0.012,
+        "samples": 6,
+        "spacing": 0.008,
+        "opacity": 0.32
+      }
+    },
+    {
+      "id": "texture_lib",
+      "file": "src/three/texture_lib.js",
+      "type": "procedural_textures",
+      "description": "Tekstur prosedural bergaya lukisan (Canvas 2D, tiling mulus): grass, soil, mud, wood, thatch, bark, leaf, fabric, plaid, paper. Kontras dinaikkan default agar terbaca di jarak kamera.",
+      "exports": [
+        "makeTexture(kind,{size,seed,base,repeat,contrast})",
+        "paintCanvas(kind,ctx,w,h,opts)",
+        "TEXTURE_KINDS"
+      ],
+      "reuseHint": "toon(color,{map: makeTexture('grass',{repeat:[20,10]})}); tile 1–3 m."
+    },
+    {
+      "id": "mixamo_retarget",
+      "file": "src/three/mixamo_retarget.js",
+      "type": "motion_retarget",
+      "description": "Retarget klip Mixamo ke rig Apixora (paper planar / 3D): tungkai berbasis arah tulang, pinggul/badan/kepala delta rotasi; Mixamo +z → rig +x; N = kanan.",
+      "exports": [
+        "createMixamoSource(clipsJson)",
+        "retargetPose(src, rig, {planar, weight, skip})",
+        "stanceFoot(rig)"
+      ],
+      "reuseHint": "src.sample('walk', t); restPose(P); retargetPose(src, P, {planar: !is3D}); foot-lock dengan stanceFoot()."
+    },
+    {
+      "id": "terrain",
+      "file": "src/three/terrain.js",
+      "type": "terrain",
+      "description": "Tanah organik ber-seed: valueNoise/fbm, heightfieldGeometry (grid tak seragam), paramGridGeometry (pematang/pad trapesium, grup rumput+tanah tanpa retak), drapeDecal (contact shadow mengikuti tanah).",
+      "exports": [
+        "valueNoise",
+        "fbm",
+        "noise1",
+        "smoothstep",
+        "samples",
+        "heightfieldGeometry",
+        "paramGridGeometry",
+        "drapeDecal"
+      ],
+      "reuseHint": "Satu fungsi tinggi untuk mesh dan groundAt(); air tetap rata (LESSONS #051)."
+    },
+    {
+      "id": "render_style",
+      "file": "src/three/render_style.js",
+      "type": "render_style",
+      "description": "Saklar gaya render 'toon' (cel + tinta) ↔ 'realistic' (MeshStandard PBR, NeutralToneMapping, env light PMREM dari langit, GTAO, tanpa tinta). Material ditukar di tempat, patch shader dipertahankan.",
+      "exports": [
+        "createRenderStyle({renderer, scene, kit}) -> {set(mode, instant), refresh(), mode}"
+      ],
+      "reuseHint": "look.set('realistic'); panggil look.refresh() setelah menambah objek. Lihat LESSONS #052."
+    },
+    {
+      "id": "photo_textures",
+      "file": "src/three/photo_textures.js",
+      "type": "texture_photo",
+      "description": "Tekstur foto PBR Poly Haven (CC0): grass, soil, mud, wood(bambu), thatch, bark, palm_bark, fabric, planks, bamboo. Albedo+normal+roughness, disematkan sebagai dataurl.",
+      "exports": [
+        "photoMaps(kind, repeat) -> {map, normalMap, roughnessMap, id}",
+        "PHOTO_SETS"
+      ],
+      "assets": "src/assets/textures/polyhaven/ (LICENSE.md)",
+      "reuseHint": "Otomatis dipakai render_style mode realistic. Override per material: material.userData.photo. Lihat LESSONS #053."
+    },
+    {
+      "id": "optimize",
+      "file": "src/three/optimize.js",
+      "type": "performance",
+      "description": "mergeRigMeshes(rig): gabung potongan statis per joint+material (draw call turun, rig & pose tetap). mergeStaticGroup(group): untuk properti statis. createPerfGovernor({levels, targetFps, apply}): kualitas adaptif (dpr, AO, shadow map).",
+      "exports": [
+        "mergeRigMeshes(rig)",
+        "mergeStaticGroup(group)",
+        "createPerfGovernor({levels, targetFps, start, apply}) -> {frame(dt), force(level), level, fps}"
+      ],
+      "reuseHint": "Panggil mergeRigMeshes di akhir setiap konstruktor rig; tandai bagian animasi userData.dynamic. Lihat LESSONS #056."
+    },
+    {
+      "id": "film",
+      "file": "src/three/film.js",
+      "type": "timeline",
+      "description": "Film deterministik: satu halaman = pratinjau HTML (putar/geser/ganti format) = sumber MP4 via scripts/render_three.mjs. UI di src/three/film_ui.js.",
+      "exports": [
+        "createFilm({duration, fps, reset, step, render, onTime}) -> {seek(t), frame(i), play(), pause(), toggle(), restart(), t, dt, duration, fastForward}",
+        "renderSoundtrack(events, synth, duration) -> base64 WAV",
+        "seededRandom(seed)",
+        "FORMATS",
+        "createFilmUI({film, stage, onResize, format, chapters, capture}) (film_ui.js)"
+      ],
+      "usedBy": [
+        "projects/darmo-puppet-test"
+      ]
+    },
+    {
+      "id": "caption_layout",
+      "file": "src/three/caption_layout.js",
+      "type": "layout",
+      "description": "Teks/caption tidak menutupi tokoh: kotak layar tokoh (mesh terlihat), slot caption per orientasi di luar zona UI aplikasi, skor tutupan.",
+      "exports": [
+        "CAPTION_SLOTS",
+        "screenRect(objects, camera, pad)",
+        "slotRect(slot, w, h)",
+        "coverage(captionRect, subjectRect)",
+        "applySlot(el, slot)"
+      ],
+      "usedBy": [
+        "projects/darmo-puppet-test"
+      ]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "baloo2_800",
+      "file": "src/assets/fonts/baloo2-800-latin.woff2",
+      "license": "OFL-1.1",
+      "description": "Baloo 2 ExtraBold (latin) cartoon UI font. Import via esbuild loader .woff2 -> dataurl (configured in scripts/build_html_short.mjs) and register with FontFace."
+    }
+  ],
+  "motions": [
+    {
+      "id": "mixamo_xbot_clips",
+      "file": "src/assets/motions/mixamo_xbot_clips.json",
+      "clips": [
+        "walk",
+        "idle",
+        "run"
+      ],
+      "fps": 30,
+      "inPlace": true,
+      "source": "three.js examples Xbot.glb (Mixamo)",
+      "license": "Mixamo: royalty-free use in projects; do not redistribute standalone",
+      "readme": "src/assets/motions/README.md"
     }
   ]
 }

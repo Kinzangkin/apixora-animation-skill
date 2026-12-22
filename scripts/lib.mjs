@@ -35,7 +35,7 @@ export function loadProject(arg) {
 }
 
 // Playwright's own Chromium if installed, else CHROMIUM_PATH, else a system Chrome (cloud VMs often lack the exact build)
-function findBrowser(chromium) {
+export function findBrowser(chromium) {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
   if (fs.existsSync(chromium.executablePath())) return undefined;
   const found = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((f) => fs.existsSync(f) && fs.statSync(f).isFile());

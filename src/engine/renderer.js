@@ -18,6 +18,8 @@ import { createLighthouseCoastEnvironment } from '../assets/environments/lightho
 import { createLanternRoomEnvironment } from '../assets/environments/lantern_room.js';
 import { createCoastalVillageEnvironment } from '../assets/environments/coastal_village.js';
 import { createSpiralStairsEnvironment } from '../assets/environments/spiral_stairs.js';
+import { createRicePaddyEnvironment } from '../assets/environments/rice_paddy.js';
+import { drawFarmer } from '../assets/characters/farmer_darmo.js';
 
 // Register new assets HERE (one line each) and in src/assets/registry.json.
 export const ENVIRONMENTS = {
@@ -26,10 +28,12 @@ export const ENVIRONMENTS = {
   lantern_room: createLanternRoomEnvironment,
   coastal_village: createCoastalVillageEnvironment,
   spiral_stairs: createSpiralStairsEnvironment,
+  rice_paddy: createRicePaddyEnvironment,
 };
 export const CHARACTERS = {
   hero_streetwear: drawHeroStreetwear,
   elder_keeper: drawElderKeeper,
+  farmer_darmo: drawFarmer,
 };
 export const CHARACTER_POSES = {
   elder_keeper: ELDER_POSES,
@@ -153,6 +157,10 @@ export function createStudioRenderer(canvas) {
     uniform float uHeroVisible;
     uniform vec3 uLampColor;
     uniform vec3 uHeroPos;
+    uniform vec4 uTint; // per-draw material tint (rgb, amount) e.g. rice ripening green -> gold
+    uniform float uTime;
+    uniform vec3 uSkyTopRef;
+    uniform vec3 uSkyHorizonRef;
     out vec4 fragColor;
 
     float calcShadow(vec4 lightSpacePos, vec3 N, vec3 L) {
@@ -185,8 +193,22 @@ export function createStudioRenderer(canvas) {
       float metal = clamp(vMat.y, 0.0, 1.0);
       float emissive = vMat.z;
 
-      vec3 baseCol = vColor;
-      if (vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
+      vec3 baseCol = mix(vColor, uTint.rgb, clamp(uTint.a, 0.0, 1.0));
+      // Water material (very smooth + reflective, facing up): animated ripples + Fresnel sky reflection
+      bool isWater = vMat.x < 0.1 && vMat.y > 0.45 && vNormal.y > 0.9;
+      if (isWater) {
+        vec2 q = vWorldPos.xz;
+        float tt = uTime;
+        vec2 w = vec2(
+          sin(q.x * 3.1 + tt * 1.3) + 0.5 * sin(q.x * 7.3 - q.y * 4.1 + tt * 2.1),
+          cos(q.y * 2.7 - tt * 1.1) + 0.5 * sin(q.y * 6.1 + q.x * 3.3 + tt * 1.7));
+        N = normalize(vec3(w.x * 0.03, 1.0, w.y * 0.03));
+        vec3 R = reflect(-V, N);
+        vec3 skyRef = mix(uSkyHorizonRef, uSkyTopRef, pow(clamp(R.y, 0.0, 1.0), 0.55));
+        float fres = 0.1 + 0.9 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+        baseCol = mix(baseCol, skyRef * 1.1, clamp(fres + 0.2, 0.0, 0.88) * (1.0 - uTint.a * 0.8));
+      }
+      if (!isWater && vWorldPos.y < 0.04 && abs(vWorldPos.z + 1.5) < 4.5) {
         float grain = fract(sin(dot(floor(vWorldPos.xz * 28.0), vec2(12.9898, 78.233))) * 43758.5453);
         baseCol *= (0.93 + grain * 0.14);
       }
@@ -393,6 +415,7 @@ export function createStudioRenderer(canvas) {
     uniform float uExposure;
     uniform float uSaturation;
     uniform float uContrast;
+    uniform float uFade;
     uniform float uTime;
     uniform float uBloom;
     out vec4 fragColor;
@@ -450,7 +473,7 @@ export function createStudioRenderer(canvas) {
       col = clamp(mix(vec3(luma), col, uSaturation), 0.0, 1.0);
       float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime * 7.13) * 91.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
       col += g * 0.028 * (1.0 - luma * 0.6); // fine film grain also hides banding in dark skies
-      fragColor = vec4(col, 1.0);
+      fragColor = vec4(col * uFade, 1.0); // uFade: scene fade to black
     }`
   );
 
@@ -517,6 +540,22 @@ export function createStudioRenderer(canvas) {
   }
 
   const heroQuadVAO = makeQuadVAO(gl, 0.76, 2.28);
+  // Per-character sprite canvas sizes. Wide poses (bending, planting, sickle swing)
+  // need extra horizontal room or the 2D rig is clipped at the canvas edge.
+  // World scale stays 2.28/768 units per pixel so the character size is unchanged.
+  const SPRITE_SIZES = { farmer_darmo: [768, 896] };
+  const quadCache = {};
+  function spriteSize(id) { return SPRITE_SIZES[id] || [512, 768]; }
+  function quadFor(id) {
+    const [w, h] = spriteSize(id);
+    const k = w + 'x' + h;
+    if (!quadCache[k]) quadCache[k] = (w === 512 && h === 768) ? heroQuadVAO : makeQuadVAO(gl, 0.76 * w / 512, 2.28 * h / 768);
+    return quadCache[k];
+  }
+  function fitCanvas(canvas, id) {
+    const [w, h] = spriteSize(id);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
   const npcQuadVAO = makeQuadVAO(gl, 0.55, 1.85);
   const emptyVAO = gl.createVertexArray();
 
@@ -531,6 +570,24 @@ export function createStudioRenderer(canvas) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  // Optional supporting character (second 2D rig, e.g. neighbour farmer)
+  const compCanvas = document.createElement('canvas');
+  compCanvas.width = 512; compCanvas.height = 768;
+  const compCtx = compCanvas.getContext('2d');
+  const compTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, compTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  function drawCharacter(ctx2d, id, t, mood, props, talk) {
+    lookup(CHARACTERS, id, 'character')(ctx2d, t, mood, props, talk);
+  }
+  function groundYAt(env, x, z) {
+    return env.meta.groundAt ? env.meta.groundAt(x, z) : env.meta.groundY;
+  }
 
   const npcCanvas = document.createElement('canvas');
   npcCanvas.width = 1024; npcCanvas.height = 384;
@@ -566,7 +623,7 @@ export function createStudioRenderer(canvas) {
     const charId = opts.character || 'hero_streetwear';
     const activeEnv = getEnvironment(envId);
         const showNpcs = envId === 'city_street';
-    const showHero = opts.showCharacter !== false;
+    const showHero = opts.showCharacter !== false && opts.showHero !== false;
     const sceneProps = { ...(opts.sceneProps || {}) };
     const npcSpots = sceneProps.villagers === false ? [] : activeEnv.meta.villagerSpots || [];
 
@@ -589,14 +646,32 @@ export function createStudioRenderer(canvas) {
     }
 
     const rawHero = opts.heroPosition || [-0.25, activeEnv.meta.groundY - 0.004, 2.75];
-// Environments with a path (stairs) place the character themselves; the rest clamp to the floor
+    // Environments with a path (stairs) place the character themselves; the rest clamp to the safe zone
+    // and stand on the terrain height (groundAt) when the environment has one (rice dikes, slopes)
     const onPath = activeEnv.path && sceneProps.climb !== undefined ? activeEnv.path(sceneProps.climb) : null;
-    const heroPos = onPath ? onPath.pos : clampToSafeZone([rawHero[0], activeEnv.meta.groundY - 0.004, rawHero[2]], activeEnv.meta.safeZone);
+    const heroXZ = clampToSafeZone([rawHero[0], 0, rawHero[2]], activeEnv.meta.safeZone);
+    const heroPos = onPath ? onPath.pos : [heroXZ[0], groundYAt(activeEnv, heroXZ[0], heroXZ[2]) - 0.004, heroXZ[2]];
+    const heroFacing = opts.heroFacing ?? 1; // side-view profile direction (+1 = screen right)
 
     // Update 2D Character texture
-    if (showHero) lookup(CHARACTERS, charId, 'character')(heroCtx, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    if (showHero) {
+      fitCanvas(heroCanvas, charId);
+      drawCharacter(heroCtx, charId, t, mood, opts.characterProps || {}, opts.talkAmplitude ?? null);
+    }
     gl.bindTexture(gl.TEXTURE_2D, heroTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heroCanvas);
+
+    // Supporting character (second 2D rig, e.g. a neighbour farmer)
+    const comp = opts.companion || null;
+    let compPos = null;
+    if (comp) {
+      const cxz = clampToSafeZone([comp.position[0], 0, comp.position[1]], activeEnv.meta.safeZone);
+      compPos = [cxz[0], groundYAt(activeEnv, cxz[0], cxz[2]) - 0.004, cxz[2]];
+      fitCanvas(compCanvas, comp.character || charId);
+      drawCharacter(compCtx, comp.character || charId, t + 0.9, comp.mood || 'calm_smile', comp.props || {}, null);
+      gl.bindTexture(gl.TEXTURE_2D, compTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, compCanvas);
+    }
 
     if (showNpcs) {
       drawUrbanNpcAtlas(npcCtx, t * Math.max(0.25, trafficSpeed));
@@ -618,7 +693,15 @@ export function createStudioRenderer(canvas) {
     let fovRad = (42 * Math.PI) / 180;
     let cineAperture = null;
     let camPos, camTarget;
-    if (typeof cameraPreset === 'object') {
+    if (opts.cameraRig) {
+      // Cinematography rig from knowledge/CAMERA_SKILL.md (eased moves, lens mm, shake, thirds)
+      const subj = opts.cameraRig.subject || [heroPos[0], 1.25, heroPos[2]];
+      const pose = evaluateCinematicCamera(opts.cameraRig, t, sceneProgress, subj);
+      camPos = pose.camPos;
+      camTarget = pose.camTarget;
+      fovRad = pose.fovRad;
+      if (pose.aperture != null) cineAperture = pose.aperture;
+    } else if (typeof cameraPreset === 'object') {
       const cine = evaluateCinematicCamera(cameraPreset, t, sceneProgress, [heroPos[0], 1.4, heroPos[2]]);
       ({ camPos, camTarget, fovRad } = cine);
       if (cameraPreset.follow) { // coordinates are relative to the character (and turn with the path)
@@ -667,6 +750,11 @@ export function createStudioRenderer(canvas) {
       mat4.lookAt(lightEye, [0, 1.0, -2.0], [0, 1, 0])
     );
 
+    const heroYaw = Math.atan2(camPos[0] - heroPos[0], camPos[2] - heroPos[2]);
+    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, heroFacing, 1, 1);
+    const compModel = compPos
+      ? mat4.trs(compPos[0], compPos[1], compPos[2], Math.atan2(camPos[0] - compPos[0], camPos[2] - compPos[2]), comp.facing ?? 1, 1, 1)
+      : null;
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
     const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
 
@@ -691,7 +779,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform4f(shUvRectLoc, 0, 0, 1, 1);
     gl.uniform1i(shAlphaLoc, 0);
     activeEnv.render((mesh, model, o = {}) => {
-      if (o.glow) return;
+      if (o && o.glow) return;
       gl.uniformMatrix4fv(shModelLoc, false, model);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
@@ -703,7 +791,13 @@ export function createStudioRenderer(canvas) {
     gl.uniform1i(gl.getUniformLocation(shadowProg, 'uTex'), 0);
     if (showHero) {
       gl.uniformMatrix4fv(shModelLoc, false, heroShadowModel);
-      gl.bindVertexArray(heroQuadVAO);
+      gl.bindVertexArray(quadFor(charId));
+      gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+    }
+    if (compPos) {
+      gl.bindTexture(gl.TEXTURE_2D, compTex);
+      gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(compPos[0], compPos[1], compPos[2], sunYaw, 1, 1, 1));
+      gl.bindVertexArray(quadFor(comp.character || charId));
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     }
     if (npcSpots.length) {
@@ -762,6 +856,9 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunDir'), sDir);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSunColor'), sunColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyColor'), preset.skyColor);
+    gl.uniform1f(gl.getUniformLocation(sceneProg, 'uTime'), t);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyTopRef'), skyTop);
+    gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uSkyHorizonRef'), skyHorizon);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uGroundColor'), preset.groundColor);
     gl.uniform3fv(gl.getUniformLocation(sceneProg, 'uFogColor'), preset.fogColor);
     gl.uniform1f(gl.getUniformLocation(sceneProg, 'uFogDensity'), preset.fogDensity);
@@ -778,15 +875,19 @@ export function createStudioRenderer(canvas) {
     gl.uniform1i(gl.getUniformLocation(sceneProg, 'uShadowMap'), 0);
 
     const scModelLoc = gl.getUniformLocation(sceneProg, 'uModel');
+    const scTintLoc = gl.getUniformLocation(sceneProg, 'uTint');
     const glowQueue = [];
-    const drawSceneMesh = (mesh, model) => {
+    const drawSceneMesh = (mesh, model, tint) => {
       gl.uniformMatrix4fv(scModelLoc, false, model);
+      if (tint) gl.uniform4fv(scTintLoc, tint);
+      else gl.uniform4f(scTintLoc, 0, 0, 0, 0);
       gl.bindVertexArray(mesh.vao);
       gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
     };
     activeEnv.render((mesh, model, o = {}) => {
-      if (o.glow) glowQueue.push([mesh, model, o.glow === true ? 1 : o.glow]);
-      else drawSceneMesh(mesh, model);
+      const opt = Array.isArray(o) || ArrayBuffer.isView(o) ? { tint: o } : (o || {}); // rice_paddy passes a tint array
+      if (opt.glow) glowQueue.push([mesh, model, opt.glow === true ? 1 : opt.glow]);
+      else drawSceneMesh(mesh, model, opt.tint);
     }, t, trafficSpeed, false, sceneProps);
 
     // 2D Sprites (NPCs + Hero)
@@ -836,12 +937,26 @@ export function createStudioRenderer(canvas) {
     cast.sort((a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z));
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1f(spHeroLoc, 1.0);
-    gl.bindVertexArray(heroQuadVAO);
-    cast.forEach((c) => {
+    // hero + companion use their own sprite canvas size (wide poses) and facing
+    const heroLike = [];
+    if (showHero) heroLike.push({ tex: heroTex, model: heroModel, x: heroPos[0], z: heroPos[2], id: charId });
+    if (compPos) heroLike.push({ tex: compTex, model: compModel, x: compPos[0], z: compPos[2], id: comp.character || charId });
+    const all = [...cast.filter((c) => c.tex !== heroTex), ...heroLike];
+    all.sort((a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z));
+    all.forEach((c) => {
       gl.bindTexture(gl.TEXTURE_2D, c.tex);
-      gl.uniform4f(spUvRectLoc, c.uv[0], 0, c.uv[1], 1);
-      gl.uniform2f(spTexelLoc, c.step, 1.0 / 768);
-      gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), 1, 1, 1));
+      if (c.id) {
+        const [sw, shh] = spriteSize(c.id);
+        gl.bindVertexArray(quadFor(c.id));
+        gl.uniform4f(spUvRectLoc, 0, 0, 1, 1);
+        gl.uniform2f(spTexelLoc, 1.0 / sw, 1.0 / shh);
+        gl.uniformMatrix4fv(spModelLoc, false, c.model);
+      } else {
+        gl.bindVertexArray(heroQuadVAO);
+        gl.uniform4f(spUvRectLoc, c.uv[0], 0, c.uv[1], 1);
+        gl.uniform2f(spTexelLoc, c.step, 1.0 / 768);
+        gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), 1, 1, 1));
+      }
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     });
 
@@ -880,6 +995,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform1f(gl.getUniformLocation(postProg, 'uExposure'), preset.exposure);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uSaturation'), saturation);
     gl.uniform1f(gl.getUniformLocation(postProg, 'uContrast'), contrast);
+    gl.uniform1f(gl.getUniformLocation(postProg, 'uFade'), opts.fade ?? 1.0);
     gl.bindVertexArray(emptyVAO);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

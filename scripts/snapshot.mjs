@@ -8,21 +8,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { startServer, loadProject, openStudio } from './lib.mjs';
-import { sceneAt, totalDuration } from '../src/engine/timeline.js';
+import { sceneAt, sceneSpans, totalDuration } from '../src/engine/timeline.js';
+import { LIGHTING_PRESETS } from '../src/assets/lighting/presets.js';
 
 const { dir, storyboard, timings } = loadProject(process.argv[2] || 'projects/demo-city');
 const atIdx = process.argv.indexOf('--at');
-const total = totalDuration(storyboard, timings);
+const total = totalDuration(storyboard, timings), spans = sceneSpans(storyboard, timings);
+const middle = ({ start, end }) => start + (end - start) * 0.55;
 let times;
 if (atIdx > 0) times = process.argv[atIdx + 1].split(',').map(Number);
 else if (process.argv.includes('--shots')) {
-  const ids = process.argv[process.argv.indexOf('--shots') + 1].split(',');
-  times = ids.map((id) => { const s = storyboard.scenes.find((x) => x.id === id); if (!s) throw new Error(`No scene "${id}"`); return s.start + (s.end - s.start) * 0.55; });
-} else {
-  times = []; let t = 0;
-  while (t < total) { const s = sceneAt(storyboard, timings, t); if (times.length && s.index === times.last) break;
-    times.last = s.index; times.push(s.start + (s.end - s.start) * 0.55); t = s.end + 1e-3; }
-}
+  const ids = (process.argv[process.argv.indexOf('--shots') + 1] || '').split(',').filter(Boolean), all = storyboard.scenes.map((x) => x.id);
+  const missing = ids.filter((id) => !all.includes(id));
+  if (!ids.length || missing.length) { console.error(`${missing.length ? `Tidak ada adegan dengan id "${missing.join('", "')}"` : '--shots butuh id adegan'}. Pakai "id" adegan, bukan nama shot. Tersedia: ${all.join(', ')}`); process.exit(1); }
+  times = ids.map((id) => middle(spans[all.indexOf(id)]));
+} else times = spans.filter((s) => s.start < total && s.end > s.start).map(middle);
 
 // Mean luma limits (0-255). Night must look like night.
 const LIMITS = { pitch_dark: [3, 60], room_dark: [6, 95], storm_night: [8, 95], coastal_night: [12, 135], room_warm: [18, 145], room_storm: [14, 140], village_night: [18, 132], firefly_climax: [22, 150], neon_night: [18, 135], golden_hour: [50, 185], vibrant_day: [70, 205], timelapse: [15, 205] };
@@ -50,7 +50,7 @@ try {
       return { mean: sum / (d.length / 4), white: (100 * white) / (d.length / 4) };
     }, { t: times[i], i, w, h });
     const light = scene.lighting || storyboard.lighting || 'golden_hour';
-    const [lo, hi] = LIMITS[light] || [10, 205];
+    const [lo, hi] = LIMITS[light] || LIGHTING_PRESETS[light]?.luma || [10, 205];
     const problem = m.mean > hi ? 'TOO BRIGHT' : m.mean < lo ? 'TOO DARK' : m.white > 6 ? 'BLOWN WHITES' : '';
     if (problem) bad++;
     rows.push(`${times[i].toFixed(1).padStart(6)}s  ${String(scene.id).padEnd(20)} ${light.padEnd(15)} luma ${m.mean.toFixed(0).padStart(3)} (${lo}-${hi})  white ${m.white.toFixed(1)}%  ${problem || 'ok'}`);

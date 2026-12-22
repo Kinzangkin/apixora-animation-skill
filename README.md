@@ -4,6 +4,7 @@ Studio animasi **2.5D (3D Living Environment + 2D Illustrated Characters)** berb
 
 ## Fitur Utama
 - **Reusable Asset Code Library (`src/assets/`):** Komponen 3D environment, karakter 2D, NPC 2D ilustratif, preset pencahayaan, dan subtitle TikTok yang fleksibel & terus bertambah tanpa coding dari nol.
+- **Dunia baru dari tema apa pun:** AI menerjemahkan tema menjadi brief dan daftar aset (`knowledge/WORLD_DESIGN_SKILL.md`), lalu menyusunnya dari perpustakaan properti dan tokoh yang bisa diatur. Satu dunia = satu file di `src/assets/worlds/`.
 - **Sinematik WebGL2 2.5D Engine (`src/engine/`):** HDR + MSAA 4x, 8-tap Poisson soft shadows, cahaya lampu lokal, sinar & pendar aditif, *sun-facing 2D silhouette shadow casters*, *grounded dual-foot Contact AO*, *dynamic cylindrical 3D shading* pada karakter 2D, *GPU Depth of Field (Bokeh)*, dan *ACES + Vibrance/Contrast grading*.
 - **Auto Voice Actor + Word-Synced Captions (`scripts/generate_voice.py`):** Menggunakan `edge-tts` gratis (suara Indonesia `id-ID-ArdiNeural` / `id-ID-GadisNeural` & Inggris) + otomatis menghitung durasi tiap scene dan timestamp per kata untuk *lip-sync* & subtitle TikTok.
 - **Akting pose ke pose:** tokoh bereaksi per kata dengan gerakan yang punya ancang-ancang dan jeda (`src/engine/acting.js`).
@@ -29,6 +30,10 @@ bash setup.sh
 # Lihat semua adegan dalam satu gambar
 npm run snapshot -- projects/penjaga-lampu-terakhir
 
+# Lihat properti dan tokoh yang tersedia
+npm run assets -- properti
+npm run assets -- tokoh
+
 # Buat satu file preview interaktif (bisa dibuka di HP)
 npm run build-preview -- projects/penjaga-lampu-terakhir --standalone
 
@@ -38,3 +43,5 @@ npm run build-preview -- projects/penjaga-lampu-terakhir --standalone
 
 Lalu cukup beri prompt naskah ke AI Agent favoritmu (Claude Code / Antigravity / Cursor / Codex):
 > *"Buatkan video short 25 detik di jalanan kota malam neon tentang tips produktivitas untuk programmer, pakai gaya hero jaket biru dan suara Ardi."*
+
+> *"Buat dunia baru: pasar malam di bulan. Tunjukkan brief-nya dulu."*

@@ -17,6 +17,8 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #001 Tokoh terpisah dari latar lewat rim light. #019 Tidak ada partikel tanpa alasan cerita.
 
 **Model & tokoh**
+- #034 Tokoh baru = satu entri di `people.js`, bukan rig baru. #035 Tema baru: brief dari `WORLD_DESIGN_SKILL.md` dulu, ubah siluetnya, bukan hanya lampunya.
+- #036 Dunia = satu file di `src/assets/worlds/`; benda berulang diambil dari `src/assets/props/`.
 - #023 #014 Ikuti `MODELING_SKILL.md`: satu siluet, tepi bevel, cahaya aditif.
 - #002 #020 NPC = rig 2D bersendi, bukan kotak. #004 Sol sepatu tepat di dasar canvas.
 - #003 Bayangan tokoh menghadap matahari. #005 Environment wajib punya `safeZone` dan `groundY`.
@@ -31,3 +33,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #031 Validasi dulu dengan `npm run -s validate -- projects/<slug>` sebelum `snapshot`.
 - #032 Opening TikTok/Reels: hindari `black` > 0,35 dtk di awal; buka langsung dengan visual + audio hook.
 - #033 Pisahkan shot per world pack (`src/assets/packs/*/shots.js`), dukung `cast` multi-tokoh & `facing` (`front`/`side`/`back`), dan jalankan `npm run -s build-studio` agar `docs/PROMPT_AI.md` tidak basi.
+- #037 Pilih satu jalur waktu: SRT (`start` di semua adegan) atau TTS (`text`, tanpa `start`, acting relatif `+0.4`).
+- #038 Nama pose, mood, dan `sceneProps` harus ada di `catalog`; jangan mengarang. #039 Tokoh kedua dalam frame memakai `extras`.

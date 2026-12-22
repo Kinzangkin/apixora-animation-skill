@@ -3,12 +3,14 @@
 Mix narration + original synthesized music + ambience + sound effects into output/voice.mp3.
 Everything is generated from code (no samples), so there is nothing to license.
 Driven by "sound" in storyboard.json:
-  "music":    [[start, mood, level], ...]   moods: sepi, waktu, badai, hening, harapan, puncak, penutup
-  "ambience": {"ocean"|"wind"|"rain": [[t, level], ...]}
-  "sfx":      [[t, name, gain?], ...]       match, ignite, step, laugh, thunder, glass, lampoff, sparkle, swarm, boom
+  "music":    [[start, mood, level], ...]   moods: sepi, waktu, badai, hening, harapan, puncak, penutup,
+                                          ceria, futuristik (synth), misteri, aksi (drums)
+  "ambience": {"ocean"|"wind"|"rain"|"birds"|"crickets"|"city"|"hum": [[t, level], ...]}
+  "sfx":      [[t, name, gain?], ...]       match, ignite, step, laugh, thunder, glass, lampoff, sparkle, swarm, boom,
+                                          whoosh, beep, pop, chime
 Usage: python3 scripts/make_soundtrack.py projects/<slug>
 """
-import json, shutil, subprocess, sys
+import hashlib, json, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
@@ -23,9 +25,11 @@ if not snd:
     print("[Sound] no \"sound\" in storyboard, narration left as is"); sys.exit(0)
 if sb.get("audioFile"):
     src = next(p for p in (proj / sb["audioFile"], root / sb["audioFile"]) if p.exists())
-else:  # TTS narration: generate_voice.py just wrote a clean voice.mp3, keep it as the source
-    src = proj / "output" / "voice_raw.mp3"
-    shutil.copy2(proj / "output" / "voice.mp3", src)
+else:  # TTS narration: a fresh voice.mp3 becomes the clean source; our own earlier mix never does (no music on top of music)
+    src, cur = proj / "output" / "voice_raw.mp3", proj / "output" / "voice.mp3"
+    mark = proj / "output" / "voice_mix.md5"
+    if not (src.exists() and mark.exists() and mark.read_text() == hashlib.md5(cur.read_bytes()).hexdigest()):
+        shutil.copy2(cur, src)
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
 voice = np.frombuffer(raw, "f4").astype("f8")
 END = max(max(s.get("end", 0) for s in sb["scenes"]), len(voice) / SR)  # run right after the voice step
@@ -67,6 +71,21 @@ def pad(notes, dur, bright=900, att=1.6):
     env = np.minimum(1, t / att) * np.clip((dur + 1.8 - t) / 1.8, 0, 1)
     return np.stack([filt(out[:, c], bright, "low") for c in (0, 1)], 1) * env[:, None] / (len(notes) * 3)
 
+def synth(m, vel=0.6, dur=1.6):
+    """Warm electronic pluck: detuned saws whose brightness closes after the attack."""
+    t = np.arange(int(dur * SR)) / SR; f = hz(m); y = np.zeros_like(t)
+    for d in (-0.07, 0.07):
+        for k in range(1, 13):
+            fk = f * 2 ** (d / 12) * k
+            if fk > 9000: break
+            y += np.sin(2 * np.pi * fk * t) / k * np.exp(-t * (1.6 + 0.9 * k))
+    return y * vel * 0.6 * (1 - np.exp(-t * 400)) * np.minimum(1, (dur - t) * 6)
+
+def drum(kind):
+    t = np.arange(int(0.4 * SR)) / SR
+    if kind == "kick": return np.sin(2 * np.pi * np.cumsum(110 * np.exp(-t * 28) + 46) / SR) * np.exp(-t * 9)
+    return filt(rng.standard_normal(len(t)), [1500, 8000], "band") * np.exp(-t * 26) * 0.4
+
 # ---------------- music ----------------
 AM, F, C, G, DM, EM = [45, 57, 60, 64], [41, 57, 60, 65], [48, 55, 60, 64], [43, 55, 59, 62], [38, 57, 62, 65], [40, 55, 59, 64]
 CMAJ9 = [48, 55, 62, 64]
@@ -78,21 +97,27 @@ MOODS = {
     "harapan": dict(prog=[F, C, DM, AM, F, G], bar=3.0, arp=[1, 2, 3, 2], gap=0.75, pad=0.45, vel=0.36, oct=24, bright=1000),
     "puncak":  dict(prog=[C, G, AM, F, C, G, F], bar=3.05, arp=[0, 1, 2, 3, 2, 1, 2, 3], gap=0.381, pad=1.0, vel=0.52, oct=12, bright=1900),
     "penutup": dict(prog=[F, C, G, AM, F, CMAJ9], bar=2.8, arp=[0, 2, 1, 3], gap=0.7, pad=0.55, vel=0.42, oct=12, bright=1100),
+    "ceria":   dict(prog=[C, F, C, G], bar=2.0, arp=[0, 2, 1, 3, 2, 3, 1, 2], gap=0.25, pad=0.25, vel=0.46, oct=24, bright=1500, beat=[(0, "snap"), (1.0, "snap")], drum=0.18),
+    "futuristik": dict(prog=[AM, F, C, G], bar=2.4, arp=[0, 1, 2, 3, 1, 2, 3, 2], gap=0.3, pad=0.6, vel=0.44, oct=12, bright=1600, voice="synth", beat=[(0, "kick"), (1.2, "kick")], drum=0.35),
+    "misteri": dict(prog=[AM, [44, 56, 59, 64], DM, EM], bar=4.4, arp=[3, 1], gap=2.2, pad=0.7, vel=0.30, oct=12, bright=420),
+    "aksi":    dict(prog=[AM, AM, F, G], bar=1.8, arp=[0, 0, 2, 0, 1, 0, 3, 1], gap=0.225, pad=0.6, vel=0.44, oct=0, bright=1100, voice="synth", beat=[(0, "kick"), (0.45, "snap"), (0.9, "kick"), (1.125, "kick"), (1.35, "snap")], drum=0.6),
 }
 music = np.zeros((N, 2)); sections = snd.get("music", [])
 for n, (t0, mood, lvl) in enumerate(sections):
     t1 = sections[n + 1][0] if n + 1 < len(sections) else END - 1.5
-    m = MOODS[mood]; t = t0; bar = 0
+    m = MOODS[mood]; t = t0; bar = 0; note = synth if m.get("voice") == "synth" else piano
     while t < t1 - 0.3:
         ch = m["prog"][bar % len(m["prog"])]; d = min(m["bar"], t1 - t); last = n == len(sections) - 1 and t + m["bar"] >= t1 - 0.3
         if last: ch = CMAJ9
         p = pad([ch[0]] + [x + (12 if mood == "puncak" else 0) for x in ch[1:]] + ([ch[1] + 24] if mood == "puncak" else []), d, m["bright"], att=0.5 if mood == "puncak" else 1.3)
         i = int(t * SR); p = p[: N - i]; music[i:i + len(p)] += p * m["pad"] * lvl * 0.55
         if m["vel"]:
-            put(music, t, piano(ch[0], m["vel"] * 0.9, 4.5), lvl * 0.55, -0.15)
+            put(music, t, note(ch[0], m["vel"] * 0.9, 4.5), lvl * 0.55, -0.15)
             for k in range(int(d / m["gap"] + 1e-6)):
                 hum = rng.normal(0, 0.012) # human timing
-                put(music, max(0, t + k * m["gap"] + hum), piano(ch[m["arp"][k % len(m["arp"])]] + m["oct"], m["vel"] * rng.uniform(0.8, 1.05), 3.2), lvl * 0.42, 0.25 * np.sin(k * 1.7))
+                put(music, max(0, t + k * m["gap"] + hum), note(ch[m["arp"][k % len(m["arp"])]] + m["oct"], m["vel"] * rng.uniform(0.8, 1.05), 3.2), lvl * 0.42, 0.25 * np.sin(k * 1.7))
+        for bt, kind in m.get("beat", []):
+            if t + bt < t1: put(music, t + bt, drum(kind), m["drum"] * lvl)
         if mood == "badai": put(music, t, np.sin(2 * np.pi * 41 * np.arange(int(2 * SR)) / SR) * np.exp(-np.arange(int(2 * SR)) / SR * 2.2), 0.5 * lvl)
         t += m["bar"]; bar += 1
 
@@ -109,6 +134,23 @@ if "wind" in A:
 if "rain" in A:
     w = noise()
     for c in (0, 1): amb[:, c] += filt(w[:, c], [2200, 9500], "band") * 0.055 * curve(A["rain"])
+def chirps(level, count, f0, f1, dur, trill, vol):  # random calls spread over the video and the stereo field
+    out = np.zeros((N, 2)); lv = curve(level)
+    for _ in range(max(1, int(END * count))):
+        at, f, pan, t = rng.uniform(0, max(0.1, END - 1)), rng.uniform(f0, f1), rng.uniform(-0.9, 0.9), np.arange(int(dur * SR)) / SR
+        for k in range(rng.integers(2, 6)):
+            put(out, at + k * dur * 1.5, np.sin(2 * np.pi * f * t + 6 * np.sin(2 * np.pi * trill * t)) * np.sin(np.pi * t / dur) ** 2, vol * rng.uniform(0.4, 1) * lv[min(N - 1, int(at * SR))], pan)
+    return out
+if "birds" in A:
+    amb += chirps(A["birds"], 1.1, 2300, 4600, 0.11, 17, 0.055)
+if "crickets" in A:
+    w = 0.5 + 0.5 * np.sin(2 * np.pi * 31 * tt)
+    for c, (f, r, h) in enumerate([(4300, 1.9, 0), (4650, 2.3, 1)]): amb[:, c] += np.sin(2 * np.pi * f * tt) * w * np.clip(np.sin(2 * np.pi * r * tt + h) * 3, 0, 1) * 0.022 * curve(A["crickets"])
+if "city" in A:
+    w = noise(); g = 0.7 + 0.3 * np.sin(2 * np.pi * tt / 7.1)
+    for c in (0, 1): amb[:, c] += (filt(w[:, c], [60, 320], "band") * 0.20 * g + filt(w[:, c], [500, 1600], "band") * 0.030) * curve(A["city"])
+if "hum" in A:
+    for c in (0, 1): amb[:, c] += sum(np.sin(2 * np.pi * f * tt + c) * a for f, a in [(98, 0.030), (147.3 + c * 0.4, 0.016), (294.6, 0.007)]) * (0.8 + 0.2 * np.sin(2 * np.pi * tt / 5)) * curve(A["hum"])
 
 # ---------------- effects ----------------
 def T(d): return np.arange(int(d * SR)) / SR
@@ -130,6 +172,10 @@ def fx(name):
     if name == "sparkle": return [(i * 0.085, piano(x, 0.33, 2.2) * 0.5 + np.sin(2 * np.pi * hz(x + 12) * T(2.2)) * np.exp(-T(2.2) * 4) * 0.05, 0.3 - i * 0.15) for i, x in enumerate(rng.permutation([84, 88, 91, 95])[:3])]
     if name == "swarm": return [(rng.uniform(0, 2.2), np.sin(2 * np.pi * hz(rng.choice([84, 86, 88, 91, 93, 96])) * T(0.9)) * np.exp(-T(0.9) * 6) * 0.045, rng.uniform(-0.9, 0.9)) for _ in range(34)]
     if name == "boom": t = T(3.0); return [(0, np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t * 3) + 38) / SR) * np.exp(-t * 1.7) * 0.9, 0), (0, filt(n_(3.0), [400, 5000], "band") * np.exp(-t * 2.4) * 0.16, 0)]
+    if name == "whoosh": t = T(0.8); e = np.sin(np.pi * t / 0.8) ** 2; x = n_(0.8); return [(0, (filt(x, [250, 900], "band") * (1 - t / 0.8) + filt(x, [900, 4500], "band") * t / 0.8) * e * 0.9, 0)]
+    if name == "beep": t = T(0.09); return [(i * 0.13, np.sin(2 * np.pi * f * t) * np.sin(np.pi * t / 0.09) ** 0.5 * 0.22, 0.1) for i, f in enumerate((1320, 1760))]
+    if name == "pop": t = T(0.12); return [(0, np.sin(2 * np.pi * np.cumsum(420 + 900 * t / 0.12) / SR) * np.exp(-t * 32) * 0.6, 0)]
+    if name == "chime": return [(i * 0.16, np.sin(2 * np.pi * hz(m) * T(2.4)) * np.exp(-T(2.4) * 2.2) * 0.16 + np.sin(2 * np.pi * hz(m) * 2.76 * T(2.4)) * np.exp(-T(2.4) * 6) * 0.05, 0.2 * i - 0.2) for i, m in enumerate((79, 84, 88))]
     if name == "laugh":  # stylised chuckles: short pitched breaths through vowel formants
         out = []
         for who, (f0, off, pan) in enumerate([(135, 0, -0.4), (245, 0.35, 0.05), (110, 0.7, 0.45)]):
@@ -150,8 +196,8 @@ rev = lambda x: np.stack([fftconvolve(x[:, c], ir[:, c])[:N] for c in (0, 1)], 1
 music = music * 0.75 + rev(music) * 0.38
 fxm = dry + rev(wet) * 0.55
 
-env = np.sqrt(np.convolve(voice ** 2, np.ones(4410) / 4410, "same")); env = env / (np.percentile(env, 95) + 1e-9)
-duck = np.clip(env, 0, 1); k = int(0.35 * SR); duck = np.convolve(duck, np.hanning(k) / np.hanning(k).sum(), "same")
+env = np.sqrt(np.maximum(0, fftconvolve(voice ** 2, np.ones(4410) / 4410, "same"))); env = env / (np.percentile(env, 95) + 1e-9)
+duck = np.clip(env, 0, 1); k = int(0.35 * SR); duck = np.clip(fftconvolve(duck, np.hanning(k) / np.hanning(k).sum(), "same"), 0, 1)
 rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-9
 v = voice / (rms(voice[np.abs(voice) > 0.01])) * 0.13
 vs = np.stack([v, v], 1); vs = vs + rev(vs) * 0.05
@@ -166,4 +212,5 @@ tm = proj / "output" / "timings.json"
 if tm.exists():
     d = json.loads(tm.read_text("utf-8")); d["totalDuration"] = round(END, 3); tm.write_text(json.dumps(d, indent=2, ensure_ascii=False), "utf-8")
 sp = duck > 0.4
+(out.parent / "voice_mix.md5").write_text(hashlib.md5(out.read_bytes()).hexdigest())
 print(f"[Sound] {out} {END:.1f}s | voice over music while speaking: {20*np.log10(rms(vs[sp])/rms((music*(1-0.55*duck)[:,None])[sp])):.1f} dB, over ambience+fx: {20*np.log10(rms(vs[sp])/rms((amb*.8+fxm)[sp])):.1f} dB")

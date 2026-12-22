@@ -26,7 +26,11 @@ try {
   process.exit(1);
 }
 
-const res = validateStoryboard(sb);
+// With recorded voice, acting is checked against the real scene times
+const tm = path.join(path.dirname(file), 'output', 'timings.json');
+let timings = null;
+if (fs.existsSync(tm)) { try { timings = JSON.parse(fs.readFileSync(tm, 'utf-8')); } catch { console.log('Peringatan: output/timings.json rusak, diabaikan. Buat ulang suara atau srt_to_timings.'); } }
+const res = validateStoryboard(sb, timings);
 if (res.warnings.length) {
   console.log('Peringatan:');
   for (const w of res.warnings) console.log(`  ! ${w}`);

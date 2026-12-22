@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.1.0",
-  "description": "Catalog of reusable 2.5D animation assets. AI agents MUST check this registry before creating new assets so existing components are reused instead of coded from scratch.",
+  "description": "Older hand-built sets and the elder. New worlds live in src/assets/worlds/, new characters in src/assets/characters/people.js, props in src/assets/props/. Do not read this file: use npm run -s catalog.",
   "environments": [
     {
       "id": "city_street",
@@ -126,27 +126,6 @@
     }
   ],
   "characters": [
-    {
-      "id": "hero_streetwear",
-      "file": "src/assets/characters/hero_streetwear.js",
-      "type": "2d_rig",
-      "description": "Expressive 2D illustrated streetwear character (512x768) with cel-shading, dynamic 3D directional lighting, blinking eyes, lip-sync mouth, breathing, swaying scarf/hair, and grounded sneakers (0px bottom padding).",
-      "moods": [
-        "talking",
-        "happy",
-        "surprised",
-        "idle"
-      ],
-      "customizableProps": [
-        "jacketColor",
-        "scarfColor",
-        "pantsColor",
-        "hairColor",
-        "skinColor",
-        "shoeAccent"
-      ],
-      "defaultVoice": "id-ID-ArdiNeural"
-    },
     {
       "id": "elder_keeper",
       "file": "src/assets/characters/elder_keeper.js",
@@ -323,6 +302,11 @@
       "id": "acting",
       "file": "src/engine/acting.js",
       "description": "Pose-to-pose spring animation with staggered channels. Every new character should expose numeric poses."
+    },
+    {
+      "id": "person_rig",
+      "file": "src/assets/characters/person_rig.js",
+      "description": "Configurable human/robot rig behind every entry of people.js."
     }
   ]
 }

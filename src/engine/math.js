@@ -310,6 +310,27 @@ export function createMeshBuilder(gl) {
     }
   }
 
+  /**
+   * Place anything: every vertex pushed inside fn() is scaled, rotated (z, then x, then y) and moved to `pos`. Nestable.
+   * s = number, or [sx, sy, sz].   b.at([2, 0.06, -3], { ry: 0.4, s: 1.2 }, () => PROPS.pohon.build(b))
+   */
+  function at(pos, { ry = 0, rx = 0, rz = 0, s = 1 } = {}, fn) {
+    const first = verts.length, S = Array.isArray(s) ? s : [s, s, s];
+    fn();
+    const [cy, sy, cx, sx, cz, sz] = [Math.cos(ry), Math.sin(ry), Math.cos(rx), Math.sin(rx), Math.cos(rz), Math.sin(rz)];
+    const rot = (x, y, z) => {
+      const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
+      const y2 = y1 * cx - z * sx, z2 = y1 * sx + z * cx;
+      return [x1 * cy + z2 * sy, y2, -x1 * sy + z2 * cy];
+    };
+    for (let i = first; i < verts.length; i++) if (!Number.isFinite(verts[i])) throw new Error('bentuk menghasilkan angka rusak (NaN); biasanya warna diisi di opsi angka atau sebaliknya');
+    for (let i = first; i < verts.length; i += 14) {
+      const p = rot(verts[i] * S[0], verts[i + 1] * S[1], verts[i + 2] * S[2]);
+      const n = rot(verts[i + 3] / S[0], verts[i + 4] / S[1], verts[i + 5] / S[2]), l = Math.hypot(...n) || 1;
+      for (let k = 0; k < 3; k++) { verts[i + k] = p[k] + pos[k]; verts[i + 3 + k] = n[k] / l; }
+    }
+  }
+
   function build() {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -329,7 +350,7 @@ export function createMeshBuilder(gl) {
     return { vao, count: indices.length };
   }
 
-  return { addBox, addSphere, addCylinder, addQuad, addTri, addLathe, addBevelBox, addRock, addGableRoof, addLightCone, build };
+  return { addBox, addSphere, addCylinder, addQuad, addTri, addLathe, addBevelBox, addRock, addGableRoof, addLightCone, at, build };
 }
 
 export function roundRect(ctx, x, y, w, h, r, fill, stroke) {

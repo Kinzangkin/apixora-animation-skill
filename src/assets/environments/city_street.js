@@ -5,6 +5,7 @@ import { createMeshBuilder, mat4 } from '../../engine/math.js';
 
 export const CITY_STREET_META = {
   id: 'city_street',
+  urbanNpcs: true,
   groundY: 0.06,
   safeZone: { xMin: -3.2, xMax: 3.2, zMin: 2.25, zMax: 4.4 },
   lampPositions: [

@@ -9,7 +9,8 @@
 import { mat4 } from './math.js';
 import { evaluateCinematicCamera } from './camera.js';
 import { getLighting } from '../assets/lighting/presets.js';
-import { drawHeroStreetwear } from '../assets/characters/hero_streetwear.js';
+import { PEOPLE } from '../assets/characters/people.js';
+import { drawPerson, PERSON_DEFAULTS, PERSON_POSES } from '../assets/characters/person_rig.js';
 import { drawElderKeeper, ELDER_POSES } from '../assets/characters/elder_keeper.js';
 import { drawProperNpc } from '../assets/characters/npc_villagers.js';
 import { DEFAULT_URBAN_NPCS, drawUrbanNpcAtlas } from '../assets/characters/npc_pack_urban.js';
@@ -18,21 +19,36 @@ import { createLighthouseCoastEnvironment } from '../assets/environments/lightho
 import { createLanternRoomEnvironment } from '../assets/environments/lantern_room.js';
 import { createCoastalVillageEnvironment } from '../assets/environments/coastal_village.js';
 import { createSpiralStairsEnvironment } from '../assets/environments/spiral_stairs.js';
+import { WORLDS } from '../assets/worlds/index.js';
+import { createWorld } from '../assets/worlds/world.js';
 
-// Register new assets HERE (one line each) and in src/assets/registry.json.
+// New worlds register themselves through src/assets/worlds/index.js, new characters through people.js. Nothing to add here.
 export const ENVIRONMENTS = {
   city_street: createCityStreetEnvironment,
   lighthouse_coast: createLighthouseCoastEnvironment,
   lantern_room: createLanternRoomEnvironment,
   coastal_village: createCoastalVillageEnvironment,
   spiral_stairs: createSpiralStairsEnvironment,
+  ...Object.fromEntries(WORLDS.map((w) => [w.id, (gl) => createWorld(gl, w)])),
 };
 export const CHARACTERS = {
-  hero_streetwear: drawHeroStreetwear,
   elder_keeper: drawElderKeeper,
+  ...Object.fromEntries(Object.entries(PEOPLE).map(([id, look]) => [id, (ctx, t, mood, props, talk) => drawPerson(ctx, t, mood, { ...look, ...props }, talk)])),
 };
 export const CHARACTER_POSES = {
   elder_keeper: ELDER_POSES,
+  ...Object.fromEntries(Object.keys(PEOPLE).map((id) => [id, PERSON_POSES])),
+};
+/** sceneProps every environment understands, and the extra ones each environment reads. The validator rejects anything else. */
+export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd'];
+const COAST = ['lampPower', 'rainIntensity', 'fireflyCount', 'fireflyGather', 'fly', 'shards'];
+export const ENV_SCENE_PROPS = {
+  city_street: [],
+  lighthouse_coast: [...COAST, 'postLantern', 'beamSpeed', 'stream', 'glitter'],
+  lantern_room: [...COAST, 'matchLight', 'sparkAt'],
+  coastal_village: ['villagers', 'fireflyCount'],
+  spiral_stairs: ['climb'],
+  ...Object.fromEntries(WORLDS.map((w) => [w.id, w.sceneProps || []])),
 };
 function lookup(table, id, kind) {
   if (!table[id]) throw new Error(`Unknown ${kind} "${id}". Available: ${Object.keys(table).join(', ')}`);
@@ -555,6 +571,49 @@ export function createStudioRenderer(canvas) {
   gl.bindTexture(gl.TEXTURE_2D, vilTex);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
 
+  // Crowd: extra characters in the frame (storyboard `extras`) and the world's own walkers (`meta.crowd`).
+  // Up to 3 are drawn at full resolution, more share smaller cells of the same texture.
+  const crowdCanvas = document.createElement('canvas');
+  crowdCanvas.width = 3072; crowdCanvas.height = 1536;
+  const crowdCtx = crowdCanvas.getContext('2d');
+  const crowdCell = document.createElement('canvas');
+  crowdCell.width = 1024; crowdCell.height = 1536;
+  const crowdCellCtx = crowdCell.getContext('2d');
+  crowdCellCtx.scale(CHAR_RES, CHAR_RES);
+  const crowdTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, crowdTex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const MAX_CROWD = 12;
+
+  function drawCrowd(meta, extras, sceneProps, t, heroId) {
+    const cast = new Set([heroId, ...(extras || []).map((e) => e.character)]); // no twins of the people acting in this scene
+    const walkers = (sceneProps.crowd === false ? [] : meta.crowd || []).filter((w) => !cast.has(w.character)).map((w, i) => {
+      const [x0, x1] = w.range || [-9, 9];
+      let speed = w.speed || 0, x = speed ? wrap(w.x + speed * t, x0, x1) : w.x;
+      if (speed && w.turn) { // walk back and forth inside the range instead of leaving the frame
+        const L = x1 - x0, u = wrap((speed > 0 ? w.x - x0 : 2 * L - (w.x - x0)) + Math.abs(speed) * t, 0, 2 * L);
+        x = x0 + (u < L ? u : 2 * L - u); speed = u < L ? Math.abs(speed) : -Math.abs(speed);
+      }
+      const facing = w.facing || (speed ? 'side' : 'front');
+      return { character: w.character, x, z: w.z, far: w.z < 0.5, mood: speed ? w.pose || 'walk' : w.pose || 'idle', time: t + i * 1.7,
+        props: { travel: Math.abs(speed) * t + i * 0.31, facing, dir: speed < 0 ? -1 : w.dir ?? 1, ...w.props } };
+    });
+    const list = [...(extras || []).map((e) => { const [x, , z] = clampToSafeZone([e.position[0], 0, e.position[1]], meta.safeZone); return { ...e, x, z, time: t }; }), ...walkers].slice(0, MAX_CROWD);
+    if (!list.length) return list;
+    const cols = list.length <= 3 ? 3 : 6, rows = cols === 3 ? 1 : 2, cw = 3072 / cols, ch = 1536 / rows;
+    crowdCtx.clearRect(0, 0, 3072, 1536);
+    list.forEach((c, i) => {
+      lookup(CHARACTERS, c.character, 'character')(crowdCellCtx, c.time, c.mood || 'idle', c.props || {}, c.talk ?? 0);
+      const col = i % cols, row = Math.floor(i / cols);
+      crowdCtx.drawImage(crowdCell, col * cw, row * ch, cw, ch);
+      c.uv = [col / cols, row / rows, 1 / cols, 1 / rows];
+      c.step = [1 / (512 * cols), 1 / (768 * rows)];
+    });
+    gl.bindTexture(gl.TEXTURE_2D, crowdTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, crowdCanvas);
+    return list;
+  }
+
   function wrap(val, min, max) {
     const span = max - min;
     return ((((val - min) % span) + span) % span) + min;
@@ -565,7 +624,7 @@ export function createStudioRenderer(canvas) {
     const envId = opts.environment || 'city_street';
     const charId = opts.character || 'hero_streetwear';
     const activeEnv = getEnvironment(envId);
-        const showNpcs = envId === 'city_street';
+    const showNpcs = Boolean(activeEnv.meta.urbanNpcs) && opts.sceneProps?.crowd !== false;
     const showHero = opts.showCharacter !== false;
     const sceneProps = { ...(opts.sceneProps || {}) };
     const npcSpots = sceneProps.villagers === false ? [] : activeEnv.meta.villagerSpots || [];
@@ -614,6 +673,8 @@ export function createStudioRenderer(canvas) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, vilCanvas);
     }
 
+    const crowd = drawCrowd(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null);
+
     // Camera: object = cinematic camera engine (camera.js), string = simple preset
     let fovRad = (42 * Math.PI) / 180;
     let cineAperture = null;
@@ -625,6 +686,12 @@ export function createStudioRenderer(canvas) {
         const a = onPath?.angle ?? 0, cs = Math.cos(a), sn = Math.sin(a);
         const rel = (v) => [heroPos[0] + v[0] * cs + v[2] * sn, heroPos[1] + v[1], heroPos[2] - v[0] * sn + v[2] * cs];
         camPos = rel(camPos); camTarget = rel(camTarget);
+      }
+      // Close-ups are framed for an adult; follow the face of shorter or taller people (cameraPreset.fitFace: false to keep the numbers)
+      if (showHero && PEOPLE[charId] && cameraPreset.lensMm >= 60 && !cameraPreset.follow && cameraPreset.fitFace !== false) {
+        const { height, headScale } = { ...PERSON_DEFAULTS, ...PEOPLE[charId], ...opts.characterProps };
+        const dy = (((340 + 104 * headScale) * height - 444) * 2.28) / 768;
+        camPos[1] += dy; camTarget[1] += dy;
       }
       cineAperture = cine.aperture;
     } else if (cameraPreset === 'beacon_reveal') {
@@ -712,6 +779,16 @@ export function createStudioRenderer(canvas) {
       npcSpots.forEach(([nx, nz], i) => {
         gl.uniform4f(shUvRectLoc, (i % VILLAGERS) / VILLAGERS, 0, 1 / VILLAGERS, 1);
         gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(nx, activeEnv.meta.groundY - 0.004, nz, sunYaw, 1, 1, 1));
+        gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
+      });
+    }
+
+    if (crowd.length) {
+      gl.bindTexture(gl.TEXTURE_2D, crowdTex);
+      gl.bindVertexArray(heroQuadVAO);
+      crowd.forEach((c) => {
+        gl.uniform4f(shUvRectLoc, ...c.uv);
+        gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(c.x, activeEnv.meta.groundY - 0.004, c.z, sunYaw, 1, 1, 1));
         gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
       });
     }
@@ -831,16 +908,17 @@ export function createStudioRenderer(canvas) {
     }
 
     // Characters far -> near so overlaps blend correctly
-    const cast = npcSpots.map(([x, z], i) => ({ x, z, tex: vilTex, uv: [(i % VILLAGERS) / VILLAGERS, 1 / VILLAGERS], step: 1 / (512 * VILLAGERS) }));
-    if (showHero) cast.push({ x: heroPos[0], y: heroPos[1], z: heroPos[2], tex: heroTex, uv: [0, 1], step: 1 / 512 });
+    const cast = npcSpots.map(([x, z], i) => ({ x, z, tex: vilTex, uv: [(i % VILLAGERS) / VILLAGERS, 0, 1 / VILLAGERS, 1], step: [1 / (512 * VILLAGERS), 1 / 768] }));
+    crowd.forEach((c) => cast.push({ x: c.x, z: c.z, tex: crowdTex, uv: c.uv, step: c.step, far: c.far }));
+    if (showHero) cast.push({ x: heroPos[0], y: heroPos[1], z: heroPos[2], tex: heroTex, uv: [0, 0, 1, 1], step: [1 / 512, 1 / 768] });
     cast.sort((a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z));
     gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1f(spHeroLoc, 1.0);
     gl.bindVertexArray(heroQuadVAO);
     cast.forEach((c) => {
       gl.bindTexture(gl.TEXTURE_2D, c.tex);
-      gl.uniform4f(spUvRectLoc, c.uv[0], 0, c.uv[1], 1);
-      gl.uniform2f(spTexelLoc, c.step, 1.0 / 768);
+      gl.uniform1f(spHeroLoc, c.far ? 0.0 : 1.0); // far walkers get fog, near characters get the rim light
+      gl.uniform4f(spUvRectLoc, ...c.uv);
+      gl.uniform2f(spTexelLoc, ...c.step);
       gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), 1, 1, 1));
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     });

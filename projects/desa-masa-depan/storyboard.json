@@ -1,0 +1,22 @@
+{
+  "title": "Desa Masa Depan (contoh dunia baru + suara otomatis)",
+  "character": "bocah_sekolah",
+  "voice": "id-ID-GadisNeural",
+  "cast": { "adik": "bocah_sekolah", "tani": "petani_muda", "robot": "robot_ladang" },
+  "sound": {
+    "music": [[0, "futuristik", 0.8], [23.4, "harapan", 0.8]],
+    "ambience": { "birds": [[0, 0.5], [23, 0.4], [24.2, 0]], "crickets": [[23, 0], [24.2, 0.45]] },
+    "sfx": [[0.1, "whoosh"], [8.5, "beep", 0.6]]
+  },
+  "scenes": [
+    { "id": "buka", "shot": "fv_wide", "text": "Bayangkan desa kakekmu, lima puluh tahun dari sekarang." },
+    { "id": "sawah", "shot": "fv_sawah", "text": "Sawahnya masih hijau, tapi yang membajak adalah robot." },
+    { "id": "kincir", "shot": "fv_kincir", "text": "Listriknya gratis, dari angin dan matahari." },
+    { "id": "heran", "shot": "fv_cu", "character": "adik", "acting": "+0 wonder; +1.2 happy .5", "text": "Terus, petaninya kerja apa dong?", "speaker": "adik" },
+    { "id": "jawab", "shot": "fv_ngobrol", "character": "adik", "acting": "+0 think; +2.2 laugh .5",
+      "extras": [{ "character": "tani", "position": [0.65, 2.6], "acting": "+0 explain look=-.6; +1.8 proud .6 look=-.5" }],
+      "speaker": "tani", "text": "Kami tetap merawat tanahnya. Robot cuma membantu." },
+    { "id": "malam", "shot": "fv_malam_wide", "transitionIn": "dissolve .6", "speaker": "narator", "text": "Teknologinya boleh berubah." },
+    { "id": "tutup", "shot": "fv_malam_ms", "character": "adik", "acting": "+0 sit_look_up; +1.4 sit_happy .7", "speaker": "narator", "text": "Tapi rasa pulangnya, tetap sama.", "fadeOut": 0.6 }
+  ]
+}

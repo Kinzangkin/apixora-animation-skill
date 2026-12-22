@@ -1,37 +1,26 @@
 {
-  "title": "Demo Kota 2.5D — Apixora Animation Studio",
+  "title": "Demo Kota 2.5D: suara otomatis + dua tokoh",
   "fps": 30,
-  "environment": "city_street",
-  "character": "hero_streetwear",
+  "character": "raka",
+  "cast": { "raka": "hero_streetwear", "sari": "gadis_desa" },
   "voice": "id-ID-ArdiNeural",
   "voiceRate": "+6%",
-  "lighting": "golden_hour",
   "captions": true,
-  "characterProps": {
-    "jacketColor": "#ff5733",
-    "scarfColor": "#ffca28"
-  },
   "scenes": [
+    { "id": "hook", "shot": "city_hero_cu", "speaker": "raka", "acting": "+0 surprised; +1.2 talk_open .5; +2.9 point_up .5", "text": "Tau nggak sih, bikin animasi kayak gini cukup modal naskah!" },
+    { "id": "kota", "shot": "city_establish", "sceneProps": { "lightScale": 0.9 }, "speaker": "narator", "text": "Kotanya hidup. Mobil dan orang bergerak sendiri." },
     {
-      "id": "hook",
-      "lighting": "golden_hour",
-      "camera": "push_in",
-      "mood": "surprised",
-      "text": "Tau nggak sih, sekarang bikin animasi pendek kayak gini cukup modal naskah doang!"
+      "id": "tanya", "shot": "city_hero_ms", "speaker": "sari", "voice": "id-ID-GadisNeural", "heroPosition": [-0.6, 0.056, 2.6],
+      "camera": { "from": [0.3, 1.5, 8.0], "to": [0.1, 1.5, 7.5], "lookFrom": [-0.05, 1.25, 2.6], "lookTo": [-0.05, 1.25, 2.6], "lensMm": 50 },
+      "acting": "+0 idle look=.6; +1.4 think", "extras": [{ "character": "sari", "position": [0.5, 2.6], "acting": "+0 talking look=-.6; +1.2 shrug look=-.5" }],
+      "text": "Terus, kalau mau dua tokoh ngobrol, bisa?"
     },
     {
-      "id": "explain",
-      "lighting": "golden_hour",
-      "camera": "side_parallax",
-      "mood": "talking",
-      "text": "Lingkungan tiga dimensinya hidup, mobil dan orang-orang bergerak otomatis, lengkap sama bayangan dan suara."
+      "id": "jawab", "shot": "city_hero_ms", "speaker": "raka", "heroPosition": [-0.6, 0.056, 2.6],
+      "camera": { "from": [-0.7, 1.4, 7.3], "to": [-0.4, 1.4, 6.9], "lookFrom": [-0.05, 1.3, 2.6], "lookTo": [-0.05, 1.3, 2.6], "lensMm": 50 },
+      "acting": "+0 proud look=.5; +0.9 talk_open look=.5", "extras": [{ "character": "sari", "position": [0.5, 2.6], "acting": "+0 wonder look=-.6; +1.3 happy look=-.4" }],
+      "text": "Bisa dong. Mulut yang gerak cuma yang lagi bicara."
     },
-    {
-      "id": "night_showcase",
-      "lighting": "neon_night",
-      "camera": "cinematic_dolly",
-      "mood": "happy",
-      "text": "Mau ganti suasana sore jadi malam penuh lampu neon? Tinggal ubah satu baris saja!"
-    }
+    { "id": "malam", "shot": "city_hero_ms", "lighting": "neon_night", "speaker": "raka", "transitionIn": "dissolve .4", "acting": "+0 wave; +1.4 cheer .5", "text": "Ganti jadi malam? Ubah satu baris saja!" }
   ]
 }

@@ -152,3 +152,29 @@
 ### [2026-12-21] #030 — Skill Boros Token
 - **Gejala:** Setiap tugas mewajibkan AI membaca semua panduan, lalu menulis storyboard panjang.
 - **Aturan Permanen:** Baca sesuai tugas (tabel di `SKILL.md`), pakai `npm run -s catalog` dan `cues`, storyboard format ringkas dengan `shot`, dan snapshot hanya untuk adegan yang diubah.
+
+### [2026-12-22] #034 — Tokoh Kota Kaku & Tidak Bisa Berpose
+- **Gejala:** `hero_streetwear` mengabaikan `acting` dan `facing`. Shot dari belakang tetap menampilkan wajah.
+- **Akar Masalah:** Tiap tokoh digambar dengan kode sendiri; hanya Kakek yang punya sendi dan pose.
+- **Aturan Permanen:** Tokoh baru = satu entri di `people.js` yang digambar oleh `person_rig.js`.
+
+### [2026-12-22] #035 — AI Bingung Saat Diminta Tema Baru
+- **Gejala:** Tema seperti "pedesaan futuristik" tidak punya panduan; AI harus menebak aset apa yang dibutuhkan.
+- **Aturan Permanen:** Ikuti `knowledge/WORLD_DESIGN_SKILL.md`: tiga ciri khas, aturan 60/30/10, lalu brief ke user sebelum membuat.
+
+### [2026-12-22] #036 — Aset Lama Tidak Bisa Dipakai Ulang
+- **Akar Masalah:** Rumah, tong, dan lampu menyatu di dalam satu file environment, dan pendaftaran aset tersebar di beberapa file.
+- **Aturan Permanen:** Benda berulang jadi properti di `src/assets/props/`. Satu dunia (set, warga, cahaya, shot) = satu file di `src/assets/worlds/`.
+
+### [2026-12-22] #037 — Proyek TTS Gagal Validasi & Snapshot Salah Adegan
+- **Gejala:** `demo-city` gagal validasi karena tidak punya `start`. `snapshot --shots explain` menampilkan `night_showcase`.
+- **Akar Masalah:** Validator dan `--shots` hanya mengenal `start` di storyboard, padahal waktu TTS ada di `output/timings.json`.
+- **Aturan Permanen:** Tidak ada `start` di semua adegan = jalur TTS. Jangan mencampur kedua jalur dalam satu storyboard.
+
+### [2026-12-22] #038 — Nama Karangan Lolos Validasi
+- **Gejala:** Pose, mood, dan `sceneProps` yang tidak ada tetap dianggap "OK", lalu diam-diam diabaikan saat render.
+- **Aturan Permanen:** Ambil nama dari `npm run -s catalog`. Validator wajib menolak nama yang tidak dikenal.
+
+### [2026-12-22] #039 — Dua Tokoh Tidak Bisa Tampil Bersama
+- **Akar Masalah:** `cast` hanya memilih satu tokoh per adegan.
+- **Aturan Permanen:** Tokoh tambahan dalam frame yang sama ditulis di `extras` (maksimal 3).

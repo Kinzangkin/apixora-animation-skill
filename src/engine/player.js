@@ -58,11 +58,44 @@ window.__renderAtTime = (sec) => {
   if (storyboard.captions !== false && timings?.words?.length) drawTikTokCaption(uiCtx, W, H, timings.words, sec, { ...storyboard.captionStyle, y: placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index).y });
 };
 
+/**
+ * <audio> first. File viewers (chat apps, sandboxed frames) often block embedded audio without a word,
+ * so an embedded track is then decoded here and played through Web Audio instead.
+ */
+function createSound(url, say) {
+  const el = new Audio(url), Ctx = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, buffer = null, node = null, at = 0, from = 0, want = false, blocked = false;
+  const now = () => (node ? from + ctx.currentTime - at : from);
+  const halt = () => { if (node) { from = now(); node.onended = null; node.stop(); node = null; } };
+  const start = () => { halt(); if (!want || !buffer || from >= buffer.duration) return; node = ctx.createBufferSource(); node.buffer = buffer; node.connect(ctx.destination); at = ctx.currentTime; node.start(0, from); };
+  const fallback = async () => {
+    if (blocked) return; blocked = true; from = el.currentTime || from;
+    try {
+      if (!url.startsWith('data:') || !ctx) throw new Error('no embedded audio');
+      const raw = atob(url.slice(url.indexOf(',') + 1)), bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      buffer = await ctx.decodeAudioData(bytes.buffer); await ctx.resume(); start();
+    } catch { say('Suara diblokir oleh aplikasi ini. Unduh file ini lalu buka di Chrome atau Safari.'); }
+  };
+  return {
+    get paused() { return blocked ? !node : el.paused; },
+    get currentTime() { return blocked ? now() : el.currentTime; },
+    set currentTime(s) { if (!blocked) { el.currentTime = s; from = s; return; } halt(); from = s; start(); },
+    play() {
+      want = true; if (Ctx && !ctx) ctx = new Ctx(); ctx?.resume(); // must be created inside the tap, or phones keep it silent
+      if (blocked) return start();
+      el.play().catch((e) => { if (e.name !== 'AbortError') fallback(); });
+    },
+    pause() { want = false; if (blocked) halt(); else el.pause(); },
+    captureStream() { return el.captureStream?.() || el.mozCaptureStream?.(); },
+  };
+}
+
 function startPreview(raw, tm, audioUrl) {
   window.__loadProject(raw, tm);
   const sb = storyboard;
   const total = totalDuration(sb, tm);
-  const audio = audioUrl ? new Audio(audioUrl) : null;
+  const audio = audioUrl ? createSound(audioUrl, (m) => { $('msg').textContent = m; }) : null;
   let sec = 0, playing = false, last = 0, recorder = null, dirty = true;
   $('scrub').max = total;
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -70,7 +103,7 @@ function startPreview(raw, tm, audioUrl) {
   const setPlaying = (on) => {
     playing = on; last = performance.now();
     $('play').textContent = on ? 'Jeda' : 'Putar';
-    if (audio) on ? audio.play().catch(() => { $('msg').textContent = 'Audio belum bisa diputar. Tekan Putar sekali lagi.'; }) : audio.pause();
+    if (audio) on ? audio.play() : audio.pause();
   };
   const seek = (s) => { sec = Math.max(0, Math.min(total - 0.02, s)); if (audio) audio.currentTime = sec; dirty = true; };
 
@@ -91,7 +124,7 @@ function startPreview(raw, tm, audioUrl) {
     const mix = Object.assign(document.createElement('canvas'), { width: W, height: H });
     const ctx = mix.getContext('2d');
     const stream = mix.captureStream(30);
-    const src = audio?.captureStream?.() || audio?.mozCaptureStream?.();
+    const src = audio?.captureStream();
     const chunks = [];
     seek(0); setPlaying(true);
     setTimeout(() => {

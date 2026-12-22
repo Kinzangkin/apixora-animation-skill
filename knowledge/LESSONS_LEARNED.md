@@ -68,3 +68,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #080 `camera.setViewOffset(1,1,…)` mengubah `camera.aspect` jadi 1 (tokoh terpotong/kebesaran di 9:16). Pakai ukuran stage: `setViewOffset(W, H, 0, shift*H, W, H)`. Film panjang: satu adegan per span narasi, film `segments` supaya seek cepat.
 - #082 Penjelasan = visual, bukan hanya teks: tiap konsep yang dinarasikan (pola tanam, takaran, tahap) punya benda/sorotan/label 3D yang muncul tepat di kata narasinya. Kamera film menjaga tokoh muat lebar (≤70%) dan tinggi, dengan cut per kata (`shots`).
 - #083 Benturan (pintu, crane, ember) dicek dengan `snapshot --at` rapat: bunyi harus jatuh di detik benda benar-benar bersentuhan. Teks dipindah (`caption`) bila menutupi titik kerja mesin.
+- #084 Pratinjau HTML bisa bisu di penampil file aplikasi chat: `player.js` kini punya cadangan Web Audio. Saat mengirim pratinjau, kirim juga `voice.mp3` dan ingatkan tombol Putar.

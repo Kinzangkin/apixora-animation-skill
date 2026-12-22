@@ -509,3 +509,8 @@
 - **Gejala:** pintu baja tampak tertutup setengah detik sebelum dentumannya, dan teks menutupi ember ekskavator.
 - **Akar Masalah:** `pintu` 1>0 juga memuat putaran roda dan batang kunci, jadi daunnya menutup di tengah rentang, bukan di akhir.
 - **Aturan Permanen:** ambil `snapshot --at` tiap 0,1-0,2 detik di sekitar benturan, lalu setel `sfx` (dentuman `pintu` jatuh 0,85 detik setelah awal efek).
+
+### [2026-12-22] #084 — User tidak menemukan audio di pratinjau
+- **Gejala:** file HTML berisi suara, tetapi user tidak mendengarnya.
+- **Dugaan sebab:** penampil file memblokir `<audio>` bawaan (`media-src`); diuji dengan memblokirnya, bukan di HP user.
+- **Aturan Permanen:** `createSound` mencoba `<audio>`, lalu Web Audio, lalu menulis pesan yang jelas. Jangan kembali ke `new Audio` polos.

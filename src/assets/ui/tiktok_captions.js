@@ -5,7 +5,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   ctx.clearRect(0, 0, width, height);
   if (!words || words.length === 0) return;
 
-  const fontSize = style.fontSize || Math.round(width * 0.058);
+  let fontSize = style.fontSize || Math.round(width * 0.058);
   const accentColor = style.accentColor || '#ffca28';
   const textColor = style.textColor || '#ffffff';
   const strokeColor = style.strokeColor || '#0f172a';
@@ -31,9 +31,23 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(8, Math.round(fontSize * 0.22));
 
-  const spaceW = ctx.measureText(' ').width;
-  const widths = group.map((w) => ctx.measureText(w.word.toUpperCase()).width);
-  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * (group.length - 1);
+  // Auto-fit: shrink font so the whole caption group always stays inside 88% of the frame width
+  const measure = () => {
+    const sw = ctx.measureText(' ').width;
+    const ws = group.map((w) => ctx.measureText(w.word.toUpperCase()).width);
+    return { sw, ws, tw: ws.reduce((a, b) => a + b, 0) + sw * (group.length - 1) };
+  };
+  let m = measure();
+  const maxW = width * 0.88;
+  if (m.tw > maxW) {
+    fontSize = Math.floor(fontSize * (maxW / m.tw));
+    ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
+    ctx.lineWidth = Math.max(6, Math.round(fontSize * 0.22));
+    m = measure();
+  }
+  const spaceW = m.sw;
+  const widths = m.ws;
+  const totalW = m.tw;
 
   // Position safely at 77% height (inside TikTok/Reels safe zone)
   const y = Math.round(height * 0.77);

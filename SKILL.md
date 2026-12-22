@@ -52,3 +52,10 @@ Setiap kali user memberi komplain/revisi (misal: *"karakter tembus dinding"*, *"
    git commit -m "fix(visual): <ringkasan perbaikan> + update LESSONS_LEARNED"
    git push
    ```
+
+---
+
+## Workflow 3: Video Langsung sebagai HTML (Tanpa Render MP4)
+1. Narasi eksternal (ElevenLabs): `python3 scripts/tighten_narration.py projects/<slug> narasi.mp3 --tempo 1.05` (memangkas jeda dan auto-sync 1 paragraf = 1 scene).
+2. Tulis `projects/<slug>/storyboard.json` + `app.js` + `index.html` (lihat `projects/padi-subur/` sebagai template), lalu preview dengan `npm run preview` → `/projects/<slug>/index.html`.
+3. Bundel ke 1 file offline: `node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html` (bisa diputar, direkam & diunduh langsung dari browser/HP).

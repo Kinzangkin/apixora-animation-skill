@@ -80,6 +80,13 @@ export function evaluateCinematicCamera(config, t, rawProgress, subjectPos = [0,
       subjectPos[1] - 0.3 + p * 2.4,
       subjectPos[2] - 2.0,
     ];
+  } else if (move === 'keyframed') {
+    // Explicit eased move between two camera poses: { from: {pos, target}, to: {pos, target} }
+    const a = config.from || { pos: [0, 1.6, 7.5], target: subjectPos };
+    const b = config.to || a;
+    const lerp3 = (u, v) => u.map((x, i) => x + (v[i] - x) * p);
+    camPos = lerp3(a.pos, b.pos);
+    camTarget = lerp3(a.target, b.target);
   } else {
     // Default: Smooth Dolly In with parallax
     camPos = [

@@ -259,7 +259,7 @@ export function createRicePaddyEnvironment(gl) {
   BB.addBox(1.55, 0.36, 3.55, 1.0, 0.06, 0.6, [0.55, 0.38, 0.22], [0.8, 0, 0]);   // bench top
   [[-0.42, -0.22], [0.42, -0.22], [-0.42, 0.22], [0.42, 0.22]].forEach(([dx, dz]) => BB.addBox(1.55 + dx, 0.2, 3.55 + dz, 0.06, 0.32, 0.06, [0.45, 0.30, 0.18], [0.8, 0, 0]));
   BB.addCylinder(1.55, 0.53, 3.55, 0.26, 0.28, 'y', [0.20, 0.42, 0.66], [0.35, 0.1, 0.0], 20); // plastic basin
-  BB.addCylinder(1.55, 0.53, 3.55, 0.235, 0.285, 'y', [0.62, 0.80, 0.86], [0.05, 0.5, 0.05], 20); // water body
+  BB.addCylinder(1.55, 0.655, 3.55, 0.235, 0.02, 'y', [0.46, 0.70, 0.82], [0.05, 0.5, 0.05], 20); // water surface
   BB.addBox(2.0, 0.43, 3.42, 0.16, 0.1, 0.12, [0.95, 0.95, 0.95], [0.6, 0, 0]);  // salt packet
   BB.addSphere(2.3, BANK_Y + 0.1, 3.5, 0.16, 0.12, 0.14, [0.84, 0.74, 0.50], [0.9, 0, 0], 10, 6); // seed sack
   const basinMesh = BB.build();
@@ -424,7 +424,7 @@ export function createRicePaddyEnvironment(gl) {
         const tint = riceTint(i < cutRows ? 1.0 : ripe, 0);
         if (!isShadowPass || true) drawMesh(ch.near.leaf, m, tint);
         if (!isShadowPass) drawMesh(ch.far.leaf, m, tint);
-        if (growth > 0.72 && i >= cutRows) {
+        if (growth > 0.86 && i >= cutRows) {
           const pm = growM(g);
           drawMesh(ch.near.pan, pm, panTint(ripe));
           if (!isShadowPass) drawMesh(ch.far.pan, pm, panTint(ripe));
@@ -440,7 +440,7 @@ export function createRicePaddyEnvironment(gl) {
         const near = sp.neighborLodged ? ch.nearLodged : ch.near;
         drawMesh(near.leaf, m, tint);
         if (!isShadowPass) drawMesh(ch.far.leaf, m, tint);
-        if (nGrowth > 0.66) {
+        if (nGrowth > 0.8) {
           drawMesh(near.pan, m, panTint(nRipe * 0.8));
           if (!isShadowPass) drawMesh(ch.far.pan, m, panTint(nRipe * 0.8));
         }
@@ -471,7 +471,7 @@ export function createRicePaddyEnvironment(gl) {
           const z = 3.55 + Math.sin(s.a + t * 0.15) * s.r;
           const surf = 0.672;
           const y = s.floats ? surf + Math.sin(t * 2 + i) * 0.003 : surf - k * (0.24 - (i % 5) * 0.01);
-          drawMesh(s.floats ? emptySeedMesh : seedMesh, mat4.trs(x, y, z, s.a, 1.6, 1.6, 1.6), s.floats ? null : [1.0, 0.78, 0.30, k * 0.3]);
+          drawMesh(s.floats ? emptySeedMesh : seedMesh, mat4.trs(x, y, z, s.a, 1.0, 1.0, 1.0), s.floats ? null : [1.0, 0.78, 0.30, k * 0.3]);
         });
       }
     }
@@ -485,7 +485,7 @@ export function createRicePaddyEnvironment(gl) {
     // Buffalo plowing
     if (sp.buffalo) {
       const span = 16;
-      const bx = -8 + ((t * 0.75) % span);
+      const bx = sp.buffaloX ?? -8 + ((t * 0.75) % span);
       const bz = -1.2;
       const step = Math.sin(t * 5.2);
       drawMesh(buffaloMesh, mat4.trs(bx, FIELD_Y + Math.abs(step) * 0.02, bz, 0, 1, 1, 1));

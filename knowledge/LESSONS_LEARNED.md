@@ -128,3 +128,26 @@
 - **Aturan Permanen:**
   - Gunakan *Fade-in*, *Fade-to-Black* pada jeda emosional, dan *Fade-out* penutup.
   - Sertakan *ambience & SFX* (ombak, hujan badai, petir, gesekan korek, *magical chimes*, pad musik) lewat `scripts/generate_sfx_mix.py` maupun Web Audio di HTML Director Preview.
+
+### [2026-12-21] #025 — Narasi ElevenLabs Terlalu Lambat (Jeda Kepanjangan)
+- **Gejala:** Narasi ElevenLabs 179 detik terasa pelan; 40% durasi (71 detik) hanya jeda diam (median jeda 0,9 detik).
+- **Akar Masalah:** Model v3 memberi jeda panjang di setiap titik, koma, dan "..."; audio dipakai mentah tanpa pemadatan.
+- **Aturan Permanen:**
+  - Jalankan `python3 scripts/tighten_narration.py projects/<slug> <audio.mp3> --scene-gap 0.45 --inner-gap 0.22 --tempo 1.05` sebelum preview. Skrip ini memotong jeda (antar-scene 0,45 detik, dalam kalimat 0,22 detik) dengan crossfade anti-klik, menambah tempo 5%, dan menerapkan loudnorm -16 LUFS.
+  - Batas scene dipilih dengan DP **jeda panjang + kecepatan bicara konsisten per scene**. Jangan hanya memakai posisi proporsional panjang teks, karena itu salah menukar scene 22 dan 23.
+  - Timestamp kata dipetakan **per frasa ke potongan suara** (jumlah frasa bertanda baca = jumlah potongan suara), sehingga subtitle tidak pernah muncul saat hening.
+  - Di HP, ElevenLabs hanya membaca paragraf pertama jika teks berisi baris kosong. Berikan teks **satu baris** dengan pemisah ` ... ` antarparagraf.
+
+### [2026-12-21] #026 — Subtitle Keluar Frame Saat Kata Panjang
+- **Gejala:** Grup 4 kata panjang ("MENENGGELAMKAN PADI TERUS-MENERUS") terpotong di kiri dan kanan layar.
+- **Aturan Permanen:** `drawTikTokCaption` wajib auto-fit (font mengecil sampai grup ≤ 88% lebar frame). Gunakan `wordsPerGroup: 3` untuk narasi edukasi, dan grup caption tidak boleh mencampur kata dari scene berbeda (gunakan kata per scene).
+
+### [2026-12-21] #027 — Mode "Tanpa Render": Video Langsung sebagai HTML
+- **Aturan Permanen:**
+  - Bila user tidak ingin render MP4, buat `projects/<slug>/app.js` + `index.html`, lalu bundel dengan `node scripts/build_html_short.mjs projects/<slug>` menjadi **1 file HTML offline** (`dist/<slug>.html`) berisi engine WebGL, narasi base64, dan timings.
+  - Player wajib punya: tombol Putar, scrubber, loncat scene, Muat Audio (1–2 MP3, auto-sync jeda), Musik & SFX prosedural, Layar Penuh, dan **Rekam & Unduh** (MediaRecorder, mp4/webm).
+  - Di layar kecil (HP), canvas WebGL diturunkan ke 540×960 (UI tetap 720×1280) agar lancar.
+
+### [2026-12-21] #028 — Adegan "Malam" Masih Terlihat Siang
+- **Gejala:** Preset malam awal (`exposure 1.2`, `sunGlow` terang) membuat langit tampak biru siang.
+- **Aturan Permanen:** Preset malam untuk lingkungan terbuka luas: `exposure ≤ 1.0`, `skyHorizon ≤ 0.2`, `sunGlow` (bulan) ≤ 0.7, dan cahaya hangat hanya dari lentera (`lanternLit`).

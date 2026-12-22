@@ -31,6 +31,8 @@ const tm = path.join(path.dirname(file), 'output', 'timings.json');
 let timings = null;
 if (fs.existsSync(tm)) { try { timings = JSON.parse(fs.readFileSync(tm, 'utf-8')); } catch { console.log('Peringatan: output/timings.json rusak, diabaikan. Buat ulang suara atau srt_to_timings.'); } }
 const res = validateStoryboard(sb, timings);
+// Projects with their own player (app.js) may add fields the engine does not know
+if (fs.existsSync(path.join(path.dirname(file), 'app.js'))) res.warnings = res.warnings.filter((w) => !/tidak dikenal dan diabaikan/.test(w));
 if (res.warnings.length) {
   console.log('Peringatan:');
   for (const w of res.warnings) console.log(`  ! ${w}`);

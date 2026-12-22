@@ -17,8 +17,8 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #001 Tokoh terpisah dari latar lewat rim light. #019 Tidak ada partikel tanpa alasan cerita.
 
 **Model & tokoh**
-- #034 Tokoh baru = satu entri di `people.js`, bukan rig baru. #035 Tema baru: brief dari `WORLD_DESIGN_SKILL.md` dulu, ubah siluetnya, bukan hanya lampunya.
-- #036 Dunia = satu file di `src/assets/worlds/`; benda berulang diambil dari `src/assets/props/`.
+- #069 Tokoh baru = satu entri di `people.js`, bukan rig baru. #070 Tema baru: brief dari `WORLD_DESIGN_SKILL.md` dulu, ubah siluetnya, bukan hanya lampunya.
+- #071 Dunia = satu file di `src/assets/worlds/`; benda berulang diambil dari `src/assets/props/`.
 - #023 #014 Ikuti `MODELING_SKILL.md`: satu siluet, tepi bevel, cahaya aditif.
 - #002 #020 NPC = rig 2D bersendi, bukan kotak. #004 Sol sepatu tepat di dasar canvas.
 - #003 Bayangan tokoh menghadap matahari. #005 Environment wajib punya `safeZone` dan `groundY`.
@@ -33,5 +33,28 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #031 Validasi dulu dengan `npm run -s validate -- projects/<slug>` sebelum `snapshot`.
 - #032 Opening TikTok/Reels: hindari `black` > 0,35 dtk di awal; buka langsung dengan visual + audio hook.
 - #033 Pisahkan shot per world pack (`src/assets/packs/*/shots.js`), dukung `cast` multi-tokoh & `facing` (`front`/`side`/`back`), dan jalankan `npm run -s build-studio` agar `docs/PROMPT_AI.md` tidak basi.
-- #037 Pilih satu jalur waktu: SRT (`start` di semua adegan) atau TTS (`text`, tanpa `start`, acting relatif `+0.4`).
-- #038 Nama pose, mood, dan `sceneProps` harus ada di `catalog`; jangan mengarang. #039 Tokoh kedua dalam frame memakai `extras`.
+- #072 Pilih satu jalur waktu: SRT (`start` di semua adegan) atau TTS (`text`, tanpa `start`, acting relatif `+0.4`).
+- #075 Tokoh baru di `registry.json` wajib lolos `npm test`, `catalog`, dan `build-studio`. Ukuran kanvas tokoh lewat `fitCanvas` (2x), jangan diset manual: close-up jadi buram.
+- #073 Nama pose, mood, dan `sceneProps` harus ada di `catalog`; jangan mengarang. #074 Tokoh kedua dalam frame memakai `extras`.
+
+**Video HTML padi (engine 2.5D)**
+- #057 Jeda narasi ElevenLabs dipadatkan (cut jeda > 0,35 dtk) sebelum timing. #058 Kata panjang di subtitle wajib auto-fit.
+- #059 Mode "tanpa render": video sebagai HTML langsung (audio + timeline di browser). #060 Adegan malam wajib benar-benar gelap.
+- #061 Pose lebar (membungkuk, menanam) butuh kanvas sprite lebih lebar (`SPRITE_SIZES`). #062 Cek tokoh di tepi frame 9:16.
+- #063 Spasi subtitle wajib bertahan dari outline tebal. #064 Scene > 7 dtk dipecah jadi sub-shot.
+- #065 Hewan penarik alat wajib ada pengendalinya. #066 Air sawah beriak + pantulan langit; ikatan bibit bukan jamur.
+
+**Dunia three.js: toon / realistis (SKILL.md Workflow 4)**
+- #035 Karakter 2D di 3D = boneka kertas (slab tipis + rim), bukan billboard. #036 Kontur tertutup: hindari RDP/bevel NaN.
+- #037 InstancedMesh count dinamis: `frustumCulled = false`. #038 IK tandur: badan menunduk dulu agar tangan sampai lumpur.
+- #039 Setiap objek wajib bayangan (cast + contact blob). #040 Tidak ada objek/padi menembus lantai, sawah, atau gubuk.
+- #041 Light kit: rim di luar tinta, bayangan ungu, glow tetap berwarna (HDR), preset day/dusk/night. #042 QA three.js: hook `__advance`, screenshot, HUD tabrakan nol.
+- #043 Bloom hitam = piksel NaN; sanitasi di shader. #044 Tidak ada gerak linear: `PoseBlender`, `keys()` + easing, `Spring`, squash.
+- #045 #047 #050 Motion blur per bagian, panjang = kecepatan × shutter (default 0.012), tanpa ambang on/off.
+- #046 Gaya karakter dipilih: `paper` / `3d` / `real`, satu kontrak rig. #048 Shading painterly: bayangan bergeser hue, tekstur prosedural kontras.
+- #049 Jalan/idle/lari = klip Mixamo di-retarget + foot-lock. #051 Tanah tidak datar: satu fungsi tinggi untuk mesh dan `groundAt`.
+- #052 Mode realistis: PBR + `NeutralToneMapping` (bukan ACES) + cahaya langit + GTAO, tanpa tinta. #053 Tekstur foto Poly Haven (CC0) tint sebagian.
+- #054 Karakter realistis `darmo_real`: wajah sculpted, proporsi orang dewasa, rig sama. #055 Padi = rumpun anakan, daun melengkung terlipat, 3 varian.
+- #056 Performa: `mergeRigMeshes` / `mergeStaticGroup`, governor kualitas adaptif; ukur `renderer.info` sebelum dan sesudah.
+- #067 Film three.js: satu halaman = pratinjau HTML = sumber MP4. Simulasi dt tetap + `resetFilm()` + seeded random; revisi di HTML, render sekali (`render-three`).
+- #068 Teks tidak boleh menutupi tokoh: kamera menjaga tokoh di zona bebas teks (lens shift + mundur, `frameForCaptions`), `caption_layout.js` memilih slot per kalimat, QA `__captionQA` harus 0. Kotak teks `width: max-content` (bukan dibatasi `left:50%`).

@@ -162,6 +162,7 @@ export function validateStoryboard(sb, timings = null) {
         let bad = false;
         s.extras.forEach((e, n) => {
           const who = `extras[${n}]: `;
+          if (e?.character === 'farmer_darmo') say(who + 'farmer_darmo memakai kanvas lebar dan hanya bisa jadi tokoh utama. Pakai "petani_muda" atau "bapak_peci".');
           if (!e || typeof e !== 'object') { bad = true; say(`${who}harus berupa objek.`); return; }
           for (const k of Object.keys(e)) if (!EXTRA_FIELDS.includes(k)) say(`${who}isian "${k}" tidak dikenal. ${suggest(k, EXTRA_FIELDS)}`);
           const xz = (v) => Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === 'number');

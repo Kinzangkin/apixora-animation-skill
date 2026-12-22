@@ -33,3 +33,8 @@ test('world shot and lighting names never collide', () => {
   const names = Object.values(SHOT_PACKS).flatMap(Object.keys);
   assert.equal(new Set(names).size, names.length);
 });
+test('catalog lists everything without crashing', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const out = execFileSync(process.execPath, ['scripts/catalog.mjs'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+  assert.match(out, /SFX:/);
+});

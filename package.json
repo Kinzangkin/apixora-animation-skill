@@ -18,10 +18,12 @@
     "build-studio": "node scripts/build_studio.mjs",
     "assets": "node scripts/asset_sheet.mjs",
     "new-world": "node scripts/new_world.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "render-three": "node scripts/render_three.mjs"
   },
   "dependencies": {
     "playwright": "^1.50.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "three": "^0.170.0"
   }
 }

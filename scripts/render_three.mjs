@@ -69,7 +69,7 @@ async function renderChunk(port, idx, f0, f1, onFrame) {
   const { browser, p, errors } = await openPage(port);
   try {
     const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(fps), '-i', '-',
-      '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '17', seg], { stdio: ['pipe', 'ignore', 'pipe'] });
+      '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '19', '-maxrate', '16M', '-bufsize', '32M', seg] /* capped bitrate: upload-friendly */, { stdio: ['pipe', 'ignore', 'pipe'] });
     let ffErr = ''; ff.stderr.on('data', (d) => { ffErr += d; });
     for (let f = f0; f < f1; f++) {
       await p.evaluate((i) => window.__film.frame(i), f);

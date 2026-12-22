@@ -1,21 +1,23 @@
 ---
 name: apixora-animation-studio
-description: Create animated videos for YouTube (16:9), Shorts/Reels/TikTok (9:16) and feeds from a script, using a reusable code library of shots, sets and rigs: the 2.5D engine (storyboard → MP4) and the three.js film world (HTML preview → MP4, see .claude/skills/three-film).
+description: Animation studio as code for YouTube (16:9), Shorts / Reels / TikTok (9:16) and feeds (1:1, 4:5). Two engines that share assets and lessons — the 2.5D engine (storyboard → preview → MP4) and the three.js film world (toon or realistic, HTML preview with timeline → MP4 + SRT). Use for scripts and story ideas, new videos, visual revisions, new assets, previews, MP4 renders and upload packaging.
 ---
 
-# Apixora 2.5D Animation Studio
+# Apixora Animation Studio (skill v4 · 2026-12-22)
 
-Pakai skill ini untuk naskah/ide video short, revisi visual, atau menambah aset di repo ini.
+Pakai skill ini untuk naskah/ide video, revisi visual, menambah aset, pratinjau, render MP4, dan paket upload.
 
-## Pilih mesin dulu (satu proyek = satu mesin)
-| | **Mesin 2.5D** (`src/engine`) | **Dunia three.js** (`src/three`, Workflow 4) |
+## Pilih mesin dulu
+| Kebutuhan | Mesin | Mulai dari |
 |---|---|---|
-| Tokoh | kartun 2D di set 3D | boneka kertas, 3D toon, atau 3D realistis |
-| Cocok untuk | tema apa pun, banyak tokoh, cerita berganti tempat | gaya kartun yang disetujui user, tokoh 3D |
-| Aset siap pakai | semua tokoh `people.js`, properti `src/assets/props/`, dunia `src/assets/worlds/` | Pak Darmo (3 gaya) dan sawah `paddy_toon` |
-| Cara kerja | `storyboard.json` + `npm run` | `app.js` per proyek + `.claude/skills/three-film/SKILL.md` |
+| Short naratif dengan narasi + subtitle kata, banyak set/tokoh 2D (gaya Penjaga Lampu) | **2.5D engine** | bagian "Video baru" |
+| Tema bebas (desa futuristik, luar angkasa, dll) dengan banyak tokoh: `new-world`, `props/`, `people.js` | **2.5D engine** | `knowledge/WORLD_DESIGN_SKILL.md` |
+| Dunia 3D kartun/realistis, tokoh 3D bergerak (Pak Darmo, sawah), YouTube 16:9 maupun 9:16 | **Film three.js** | bagian "Workflow 4" |
+| Video HTML yang diputar langsung di browser (tanpa MP4) | 2.5D, HTML | bagian "Workflow 3" |
 
-User tidak menyebut gaya? **Tanyakan satu kali.** Properti dan tokoh dari kedua mesin belum bisa dicampur.
+Satu proyek = satu mesin; properti dan tokoh kedua mesin belum bisa dicampur. User tidak menyebut gaya? **Tanyakan satu kali.**
+
+Kedua mesin: **pratinjau dulu, MP4 hanya bila user minta**, teks tidak boleh menutupi tokoh, dan setiap revisi dicatat sebagai pelajaran.
 
 ## Baca hanya yang perlu
 | Tugas | Baca |
@@ -28,7 +30,8 @@ User tidak menyebut gaya? **Tanyakan satu kali.** Properti dan tokoh dari kedua 
 | Warna, cahaya, shader | `knowledge/STYLE_GUIDE.md` |
 | Dunia three.js (toon / realistis), karakter 3D, padi | bagian **Workflow 4** di bawah + `knowledge/ASSET_LIBRARY.md` (bagian three.js) |
 | Video sebagai HTML tanpa MP4 | bagian **Workflow 3** di bawah |
-| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | `.claude/skills/three-film/SKILL.md` (skill khusus) + **Workflow 4** langkah 8–9 |
+| Film three.js → pratinjau HTML → MP4 (YouTube/TikTok/IG) | bagian **Workflow 4** (langkah F1–F6) |
+| Upload & monetisasi (format, safe zone, SRT, kebijakan platform) | bagian **Paket upload** di bawah |
 
 **Jangan dibaca kecuali sedang diperbaiki:** `src/engine/*`, `registry.json`, `output/timings.json`, `preview.html`, `knowledge/arsip/`, `README.md`. Untuk satu aset: `npm run -s catalog -- <id>`. Untuk kode, cari dengan `grep` lalu baca potongannya saja.
 
@@ -102,27 +105,52 @@ Shot, cahaya, dan `sceneProps` dunia otomatis masuk ke `catalog`, validator, sna
 3. Screenshot setiap scene (dan setiap sub-shot), jadikan contact sheet, lalu periksa: karakter utuh, subtitle berspasi dan di dalam frame, subjek kecil terlihat, malam benar-benar gelap.
 4. Scene > 7 detik memakai `shots` (sub-shot). Lihat LESSONS #061–#066.
 
-## Workflow 4: Dunia Toon three.js + Paper Puppet (gaya kartun baru, disetujui 2026-12-22)
-1. Pakai ulang modul `src/three/` (`toon_kit`, `paper_puppet`, `light_kit`) dan aset `darmo_paper` / `paddy_toon` (lihat `knowledge/ASSET_LIBRARY.md`). **Jangan membangun ulang renderer dari nol.**
-2. **Pilih gaya karakter:** `paper` (boneka kertas 2.5D) atau `3d` (toon 3D penuh) lewat `createDarmo({ style })` (`src/assets/characters/darmo_3d.js`). **Jika user tidak menyebutkan gaya, tanyakan dulu** (paper/3D). Keduanya memakai kontrak rig yang sama, jadi pose/IK/gerak dipakai ulang (lihat `knowledge/ASSET_LIBRARY.md` → "Pilihan Gaya Karakter", LESSONS #046).
-3. Salin template `projects/darmo-puppet-test/` ke `projects/<slug>/`, lalu atur adegan, pose, dan preset cahaya (`day`/`dusk`/`night`). Template sudah punya toggle gaya (📄 Kertas / 🧊 3D, `?style=3d`, `window.__style(s)`).
-4. Karakter baru = bagian tubuh 2D (`rect`, pivot, `draw`) + daftar `parts` untuk `createPaperPuppet`; tebal, sendi, rim, dan bayangan otomatis. **Buat juga versi 3D** dengan kontrak rig yang sama (nama sendi, marker, alias front non-enumerable) seperti `darmo_3d.js`.
-5. **Lapisan gerak WAJIB (`src/three/motion.js`) — tidak ada gerak linear:** `PoseBlender` saat ganti aksi, `keys()` dengan easing per segmen (antisipasi `inBack`, overshoot `outBack`, slow-in/out), `Spring` untuk bagian sekunder (handuk, kepala, topi, bibit), `SquashStretch` saat lompat/mendarat, `travelSpeed` untuk ramp jalan (LESSONS #044).
-6. **Motion blur WAJIB untuk gerak cepat (`src/three/motion_blur.js`):** model rana kamera. Panjang streak = kecepatan × `shutter` (default halus `{ shutter: 0.012, samples: 6, spacing: 0.008, opacity: 0.32 }`), tanpa ambang on/off. Blur per bagian, bukan blur layar penuh. Panggil `blur.update(dt)` setelah pose final sebelum render (LESSONS #045, #047, #050).
-7. Properti baru: daftarkan footprint, beri `contactShadow`, dan pastikan `enableShadows(scene)` mencakupnya.
-7a. **Pilih gaya render:** `toon` (cel + tinta) atau `realistic` lewat `createRenderStyle({ renderer, scene, kit }).set(mode)` (`src/three/render_style.js`). Mode realistis memakai PBR `MeshStandardMaterial`, `NeutralToneMapping` (jangan ACES), cahaya langit PMREM, GTAO, tekstur foto Poly Haven (`photo_textures.js`), dan karakter detail `createDarmo({ style: 'real' })`. **Jika user tidak menyebutkan gaya, tanyakan dulu.** Panggil `look.refresh()` setelah menambah objek (LESSONS #052–#054).
-7b. **Padi:** `riceClumpGeometry` membuat rumpun anakan: pangkal rapat, daun melengkung dan terlipat di tengah, warna bervariasi, 3 varian per petak. Pangkal daun di y=0 supaya angin tetap bekerja (LESSONS #055).
-7c. **Performa WAJIB:** `mergeRigMeshes(rig)` di akhir setiap konstruktor rig (bagian animasi diberi `userData.dynamic`), `mergeStaticGroup(g)` untuk properti diam, dan `createPerfGovernor` di loop render. Ukur `renderer.info` sebelum dan sesudah optimasi (LESSONS #056).
-8. **Film = satu halaman untuk pratinjau dan MP4 (`src/three/film.js` + `film_ui.js`, LESSONS #067):** semua gerak lewat `simStep(dt)` dengan dt tetap; `resetFilm()` mengembalikan semua state ke t=0; tanpa `Math.random`/`performance.now` di simulasi (pakai `seededRandom`). Suara lewat `sfx(name)` (tercatat untuk MP4), teks lewat `say()` (jadi `.srt`). Pratinjau: `node scripts/build_html_short.mjs projects/<slug>` → `dist/<slug>.html` (putar, geser timeline, ganti 9:16/16:9/1:1/4:5, tombol ▦ Safe; `?lab=1` = taman uji interaktif lama). **Revisi selalu di pratinjau HTML, jangan render ulang untuk mengecek.**
-9. **MP4 hanya bila user minta:** `npm run -s render-three -- projects/<slug> --format 9x16|16x9 [--draft] [--from a --to b] [--look realistic] [--style real]` → `output/<slug>_<format>.mp4` + `.srt` (suara efek dirender offline + `output/narasi.mp3` bila ada, −14 LUFS). Cek dulu dengan `--draft --from --to` beberapa detik.
+## Workflow 4: Film three.js (toon / realistis) — pratinjau HTML → MP4
+**Prinsip:** satu halaman = pratinjau = sumber MP4. Revisi dicek di pratinjau HTML. MP4 dirender sekali, hanya bila user minta. Jangan membangun ulang renderer atau rig: pakai ulang `src/three/*` dan aset di `knowledge/ASSET_LIBRARY.md`.
 
-### QA Wajib (Workflow 4)
-1. Hook `window.__advance(detik, step)` deterministik + screenshot Playwright (swiftshader) di beberapa langkah waktu.
-2. HUD tabrakan (Box3 puppet vs obstacles & padi) harus nol; tangan/kaki IK diverifikasi numerik.
-3. Console tanpa geometri NaN / error shader; setiap objek punya bayangan, bayangan berwarna ungu, glow tetap berwarna.
-4. QA gerak: rekam `window.__joints()` tiap frame di seluruh demo — lompatan sudut besar per frame hanya boleh pada aksi cepat yang di-blur; `window.__blur()` (jumlah ghost aktif) harus 0 saat diam/jalan biasa dan > 0 saat aksi cepat. Uji kedua gaya (`?style=3d`).
-5. Screenshot close-up: set `window.__frozen = true` dulu (loop real-time berhenti), lalu `__advance` → `__cam` → screenshot. Uji kedua gaya render (`window.__look('toon'|'realistic')`) dan catat `renderer.info.render.calls` dan `triangles`.
-6. Film: seek maju lalu mundur ke detik yang sama harus identik piksel (selisih 0). **Teks tidak boleh menutupi tokoh:** `window.__captionQA` harus cover ≈0 di 9:16, 16:9 dan 1:1 (LESSONS #068); tokoh baru ikut diukur di `frameForCaptions`/`planCaptions`.
-7. Lihat LESSONS #035–#068 (ringkas di `LESSONS_LEARNED.md`, detail di `arsip/LESSONS_DETAIL.md`).
+### Gaya (tanyakan bila user belum menyebut)
+- **Tokoh:** `createDarmo({ style: 'paper' | '3d' | 'real' })`. Ketiganya satu kontrak rig (sendi, marker), jadi pose/IK/gerak dipakai ulang (LESSONS #046, #054). Tokoh baru: buat versi paper dan 3D dengan kontrak yang sama seperti `darmo_3d.js`.
+- **Render:** `createRenderStyle({ renderer, scene, kit }).set('toon' | 'realistic')`. Realistis = PBR + `NeutralToneMapping` (jangan ACES) + cahaya langit + GTAO + tekstur Poly Haven; panggil `look.refresh()` setelah menambah objek (LESSONS #052–#053).
+- **Cahaya:** `day` / `dusk` / `night`. URL pratinjau: `?style=`, `?look=`, `?light=`.
 
-- **Lokomotif = Mixamo (LESSONS #049):** jalan/idle/lari memakai klip Mixamo yang di-retarget (`mixamo_retarget.js`) + foot-lock; gerak khusus (tanam, lambai, lompat) boleh keyframe `keys()` sampai user menyediakan FBX Mixamo-nya. Motion blur default halus: `shutter 0.012` (LESSONS #050).
+### Langkah
+- **F1. Proyek:** salin `projects/darmo-puppet-test/` ke `projects/<slug>/`. Template sudah berisi film clock, UI pratinjau, kamera aman-teks, suara, dan teks.
+- **F2. Cerita:** daftar `STEPS` di `app.js` berisi `{ id, enter(), run(dt) → selesai?, dur }`. Teks layar lewat `say('…')` (otomatis jadi `.srt`), suara lewat `SFX.nama()`, judul bab di `STEP_LABEL`.
+- **F3. Gerak (wajib, tidak ada gerak linear, `src/three/motion.js`):** `PoseBlender` saat ganti aksi, `keys()` dengan easing (antisipasi/overshoot), `Spring` untuk bagian sekunder, `SquashStretch`, `travelSpeed`. Jalan/idle/lari = klip Mixamo + foot-lock (LESSONS #044, #049). Motion blur per bagian, `shutter 0.012`, `blur.update(dt)` setelah pose final (#045, #050).
+- **F4. Determinisme (wajib, LESSONS #067):** semua gerak hanya di `simStep(dt)` dengan dt tetap dari `createFilm` (`src/three/film.js`). Dilarang `performance.now()` / `Date.now()` / `Math.random()` di simulasi; pakai `seededRandom`. State baru wajib dikembalikan di `resetFilm()` (aktor, pegas, PoseBlender, `blur.reset()`, properti, kamera, log). Suara baru = voice di `SYNTH` `(ctx, when, out)`; suara yang sama diputar live dan dirender offline.
+- **F5. Teks tidak menutupi tokoh (wajib, LESSONS #068):** kamera memanggil `frameForCaptions(dt)` (tokoh dijaga di `SUBJECT_ZONE`), `planCaptions()` memilih slot per kalimat lewat `src/three/caption_layout.js`. Tokoh/properti penting baru ikut dimasukkan ke `screenRect(...)`.
+- **F6. Properti & performa:** footprint + `contactShadow` + `enableShadows`; `mergeRigMeshes(rig)` di akhir konstruktor rig (bagian animasi `userData.dynamic`), `mergeStaticGroup(g)`, `createPerfGovernor` (LESSONS #056). Padi: `riceClumpGeometry`, pangkal daun di y=0 (#055).
+
+### Pratinjau (untuk revisi)
+`node scripts/build_html_short.mjs projects/<slug>` → `projects/<slug>/dist/<slug>.html` (satu file, offline, bisa dibuka di HP).
+- Bar: ▶ putar, geser timeline, ⏮, ganti format 9:16 → 16:9 → 1:1 → 4:5, ▦ Safe. Spasi = putar/jeda, ←/→ = 1 frame (Shift = 1 detik).
+- `?t=12` buka di detik 12, `?format=16x9`, `?lab=1` = taman uji interaktif (tombol, kamera bebas).
+- Kirim ke user sebagai artifact atau file HTML. Jangan render MP4 hanya untuk mengecek revisi.
+
+### MP4 (hanya bila diminta)
+```bash
+npm run -s render-three -- projects/<slug> --draft --from 0 --to 4   # cek cepat, setengah resolusi
+npm run -s render-three -- projects/<slug> --format 9x16             # 1080x1920 Shorts/Reels/TikTok
+npm run -s render-three -- projects/<slug> --format 16x9             # 1920x1080 YouTube
+```
+Hasil `output/<slug>_<format>.mp4` + `.srt`. Suara: efek + `output/narasi.mp3` bila ada, −14 LUFS. Opsi: `--fps`, `--workers`, `--look`, `--style`, `--light`, `--no-build`. Ada WARNING teks menutupi tokoh → perbaiki dulu.
+
+### QA wajib (Workflow 4)
+1. Console tanpa error/NaN. `window.__state.hits` kosong saat timeline digeser dari awal sampai akhir (tabrakan tokoh vs properti/padi).
+2. Determinisme: `__film.seek(12)` → screenshot; `seek(20)` → `seek(12)` → screenshot; selisih harus 0.
+3. `window.__captionQA`: `cover` ≈ 0 untuk setiap kalimat di 9:16, 16:9 dan 1:1.
+4. Contact sheet beberapa detik per format, dilihat sekali. Uji gaya yang dipakai (`?style`, `?look`); catat `renderer.info` bila menambah objek besar.
+5. Lab (`?lab=1`): `__advance`, `__joints`, `__blur`, `__frozen`, `__cam` untuk QA gerak dan close-up.
+6. LESSONS #035–#068 (ringkas di `LESSONS_LEARNED.md`, detail di `arsip/LESSONS_DETAIL.md`).
+
+## Paket upload (YouTube / TikTok / Instagram)
+- **Format:** 9:16 1080×1920 (Shorts/Reels/TikTok), 16:9 1920×1080 (YouTube; ≥ 8 menit membuka iklan tengah), 1:1 / 4:5 (feed). Satu proyek bisa dirender ke beberapa format.
+- **Safe zone 9:16:** atas 8% (tab aplikasi), bawah 20% dan kanan 14% (tombol/caption aplikasi): tidak boleh ada teks atau wajah penting di sana.
+- **3 detik pertama:** langsung aksi/pertanyaan; pembuka hitam ≤ 0,35 s (validator 2.5D memperingatkan).
+- **Kirim bersama MP4:** `.srt`, usulan judul (≤ 60 karakter, kata kunci di depan), deskripsi 2–3 kalimat + hashtag, chapter dari `STEP_LABEL`/adegan, dan satu frame kandidat thumbnail (`?t=<detik>` + screenshot).
+- **Kebijakan monetisasi (ingatkan user bila relevan):** tiap episode harus berbeda nyata (cerita, set, aksi), bukan template yang cuma ganti narasi (YouTube menolak konten berulang). Edukasi kartun bisa dianggap "dibuat untuk anak", jadi tentukan target penonton. Konten realistis buatan AI wajib diberi label di YouTube. Klip Mixamo boleh dipakai di video, tapi file animasinya tidak boleh dibagikan ulang (repo publik → pertimbangkan private).
+
+## Belajar dari setiap video (self-improving)
+1. Setiap revisi visual dari user: satu baris di `knowledge/LESSONS_LEARNED.md`, detailnya di `knowledge/arsip/LESSONS_DETAIL.md`, lalu commit & push.
+2. Setelah video tayang, bila user memberi angka (retensi, rata-rata durasi tonton, CTR, titik penonton keluar), catat di `knowledge/PERFORMANCE_LOG.md` dan simpulkan satu aturan bila polanya berulang (misal "adegan diam > 4 s = penonton keluar"). Aturan itu dipakai di naskah berikutnya.
+3. Aset baru selalu reusable: satu file di `src/assets/` atau `src/three/`, daftarkan di `registry.json` dan `ASSET_LIBRARY.md` pada sesi yang sama.

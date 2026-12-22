@@ -1,6 +1,6 @@
 # Skill Merancang Dunia: dari Tema menjadi Daftar Aset
 
-> **WAJIB** saat user meminta tempat atau tema yang belum ada di `npm run -s catalog`. Rancang dan tunjukkan brief dulu, baru membuat kode. Cara memodel bentuk ada di `MODELING_SKILL.md`. Brief berlaku untuk kedua mesin; `new-world`, `props/`, dan `people.js` hanya untuk mesin 2.5D (lihat tabel "Pilih mesin" di `SKILL.md`).
+> **WAJIB** saat user meminta tempat atau tema yang belum ada di `npm run -s catalog`. Rancang dan tunjukkan brief dulu, baru membuat kode. Cara memodel bentuk ada di `MODELING_SKILL.md`. Brief berlaku untuk kedua mesin; `new-world`, `props/`, dan `people.js` hanya untuk mesin 2.5D (lihat "Pilih mesin dulu" di `SKILL.md`).
 
 ## 1. Tujuh keputusan (urut, jangan dilewati)
 1. **Tiga ciri khas.** Apa yang membuat orang mengenali tema ini hanya dari **siluet hitam**? Tulis 3 benda, bukan kata sifat. "Futuristik" bukan ciri; "kincir angin ramping" adalah ciri.

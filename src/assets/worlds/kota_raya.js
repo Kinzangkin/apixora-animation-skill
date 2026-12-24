@@ -1,5 +1,6 @@
 // Kota Raya: jalan utama kota besar Indonesia, trotoar tempat tokoh berdiri di kiri, jalan empat lajur ke arah monumen berlidah api emas.
 // Siang, tanpa matahari (dark), beku (snow), dan ditinggalkan manusia (liar 0..2, padam, tabrak) memakai set yang sama. Trotoar kiri x -4.2..1.1, jalan 1.1..8.7, trotoar kanan 8.7..11.4.
+import { HEWAN } from '../props/hewan_kit.js';
 import { akar, asap, daunKering, gulma, jendelaPecah, juntai, kapPenyok, lumut, rambat, retakan, retakJalur, selimut, serpihan } from '../props/liar_kit.js';
 import { semak } from '../props/plants.js';
 import { bus, gundukan, lampuLalin, lidahApi, menara, mobil, monumen, reklame, SALJU, tongApi } from '../props/kota_kit.js';
@@ -11,6 +12,11 @@ const LAJUR = [[2.05, -1, 3.1], [3.95, -1, 4.2], [5.85, 1, 4.0], [7.75, 1, 3.0]]
 const PARKIR = [[2.0, -1.6, 1.52, 0, 'a'], [7.7, -5.6, -1.62, 0, 'b'], [2.15, -8.2, 1.62, 0, 'c'], [5.6, -11.5, 0.95, 0, 'd'], [7.6, 1.9, -1.5, 0, 'e'], [3.4, -17, 1.9, 0, 'b']];
 const TONG = [-0.75, 2.0];
 const MULUT = [[-1.62, 1.42, 2.3], [0.1, 1.42, 2.3], [-0.75, 1.1, 1.75]];
+const KAWANAN = {
+  1: [['rusa', 2.7, -3.4, -0.7, 'jalan', { jenis: 'jantan', toleh: 0.3 }], ['rusa', 4.6, -5.4, -1.0, 'jalan', { jenis: 'betina', mula: 0.4 }], ['rusa', 4.9, -3.4, -1.15, 'jalan', { jenis: 'anak', mula: 0.7 }], ['rusa', 3.6, -8.5, 0.4, 'makan', { jenis: 'betina', mula: 0.2 }]],
+  2: [['anjing', 4.7, -4.6, -1.5, 'lari', { jenis: 'cokelat' }], ['anjing', 5.8, -5.8, -1.6, 'lari', { jenis: 'hitam', mula: 0.35 }], ['anjing', 3.7, -6.6, -1.45, 'lari', { jenis: 'cokelat', mula: 0.6, s: 0.88 }], ['anjing', 5.0, -8.0, -1.55, 'lari', { jenis: 'hitam', mula: 0.8, s: 1.08 }]],
+  3: [['serigala', 4.3, -3.6, -1.35, 'jalan', { tunduk: 0.35 }], ['serigala', 5.6, -4.8, -1.65, 'jalan', { mula: 0.4, toleh: 0.4 }], ['serigala', 3.6, -7.2, -1.2, 'jalan', { mula: 0.7, tunduk: 0.2 }]],
+};
 const fr = (v) => v - Math.floor(v), rn = (i) => fr(Math.sin(i * 91.7) * 4375.5);
 const sala = (p) => p.emissiveScale ?? 1;
 // menara: kiri dan kanan jalan, tinggi berselang supaya garis langitnya bergerigi. Tiap menara satu mesh, supaya bisa padam dan kusam sendiri-sendiri.
@@ -101,7 +107,7 @@ export default {
     if (p.hp) out[3] = [-0.3, 1.18, 3.5, 1.5 * p.hp];
     return out;
   },
-  sceneProps: ['lalu', 'api', 'napas', 'saljuTurun', 'tumpukan', 'hp', 'liar', 'tabrak', 'padam'],
+  sceneProps: ['lalu', 'api', 'napas', 'saljuTurun', 'tumpukan', 'hp', 'liar', 'tabrak', 'padam', 'hewan', 'maju'],
 
   build(b, place) {
     const at = (id, x, z, o = {}) => place(b, id, [x, Y, z], o);
@@ -145,6 +151,7 @@ export default {
     rambat0: (b) => rambat(b, { n: 640, seed: 1 }), rambat1: (b) => rambat(b, { n: 640, seed: 5 }), rambat2: (b) => rambat(b, { n: 210, len: 0.40, seed: 2 }), rambat3: (b) => rambat(b, { n: 210, len: 0.40, seed: 7 }),
     kapa: (b) => kapPenyok(b, [0.50, 0.05, 0.035]), kapb: (b) => kapPenyok(b, [0.68, 0.69, 0.70]), kapc: (b) => kapPenyok(b, [0.04, 0.24, 0.55]),
     pecahan0: (b) => serpihan(b, 0), pecahan1: (b) => serpihan(b, 1), pecahan2: (b) => serpihan(b, 2), pecahan3: (b) => serpihan(b, 1, [0.04, 0.24, 0.55]),
+    ...HEWAN.rusa.meshes, ...HEWAN.anjing.meshes, ...HEWAN.serigala.meshes,
     asap0: (b) => asap(b, 1), asap1: (b) => asap(b, 4),
     selip: (b) => b.addBox(0, 0, 0.5, 0.17, 0.008, 1, [0.022, 0.022, 0.024], [0.9, 0, 0]),
     bara: (b) => b.addSphere(0, 0, 0, 1, 1, 1, [1, 0.5, 0.12], [0.3, 0, 3.2], 6, 4),
@@ -243,6 +250,11 @@ export default {
       }
       if (!shadow) LUBANG.forEach((r) => { if (liar > r.t0) draw(mesh[`pecah${r.v}`], at(...r.p, { ry: r.ry, s: r.s })); });
     }
+    // kawanan: hewan 1 rusa, 2 anjing berburu, 3 serigala. maju = meter yang sudah ditempuh, jadi kaki menapak di kecepatan berapa pun
+    KAWANAN[p.hewan]?.forEach(([jenis, x, z, ry, aksi, o]) => {
+      const H = HEWAN[jenis], m = aksi === 'jalan' || aksi === 'lari' ? (p.maju ?? 0) : 0, s = o.s ?? 1;
+      H.draw(draw, mesh, at(x + Math.cos(ry) * m, JALAN, z - Math.sin(ry) * m, { ry, s }), { aksi, t, laju: H.langkah(aksi), jarak: m / s, ...o });
+    });
     if (gelap < 0.5 && !(p.snow > 0.3)) { life.birds(draw, t, { count: 5, y: 12, z: -20 }); life.clouds(draw, t, { count: 5, y: 26, z: -44, size: 2.2, spread: 60 }); }
   },
 
@@ -280,5 +292,8 @@ export default {
     kr_setahun: { desc: 'jauh; setahun kemudian: jalan retak berumput, tengah jalan kosong untuk hewan', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: 1, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [4.4, 1.9, 8.2], to: [4.7, 1.7, 6.8], lookFrom: [4.9, 3.0, -20], lookTo: [4.9, 3.1, -20], lensMm: 30 } },
     kr_rambat: { desc: 'jauh; mendongak ke fasad gedung, tanaman rambat memanjat dan menelannya', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: { from: 1, to: 2, start: 0, end: 0.92 }, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [0.5, 1.7, -15.6], to: [0.2, 2.0, -15.7], lookFrom: [-4.6, 6.4, -16.0], lookTo: [-4.6, 8.0, -16.1], lensMm: 22 } },
     kr_duapuluh: { desc: 'jauh; dua puluh tahun kemudian: gedung terbungkus daun, jalan menjadi padang rumput dan pohon muda', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: 2, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [4.5, 3.6, 9.6], to: [4.7, 2.7, 7.6], lookFrom: [4.9, 5.4, -20], lookTo: [4.9, 5.0, -20], lensMm: 28 } },
+    kr_rusa: { desc: 'sedang; rusa dan anaknya berjalan di jalan raya yang berumput (maju = meter; 1,1 m per detik adegan)', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: 1, hewan: 1, maju: { from: 0, to: 4.4, start: 0, end: 1, ease: 'linear' }, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [4.6, 1.5, 5.6], to: [4.8, 1.35, 5.0], lookFrom: [4.9, 1.5, -6], lookTo: [4.9, 1.45, -6], lensMm: 36 } },
+    kr_anjing: { desc: 'sedang; kawanan anjing berlari berburu di jalan kosong (maju 4,2 m per detik adegan)', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: 0.45, hewan: 2, maju: { from: 0, to: 12, start: 0, end: 1, ease: 'linear' }, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [4.9, 0.85, 7.6], to: [5.0, 0.8, 7.0], lookFrom: [4.7, 1.3, -8], lookTo: [4.7, 1.2, -8], lensMm: 38 } },
+    kr_serigala: { desc: 'sedang; serigala berjalan di kota yang sudah ditelan hutan (maju 1,2 m per detik adegan)', showCharacter: false, lighting: 'kr_liar', sceneProps: { liar: 2, hewan: 3, maju: { from: 0, to: 4.8, start: 0, end: 1, ease: 'linear' }, lalu: 0, crowd: false, emissiveScale: 0 }, camera: { from: [4.7, 2.5, 5.4], to: [4.8, 2.3, 4.9], lookFrom: [4.8, 1.0, -6], lookTo: [4.8, 0.95, -6], lensMm: 36 } },
   },
 };

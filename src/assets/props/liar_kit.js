@@ -1,5 +1,6 @@
 // Overgrowth kit: what plants and weather do to a city nobody looks after. Every piece is a small mesh that is drawn many times,
 // stands on y = 0 with its root at the origin, and may be scaled from 0 to 1 to grow. Used by kota_raya (sceneProps.liar).
+import { asapPadat } from './dapur_kit.js';
 import { C, METAL, PAINT, mix, mul, rnd } from './parts.js';
 import { vary } from './plants_kit.js';
 import { bunga, rumput } from './plants.js';
@@ -144,7 +145,5 @@ export function serpihan(b, kind = 0, col = [0.5, 0.05, 0.035]) {
   else { b.addTri([-0.5, 0, -0.3], [0.55, 0.05, -0.1], [-0.1, 0.12, 0.5], c, m, [0, -5, 0]); b.addTri([-0.5, -0.05, -0.3], [0.55, 0, -0.1], [-0.1, 0.07, 0.5], mul(c, 0.7), m, [0, 5, 0]); }
 }
 
-/** Puff of dirty smoke, radius 1: lumpy, matt, darker underneath. */
-export function asap(b, seed = 1) {
-  b.addGlobe(0, 0, 0, 1, (la, lo, d) => { const n = Math.sin(d[0] * 5 + seed) * Math.sin(d[1] * 6 + seed * 2) * Math.cos(d[2] * 5 + seed * 3), g = 0.20 + 0.14 * (d[1] * 0.5 + 0.5); return { h: n * 0.10, col: [g, g, g * 1.04] }; }, 26, 16, [1, 0, 0.14]);
-}
+/** Puff of dirty smoke, radius 1 (same shape as the house fires, paler). */
+export const asap = (b, seed = 1) => asapPadat(seed, [0.24, 0.24, 0.25])(b);

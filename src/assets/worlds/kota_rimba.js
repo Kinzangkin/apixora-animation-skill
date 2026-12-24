@@ -5,6 +5,7 @@ import { monumen } from '../props/kota_kit.js';
 import { sheet } from '../props/bumi_kit.js';
 import { noise } from '../props/laut_kit.js';
 import { crown } from '../props/plants_kit.js';
+import { HEWAN } from '../props/hewan_kit.js';
 import { mix, mul, rnd } from '../props/parts.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, fr = (v) => v - Math.floor(v);
@@ -68,7 +69,7 @@ export default {
   safeZone: { xMin: 1.7, xMax: 3.4, zMin: 0, zMax: 4 },
   lamps: [[jendela[0], jendela[1], jendela[2] + 0.7, 0]],
   getLamps: (t, p) => [[jendela[0], jendela[1] - 0.1, jendela[2] + 0.75, 1.5 * (p.jendela ?? 0)]],
-  sceneProps: ['runtuh', 'tumbang', 'jendela', 'kabut'],
+  sceneProps: ['runtuh', 'tumbang', 'jendela', 'kabut', 'rusa'],
 
   build(b, place) {
     // tanah berumput dengan alur sungai; pecahan aspal bermarka masih tersisa di tepi
@@ -108,6 +109,7 @@ export default {
   },
 
   meshes: {
+    ...HEWAN.rusa.meshes,
     air: sungai(6, 14, -62, 15),
     pohon0: (b, place) => place(b, 'pohon', [0, 0, 0], { style: 'rimbun', seed: 4, h: 3.6, detail: 0.5, leaf: [0.13, 0.36, 0.08] }),
     pohon1: (b, place) => place(b, 'pohon', [0, 0, 0], { style: 'beringin', seed: 7, h: 3.8, detail: 0.5 }),
@@ -154,6 +156,8 @@ export default {
       for (let i = 0; i < 22; i++) { const h0 = 4 + rnd(i, 61) * 9, a0 = 0.3 + rnd(i, 62) * 0.5, s0 = sudut; if (s0 < a0) continue; const w = (m - 0.30 - rnd(i, 63) * 0.12) * 5, x = kaki[0] + Math.sin(a0) * h0 + w * 1.2, y = Math.max(0.1, Math.cos(a0) * h0 - w * w * 5); draw(mesh.kepingan, at(x, y, TB.z + 2.4 + (rnd(i, 64) - 0.3) * 2.2, { rz: y > 0.11 ? w * 4 + i : i, rx: i, s: 0.2 + rnd(i, 65) * 0.4 })); }
     }
 
+    if (p.rusa) for (const [x, z, ry, aksi, o] of [[2.5, 2.6, 2.5, 'makan', { jenis: 'jantan' }], [2.9, 0.6, 2.9, 'diam', { jenis: 'betina', toleh: 0.5 }], [2.2, 0.9, 2.2, 'makan', { jenis: 'anak', mula: 0.5 }]]) HEWAN.rusa.draw(draw, mesh, at(x, tanah(x, z), z, { ry }), { aksi, t, ...o });
+
     // jendela penutup
     const j = p.jendela ?? 0;
     if (j > 0.01) { draw(mesh.nyala, at(jendela[0], jendela[1] + 0.12, jendela[2] - 0.13 * Math.cos(MJ.ry), { ry: MJ.ry }), { glow: j }); life.halo(draw, jendela[0], jendela[1] + 0.1, jendela[2] + 0.2, 1.15, 0.28 * j, WARM); life.halo(draw, jendela[0], jendela[1] + 0.1, jendela[2] + 0.3, 2.3, 0.10 * j, WARM); }
@@ -175,7 +179,7 @@ export default {
   },
 
   shots: {
-    ri_wide: { desc: 'jauh; kota yang sudah menjadi hutan: sungai di bekas jalan raya, kerangka menara, jembatan berkarat; tepi kanan depan kosong untuk hewan', showCharacter: false, camera: cam([0.9, 3.0, 12.5], [0.7, 2.5, 10.4], [0.35, 4.6, -12], [0.35, 4.4, -12], 28) },
+    ri_wide: { desc: 'jauh; kota yang sudah menjadi hutan: sungai di bekas jalan raya, kerangka menara, jembatan berkarat; rusa merumput di tepi kanan', showCharacter: false, sceneProps: { rusa: 1 }, camera: cam([0.9, 3.0, 12.5], [0.7, 2.5, 10.4], [0.35, 4.6, -12], [0.35, 4.4, -12], 28) },
     ri_jembatan: { desc: 'jauh; jembatan baja berkarat patah di tengah dan jatuh ke sungai (hantam air di runtuh .50 dan .60)', showCharacter: false, sceneProps: { runtuh: { from: 0, to: 1, start: 0.18, end: 0.85, ease: 'linear' } }, camera: cam([-0.8, 1.7, 4.6], [-0.5, 1.6, 3.6], [0.2, 3.1, -8.6], [0.1, 2.5, -8.6], 28) },
     ri_menara: { desc: 'jauh; satu kerangka menara rebah melintang di atas sungai, debu mengepul (hantam tanah di tumbang .62)', showCharacter: false, sceneProps: { runtuh: 1, tumbang: { from: 0, to: 1, start: 0.12, end: 0.9, ease: 'linear' } }, camera: cam([0.9, 2.6, 5.6], [0.7, 2.4, 4.8], [-0.6, 6.4, -15], [0.0, 4.6, -15], 24) },
     ri_bersih: { desc: 'jauh; dari atas kanopi: langit bersih, burung, puncak menara dan monumen patah', showCharacter: false, sceneProps: { runtuh: 1, kabut: 0.5 }, camera: cam([0.4, 9.0, 5.5], [0.4, 12.5, 2.0], [0.3, 6.8, -24], [0.3, 8.8, -24], 26) },

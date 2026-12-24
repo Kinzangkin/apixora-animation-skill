@@ -11,10 +11,10 @@ export const lidah = (seed, dasar, ujung) => (b) => {
   for (let i = 0; i <= n; i++) { const u = i / n; pts.push([Math.sin(u * 4 + seed) * 0.09 * u, u, Math.cos(u * 3.4 + seed * 2) * 0.05 * u]); R.push(0.004 + 0.19 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.14)) ** 0.8 * (1 - u * 0.55) * (1 - u ** 5)); K.push(mix(dasar, ujung, u)); }
   b.addTube(pts, R, K, [1, 0, 1], 12);
 };
-/** Gumpalan asap padat, jari-jari 1: tonjolan bulat bertumpuk seperti kembang kol, bukan batu. */
-export const asapPadat = (seed, col = [0.10, 0.085, 0.085]) => (b) => {
-  const T = Array.from({ length: 26 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 26, q = Math.sqrt(1 - y * y), a = i * 2.39996 + rnd(i, seed) * 0.9; return [Math.cos(a) * q, y, Math.sin(a) * q, 0.34 + rnd(i, seed + 3) * 0.22]; });
-  b.addGlobe(0, 0, 0, 0.82, (la, lo, d) => { let h = 0; for (const [x, y, z, r] of T) { const k = Math.acos(Math.max(-1, Math.min(1, d[0] * x + d[1] * y + d[2] * z))) / r; if (k < 1) h = Math.max(h, Math.sqrt(1 - k * k) * r * 0.62); } return { h, col: mul(col, 0.55 + h * 3.0) }; }, 56, 34, [1, 0, 0]);
+/** Kepulan asap, jari-jari 1: gulungan bulat besar dan kecil bertumpuk, pinggir lembut, sedikit menyala sendiri supaya tidak terbaca sebagai batu. */
+export const asapPadat = (seed, col = [0.085, 0.072, 0.075]) => (b) => {
+  const T = Array.from({ length: 58 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 58, q = Math.sqrt(1 - y * y), a = i * 2.39996 + rnd(i, seed) * 1.4; return [Math.cos(a) * q, y, Math.sin(a) * q, 0.20 + rnd(i, seed + 3) ** 2 * 0.36]; });
+  b.addGlobe(0, 0, 0, 0.80, (la, lo, d) => { let h = 0; for (const [x, y, z, r] of T) { const k = Math.acos(Math.max(-1, Math.min(1, d[0] * x + d[1] * y + d[2] * z))) / r; if (k < 1) h += ((1 - k * k) ** 2) * r * 0.34; } return { h: Math.min(0.30, h), col: mul(col, 0.80 + Math.min(0.3, h) * 1.3 + d[1] * 0.14) }; }, 64, 38, [1, 0, 0.12]);
 };
 
 /** Kompor gas dua tungku, muka +z, alas di y 0. w 0.74. */

@@ -1,5 +1,6 @@
 // Dapur Rumah: rumah yang ditinggalkan tiba-tiba. Tiga ruang lewat `zona`: 0 dapur (kompor, telepon, api ke tirai),
 // 1 ruang depan (pintu tertutup, mangkuk anjing; tempat anjing duduk = ANJING), 2 gang perumahan malam, api merambat rumah ke rumah.
+import { HEWAN } from '../props/hewan_kit.js';
 import { asapPadat, cincin, gantungan, gelasTeh, jendelaDapur, kalengKerupuk, keset, kompor, kulkas, kursi, layarPonsel, lidah, mangkukAnjing, mejaMakanRumah, panci, penanak, pintuDepan, piringNasi, ponsel, rakBumbu, rumahKampung, sandal, sepatu, tabungGas, tanamanLayu, tiangListrik, tirai, TITIK_API, tombol, wajan } from '../props/dapur_kit.js';
 import { C, METAL, W, disc, mul, rnd, strut } from '../props/parts.js';
 
@@ -34,7 +35,7 @@ export default {
   groundY: F,
   safeZone: { xMin: -1.6, xMax: 1.6, zMin: -1.4, zMax: 3 },
   lamps: [[0, 2.5, 0.4, 1.4]],
-  sceneProps: ['zona', 'kompor', 'api', 'telepon', 'rambat', 'debu', 'waktu'],
+  sceneProps: ['zona', 'kompor', 'api', 'telepon', 'rambat', 'debu', 'waktu', 'anjing', 'tunduk'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 1) { const k = 1 - (p.waktu ?? 0); return [[-0.1, 2.3, -1.9, 0.10 + 0.75 * k], [1.0, 1.7, -1.8, 0.10 + 0.85 * k], [0, 2.2, 1.4, 0.06 + 0.22 * k]]; }
@@ -45,6 +46,7 @@ export default {
   build(b) { b.addBox(0, -30, 0, 0.1, 0.1, 0.1, C.stone); },
 
   meshes: {
+    ...HEWAN.anjing.meshes,
     z0(b, place) {
       const w = 4.0;
       ruang(b, { w, z: Z, lantai: [[0.62, 0.52, 0.40], [0.42, 0.20, 0.13]] });
@@ -149,7 +151,7 @@ export default {
         if (tiraiApi > 0.02) for (let i = 0; i < 7; i++) { const s = i < 4 ? -1 : 1, q = i < 4 ? i / 3 : (i - 4) / 2, k = clamp(tiraiApi * 2.2 - q * 0.7 - (s > 0 ? 0.9 : 0)); if (k > 0.03) kobar(JENDELA[0] + s * (0.42 + rnd(i) * 0.10), 1.35 + q * 0.85, Z + 0.2, 0.62 * k, i + 5); }
         const atas = clamp((api - 0.65) / 0.35); if (atas > 0.02) for (let i = 0; i < 6; i++) kobar(-1.6 + i * 0.52, (i < 2 ? 1.85 : 2.3), Z + 0.25, 0.62 * atas * (0.7 + rnd(i) * 0.5), i + 14);
         bara(0, 1.4, Z + 0.4, Math.round(30 * api), 1.4, 1.5, 1);
-        for (let i = 0; i < 9; i++) { const u = fr(t * 0.10 + i / 9), r = (0.12 + u * 0.36) * clamp(api * 1.6 - 0.2); if (r > 0.02) draw(mesh[i % 2 ? 'asap1' : 'asap2'], at(-0.35 + Math.sin(i * 2.1) * 1.3 * u + 0.4 * u, 2.62 + 0.24 * Math.min(1, u * 2), Z + 0.35 + u * 1.5, { ry: i + t * 0.2, s: [r * 1.3, r * 0.55 * Math.min(1, u * 6), r] })); }
+        for (let i = 0; i < 26; i++) { const u = fr(t * 0.10 + i / 26), r = (0.13 + u * 0.36) * clamp(api * 1.6 - 0.2); if (r > 0.02) draw(mesh[i % 2 ? 'asap1' : 'asap2'], at(-0.35 + Math.sin(i * 2.1) * 1.3 * u + 0.4 * u, 2.62 + 0.24 * Math.min(1, u * 2), Z + 0.35 + u * 1.5, { ry: i + t * 0.2, s: [r * 1.3, r * 0.55 * Math.min(1, u * 6), r] })); }
       } else { draw(mesh.sinar, at(JENDELA[0], JENDELA[1] + 0.1, Z + 0.05, { ry: -Math.PI / 2 + 0.12, rz: -0.52 }), { glow: 0.55 }); draw(mesh.bercak, at(0.25, F + 0.012, -0.95, { ry: 0.1 }), { glow: 0.22 }); }
       // telepon
       const denyut = fr(t / 2.1) < 0.58 ? 1 : 0, g = tel * denyut, hx = HP[0] + Math.sin(t * 95) * 0.0022 * g, ry = 0.22 + Math.sin(t * 71) * 0.022 * g; draw(mesh.ponsel, at(hx, HP[1], HP[2], { ry }));
@@ -168,6 +170,7 @@ export default {
       const sinar = (m, x, y, k, s) => { if (k > 0.01) draw(mesh[m], at(x, y, ZP + 0.1, { ry: -Math.PI / 2 - 0.10, rz: -0.55, s }), { glow: k }); };
       sinar('sinarSore', 1.2, 1.75, 0.65 * terang + 0.05, 1); sinar('sinarSore', 0, 2.4, 0.42 * terang + 0.03, [1, 0.5, 1]);
       if (terang > 0.01) { draw(mesh.bercak, at(1.02, F + 0.012, -0.9, { ry: -0.12, s: [0.9, 1, 1.1] }), { glow: 0.42 * terang }); draw(mesh.bercak, at(-0.12, F + 0.012, -0.15, { ry: -0.08, s: [1.1, 1, 0.45] }), { glow: 0.3 * terang }); }
+      if (p.anjing ?? 1) HEWAN.anjing.draw(draw, mesh, at(...ANJING, { ry: Math.PI / 2 }), { aksi: 'duduk', t, tunduk: p.tunduk ?? 0.1, sedih: 1, ekor: 0.15 * (1 - w) });
       life.motes(draw, t * 0.5, { count: Math.round(10 + 60 * debu), area: [-1.4, 1.5, 0.2, 2.5, -2.4, -1.3], size: 0.0045, color: [1, 0.72, 0.42] });
     }
 
@@ -178,7 +181,7 @@ export default {
         const k = q[i]; draw(mesh[`${k > 0.55 ? 'gosong' : 'rumah'}${i}`], at(x, F, zz, { ry: RY })); if (k < 0.01) return;
         TITIK_API.forEach(([lx, ly, lz, s, mulai], j) => { const e = clamp((k - mulai) / 0.3); if (e > 0.03) { const [X, Y, ZZ] = diRumah(i, [lx, ly, lz]); kobar(X, Y, ZZ, s * 1.25 * e, i * 20 + j); } });
         life.halo(draw, x + 0.5, 4.0, zz, 3.4, 0.10 * k * kedip(t, i), API);
-        for (let j = 0; j < 12; j++) { const u = fr(t * 0.09 + j / 12 + i * 0.37), r = (0.45 + u * 1.5) * Math.min(1, u * 5) * clamp(k * 1.5 - 0.25); if (r > 0.03) draw(mesh[j % 2 ? 'asap1' : 'asap2'], at(x - 0.6 + u * u * 2.4 + Math.sin(j * 2.3) * 0.7, 4.9 + u * 7.5, zz - 0.6 - u * 1.5 + Math.cos(j * 1.9) * 0.6, { ry: j + t * 0.15, s: [r, r * 0.85, r] })); }
+        for (let j = 0; j < 34; j++) { const u = fr(t * 0.09 + j / 34 + i * 0.37), r = (0.42 + u * 1.35) * Math.min(1, u * 5) * clamp(k * 1.5 - 0.25); if (r > 0.03) draw(mesh[j % 2 ? 'asap1' : 'asap2'], at(x - 0.6 + u * u * 2.4 + Math.sin(j * 2.3) * 0.7, 4.9 + u * 7.5, zz - 0.6 - u * 1.5 + Math.cos(j * 1.9) * 0.6, { ry: j + t * 0.15, s: [r, r * 0.85, r] })); }
         bara(x + 0.8, 3.4, zz, Math.round(36 * k), 3.6, 4.6, 1, 0.030);
         if (i < 2 && q[i] > 0.7) for (let j = 0; j < 16; j++) { const u = fr(t * 0.32 + rnd(j, i)); draw(mesh.bara, at(x + 1 + rnd(j, 8) * 1.6, 4.2 + Math.sin(u * Math.PI) * 1.1, zz - 1.5 - u * 4.6, { s: 0.028 * (1 - u * 0.5) })); } // bara terbang ke rumah berikutnya
       });
@@ -204,5 +207,6 @@ export default {
     dr_pintu_waktu: { desc: 'sedang; ruang depan yang sama, cahaya sore habis sampai gelap, pintu tetap tertutup', showCharacter: false, lighting: 'dr_sore', sceneProps: { zona: 1, debu: 1, waktu: { from: 0, to: 1, start: 0.1, end: 0.9 }, emissiveScale: { from: 1, to: 0.06, start: 0.1, end: 0.9 }, lightScale: { from: 1, to: 0.45, start: 0.1, end: 0.9 } }, camera: cam([0.42, 1.05, 2.3], [0.34, 1.02, 2.0], [0.02, 1.08, -2], [0.02, 1.08, -2], 30) },
     dr_pintu_cu: { desc: 'dekat; gagang pintu yang tak pernah berputar, bekas cakaran di bawahnya', showCharacter: false, lighting: 'dr_sore', sceneProps: { zona: 1, debu: 1, waktu: { from: 0, to: 0.7 } }, camera: cam([0.05, 1.12, -0.75], [0.08, 1.10, -0.95], [0.16, 0.98, -2.5], [0.18, 0.98, -2.5], 36) },
     dr_mangkuk: { desc: 'dekat; mangkuk anjing kosong di samping keset, pintu di belakangnya', showCharacter: false, lighting: 'dr_sore', sceneProps: { zona: 1, debu: 1 }, camera: cam([-0.95, 0.62, -0.45], [-0.88, 0.55, -0.62], [-0.58, 0.20, -1.9], [-0.58, 0.20, -1.9], 34) },
+    dr_anjing_cu: { desc: 'dekat; dari samping, anjing duduk menatap pintu lalu pelan menunduk', showCharacter: false, lighting: 'dr_sore', sceneProps: { zona: 1, debu: 0.6, tunduk: { from: 0, to: 0.8, start: 0.45, end: 0.85 } }, camera: cam([-1.45, 0.72, -0.35], [-1.30, 0.66, -0.5], [0.05, 0.46, -1.45], [0.05, 0.42, -1.45], 34) },
   },
 };

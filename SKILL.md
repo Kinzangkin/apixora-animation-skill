@@ -40,7 +40,7 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 
 ## Video baru
 0. **Naskah disetujui → langsung beri teks ElevenLabs** (keputusan user 2026-12-24), sebelum aset, storyboard, atau suara otomatis:
-   - Dua versi: **Indonesia dan Inggris**. Masing-masing satu paragraf utuh **tanpa enter**; jeda lewat `...`, emosi lewat tanda seperti `[serious]`, `[whispers]`.
+   - Dua versi: **Indonesia dan Inggris**. Masing-masing satu paragraf utuh **tanpa enter**; jeda lewat `...`. **Satu nada utama, maksimal 5-6 tanda emosi per naskah**, hanya di pergantian suasana besar (`[curious]` hook, `[serious]` cerita, `[sad]`, `[warmly]` penutup). Jangan pakai `[whispers]`: suaranya benar-benar berbisik.
    - Tulis di chat dalam blok kode (siap salin) dan simpan di `projects/<slug>/ELEVENLABS_ID.txt` dan `ELEVENLABS_EN.txt`.
    - Inggris = terjemahan alami dengan urutan kejadian yang sama, supaya satu gambar cocok untuk dua bahasa.
    - Sambil menunggu rekaman user, kerjakan aset yang sudah disetujui. Rekaman datang tanpa SRT: `scripts/align.py`, lalu jalur SRT.

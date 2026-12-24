@@ -86,3 +86,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #099 Naskah disetujui = kirim teks ElevenLabs dulu, versi Indonesia dan Inggris, satu paragraf tanpa enter (SKILL.md "Video baru" langkah 0).
 - #100 Naskah "bagaimana jika": hook = pertanyaan judul, sebab-akibat jelas tetapi kata "karena" jangan diulang-ulang; penutup tetap di konteks cerita dan berupa pertanyaan ke penonton.
 - #101 User minta render MP4 = video selesai: setelah MP4 dicek dan `npm test` lolos, gabungkan branch kerja ke `main` dan push (SKILL.md "Video baru" langkah 8).
+- #102 Tanda emosi ElevenLabs di tiap kalimat membuat suara melompat-lompat, dan `[whispers]` dibaca harfiah. Pakai satu nada utama, maksimal 5-6 tanda, tanpa `[whispers]`.

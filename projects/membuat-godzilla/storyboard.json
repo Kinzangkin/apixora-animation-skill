@@ -2,6 +2,10 @@
  "title": "What If You Built Godzilla?",
  "character": "ilmuwan",
  "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
  "audioFile": "narasi.mp3",
  "srtFile": "subtitle.srt",
  "scenes": [

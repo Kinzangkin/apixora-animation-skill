@@ -40,6 +40,7 @@ function kolong(b) {
   ubin(b, [0.30, 0.25, 0.20], 2);
   for (let i = 0; i < 9; i++) b.addBevelBox(-36 + i * 9, 15.2, -14, 8.8, 1.4, 44, mul([0.15, 0.09, 0.05], 0.8 + rnd(i) * 0.4), [0.95, 0, 0, 'kayu'], 0.15);
   b.addBevelBox(0, 13.2, 7.2, 84, 5.2, 1.6, [0.15, 0.30, 0.28], [0.7, 0, 0, 'kayu'], 0.3); b.addBox(0, 8, -35, 90, 18, 1, [0.17, 0.14, 0.10], [0.95, 0, 0, 'plester']);
+  for (const x of [-42.5, -14, 14.5, 43]) b.addBevelBox(x, 45.6, 7.2, 28.2, 60, 1.7, [0.20, 0.38, 0.35], [0.6, 0, 0, 'kayu'], 0.5); // cabinet doors, seen from outside
   for (const [x, z] of [[-11.5, 4.5], [13, 4.5], [-12, -27], [12, -27]]) b.addLathe(x, z, [[1.5, G, [0.10, 0.06, 0.03]], [1.9, 3, [0.16, 0.09, 0.05]], [2.6, 10, [0.18, 0.10, 0.055]], [3.0, 15, [0.18, 0.10, 0.055]]], 26, [0.85, 0, 0, 'kayu']);
   b.at([-4.6, G, -3.2], { ry: 0.5 }, () => gumpalDebu(b, 1.5, 3, 130)); b.at([5.0, G, -7], {}, () => gumpalDebu(b, 2.3, 8, 150)); b.at([-6.5, G, -13], {}, () => gumpalDebu(b, 2.8, 5, 120)); b.at([2.9, G, 1.2], {}, () => gumpalDebu(b, 0.55, 12, 60));
   b.at([-7.2, G + 0.1, -6.8], { ry: 0.4, rz: 0.0, rx: 1.12, s: 8 }, () => koin(b)); b.at([7.5, G, -4], { ry: 1.2, s: 15 }, () => korek(b)); b.at([-3.9, G, 1.7], {}, () => remah(4, 0.35)(b));
@@ -86,7 +87,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu', 'lemari', 'luar', 'labaKe'],
+  sceneProps: ['zona', 'panasX', 'panasY', 'jejak', 'sandalZ', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu', 'lemari', 'luar', 'labaKe'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -104,6 +105,8 @@ export default {
     meja: (b) => { papan(b); for (const [x, z, ry, s] of [[-5.2, -3.2, 0.5, 2], [-7.4, 0.4, 2.2, 3], [-3.6, -8.5, 1.2, 4], [3.4, -7.4, 2.7, 5], [-9.5, -6, 0.1, 6], [0.4, -12.5, 0.4, 7]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); for (const [x, z, s, r] of [[-2.6, 1.0, 3, 0.18], [-4.4, 2.4, 5, 0.26], [4.0, -2.8, 6, 0.34], [2.5, 3.5, 8, 0.12]]) b.at([x, G, z], {}, () => remah(s, r)(b)); },
     tumpahan: (b) => { for (const [x, z, ry, s] of [[-5.4, -3.6, 0.5, 2], [-7.4, 0.4, 2.2, 3], [3.6, -5.4, 2.7, 5], [-2.4, -6.5, 0.1, 6]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); },
     nasi: butirNasi(1),
+    // `jejak`: stray sugar on the floor beside the cloth, leading left to the heap at the wall
+    jejak: (b) => { for (let i = 0; i < 26; i++) kristal(b, 4.6 - i * 0.42 + rnd(i, 5) * 0.3, G + 0.08, 0.2 + (rnd(i, 6) - 0.5) * 2.2, 0.11 + rnd(i, 7) * 0.12, i + 700); },
     kain: (b) => kainLap(b), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`noda${i}`, nodaBasah(-3.6, 1.6, 0.5 + i * 0.19)])), // damp patch in ten sizes: each follows the weave
     tetes, alasTetes, gumpal1: gumpal(1), gumpal2: gumpal(7),
     // tetes kecil di sekitar tetes utama
@@ -126,15 +129,18 @@ export default {
       LABA.draw(draw, mesh, at, [x0, u > 0 && !hantam ? y : G, Z], -Math.PI / 2 + 0.10 * Math.sin(t * 0.7), { aksi: hantam ? 'gepeng' : u > 0.02 && u < 0.98 ? 'lompat' : (p.siaga ?? 0) < 0.05 && p.labaJalan ? 'jalan' : 'diam', t, jarak: Z, siaga: p.siaga ?? 0, kilau: (p.kilau ?? 0) * (0.86 + 0.14 * Math.sin(t * 3)), rz: u > 0 && u < 1 && !hantam ? 0.35 * Math.cos(Math.PI * u) : 0, s: 1.15 });
     };
 
+    /** Heat leaving his body; `panasX`/`panasY` = where he stands, away from the usual spot. */
+    const panas = () => { const ps = p.panas ?? 0; if (ps > 0.01) { life.halo(draw, (H[0] + (p.panasX ?? 0)), 1.0 + (p.panasY ?? 0), H[2] - 0.3, 1.5, 0.40 * ps, [1, 0.40, 0.10]); for (let i = 0; i < 16; i++) { const u = fr(t * 0.5 + rnd(i)); life.halo(draw, (H[0] + (p.panasX ?? 0)) + (rnd(i, 2) - 0.5) * 1.1 + Math.sin(t * 2 + i) * 0.12, 0.7 + (p.panasY ?? 0) + u * 2.2, H[2] - 0.2, 0.16 + u * 0.14, 0.45 * ps * Math.sin(Math.PI * u), [1, 0.45, 0.14]); } } };
+
     if (z === 0) {
       draw(mesh.lantai, at(0, gy, 0)); const lm = (p.lemari ?? 0) > 0.5; draw(lm ? mesh.lemari : mesh.lantaiJauh, at(0, gy, 0));
       const s = p.sandal ?? 0; laba(0.3, p.labaZ ?? -6, p.labaZ !== undefined ? p.labaZ + 2 : -4);
       if (s > 0.005) { // toe comes down first; sole is 34 long, toe toward the camera at z -6.5
-        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.05 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, lm ? at(6.4, y, -14.6, { ry: Math.PI, rz: (1 - v) * 0.5, rx: (1 - v) * 0.5 }) : at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 })); // `lemari`: slapped down along the cabinet's mouth, toe to the left
+        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.05 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, lm ? at(6.4, y, -14.6, { ry: Math.PI, rz: (1 - v) * 0.5, rx: (1 - v) * 0.5 }) : at(0.4, y, p.sandalZ ?? -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 })); // `lemari`: slapped down along the cabinet's mouth, toe to the left
         if (s >= 0.98 && ht > 0 && ht < 0.98 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
           for (let i = 0; i < 54; i++) { const a = (i / 54) * TAU, naik = Math.sin(Math.PI * clamp(0.10 + ht * 0.95)), r = 7.2 + ht ** 0.5 * (3 + rnd(i) * 5), q = (0.7 + rnd(i, 2) * 0.9) * naik * (1 - 0.35 * Math.max(0, Math.cos(a))); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.25, G + q * 0.25 + ht * rnd(i, 4) * 0.9, -13 + Math.cos(a) * r, { ry: i * 2.1, s: [q * 1.5, q * (0.7 + rnd(i, 6) * 0.5), q * 1.2] })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
       }
-      const ps = p.panas ?? 0; if (ps > 0.01) { life.halo(draw, H[0], 1.0, H[2] - 0.3, 1.5, 0.40 * ps, [1, 0.40, 0.10]); for (let i = 0; i < 16; i++) { const u = fr(t * 0.5 + rnd(i)); life.halo(draw, H[0] + (rnd(i, 2) - 0.5) * 1.1 + Math.sin(t * 2 + i) * 0.12, 0.7 + u * 2.2, H[2] - 0.2, 0.16 + u * 0.14, 0.45 * ps * Math.sin(Math.PI * u), [1, 0.45, 0.14]); } }
+      panas();
       if (g > 0.01) for (let i = 0; i < 40; i++) { const u = fr(t * 1.9 + rnd(i)); draw(mesh.remahKecil, at((rnd(i, 2) - 0.5) * 11, G + Math.sin(Math.PI * u) * (0.5 + rnd(i, 3) * 1.6) * g, (lm ? Math.min(4, (p.camPos?.[2] ?? 12) - 8) : 4) - rnd(i, 4) * 9, { rx: u * 6 + i, s: 0.5 + rnd(i, 5) })); }
       life.motes(draw, t, { count: Math.round(30 + 60 * debu), area: [-9, 9, 0.3, 11, -20, 5], size: 0.020, color: [1, 0.88, 0.64] });
     }
@@ -143,6 +149,7 @@ export default {
       draw(p.dilantai ? mesh.lantai : mesh.meja, at(0, 0, 0)); if (p.dilantai) draw(mesh.tumpahan, at(0, 0, 0)); // `dilantai`: rice, water and cloth lie on the floor instead of the table
       // rice: nasi 0 = lying beside the hero, 1 = held overhead
       const n = clamp(p.nasi ?? 0), e = n * n * (3 - 2 * n), naik = halus(0, 0.6, n), nx = -1.75 * (1 - halus(0.5, 1, n)), goyang = Math.sin(t * 9) * 0.02 * e; draw(mesh.nasi, at(H[0] + nx, G + 0.40 + naik * 1.50 + Math.sin(Math.PI * halus(0.3, 1, n)) * 0.18, H[2] + 0.12 * (1 - e) - 0.02, { ry: 0.35 * (1 - e), rz: goyang + Math.sin(Math.PI * n) * 0.35 }));
+      panas(); if ((p.jejak ?? 0) > 0.5) draw(mesh.jejak, at(0, 0, 0));
       draw(mesh.kain, at(KAIN[0], G, KAIN[1])); const sr = clamp(p.serap ?? 0); if (sr > 0.02) draw(mesh[`noda${Math.min(9, Math.floor(sr * 10))}`], at(KAIN[0] - 3.6, G + 0.004, KAIN[1] + 1.6));
       // water: air 0 = drop at rest .. 0.35 on the hand .. 0.7 on the face .. 1 whole upper body
       const a = clamp(p.air ?? 0), [tx, tz, tr] = TETES, w = Math.sin(t * 3.1) * 0.012 + Math.sin(t * 5.3) * 0.006 + a * 0.02 * Math.sin(t * 9), sisa = 1 - 0.55 * halus(0.35, 1, a), R = tr * Math.cbrt(sisa), tertarik = halus(0.02, 0.35, a) * (1 - halus(0.75, 1, a));

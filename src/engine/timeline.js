@@ -55,7 +55,8 @@ export function resolveValue(v, progress) {
     const a = v.start ?? 0, b = v.end ?? 1;
     const raw = Math.max(0, Math.min(1, (progress - a) / Math.max(1e-4, b - a)));
     const p = v.ease === 'linear' ? raw : v.ease === 'in' ? raw * raw : easeInOutCubic(raw);
-    return Array.isArray(v.from) ? v.from.map((x, i) => x + (v.to[i] - x) * p) : v.from + (v.to - v.from) * p;
+    const up = v.arc ? v.arc * 4 * p * (1 - p) : 0; // "arc": a jump, highest halfway; on a position only y gets it
+    return Array.isArray(v.from) ? v.from.map((x, i) => x + (v.to[i] - x) * p + (i === 1 ? up : 0)) : v.from + (v.to - v.from) * p + up;
   }
   return resolveProps(v, progress);
 }

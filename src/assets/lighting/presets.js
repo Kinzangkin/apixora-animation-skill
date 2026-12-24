@@ -312,6 +312,11 @@ function timelapse(progress, cycles = 6) {
 
 export function getLighting(id, progress = 0) {
   if (id === 'timelapse') return timelapse(progress);
+  if (id.includes('>')) { // "a>b": the light changes from preset a to b during the first 90% of the scene
+    const [A, B] = id.split('>').map((x) => getLighting(x.trim())), x = Math.max(0, Math.min(1, progress / 0.9)), q = x * x * (3 - 2 * x), num = (v) => typeof v === 'number';
+    const mix = (a, b) => (num(a) && num(b) ? a + (b - a) * q : Array.isArray(a) && Array.isArray(b) && a.length === b.length ? a.map((v, i) => mix(v, b[i])) : q < 0.5 ? a ?? b : b ?? a);
+    return Object.fromEntries([...new Set([...Object.keys(A), ...Object.keys(B)])].map((k) => [k, k === 'luma' ? [Math.min(A.luma?.[0] ?? 0, B.luma?.[0] ?? 0), Math.max(A.luma?.[1] ?? 255, B.luma?.[1] ?? 255)] : mix(A[k], B[k])]));
+  }
   if (!LIGHTING_PRESETS[id]) throw new Error(`Unknown lighting "${id}". Available: timelapse, ${Object.keys(LIGHTING_PRESETS).join(', ')}`);
   return LIGHTING_PRESETS[id];
 }

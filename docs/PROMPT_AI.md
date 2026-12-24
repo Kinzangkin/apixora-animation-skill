@@ -55,6 +55,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `samar`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
   - kota_rimba: `runtuh`, `tumbang`, `jendela`, `kabut`, `rusa`
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
+  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `sandal`, `hantam`, `getar`, `debu`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
   - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
@@ -366,6 +367,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 
 ### Dapur Rumah
 **rumah yang ditinggalkan tiba-tiba lewat `zona`: 0 dapur Indonesia (kompor menyala, nasi di meja, telepon berdering, api menjalar ke tirai), 1 ruang depan (pintu tertutup, keset, mangkuk anjing kosong), 2 gang perumahan malam dengan api merambat dari rumah ke rumah**
+- `dr_menyusut` (ada tokoh): sedang ke rendah; tokoh di dapur menyusut dari ukuran manusia sampai sekecil semut
 - `dr_dapur_wide`: jauh; dapur yang baru saja ditinggalkan: kompor menyala, nasi di meja, kursi terdorong
 - `dr_kompor`: dekat; api biru kompor di bawah wajan dan panci yang beruap
 - `dr_telepon`: dekat; telepon berdering di meja makan, tak ada yang mengangkat
@@ -377,6 +379,34 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `dr_pintu_cu`: dekat; gagang pintu yang tak pernah berputar, bekas cakaran di bawahnya
 - `dr_mangkuk`: dekat; mangkuk anjing kosong di samping keset, pintu di belakangnya
 - `dr_anjing_cu`: dekat; dari samping, anjing duduk menatap pintu lalu pelan menunduk
+
+### Dapur Raksasa
+**dapur dilihat oleh tokoh sekecil semut, lewat `zona`: 0 lantai dengan meja setinggi gedung (sandal raksasa menghantam, laba-laba), 1 atas meja (butir nasi, tetes air yang menangkap, kain lap), 2 celah dinding (gula dan ratusan semut), 3 kolong lemari gelap (laba-laba bermata menyala)**
+- `dk_menjulang` (ada tokoh): jauh rendah; tokoh kecil di lantai, meja dan kursi menjulang seperti gedung
+- `dk_lantai_ms` (ada tokoh): sedang; tokoh kaget di atas ubin raksasa, remah roti sebesar kepalanya
+- `dk_seberang` (ada tokoh): jauh; tokoh berjalan menyeberangi lantai dapur yang terasa satu kilometer
+- `dk_meja_wide` (ada tokoh): jauh; di atas meja: gelas dan piring setinggi menara di belakang tokoh
+- `dk_terpeleset` (ada tokoh): sedang; tokoh kehilangan keseimbangan di tepi meja lalu terjun ke arah kamera
+- `dk_jatuh` (ada tokoh): sedang; tokoh jatuh berputar dari tepi meja, dapur melesat ke atas
+- `dk_mendarat` (ada tokoh): sedang rendah; tokoh mendarat ringan di lantai, memantul, lalu bangkit
+- `dk_nasi` (ada tokoh): sedang; tokoh mengangkat sebutir nasi yang hampir sebesar tubuhnya
+- `dk_tetes` (ada tokoh): sedang; tokoh kehausan mendekati tetes air setinggi badannya
+- `dk_terjebak` (ada tokoh): sedang; air merambat dari tangan ke lengan lalu menutup wajah tokoh
+- `dk_terjebak_cu` (ada tokoh): dekat; wajah tokoh terbungkus air, tak bisa bernapas
+- `dk_kain` (ada tokoh): sedang; tokoh rebah di kain lap, kain menyerap air dari tubuhnya
+- `dk_gigil` (ada tokoh): sedang; tokoh menggigil dalam cahaya biru dingin, dapur jauh dan gelap
+- `dk_gula` (ada tokoh): jauh; tokoh menemukan gundukan gula, celah gelap di dinding di belakangnya
+- `dk_semut_keluar`: sedang; semut-semut berbaris keluar dari celah dinding menuju gula
+- `dk_kepung` (ada tokoh): jauh tinggi; ratusan semut mengepung tokoh dari segala arah
+- `dk_kepung_cu` (ada tokoh): sedang rendah; tokoh ketakutan, semut-semut mendekat di sekelilingnya
+- `dk_kolong` (ada tokoh): jauh; tokoh berlari masuk ke kolong lemari yang gelap dan berdebu
+- `dk_mata` (ada tokoh): sedang; tokoh lega menghadap kamera, delapan mata menyala dalam gelap di belakangnya
+- `dk_laba_cu`: dekat; wajah laba-laba berbulu, mata menyala, kaki depan terangkat
+- `dk_lompat` (ada tokoh): sedang; laba-laba melompat ke arah tokoh
+- `dk_sandal` (ada tokoh): jauh; sandal raksasa jatuh dari langit dan menghantam laba-laba, debu beterbangan
+- `dk_ibu` (ada tokoh): jauh; ibu setinggi gunung berdiri di dapur, sandal di tangan, tokoh melambai kecil di lantai
+- `dk_ibu_incar`: sedang dari bawah; ibu membungkuk, menyipitkan mata, sandal terangkat
+- `dk_melambai` (ada tokoh): sedang; tokoh melambai dan berteriak ke atas sekuat tenaga
 
 ### Terowongan Kereta
 **stasiun kereta bawah tanah yang ditinggalkan: peron, rel, kereta kosong berpintu terbuka, pompa air berlampu, tangga keluar; air naik dari rel sampai merendam peron**
@@ -475,9 +505,10 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `pekerja_proyek`: pekerja proyek: helm kuning, rompi oranye bergaris pantul
 - `mandor`: mandor/insinyur sipil: helm putih, rompi, kacamata, tablet gambar kerja
 - `ilmuwan`: ilmuwan muda ("kamu" di film monster): jas lab putih, kacamata pelindung di kepala, rambut acak
+- `ibu_rumah`: ibu di rumah: daster merah muda, rambut disanggul, menggenggam sandal jepit
 
 Pose tokoh umum:
-- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`
+- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`, `angkat_berat`, `jatuh`, `terpeleset`, `sesak`, `menggigil`, `terkapar`, `incar`
 - Duduk: `sit`, `sit_happy`, `sit_sad`, `sit_look_up`
 
 **elder_keeper** (penjaga mercusuar, pose khusus)

@@ -47,14 +47,14 @@ export function expandStoryboard(sb) {
 
 /**
  * Any number (or array of numbers) in a scene may be written as { "from": a, "to": b }.
- * Optional: "ease": "linear", "start"/"end" = part of the scene (0..1) where the change happens.
+ * Optional: "ease": "linear" or "in" (falling, speeding up), "start"/"end" = part of the scene (0..1) where the change happens.
  */
 export function resolveValue(v, progress) {
   if (Array.isArray(v) || v === null || typeof v !== 'object') return v;
   if ('from' in v && 'to' in v) {
     const a = v.start ?? 0, b = v.end ?? 1;
     const raw = Math.max(0, Math.min(1, (progress - a) / Math.max(1e-4, b - a)));
-    const p = v.ease === 'linear' ? raw : easeInOutCubic(raw);
+    const p = v.ease === 'linear' ? raw : v.ease === 'in' ? raw * raw : easeInOutCubic(raw);
     return Array.isArray(v.from) ? v.from.map((x, i) => x + (v.to[i] - x) * p) : v.from + (v.to - v.from) * p;
   }
   return resolveProps(v, progress);

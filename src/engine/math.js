@@ -440,6 +440,15 @@ export function createMeshBuilder(gl, defaultSurface = null) {
    * Ball whose colour, height and material depend on the place: planets, moon, sun, ice shells, cloud layers, terrain domes.
    * fn(lat, lon, dir) in degrees -> { col, h = 0 (fraction of r), mat } or null for a hole. Smooth between points.
    */
+  /** Smooth cloth or terrain from a grid G[i][j] = [x, y, z, colour]; normals follow the relief and point up. */
+  function addSheet(G, mat = [0.95, 0, 0]) {
+    const nx = G.length, nz = G[0].length, start = vCount;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const a = G[Math.min(nx - 1, i + 1)][j], b = G[Math.max(0, i - 1)][j], c = G[i][Math.min(nz - 1, j + 1)], d = G[i][Math.max(0, j - 1)], u = sub(a, b), v = sub(c, d); let n = [v[1] * u[2] - v[2] * u[1], v[2] * u[0] - v[0] * u[2], v[0] * u[1] - v[1] * u[0]]; const l = (Math.hypot(...n) || 1) * (n[1] < 0 ? -1 : 1);
+      n = n.map((q) => q / l); pushVert(G[i][j][0], G[i][j][1], G[i][j][2], ...n, 0, 0, ...G[i][j][3], ...mat);
+    }
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nz - 1; j++) { const p = start + i * nz + j, q = p + nz; indices.push(p, p + 1, q, q, p + 1, q + 1); }
+  }
   function addGlobe(cx, cy, cz, r, fn, segs = 180, rings = 90, mat = [0.8, 0, 0]) {
     const grid = [];
     for (let j = 0; j <= rings; j++) for (let i = 0; i <= segs; i++) {
@@ -474,7 +483,7 @@ export function createMeshBuilder(gl, defaultSurface = null) {
   return {
     addBox: textured(addBox, boxAxis), addBevelBox: textured(addBevelBox, boxAxis), addSphere: textured(addSphere), addQuad: textured(addQuad), addTri: textured(addTri), addRock: textured((...a) => { const before = surf; if (!surf || surf === 'auto') surf = 'batu'; try { addRock(...a); } finally { surf = before; } }),
     addCylinder: textured(addCylinder, (x, y, z, r, l, axis) => (axis === 'y' ? 1 : 2)), addLathe: textured(addLathe, () => 1), addGableRoof: textured(addGableRoof), addLightCone, addTube, addLeaf, addLeafCore, addRibbon,
-    addGlobe: textured(addGlobe), surface, at, build,
+    addGlobe: textured(addGlobe), addSheet: textured(addSheet), surface, at, build,
   };
 }
 

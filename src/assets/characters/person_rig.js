@@ -19,10 +19,10 @@ export const PERSON_DEFAULTS = {
 export const HAIR_STYLES = ['short', 'messy', 'spiky', 'parted', 'curly', 'long', 'bob', 'bun', 'ponytail', 'hijab', 'bald'];
 export const OUTFITS = ['shirt', 'jacket', 'vest', 'overalls', 'dress', 'uniform', 'suit', 'robe', 'safety', 'labcoat'];
 export const HATS = ['none', 'cap', 'straw', 'beanie', 'helmet', 'peci', 'headband', 'hardhat', 'goggles'];
-export const HELD = ['none', 'tablet', 'phone', 'book', 'basket', 'hoe', 'staff', 'flower', 'lantern'];
+export const HELD = ['none', 'tablet', 'phone', 'book', 'basket', 'hoe', 'staff', 'flower', 'lantern', 'sandal'];
 
 // lh/rh = left/right hand targets, lb/rb = elbow side, eye 0..1.3, joy 1 = smiling arcs, mouth -1 sad .. 1 smile, gape = open mouth.
-const base = { lean: 0, crouch: 0, lh: [-88, -205], rh: [88, -205], lb: 1, rb: -1, tilt: 0, headX: 0, headY: 0, look: 0, lookY: 0, brow: 0, browY: 0, eye: 1, joy: 0, mouth: 0.6, gape: 0, tear: 0, walk: 0, bounce: 0, armOver: 0, seated: false };
+const base = { lean: 0, crouch: 0, lh: [-88, -205], rh: [88, -205], lb: 1, rb: -1, tilt: 0, headX: 0, headY: 0, look: 0, lookY: 0, brow: 0, browY: 0, eye: 1, joy: 0, mouth: 0.6, gape: 0, tear: 0, walk: 0, bounce: 0, armOver: 0, gigil: 0, seated: false };
 export const PERSON_POSES = {
   base,
   idle: {}, neutral: { mouth: 0.2 },
@@ -58,6 +58,13 @@ export const PERSON_POSES = {
   walk_happy: { walk: 1, lean: 3, look: 0.8, joy: 1, mouth: 1, bounce: 0.35 },
   walk_sad: { walk: 1, lean: 12, look: 0.7, lookY: 0.9, headY: 12, tilt: 0.1, brow: -9, mouth: -0.8, eye: 0.7 },
   run: { walk: 1.35, lean: 22, look: 0.95, brow: 4, mouth: 0.2, gape: 0.25 },
+  angkat_berat: { lh: [-112, -456], rh: [112, -456], lb: -1, rb: 1, crouch: 12, brow: 7, eye: 0.9, mouth: 0.7, gape: 0.25, headY: 6, lookY: -0.7, gigil: 0.25 },
+  jatuh: { lh: [-150, -400], rh: [150, -410], lb: -1, rb: 1, walk: 0.5, eye: 1.3, brow: -9, browY: -10, gape: 1, mouth: -0.4, headY: -6, gigil: 0.5 },
+  terpeleset: { lh: [-150, -372], rh: [136, -430], lb: -1, rb: 1, lean: -20, eye: 1.3, brow: -8, browY: -10, gape: 0.8, mouth: -0.2, headY: -4 },
+  sesak: { lh: [-44, -372], rh: [44, -372], lb: 1, rb: -1, armOver: 1, crouch: 12, eye: 1.3, brow: -11, browY: -8, mouth: -1, headY: 2, gigil: 0.6 },
+  menggigil: { lh: [44, -286], rh: [-44, -276], lb: 1, rb: -1, armOver: 1, crouch: 10, headY: 14, eye: 0.7, brow: -9, mouth: -0.8, gape: 0.12, gigil: 1 },
+  terkapar: { lh: [-128, -300], rh: [128, -292], lb: -1, rb: 1, eye: 0.35, brow: -5, gape: 0.6, mouth: 0.2 },
+  incar: { rh: [136, -452], rb: 1, lh: [-66, -224], lb: 1, lean: 16, headY: 16, headX: 8, tilt: 0.08, lookY: 0.9, eye: 0.42, brow: 8, browY: 2, mouth: -0.5 },
   sit: { seated: true, lh: [-52, -118], rh: [52, -118], mouth: 0.5 },
   sit_happy: { seated: true, lh: [-52, -118], rh: [52, -118], joy: 1, mouth: 1, tilt: 0.06 },
   sit_sad: { seated: true, lh: [-40, -122], rh: [40, -122], headY: 14, tilt: 0.1, eye: 0.5, brow: -10, mouth: -1, tear: 0.5 },
@@ -95,7 +102,7 @@ export function drawPerson(ctx, t, mood = 'idle', props = {}, talkAmplitude = nu
   ctx.translate(256, 768); ctx.scale(c.height * dir, c.height);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const hop = p.bounce * Math.abs(Math.sin(t * 7)) * 9;
-  ctx.translate(0, -hop);
+  ctx.translate(p.gigil * Math.sin(t * 58) * 3.2, -hop + p.gigil * Math.sin(t * 47 + 1) * 1.4);
   (p.seated ? seated : standing)(ctx, c, f);
   ctx.restore();
 }
@@ -422,6 +429,11 @@ function heldItem(ctx, c, f, [x, y], angle) {
     const top = -190, bot = Math.min(-y, 240); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 17; line(ctx, [[0, top], [0, bot]]); ctx.strokeStyle = '#a06a3a'; ctx.lineWidth = 8; line(ctx, [[0, top], [0, bot]]);
     if (c.held === 'hoe') { ctx.beginPath(); ctx.moveTo(-6, top - 6); ctx.lineTo(46, top + 4); ctx.lineTo(50, top + 34); ctx.lineTo(24, top + 26); ctx.lineTo(-6, top + 14); ctx.closePath(); paint(ctx, '#9fb0c2', 7); } else { blob(ctx, 0, top - 12, 19); paint(ctx, A, 7); }
   } else if (c.held === 'flower') { ctx.strokeStyle = '#3f8a3c'; ctx.lineWidth = 7; line(ctx, [[0, 14], [4, -58]]); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.3; blob(ctx, 4 + Math.cos(a) * 15, -68 + Math.sin(a) * 15, 11); paint(ctx, '#ff8fb0', 4.5); } blob(ctx, 4, -68, 9); paint(ctx, '#ffd24a', 4.5); }
+  else if (c.held === 'sandal') { // rubber flip-flop held by the heel, tread toward the viewer
+    ctx.rotate(0.22); ctx.beginPath(); ctx.moveTo(-20, 18); ctx.bezierCurveTo(-30, -40, -50, -92, -38, -138); ctx.bezierCurveTo(-26, -172, 34, -174, 42, -134); ctx.bezierCurveTo(50, -92, 26, -46, 22, 18); ctx.quadraticCurveTo(0, 36, -20, 18); ctx.closePath(); paint(ctx, '#2f7fd0', 7.5);
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(12,30,80,0.42)'; ctx.lineWidth = 5; for (let y = -160; y < 30; y += 17) line(ctx, [[-52, y + 9], [-26, y], [0, y + 9], [26, y], [52, y + 9]]); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(-46, -170, 18, 200); ctx.restore();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(-36, -62); ctx.quadraticCurveTo(-66, -96, -40, -122); ctx.stroke(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 8; ctx.stroke();
+  }
   else if (c.held === 'lantern') { const g = ctx.createRadialGradient(0, 42, 4, 0, 42, 64); g.addColorStop(0, 'rgba(255,220,130,0.6)'); g.addColorStop(1, 'rgba(255,190,70,0)'); ctx.fillStyle = g; blob(ctx, 0, 42, 64); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 14, 14, Math.PI, 0); ctx.stroke(); box(ctx, -16, 20, 32, 40, 8); paint(ctx, '#ffe08a', 6); box(ctx, -20, 54, 40, 11, 4); paint(ctx, A, 5); }
   ctx.restore();
 }

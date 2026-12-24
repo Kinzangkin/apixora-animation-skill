@@ -1,6 +1,7 @@
 // The prop library: compose a world from these before modelling anything new. Contact sheet: npm run -s assets -- properti
 // size = [width, height, depth] in metres. A character is 1.7 m tall. Every prop stands on y = 0 and faces +z unless noted.
 import * as B from './buildings.js';
+import * as H from './hewan_kit.js';
 import * as K from './bunker.js';
 import * as M from './machines.js';
 import * as N from './nature.js';
@@ -67,6 +68,9 @@ export const PROPS = {
   dump_truck: P('alat_berat', M.dumpTruck, [5.2, 2.7, 2.1], 'truk pengangkut tanah, hadap +x (bergerak: MESIN.dump_truck)', 'col trim (warna), seed'),
   truk_molen: P('alat_berat', M.trukMolen, [5.6, 3.1, 2.1], 'truk molen beton, hadap +x (bergerak: MESIN.truk_molen)', 'col trim (warna), seed'),
   crane: P('alat_berat', M.craneProyek, [5.0, 7.5, 2.2], 'mobil crane berlengan rangka, hadap +x (bergerak: MESIN.crane)', 'col trim (warna), seed'),
+  rusa: P('hewan', H.rusa, [1.6, 2.2, 0.7], 'rusa, hadap +x: jantan bertanduk, betina, anak berbintik (bergerak: HEWAN.rusa di hewan_kit.js)', "jenis ('jantan'/'betina'/'anak'), aksi ('diam'/'makan'), tunduk toleh (angka)"),
+  anjing: P('hewan', H.anjing, [0.97, 0.76, 0.2], 'anjing peliharaan berkalung, hadap +x (bergerak: HEWAN.anjing di hewan_kit.js)', "jenis ('cokelat'/'hitam'), aksi ('diam'/'duduk'), tunduk toleh (angka)"),
+  serigala: P('hewan', H.serigala, [1.6, 1.2, 0.37], 'serigala abu-abu berbulu lebat, hadap +x (bergerak: HEWAN.serigala di hewan_kit.js)', "aksi ('diam'/'duduk'/'makan'), tunduk toleh (angka)"),
 };
 
 /** place(b, 'pohon', [2, -3], { ry: 0.4, s: 1.2, style: 'pinus' })   position = [x, z] or [x, y, z]; default y = 0.06 (floor). */

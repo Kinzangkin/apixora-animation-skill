@@ -89,3 +89,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #102 Tanda emosi ElevenLabs di tiap kalimat membuat suara melompat-lompat, dan `[whispers]` dibaca harfiah. Pakai satu nada utama, maksimal 5-6 tanda, tanpa `[whispers]`.
 - #103 Bukti kalimat harus terlihat sebagai perubahan: "bintang untuk pertama kalinya" berarti langit kota sebelumnya hampir tanpa bintang (`sceneProps.stars` 0..2). Hook "lenyap" = dua adegan berkamera sambung, tokoh hilang tepat di katanya.
 - #104 Hewan: gerakkan lewat `maju` (meter), dan cek kamera khusus tidak masuk ke dalam mobil atau bunga (`snapshot --at`).
+- #105 Tanda emosi ElevenLabs jangan terlalu banyak: sekitar 5-7 untuk satu video pendek, hanya di titik balik cerita, bukan di tiap kalimat.

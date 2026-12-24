@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""
+Monster voices, synthesised from nothing (no samples, so no copyright): python3 scripts/make_roar.py [out_dir] [name ...]
+Each voice = vocal folds that crack and growl (pulses + chaos) -> a moving throat (formants) -> distortion -> a huge space.
+Change a recipe in VOICES, run again. Keep energy above 200 Hz: phones cannot play the deep part.
+"""
+import subprocess, sys
+from pathlib import Path
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
+
+SR = 44100
+
+
+def curve(pts, n):  # [(time 0..1, value), ...] -> smooth line
+    x = np.linspace(0, 1, n); t, v = zip(*pts); y = np.interp(x, t, v); k = max(3, n // 60)
+    return np.convolve(np.pad(y, k, "edge"), np.hanning(2 * k + 1) / np.hanning(2 * k + 1).sum(), "same")[k:-k]
+
+
+def slow(rng, n, hz):  # smooth random wobble, about -1..1
+    m = max(4, int(n / SR * hz) + 3); return np.interp(np.linspace(0, m - 1, n), np.arange(m), rng.normal(0, 0.5, m))
+
+
+def folds(rng, f, rough, sub):  # pulse train with jitter; sub = strength of the period-doubled growl
+    n = len(f); f = f * (1 + rough * 0.10 * slow(rng, n, 38) + rough * 0.05 * slow(rng, n, 130)); ph = np.cumsum(f) / SR
+    pulse = lambda p, k: np.exp(-k * (p % 1)) - (1 - np.exp(-k)) / k
+    return pulse(ph, 7) * (1 + sub * 0.8 * np.sign(np.sin(np.pi * ph))) + sub * 0.7 * pulse(ph / 2, 5) + sub * 0.4 * pulse(ph / 3 + 0.2, 4)
+
+
+def throat(x, formants):  # formants: [(freq curve pts, width Hz, gain)]
+    f, t, Z = stft(x, SR, nperseg=2048, noverlap=1536); H = np.full(Z.shape, 0.035)
+    for pts, w, g in formants: c = curve(pts, len(t)); H += g / (1 + ((f[:, None] - c[None]) / w) ** 2)
+    y = istft(Z * H, SR, nperseg=2048, noverlap=1536)[1]; return np.pad(y, (0, max(0, len(x) - len(y))))[: len(x)]
+
+
+def band(x, lo, hi): return sosfilt(butter(2, [lo, hi], "band", fs=SR, output="sos"), x)
+def unit(x): return x / (np.abs(x).max() + 1e-9)
+
+
+def space(rng, x, sec, wet, dark=2600):  # open-air slap from far buildings, then a long dark tail
+    n = int(sec * SR); ir = rng.normal(0, 1, n) * np.exp(-6.5 * np.arange(n) / n); ir = sosfilt(butter(1, dark, fs=SR, output="sos"), ir); ir[: int(0.02 * SR)] = 0
+    for d, g in ((0.11, 9), (0.23, 6), (0.41, 4)): ir[int(d * SR)] += g
+    y = np.pad(x, (0, n)); r = np.resize(np.append(fftconvolve(x, ir), 0), len(y)); return unit(y) + wet * unit(r)
+
+
+def roar(seed, dur, pitch, amp, formants, rough=0.6, sub=0.6, breath=0.25, drive=4, layers=((1, 1),), extra=None, tail=2.2, wet=0.35):
+    rng = np.random.default_rng(seed); n = int(dur * SR); f = curve(pitch, n); y = np.zeros(n)
+    for ratio, g in layers: y += g * unit(folds(rng, f * ratio, rough, sub))
+    env = curve(amp, n); air = band(rng.normal(0, 1, n), 250, 7000) * (0.6 + 0.4 * unit(np.abs(y)))
+    y = throat(unit(y) + breath * unit(air) * 2, formants); y = unit(y) * env * (1 + 0.22 * rough * slow(rng, n, 24))
+    y = np.tanh(drive * y) / np.tanh(drive); y = unit(y) * np.clip(env * 1.4, 0, 1)
+    if extra is not None: y = y + extra(rng, n, env, f)
+    fade = int(0.02 * SR); y[:fade] *= np.linspace(0, 1, fade); y[-fade:] *= np.linspace(1, 0, fade)
+    return space(rng, y, tail, wet)
+
+
+def scream(level, a, b, c):  # torn metal on top: detuned, frequency-modulated partials
+    def go(rng, n, env, f):
+        p = curve([(0, a), (0.35, b), (1, c)], n) * (1 + 0.03 * slow(rng, n, 30)); ph = 2 * np.pi * np.cumsum(p) / SR
+        return level * env * unit(sum(np.sin(ph * r + 2.2 * np.sin(ph * r * 0.503)) / (i + 1) for i, r in enumerate((1, 1.52, 2.13, 2.97))))
+    return go
+
+
+def charge(rng, n, env, f):  # reactor winding up under the voice, crackling
+    p = curve([(0, 90), (0.5, 420), (0.62, 1500), (1, 260)], n); ph = 2 * np.pi * np.cumsum(p) / SR; hum = np.sin(ph) + 0.6 * np.sign(np.sin(ph * 0.5)) + 0.4 * np.sin(ph * 3.01)
+    snap = band((rng.random(n) > 0.9991) * rng.normal(0, 1, n), 900, 9000)
+    return 0.30 * unit(hum) * curve([(0, 0.1), (0.5, 0.8), (0.65, 1), (1, 0)], n) + 0.5 * unit(snap) * env
+
+
+VOICES = {
+    "1_titan": dict(seed=1, dur=3.6, pitch=[(0, 62), (0.12, 96), (0.4, 88), (0.8, 58), (1, 40)], amp=[(0, 0), (0.05, 0.8), (0.2, 1), (0.65, 0.8), (1, 0)], rough=0.8, sub=0.8, breath=0.3, drive=5,
+        layers=((1, 1), (1.51, 0.45), (0.5, 0.6)), formants=[([(0, 260), (0.2, 620), (0.7, 480), (1, 240)], 130, 1), ([(0, 800), (0.2, 1350), (1, 750)], 210, 0.7), ([(0, 2300), (1, 2000)], 420, 0.35)]),
+    "2_naga_purba": dict(seed=2, dur=3.4, pitch=[(0, 120), (0.15, 300), (0.35, 250), (0.7, 150), (1, 70)], amp=[(0, 0), (0.04, 1), (0.5, 0.9), (0.8, 0.55), (1, 0)], rough=0.7, sub=0.55, breath=0.3, drive=5,
+        layers=((1, 1), (0.5, 0.8), (0.252, 0.6)), extra=scream(0.32, 640, 1250, 380), formants=[([(0, 420), (0.2, 900), (1, 380)], 170, 1), ([(0, 1300), (0.2, 2100), (1, 1100)], 260, 0.9), ([(0, 3300), (1, 2800)], 500, 0.5)]),
+    "3_paus_raksasa": dict(seed=3, dur=4.6, pitch=[(0, 95), (0.25, 165), (0.45, 240), (0.6, 205), (0.8, 120), (1, 82)], amp=[(0, 0), (0.18, 0.7), (0.45, 1), (0.75, 0.7), (1, 0)], rough=0.28, sub=0.35, breath=0.12, drive=2.4,
+        layers=((1, 1), (1.503, 0.35), (0.5, 0.5)), formants=[([(0, 300), (0.45, 720), (1, 300)], 110, 1), ([(0, 900), (0.45, 1500), (1, 850)], 170, 0.6), ([(0, 2500), (1, 2300)], 400, 0.2)], tail=3.6, wet=0.6),
+    "4_buaya_purba": dict(seed=4, dur=3.4, pitch=[(0, 34), (0.25, 48), (0.5, 44), (1, 26)], amp=[(0, 0), (0.1, 0.7), (0.3, 1), (0.7, 0.8), (1, 0)], rough=0.9, sub=0.3, breath=0.65, drive=6,
+        layers=((1, 1), (2.02, 0.5)), formants=[([(0, 330), (0.3, 560), (1, 300)], 120, 1), ([(0, 1050), (0.3, 1500), (1, 950)], 240, 0.8), ([(0, 4200), (1, 3600)], 1300, 0.35)], wet=0.28),
+    "5_reaktor": dict(seed=5, dur=4.0, pitch=[(0, 55), (0.45, 90), (0.58, 190), (0.75, 150), (1, 60)], amp=[(0, 0), (0.15, 0.45), (0.5, 0.65), (0.58, 1), (0.8, 0.9), (1, 0)], rough=0.75, sub=0.7, breath=0.35, drive=6,
+        layers=((1, 1), (1.498, 0.5), (0.5, 0.6)), extra=charge, formants=[([(0, 260), (0.6, 780), (1, 320)], 140, 1), ([(0, 850), (0.6, 1800), (1, 900)], 240, 0.85), ([(0, 2600), (1, 2600)], 480, 0.4)]),
+    "6_jinak": dict(seed=6, dur=2.6, pitch=[(0, 105), (0.2, 150), (0.4, 120), (0.65, 215), (0.85, 260), (1, 190)], amp=[(0, 0), (0.12, 0.8), (0.42, 0.45), (0.7, 0.9), (1, 0)], rough=0.3, sub=0.45, breath=0.12, drive=1.8,
+        layers=((1, 1), (0.5, 0.45)), formants=[([(0, 300), (0.7, 680), (1, 420)], 120, 1), ([(0, 900), (0.7, 1500), (1, 1000)], 180, 0.5), ([(0, 2500), (1, 2500)], 400, 0.15)], tail=1.2, wet=0.18),
+}
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "projects/membuat-godzilla/output/auman"); out.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[2:] or VOICES:
+        y = sosfilt(butter(2, 32, "high", fs=SR, output="sos"), roar(**VOICES[name])); wav = out / f"{name}.wav"
+        wavfile.write(wav, SR, (unit(y) * 0.92 * 32767).astype(np.int16))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-af", "bass=g=5:f=110,loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "44100", "-b:a", "192k", str(out / f"{name}.mp3")], check=True); print(out / f"{name}.mp3")

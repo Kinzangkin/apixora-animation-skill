@@ -1,0 +1,1256 @@
+{
+ "title": "What If You Built Godzilla?",
+ "character": "ilmuwan",
+ "fps": 30,
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "scenes": [
+  {
+   "id": "hook",
+   "start": 0,
+   "shot": "lm_bangga",
+   "sceneProps": {
+    "lightScale": 1.7,
+    "crowd": false,
+    "sirip": 1,
+    "nyala": "0>1 @.25-.7",
+    "ry": 0.5,
+    "mulut": "0>1 @.5-.75",
+    "tunduk": -0.3,
+    "marah": 0.6,
+    "getar": "0>.5 @.5-.8"
+   },
+   "lighting": "lm_gelap",
+   "camera": {
+    "from": [
+     -1.6,
+     1.2,
+     9.5
+    ],
+    "to": [
+     -1.0,
+     1.4,
+     7.0
+    ],
+    "lookFrom": [
+     0,
+     5.4,
+     -6
+    ],
+    "lookTo": [
+     0,
+     6.6,
+     -6
+    ],
+    "lensMm": 25
+   }
+  },
+  {
+   "id": "mudah",
+   "start": 2.42,
+   "shot": "lm_cu",
+   "sceneProps": {
+    "ada": 0
+   },
+   "acting": "2.42 talking; 3.2 explain .3"
+  },
+  {
+   "id": "komodo",
+   "start": 3.95,
+   "shot": "lm_komodo"
+  },
+  {
+   "id": "besarkan",
+   "start": 5.22,
+   "shot": "lm_membesar"
+  },
+  {
+   "id": "berdiri",
+   "start": 7.42,
+   "shot": "lm_berdiri"
+  },
+  {
+   "id": "patah",
+   "start": 8.58,
+   "shot": "lm_kaki",
+   "sceneProps": {
+    "patah": "0>1 @.3-.5"
+   }
+  },
+  {
+   "id": "kenapa",
+   "start": 10.2,
+   "shot": "lm_cu",
+   "sceneProps": {
+    "patah": 1,
+    "tegak": 0.4
+   },
+   "acting": "10.2 idle; 10.3 surprised .3"
+  },
+  {
+   "id": "holo_a",
+   "start": 11.0,
+   "shot": "lm_holo_tulang",
+   "sceneProps": {
+    "retak": 0
+   }
+  },
+  {
+   "id": "holo_b",
+   "start": 12.84,
+   "shot": "lm_holo_tulang",
+   "sceneProps": {
+    "holo": 1,
+    "retak": "0>1 @.55-.78"
+   },
+   "camera": {
+    "from": [
+     1.3,
+     1.5,
+     6.2
+    ],
+    "to": [
+     0.9,
+     1.6,
+     5.0
+    ],
+    "lookFrom": [
+     0.35,
+     1.8,
+     1
+    ],
+    "lookTo": [
+     0.45,
+     1.7,
+     1
+    ],
+    "lensMm": 38
+   }
+  },
+  {
+   "id": "las",
+   "start": 16.1,
+   "shot": "lm_las"
+  },
+  {
+   "id": "bisa_berdiri",
+   "start": 18.22,
+   "shot": "lm_sorak",
+   "acting": "18.22 idle; 18.5 cheer .35"
+  },
+  {
+   "id": "pingsan",
+   "start": 19.72,
+   "shot": "lm_pingsan",
+   "sceneProps": {
+    "mata": "1>0 @.2-.4",
+    "tegak": "1>0 @.4-.72",
+    "debu": "0>1 @.7-1"
+   }
+  },
+  {
+   "id": "jantung",
+   "start": 21.62,
+   "shot": "lm_jantung"
+  },
+  {
+   "id": "tiga_jantung",
+   "start": 24.52,
+   "shot": "lm_tiga_jantung",
+   "sceneProps": {
+    "lightScale": 0.85,
+    "jantung": "1>3 @.1-.65"
+   }
+  },
+  {
+   "id": "bangun",
+   "start": 25.86,
+   "shot": "lm_pingsan",
+   "sceneProps": {
+    "mata": "0>1 @.35-.6",
+    "tegak": 0,
+    "debu": 0
+   },
+   "camera": {
+    "from": [
+     2.6,
+     2.6,
+     7.6
+    ],
+    "to": [
+     2.2,
+     2.4,
+     6.6
+    ],
+    "lookFrom": [
+     0.3,
+     1.3,
+     -2.6
+    ],
+    "lookTo": [
+     0.3,
+     1.4,
+     -2.6
+    ],
+    "lensMm": 34
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "jalan",
+   "start": 26.72,
+   "shot": "lm_jalan"
+  },
+  {
+   "id": "berasap",
+   "start": 27.86,
+   "shot": "lm_uap"
+  },
+  {
+   "id": "panas",
+   "start": 29.88,
+   "shot": "lm_belakang",
+   "sceneProps": {
+    "panas": 1,
+    "uap": 1,
+    "tunduk": 0.2,
+    "mulut": 0.4
+   },
+   "acting": "29.88 hands_hips; 30.8 think .5"
+  },
+  {
+   "id": "matang",
+   "start": 32.14,
+   "shot": "lm_uap",
+   "sceneProps": {
+    "panas": 1,
+    "uap": 1,
+    "getar": 0.3,
+    "mulut": "0.3>1 @.1-.5",
+    "lidah": "0>.7 @.35-.7"
+   },
+   "camera": {
+    "from": [
+     1.4,
+     5.6,
+     3.6
+    ],
+    "to": [
+     1.0,
+     5.9,
+     2.4
+    ],
+    "lookFrom": [
+     0,
+     7.4,
+     -5
+    ],
+    "lookTo": [
+     0,
+     7.6,
+     -5
+    ],
+    "lensMm": 32
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "sirip",
+   "start": 34.18,
+   "shot": "lm_sirip"
+  },
+  {
+   "id": "berhasil",
+   "start": 36.92,
+   "shot": "lm_sorak",
+   "sceneProps": {
+    "sirip": 1
+   },
+   "acting": "36.92 happy; 37.1 cheer .3"
+  },
+  {
+   "id": "tapi",
+   "start": 37.84,
+   "shot": "lm_cu",
+   "sceneProps": {
+    "sirip": 1,
+    "tunduk": 0.6
+   },
+   "acting": "37.84 happy; 38.1 think .4"
+  },
+  {
+   "id": "lapar",
+   "start": 38.86,
+   "shot": "tm_lapar",
+   "sceneProps": {
+    "baja": 1
+   }
+  },
+  {
+   "id": "lapar_banget",
+   "start": 40.02,
+   "shot": "tm_lapar",
+   "sceneProps": {
+    "baja": 1,
+    "langkah": 0,
+    "posX": -0.6,
+    "posZ": -9.4,
+    "hadap": 0.35,
+    "toleh": 0,
+    "tunduk": 0.15,
+    "mulut": "0>.6 @.1-.35",
+    "lidah": "0>.6 @.3-.6"
+   },
+   "camera": {
+    "from": [
+     0.6,
+     2.6,
+     -4.4
+    ],
+    "to": [
+     0.4,
+     2.9,
+     -5.2
+    ],
+    "lookFrom": [
+     -0.3,
+     3.5,
+     -9
+    ],
+    "lookTo": [
+     -0.3,
+     3.6,
+     -9
+    ],
+    "lensMm": 38,
+    "aperture": 0
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "kapal",
+   "start": 41.74,
+   "shot": "tm_kapal",
+   "sceneProps": {
+    "baja": 1
+   }
+  },
+  {
+   "id": "baiklah",
+   "start": 44.72,
+   "shot": "lm_cu",
+   "sceneProps": {
+    "sirip": 1
+   },
+   "acting": "44.72 idle; 44.85 shrug .3"
+  },
+  {
+   "id": "reaktor",
+   "start": 45.42,
+   "shot": "lm_reaktor"
+  },
+  {
+   "id": "kenyang",
+   "start": 47.26,
+   "shot": "lm_jantung",
+   "sceneProps": {
+    "rontgen": 1,
+    "jantung": 3,
+    "reaktor": "0.2>1 @0-.5",
+    "sirip": 1
+   },
+   "camera": {
+    "from": [
+     -0.6,
+     3.6,
+     5.6
+    ],
+    "to": [
+     -0.3,
+     3.8,
+     4.4
+    ],
+    "lookFrom": [
+     0,
+     4.9,
+     -6
+    ],
+    "lookTo": [
+     0,
+     4.8,
+     -6
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "masalah",
+   "start": 49.05,
+   "shot": "lm_cu",
+   "sceneProps": {
+    "sirip": 1,
+    "nyala": 0.6
+   },
+   "acting": "49.05 happy; 49.7 surprised .4"
+  },
+  {
+   "id": "alarm",
+   "start": 50.2,
+   "shot": "lm_alarm"
+  },
+  {
+   "id": "nyala",
+   "start": 52.36,
+   "shot": "tm_isi",
+   "sceneProps": {
+    "baja": 1,
+    "hadap": 1.0,
+    "nyala": "0>1 @.1-.6"
+   }
+  },
+  {
+   "id": "perut",
+   "start": 54.08,
+   "shot": "tm_perut",
+   "sceneProps": {
+    "baja": 1
+   }
+  },
+  {
+   "id": "hitung",
+   "start": 55.42,
+   "shot": "tm_isi",
+   "sceneProps": {
+    "baja": 1,
+    "nyala": 1,
+    "perut": 1,
+    "getar": 1,
+    "hadap": 0.35,
+    "mulut": 0.3
+   },
+   "camera": {
+    "from": [
+     0.6,
+     1.9,
+     -4.2
+    ],
+    "to": [
+     0.35,
+     2.4,
+     -5.4
+    ],
+    "lookFrom": [
+     -0.3,
+     3.0,
+     -9.2
+    ],
+    "lookTo": [
+     -0.3,
+     3.3,
+     -9.2
+    ],
+    "lensMm": 32,
+    "aperture": 0,
+    "shake": 0.04
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "buang",
+   "start": 57.22,
+   "shot": "tm_ilmuwan",
+   "sceneProps": {
+    "nyala": 1,
+    "perut": 1,
+    "getar": 1,
+    "baja": 1,
+    "belah": 0,
+    "asap": 0,
+    "bara": 0
+   },
+   "lighting": "tm_laser",
+   "acting": "57.22 scared; 57.7 surprised .2",
+   "character": "ilmuwan"
+  },
+  {
+   "id": "lewat_mana",
+   "start": 58.64,
+   "shot": "tm_menoleh",
+   "sceneProps": {
+    "belah": 0,
+    "asap": 0,
+    "baja": 1,
+    "hadap": 0.2,
+    "toleh": "-.4>.4 @.1-.8",
+    "tunduk": 0.1,
+    "marah": 0,
+    "nyala": 1,
+    "perut": 1,
+    "getar": 0.6
+   },
+   "lighting": "tm_laser",
+   "camera": {
+    "from": [
+     0.5,
+     2.5,
+     -4.6
+    ],
+    "to": [
+     0.4,
+     2.6,
+     -5.0
+    ],
+    "lookFrom": [
+     -0.1,
+     3.4,
+     -9
+    ],
+    "lookTo": [
+     -0.1,
+     3.45,
+     -9
+    ],
+    "lensMm": 40,
+    "aperture": 0
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "lewat_mulut",
+   "start": 59.48,
+   "shot": "tm_mulut",
+   "sceneProps": {
+    "belah": 0,
+    "asap": 0,
+    "nyala": 1,
+    "perut": 1,
+    "getar": 0.8,
+    "mulut": "0>1 @.2-.8",
+    "posZ": -5.6
+   },
+   "lighting": "tm_laser",
+   "caption": "atas"
+  },
+  {
+   "id": "laser",
+   "start": 60.56,
+   "shot": "tm_laser_samping",
+   "sceneProps": {
+    "baja": 1,
+    "laser": "0>1 @.03-.12"
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "laser_gunung",
+   "start": 61.6,
+   "shot": "tm_laser_belakang",
+   "sceneProps": {
+    "baja": 1,
+    "laser": 1
+   }
+  },
+  {
+   "id": "belah",
+   "start": 62.9,
+   "shot": "tm_belah"
+  },
+  {
+   "id": "siapa",
+   "start": 64.5,
+   "shot": "tm_sisa",
+   "sceneProps": {
+    "baja": 1
+   }
+  },
+  {
+   "id": "santai",
+   "start": 66.28,
+   "shot": "tm_ilmuwan",
+   "acting": "66.28 surprised; 66.5 proud .4",
+   "character": "ilmuwan"
+  },
+  {
+   "id": "tombol",
+   "start": 67.12,
+   "shot": "pm_tombol"
+  },
+  {
+   "id": "di_perut",
+   "start": 69.18,
+   "shot": "pm_wide"
+  },
+  {
+   "id": "berbalik",
+   "start": 72.02,
+   "shot": "tm_menoleh",
+   "sceneProps": {
+    "baja": 1
+   }
+  },
+  {
+   "id": "menatap",
+   "start": 73.36,
+   "shot": "tm_menoleh",
+   "sceneProps": {
+    "baja": 1,
+    "hadap": 0.12,
+    "toleh": 0,
+    "tunduk": 0.35,
+    "marah": 0.7
+   },
+   "camera": {
+    "from": [
+     0.3,
+     2.3,
+     -3.0
+    ],
+    "to": [
+     0.2,
+     2.5,
+     -4.2
+    ],
+    "lookFrom": [
+     -0.1,
+     2.7,
+     -9
+    ],
+    "lookTo": [
+     -0.1,
+     2.75,
+     -9
+    ],
+    "lensMm": 36,
+    "aperture": 0
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "buka_mulut",
+   "start": 74.74,
+   "shot": "tm_mulut",
+   "sceneProps": {
+    "mulut": "0>1 @.2-.7"
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "jilat",
+   "start": 76.26,
+   "shot": "tm_jilat",
+   "sceneProps": {
+    "mulut": "0.15>.6 @0-.15",
+    "lidah": "0>.62 @.12-.35"
+   },
+   "acting": "76.26 scared; 76.72 laugh .25",
+   "character": "ilmuwan"
+  },
+  {
+   "id": "jinak",
+   "start": 77.66,
+   "shot": "tm_teman",
+   "acting": "77.66 surprised; 78.3 happy .4",
+   "character": "ilmuwan"
+  },
+  {
+   "id": "nama",
+   "start": 79.5,
+   "shot": "tm_teman",
+   "sceneProps": {
+    "mulut": "0.1>.45 @.3-.5",
+    "mata": "1>.5 @.4-.6"
+   },
+   "heroPosition": [
+    0.42,
+    0.056,
+    2.0
+   ],
+   "acting": "79.5 happy; 80.0 heart .4",
+   "camera": {
+    "from": [
+     0.05,
+     1.5,
+     7.0
+    ],
+    "to": [
+     0.0,
+     1.5,
+     6.5
+    ],
+    "lookFrom": [
+     -0.12,
+     1.4,
+     1
+    ],
+    "lookTo": [
+     -0.12,
+     1.4,
+     1
+    ],
+    "lensMm": 42
+   },
+   "character": "ilmuwan"
+  },
+  {
+   "id": "malam",
+   "start": 81.04,
+   "shot": "tm_malam_laut",
+   "transitionIn": "black .3"
+  },
+  {
+   "id": "mata",
+   "start": 83.96,
+   "shot": "tm_mata",
+   "caption": "atas"
+  },
+  {
+   "id": "raja",
+   "start": 85.26,
+   "shot": "tm_raja",
+   "sceneProps": {
+    "raja": "0.05>1 @.02-.8",
+    "rajaMulut": "0>.8 @.6-.9"
+   },
+   "caption": "atas"
+  },
+  {
+   "id": "yang_ini",
+   "start": 86.9,
+   "shot": "tm_ilmuwan_malam",
+   "sceneProps": {
+    "raja": 1
+   },
+   "acting": "86.9 scared",
+   "character": "ilmuwan"
+  },
+  {
+   "id": "bukan_kamu",
+   "start": 87.92,
+   "shot": "tm_raja_kecil",
+   "sceneProps": {
+    "rajaMulut": "0.1>1 @.25-.5",
+    "rajaMata": 1,
+    "baja": 1
+   },
+   "end": 91.0,
+   "fadeOut": 0.5,
+   "caption": "atas"
+  }
+ ],
+ "dialogue": [],
+ "sound": {
+  "music": [
+   [
+    0,
+    "misteri",
+    0.8
+   ],
+   [
+    2.4,
+    "ceria",
+    0.75
+   ],
+   [
+    8.6,
+    "hening",
+    0
+   ],
+   [
+    11,
+    "misteri",
+    0.7
+   ],
+   [
+    16.1,
+    "aksi",
+    0.7
+   ],
+   [
+    19.7,
+    "hening",
+    0
+   ],
+   [
+    21.6,
+    "sepi",
+    0.8
+   ],
+   [
+    25.8,
+    "ceria",
+    0.7
+   ],
+   [
+    27.86,
+    "misteri",
+    0.7
+   ],
+   [
+    34.1,
+    "aksi",
+    0.7
+   ],
+   [
+    36.9,
+    "ceria",
+    0.75
+   ],
+   [
+    44.7,
+    "futuristik",
+    0.75
+   ],
+   [
+    49.05,
+    "badai",
+    0.75
+   ],
+   [
+    59.4,
+    "hening",
+    0
+   ],
+   [
+    60.56,
+    "puncak",
+    0.8
+   ],
+   [
+    64.5,
+    "hening",
+    0
+   ],
+   [
+    66.2,
+    "ceria",
+    0.6
+   ],
+   [
+    69.2,
+    "misteri",
+    0.7
+   ],
+   [
+    74.7,
+    "hening",
+    0
+   ],
+   [
+    77.6,
+    "harapan",
+    0.85
+   ],
+   [
+    81,
+    "misteri",
+    0.85
+   ],
+   [
+    85.2,
+    "puncak",
+    0.85
+   ]
+  ],
+  "ambience": {
+   "hum": [
+    [
+     0,
+     0.6
+    ],
+    [
+     38.8,
+     0.6
+    ],
+    [
+     38.9,
+     0
+    ],
+    [
+     44.7,
+     0.5
+    ],
+    [
+     52.3,
+     0.6
+    ],
+    [
+     52.4,
+     0
+    ]
+   ],
+   "ocean": [
+    [
+     0,
+     0
+    ],
+    [
+     38.8,
+     0
+    ],
+    [
+     38.9,
+     0.5
+    ],
+    [
+     44.6,
+     0.5
+    ],
+    [
+     44.7,
+     0
+    ],
+    [
+     52.3,
+     0
+    ],
+    [
+     52.4,
+     0.5
+    ],
+    [
+     67,
+     0.4
+    ],
+    [
+     67.1,
+     0
+    ],
+    [
+     72,
+     0
+    ],
+    [
+     72.1,
+     0.4
+    ],
+    [
+     81,
+     0.5
+    ],
+    [
+     82.5,
+     1
+    ],
+    [
+     91,
+     0.9
+    ]
+   ],
+   "gemuruh": [
+    [
+     0,
+     0
+    ],
+    [
+     54,
+     0
+    ],
+    [
+     55,
+     0.6
+    ],
+    [
+     60.4,
+     0.9
+    ],
+    [
+     64,
+     0.5
+    ],
+    [
+     65,
+     0
+    ],
+    [
+     81.5,
+     0
+    ],
+    [
+     82.6,
+     0.9
+    ],
+    [
+     91,
+     0.7
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    1.25,
+    "auman",
+    0.75
+   ],
+   [
+    5.3,
+    "laser",
+    0.25
+   ],
+   [
+    5.5,
+    "whoosh",
+    0.6
+   ],
+   [
+    7.5,
+    "langkah_raksasa",
+    0.6
+   ],
+   [
+    9.2,
+    "retak",
+    1
+   ],
+   [
+    9.3,
+    "dentang",
+    0.4
+   ],
+   [
+    9.55,
+    "boom",
+    0.5
+   ],
+   [
+    15.2,
+    "retak",
+    0.9
+   ],
+   [
+    16.7,
+    "las",
+    0.8
+   ],
+   [
+    17.5,
+    "dentang",
+    0.7
+   ],
+   [
+    21.05,
+    "boom",
+    0.9
+   ],
+   [
+    22.2,
+    "jantung",
+    0.7
+   ],
+   [
+    23.2,
+    "jantung",
+    0.5
+   ],
+   [
+    24.6,
+    "jantung",
+    0.7
+   ],
+   [
+    25.1,
+    "jantung",
+    0.8
+   ],
+   [
+    25.5,
+    "jantung",
+    0.9
+   ],
+   [
+    26.9,
+    "langkah_raksasa",
+    0.8
+   ],
+   [
+    27.4,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    28.2,
+    "uap",
+    0.8
+   ],
+   [
+    29.9,
+    "uap",
+    0.5
+   ],
+   [
+    32.9,
+    "auman_marah",
+    0.5
+   ],
+   [
+    34.4,
+    "whoosh",
+    0.4
+   ],
+   [
+    36.0,
+    "dentang",
+    0.8
+   ],
+   [
+    36.4,
+    "uap",
+    0.6
+   ],
+   [
+    39.2,
+    "cebur",
+    0.6
+   ],
+   [
+    40.15,
+    "auman_lapar",
+    0.6
+   ],
+   [
+    42.65,
+    "cebur",
+    0.6
+   ],
+   [
+    42.9,
+    "kunyah",
+    0.9
+   ],
+   [
+    43.8,
+    "kunyah",
+    0.8
+   ],
+   [
+    46.5,
+    "dentang",
+    0.7
+   ],
+   [
+    46.9,
+    "beep",
+    0.8
+   ],
+   [
+    50.2,
+    "sirene",
+    0.7
+   ],
+   [
+    52.6,
+    "ignite",
+    0.7
+   ],
+   [
+    54.1,
+    "gempa",
+    0.5
+   ],
+   [
+    55.5,
+    "beep",
+    0.7
+   ],
+   [
+    56.2,
+    "beep",
+    0.8
+   ],
+   [
+    56.8,
+    "beep",
+    0.9
+   ],
+   [
+    59.5,
+    "whoosh",
+    0.6
+   ],
+   [
+    60.5,
+    "laser",
+    1
+   ],
+   [
+    60.6,
+    "auman_laser",
+    0.7
+   ],
+   [
+    62.4,
+    "laser",
+    0.7
+   ],
+   [
+    62.95,
+    "thunder",
+    0.9
+   ],
+   [
+    63.5,
+    "boom",
+    1
+   ],
+   [
+    67.2,
+    "beep",
+    0.7
+   ],
+   [
+    72.1,
+    "langkah_raksasa",
+    0.8
+   ],
+   [
+    72.8,
+    "langkah_raksasa",
+    0.8
+   ],
+   [
+    74.8,
+    "auman_lapar",
+    0.45
+   ],
+   [
+    76.45,
+    "slurp",
+    1
+   ],
+   [
+    78.0,
+    "auman_jinak",
+    0.7
+   ],
+   [
+    80.6,
+    "auman_jinak",
+    0.6
+   ],
+   [
+    82.4,
+    "gempa",
+    0.8
+   ],
+   [
+    84.2,
+    "cebur",
+    0.6
+   ],
+   [
+    85.3,
+    "semburan",
+    0.7
+   ],
+   [
+    85.5,
+    "cebur",
+    0.9
+   ],
+   [
+    88.55,
+    "auman_laut",
+    1
+   ]
+  ]
+ }
+}

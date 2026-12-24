@@ -172,6 +172,7 @@ if "angkasa" in A:  # wide, slow planet drone
     for c in (0, 1): amb[:, c] += sum(np.sin(2 * np.pi * f * tt + c * 0.9 + 1.5 * np.sin(2 * np.pi * tt * r)) * a for f, a, r in [(55, 0.05, 0.05), (82.4, 0.03, 0.07), (164.8, 0.014, 0.11), (246.9, 0.008, 0.13)]) * curve(A["angkasa"])
 
 # ---------------- effects ----------------
+import make_roar
 def T(d): return np.arange(int(d * SR)) / SR
 def n_(d): return rng.standard_normal(int(d * SR))
 def fx(name):
@@ -224,6 +225,22 @@ def fx(name):
     if name == "sonar": t = T(3.0); return [(0, np.sin(2 * np.pi * 523 * t + 1.2 * np.sin(2 * np.pi * 3 * t) * np.exp(-t * 2)) * np.exp(-t * 1.7) * np.clip(t / 0.02, 0, 1) * 0.24, 0), (0.42, np.sin(2 * np.pi * 523 * t) * np.exp(-t * 2.2) * 0.09, 0.5), (0.84, np.sin(2 * np.pi * 523 * t) * np.exp(-t * 2.4) * 0.05, -0.5)]
     if name == "retak": return [(rng.uniform(0, 0.55), filt(n_(0.09), [400, 4200], "band") * np.exp(-T(0.09) * 55) * rng.uniform(0.3, 0.9), rng.uniform(-0.4, 0.4)) for _ in range(15)]
     if name == "plung": t = T(0.5); return [(0, np.sin(2 * np.pi * np.cumsum(180 + 620 * (t / 0.5) ** 2) / SR) * np.exp(-t * 9) * 0.5 + filt(n_(0.5), [600, 3500], "band") * np.exp(-t * 14) * 0.35, 0)]
+    # monsters: voices from scripts/make_roar.py (change them there)
+    roar_ = lambda k, v: [(0, make_roar.voice(k) * v, 0)]
+    if name == "auman": return roar_("1_titan", 0.75)
+    if name == "auman_marah": return roar_("2_naga_purba", 0.7)
+    if name == "auman_laut": return roar_("3_paus_raksasa", 0.8)
+    if name == "auman_lapar": return roar_("4_buaya_purba", 0.7)
+    if name == "auman_laser": return roar_("5_reaktor", 0.75)
+    if name == "auman_jinak": return roar_("6_jinak", 0.7)
+    if name == "laser":  # beam: hard attack, buzzing core, sizzling air
+        d = 2.6; t = T(d); e = np.clip(t / 0.015, 0, 1) * np.clip((d - t) / 0.5, 0, 1); f = 190 + 900 * np.exp(-t * 14) + 9 * np.sin(2 * np.pi * 7 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+        return [(0, (np.tanh(3 * (np.sin(ph) + np.sin(ph * 1.503) + 0.6 * np.sin(ph * 4.02))) * 0.26 + filt(n_(d), [1500, 8000], "band") * 0.22 * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * t))) * e, 0)]
+    if name == "jantung": t = T(0.5); beat = np.sin(2 * np.pi * np.cumsum(58 + 90 * np.exp(-t * 26)) / SR) * np.exp(-t * 11) + filt(n_(0.5), [160, 500], "band") * np.exp(-t * 34) * 0.5; return [(0, beat, 0), (0.2, beat * 0.7, 0)]
+    if name == "langkah_raksasa": t = T(1.3); return [(0, np.sin(2 * np.pi * np.cumsum(82 * np.exp(-t * 7) + 34) / SR) * np.exp(-t * 4.5) * 0.9 + filt(n_(1.3), [110, 700], "band") * np.exp(-t * 13) * 0.7, 0)]
+    if name == "kunyah": return [(i * 0.2 + rng.uniform(0, 0.03), filt(n_(0.16), [350, 3200], "band") * np.exp(-T(0.16) * 30) * 0.8 + metal((190 + i * 31, 610), 0.16, 26, 0.12), 0.1) for i in range(4)]
+    if name == "cebur": t = T(1.7); return [(0, filt(n_(1.7), [250, 5200], "band") * np.clip(t / 0.06, 0, 1) * np.exp(-t * 3) * 0.65 + filt(n_(1.7), [60, 260], "band") * np.exp(-t * 5) * 0.8, 0)]
+    if name == "slurp": t = T(0.6); f = 260 + 900 * (t / 0.6) ** 1.6; return [(0, filt(n_(0.6) * (0.55 + 0.45 * np.sin(2 * np.pi * 27 * t)), [500, 3600], "band") * np.sin(np.pi * t / 0.6) * 0.5 + np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.6) * 0.16, 0)]
     raise SystemExit(f"Unknown sfx: {name}")
 for ev in snd.get("sfx", []):
     for dt, x, pan in fx(ev[1]):

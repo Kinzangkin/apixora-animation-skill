@@ -57,6 +57,9 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
+  - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
+  - teluk_kota: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `nyala`, `perut`, `baja`, `getar`, `panas`, `monster`, `skala`, `posX`, `posZ`, `hadap`, `dalam`, `kapal`, `laser`, `sapu`, `belah`, `bara`, `asap`, `ombak`, `laut`, `raja`, `rajaX`, `rajaZ`, `rajaSkala`, `rajaMata`, `rajaMulut`, `rajaToleh`, `dermaga`
+  - perut_monster: `napas`, `detak`, `tombol`, `asam`, `getar`, `reaktor`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -399,6 +402,65 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `lp_kokpit_turun`: sedang; dari kokpit kosong, awan naik menelan kaca depan
 - `lp_menghilang`: jauh; senja, mesin diam, hidung pesawat menunduk pelan lalu hilang ke dalam awan
 
+### Lab Monster
+**hanggar rahasia tempat monster Gorgara dirakit: landasan bundar bergaris bahaya, menara perancah, derek jembatan, layar hologram raksasa, lengan las, sinar pembesar**
+- `lm_komodo`: dekat; komodo kecil di meja uji, di bawah penyinar
+- `lm_membesar`: jauh; komodo disinari lalu membesar seratus kali
+- `lm_berdiri`: rendah; Gorgara bangkit dari lantai, menjulang (tanpa sirip)
+- `lm_kaki`: dekat rendah; kakinya menekuk lalu patah
+- `lm_holo_tulang`: sedang; hologram: tulang kecil kuat, tulang besar retak di bawah beban raksasa
+- `lm_las`: sedang; pelat baja diturunkan derek, lengan robot mengelas kaki, percikan
+- `lm_bangga`: jauh; Gorgara berlapis baja berdiri tegak, seluruh hanggar terlihat. Pembuka lab
+- `lm_pingsan`: jauh; Gorgara pingsan, roboh berdebam, debu menyembur
+- `lm_jantung`: sedang; rontgen: satu jantung kewalahan
+- `lm_tiga_jantung`: dekat; rontgen: jantung kedua dan ketiga tumbuh dan berdetak
+- `lm_jalan`: jauh rendah; Gorgara bangun dan berjalan ke arah kamera
+- `lm_uap`: sedang; badannya memerah dan berasap
+- `lm_sirip`: sedang; sirip raksasa diturunkan ke punggung (dilihat dari samping belakang)
+- `lm_reaktor`: sedang; reaktor menyala diturunkan derek ke perut
+- `lm_alarm`: jauh; alarm merah, hitung mundur, sirip dan perut menyala, badan bergetar
+- `lm_ms` (ada tokoh): sedang; ilmuwan bicara, kaki Gorgara di belakangnya
+- `lm_cu` (ada tokoh): dekat; wajah ilmuwan
+- `lm_sorak` (ada tokoh): sedang rendah; ilmuwan bersorak di depan Gorgara yang menjulang
+- `lm_panik` (ada tokoh): sedang; ilmuwan panik dalam alarm merah
+- `lm_belakang` (ada tokoh): sedang rendah; dari balik punggung ilmuwan menatap Gorgara
+
+### Teluk Kota
+**teluk berkota pelabuhan mini di kaki gunung kembar untuk adegan monster raksasa: Gorgara, kapal ikan yang dimakan, sinar laser, gunung terbelah; laut 1 = laut lepas malam tempat Raja Laut muncul**
+- `tm_wide`: jauh; pembuka: teluk, kota pelabuhan, mercusuar, dan gunung kembar di siang hari
+- `tm_lapar`: jauh; Gorgara berjalan di air pelabuhan mencari makan, kota setinggi pinggangnya
+- `tm_kapal`: sedang; satu kapal ikan utuh digigit, diangkat, dan ditelan (kapal 0>1)
+- `tm_isi`: jauh rendah; energi menumpuk: sirip menyala biru, badan bergetar, langit gelap
+- `tm_perut`: dekat; perut menyala dan bergetar
+- `tm_laser_samping`: sedang; dari samping depan, laser menyembur dari mulut melewati kamera
+- `tm_laser_belakang`: jauh; dari balik punggung Gorgara, laser menyapu naik gunung
+- `tm_belah`: jauh; gunung terbelah dua: bibir meleleh, batu runtuh, debu (belah 0>1)
+- `tm_sisa`: jauh; sesudahnya: gunung terbelah berasap, Gorgara menatap hasilnya
+- `tm_menoleh`: sedang; Gorgara berbalik lalu menatap lurus ke kamera
+- `tm_mulut`: dekat; kepala raksasa mendekat, mulut terbuka lebar
+- `tm_jilat` (ada tokoh): sedang; Gorgara menjilat ilmuwan di dermaga
+- `tm_teman` (ada tokoh): sedang; senja, ilmuwan mengelus Gorgara yang jinak dan memberi nama
+- `tm_ilmuwan` (ada tokoh): dekat; wajah ilmuwan di dermaga, teluk di belakang
+- `tm_malam_laut`: jauh; laut lepas malam di bawah bulan, ombak membesar, sesuatu bergerak di bawah air
+- `tm_mata`: sedang; sepasang mata menyala tepat di permukaan air
+- `tm_raja`: jauh; Raja Laut naik dari laut, air tumpah dari tubuhnya
+- `tm_raja_kecil`: jauh; dari belakang Gorgara yang tampak kecil di hadapan Raja Laut
+- `tm_ilmuwan_malam` (ada tokoh): sedang; dari belakang ilmuwan di dermaga, Raja Laut menjulang di laut
+
+### Perut Monster
+**bagian dalam lambung raksasa bergaya kartun: dinding daging berusuk, danau asam menggelegak, kapal nelayan setengah tercerna, reaktor biru, dan tombol merah darurat di bawah kubah kaca**
+- `pm_wide`: jauh; seluruh isi perut terungkap: tombol di tengah, kapal nelayan, reaktor. Pembuka
+- `pm_dorong`: jauh ke dekat; kamera meluncur di atas asam sampai ke tombol merah
+- `pm_tombol`: dekat; tombol merah besar di bawah kubah kaca, berkedip
+- `pm_tombol_bahaya`: dekat; tombol berkedip dalam gelap merah, semuanya bergetar
+- `pm_reaktor`: sedang; reaktor biru di dinding perut, pipa menembus daging
+- `pm_kapal`: sedang; kapal nelayan setengah tercerna, terapung di asam
+- `pm_asam`: dekat rendah; permukaan asam menggelegak, tombol di kejauhan
+- `pm_bahaya_wide`: jauh; perut bergejolak, asam naik, reaktor berdenyut, lampu merah
+- `pm_ms` (ada tokoh): sedang; tokoh bicara di tepi danau asam, tombol di belakangnya
+- `pm_cu` (ada tokoh): dekat; wajah tokoh
+- `pm_belakang` (ada tokoh): sedang; dari balik punggung tokoh yang melihat tombol di seberang asam
+
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)
 - `hero_streetwear`: anak muda kota: jaket oranye, syal kuning, rambut acak
@@ -412,6 +474,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `robot_ladang`: robot ramah: badan kuning, wajah layar
 - `pekerja_proyek`: pekerja proyek: helm kuning, rompi oranye bergaris pantul
 - `mandor`: mandor/insinyur sipil: helm putih, rompi, kacamata, tablet gambar kerja
+- `ilmuwan`: ilmuwan muda ("kamu" di film monster): jas lab putih, kacamata pelindung di kepala, rambut acak
 
 Pose tokoh umum:
 - Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`

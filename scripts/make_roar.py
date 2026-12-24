@@ -83,6 +83,10 @@ VOICES = {
         layers=((1, 1), (0.5, 0.45)), formants=[([(0, 300), (0.7, 680), (1, 420)], 120, 1), ([(0, 900), (0.7, 1500), (1, 1000)], 180, 0.5), ([(0, 2500), (1, 2500)], 400, 0.15)], tail=1.2, wet=0.18),
 }
 
+def voice(name):  # clean mono at SR, for make_soundtrack.py
+    y = sosfilt(butter(2, 45, "high", fs=SR, output="sos"), roar(**VOICES[name])); return y / (np.sqrt((y[: 3 * SR] ** 2).mean()) * 5 + 1e-9)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "projects/membuat-godzilla/output/auman"); out.mkdir(parents=True, exist_ok=True)
     for name in sys.argv[2:] or VOICES:

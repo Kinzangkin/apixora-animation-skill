@@ -121,6 +121,7 @@ export function sepanjang(a, c, r) {
   const s = [h[1] * n[2] - h[2] * n[1], h[2] * n[0] - h[0] * n[2], h[0] * n[1] - h[1] * n[0]], q = Math.hypot(...s), x = s.map((v) => v / q), z = [x[1] * n[2] - x[2] * n[1], x[2] * n[0] - x[0] * n[2], x[0] * n[1] - x[1] * n[0]];
   return new Float32Array([...x.map((v) => v * r), 0, ...d, 0, ...z.map((v) => v * r), 0, ...a, 1]);
 }
-export const batangSinar = (col) => (b) => b.addLathe(0, 0, [[0.05, 0, col], [0.30, 0.02, col], [0.55, 0.06, col], [0.8, 0.14, col], [1, 0.30, col], [1, 1, col]], 24, [1, 0, 1]);
-/** Pilin energi yang membelit sinar. */
-export const pilin = (col) => (b) => { for (const k of [0, Math.PI]) b.addTube(Array.from({ length: 121 }, (_, i) => { const a = k + i * 0.42; return [Math.cos(a), i / 120, Math.sin(a)]; }), Array(121).fill(0.22), col, [1, 0, 1], 5); };
+export const batangSinar = (col) => (b) => b.addLathe(0, 0, [[0.55, 0, col], [1, 0.03, col], [1, 0.06, col], [1, 0.5, col], [1, 1, col]], 24, [1, 0, 1]);
+/** Pilin energi yang membelit sinar. Dibuat sepanjang PILIN_L lalu dimampatkan ke y 0..1, supaya tabungnya tidak melar menembus pangkal sinar. */
+export const PILIN_L = 45;
+export const pilin = (col) => (b) => { for (const k of [0, Math.PI]) b.addTube(Array.from({ length: 241 }, (_, i) => { const a = k + i * 0.21, e = Math.min(1, 0.25 + i / 60); return [Math.cos(a) * e, 0.5 + (i / 240) * (PILIN_L - 1), Math.sin(a) * e]; }), Array.from({ length: 241 }, (_, i) => 0.09 * Math.min(1, 0.2 + i / 40)), col, [1, 0, 1], 5); };

@@ -91,3 +91,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #104 Hewan: gerakkan lewat `maju` (meter), dan cek kamera khusus tidak masuk ke dalam mobil atau bunga (`snapshot --at`).
 - #105 Suara makhluk dibuat dari nol dengan `scripts/make_roar.py` (sfx `auman*`), bukan rekaman film. "Pilihan suara" bisa berarti suara makhluknya, bukan narator: tanyakan bila ada dua arti.
 - #106 Monster 3D yang berbagi beberapa dunia: tetapkan kontrak pose dan titik (`gorgara_kit.js`) dulu, lalu dunia dikerjakan bersamaan. `caption: "atas"` untuk close-up monster, karena penjaga wajah hanya mengenal tokoh 2D.
+- #107 Laser/semburan harus tampak keluar dari DALAM mulut: pakai titik `tenggorok` (bukan ujung rahang `mulut`), kepala diarahkan ke sasaran, dan cahaya di pangkal kecil. Periksa detik pertama dari samping dan dari belakang dengan `--at`.
+- #108 Subtitle tanpa kotak latar (pilihan pengguna, semua video): teks tebal, garis tepi gelap, dan bayangan halus di `tiktok_captions.js`. Jangan kembalikan kotaknya.

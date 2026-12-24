@@ -5,9 +5,9 @@ import { mat4 } from '../../engine/math.js';
 import { C, METAL, PAINT, W, mix, mul, rnd } from '../props/parts.js';
 import { kepul, noise } from '../props/laut_kit.js';
 import { menara } from '../props/kota_kit.js';
-import { GORGARA_MESHES, drawGorgara, titikGorgara } from '../props/gorgara_kit.js';
+import { GORGARA_MESHES, drawGorgara, arahMulut, titikGorgara } from '../props/gorgara_kit.js';
 import { RAJA_LAUT_MESHES, drawRajaLaut, titikRajaLaut } from '../props/raja_laut_kit.js';
-import { TINGKAT, batangSinar, belahan, bibir, buih, derekPelabuhan, dermagaKecil, ease, kapalIkan, mercusuar, petakOmbak, pilin, sepanjang, tambatan, tinggiGunung } from '../props/teluk_kit.js';
+import { TINGKAT, batangSinar, belahan, bibir, buih, derekPelabuhan, dermagaKecil, ease, kapalIkan, mercusuar, petakOmbak, PILIN_L, pilin, sepanjang, tambatan, tinggiGunung } from '../props/teluk_kit.js';
 
 const AIR = -0.55, PELAT = 0.02, GX = 3.0, GZ = -31, L = 10, SINAR = [0.30, 0.72, 1.0], PUTIH = [0.80, 0.94, 1.0], BARA = [1.0, 0.45, 0.12];
 const POSE = ['tegak', 'patah', 'langkah', 'badan', 'toleh', 'tunduk', 'mulut', 'lidah', 'mata', 'marah', 'sirip', 'nyala', 'perut', 'baja', 'getar', 'panas'];
@@ -20,9 +20,13 @@ function gorgara(p, t) {
   const target = sasaran(p), aim = Math.atan2(target[0] - x, target[2] - z);
   const ry = num(p.hadap, las > 0.001 ? aim : 0.35), pose = {};
   for (const n of POSE) if (p[n] !== undefined) pose[n] = p[n];
-  if (las > 0.001) { pose.mulut ??= Math.max(0.85, las); pose.tunduk ??= -0.12; pose.nyala ??= 1; pose.marah ??= 0.6; pose.getar ??= 0.25 * las; }
+  if (las > 0.001) { pose.mulut ??= Math.max(0.85, las); pose.nyala ??= 1; pose.marah ??= 0.6; pose.getar ??= 0.25 * las; }
   if (eat) { pose.tunduk ??= 0.95 * ease(0, 0.2, k) * (1 - ease(0.34, 0.6, k)) - 0.55 * ease(0.45, 0.62, k) * (1 - ease(0.86, 1, k)); pose.mulut ??= Math.max(ease(0.05, 0.24, k) * (1 - 0.62 * ease(0.26, 0.34, k)), ease(0.56, 0.64, k)) * (1 - ease(0.72, 0.78, k)) + 0.22 * ease(0.80, 0.84, k) * (1 - ease(0.86, 0.90, k)); }
   const base = xf(x, AIR - wade * s + Math.sin(t * 1.1) * 0.03 * s, z, ry, s);
+  if (las > 0.001 && pose.tunduk === undefined) { // kepala mendongak sampai moncongnya tepat searah sinar
+    let a = -1, b = 0.3;
+    for (let i = 0; i < 9; i++) { pose.tunduk = (a + b) / 2; const o = titikGorgara(base, pose, t, 'tenggorok'), d = arahMulut(base, pose, t); if (d[1] / Math.hypot(d[0], d[2]) > (target[1] - o[1]) / Math.hypot(target[0] - o[0], target[2] - o[2])) a = pose.tunduk; else b = pose.tunduk; }
+  }
   return { base, pose, s, x, z, ry };
 }
 const xf = (x, y, z, ry, s, rx = 0, rz = 0) => mat4.multiply(mat4.trs(x, y, z, ry, 1, 1, 1), mat4.multiply(rot(rx, rz), mat4.trs(0, 0, 0, 0, s, s, s)));
@@ -106,7 +110,7 @@ export default {
     batu0: (b) => b.addRock(0, 0, 0, 1, 0.85, 0.95, [0.24, 0.19, 0.16], 3, 11, 8), batu1: (b) => b.addRock(0, 0, 0, 0.9, 1, 1, [0.30, 0.25, 0.20], 7, 11, 8),
     pijar: (b) => b.addSphere(0, 0, 0, 1, 1, 1, [1, 0.5, 0.14], [0.5, 0, 3], 8, 6), cipratan: (b) => b.addSphere(0, 0, 0, 1, 1, 1, [0.72, 0.84, 0.88], [0.3, 0, 0.25], 8, 6),
     debu0: kepul(1), debu1: kepul(2), debu2: kepul(3),
-    sinar: batangSinar(SINAR), inti: batangSinar(PUTIH), pilin: pilin([0.45, 0.82, 1]),
+    inti: batangSinar(PUTIH), pilin: pilin([0.45, 0.82, 1]),
     karang(b) { b.surface('batu', () => { for (const [x, z, r, h] of [[-7.5, -17, 1.8, 2.6], [-9.2, -19, 2.4, 4.0], [9.5, -24, 2.6, 3.6], [7.6, -21, 1.2, 1.5]]) b.addRock(x, AIR + h * 0.2, z, r, h, r * 0.9, [0.11, 0.115, 0.13], Math.round(x + 20)); }); },
   },
 
@@ -147,7 +151,7 @@ export default {
     tm_kapal: { desc: 'sedang; satu kapal ikan utuh digigit, diangkat, dan ditelan (kapal 0>1)', showCharacter: false, sceneProps: { dermaga: 0, posX: -0.9, posZ: -9.6, hadap: 0.5, kapal: { from: 0.02, to: 0.999, start: 0.04, end: 0.92, ease: 'linear' }, ombak: 0.18 }, camera: { from: [1.0, 0.9, -1.8], to: [0.7, 1.1, -2.4], lookFrom: [-0.3, 1.5, -9], lookTo: [-0.4, 2.1, -9], lensMm: 32, aperture: 0 } },
     tm_isi: { desc: 'jauh rendah; energi menumpuk: sirip menyala biru, badan bergetar, langit gelap', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, posX: -0.4, posZ: -9.2, hadap: 0.6, nyala: { from: 0.1, to: 1 }, perut: { from: 0.2, to: 1 }, getar: { from: 0.1, to: 0.8 }, marah: 0.2, tunduk: 0.2, ombak: 0.3 }, camera: { from: [0.9, -0.1, -2.2], to: [0.7, -0.15, -3.0], lookFrom: [-0.3, 1.9, -9], lookTo: [-0.3, 2.2, -9], lensMm: 30, aperture: 0 } },
     tm_perut: { desc: 'dekat; perut menyala dan bergetar', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, posX: 0, posZ: -9, hadap: 0.25, nyala: 1, perut: { from: 0.4, to: 1 }, getar: 0.9, ombak: 0.3 }, camera: { from: [0.7, 0.7, -4.9], to: [0.5, 0.9, -5.5], lookFrom: [0, 1.0, -9], lookTo: [0, 1.05, -9], lensMm: 40, aperture: 0 } },
-    tm_laser_samping: { desc: 'sedang; dari samping depan, laser menyembur dari mulut melewati kamera', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, posX: -1.6, posZ: -11, laser: { from: 0, to: 1, start: 0.12, end: 0.22 }, ombak: 0.35, sapu: 0.6 }, camera: { from: [3.4, 1.5, -13.4], to: [3.0, 1.4, -14.2], lookFrom: [-0.6, 3.1, -11.6], lookTo: [-0.6, 3.1, -11.9], lensMm: 30, aperture: 0 } },
+    tm_laser_samping: { desc: 'sedang; dari samping depan, laser menyembur dari mulut melewati kamera', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, posX: -1.6, posZ: -11, laser: { from: 0, to: 1, start: 0.12, end: 0.22 }, ombak: 0.35, sapu: 0.6 }, camera: { from: [4.6, 1.7, -14.2], to: [4.2, 1.6, -14.8], lookFrom: [-0.7, 3.3, -12.5], lookTo: [-0.7, 3.35, -12.8], lensMm: 29, aperture: 0 } },
     tm_laser_belakang: { desc: 'jauh; dari balik punggung Gorgara, laser menyapu naik gunung', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, posX: -1.5, posZ: -10, laser: { from: 0, to: 1, start: 0.04, end: 0.14 }, sapu: { from: 0, to: 1, start: 0.15, end: 0.95 }, ombak: 0.35 }, camera: { from: [-2.3, 2.6, -1.4], to: [-2.0, 2.8, -2.2], lookFrom: [0.5, 3.3, -20], lookTo: [0.7, 3.6, -20], lensMm: 29, aperture: 0 } },
     tm_belah: { desc: 'jauh; gunung terbelah dua: bibir meleleh, batu runtuh, debu (belah 0>1)', showCharacter: false, lighting: 'tm_laser', sceneProps: { dermaga: 0, monster: 0, belah: { from: 0, to: 1, start: 0.06, end: 0.95 }, ombak: 0.3 }, camera: { from: [1.2, 2.2, -9.5], to: [1.6, 2.6, -8.0], lookFrom: [3.0, 5.2, -31], lookTo: [3.0, 4.9, -31], lensMm: 30, aperture: 0 } },
     tm_sisa: { desc: 'jauh; sesudahnya: gunung terbelah berasap, Gorgara menatap hasilnya', showCharacter: false, lighting: 'tm_senja', sceneProps: { dermaga: 0, belah: 1, asap: 1, posX: -1.6, posZ: -10.5, hadap: 2.7, tunduk: 0.15 }, camera: { from: [-0.4, 2.0, -0.8], to: [-0.2, 2.3, 0.2], lookFrom: [0.6, 2.9, -20], lookTo: [0.6, 3.0, -20], lensMm: 29, aperture: 0 } },
@@ -200,10 +204,12 @@ function kapal({ draw, mesh, life, t, p, at }, G) {
 }
 
 function sinar({ draw, mesh, life, t, p, at }, G, k) {
-  const a = titikGorgara(G.base, G.pose, t, 'mulut'), c = sasaran(p), f = denyut(t), r = (0.26 + 0.05 * Math.sin(t * 23)) * k * (G.s / 0.48), q = lerp3(a, c, Math.min(1, k * 1.25));
-  draw(mesh.sinar, sepanjang(a, q, r * 2.7), { glow: 0.22 * f }); draw(mesh.sinar, sepanjang(a, q, r * 1.55), { glow: 0.55 * f }); draw(mesh.inti, sepanjang(a, q, r * 0.75), { glow: 1.5 });
-  const M = sepanjang(a, q, r * 1.5), ca = Math.cos(t * 16), sa = Math.sin(t * 16), R = new Float32Array([ca, 0, -sa, 0, 0, 1, 0, 0, sa, 0, ca, 0, 0, 0, 0, 1]); draw(mesh.pilin, mat4.multiply(M, R), { glow: 0.55 });
-  life.halo(draw, ...a, r * 4.2, 0.55 * f, SINAR); life.halo(draw, ...a, r * 2.0, 0.9, PUTIH);
+  const a = titikGorgara(G.base, G.pose, t, 'tenggorok'), c = sasaran(p), f = denyut(t), r = (0.26 + 0.05 * Math.sin(t * 23)) * k * (G.s / 0.48), q = lerp3(a, c, Math.min(1, k * 1.25));
+  draw(mesh.inti, sepanjang(a, q, r * 0.8), { glow: 1.6 });
+  const M = sepanjang(a, q, r * 1.5), ca = Math.cos(t * 16), sa = Math.sin(t * 16), R = new Float32Array([ca, 0, -sa, 0, 0, 1, 0, 0, sa, 0, ca, 0, 0, 0, 0, 1]); draw(mesh.pilin, mat4.multiply(mat4.multiply(M, R), mat4.trs(0, 0, 0, 0, 1, 1 / PILIN_L, 1)), { glow: 0.35 });
+  life.halo(draw, ...a, r * 1.7, 0.45 * f, SINAR); life.halo(draw, ...a, r * 0.9, 0.9, PUTIH);
+  const n = Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]);
+  for (let d = 0.35; d < n; d += 0.2 + d * 0.022) { const w = r * (0.5 + ease(0.2, 2.4, d) * 1.15) * (1 + 0.10 * Math.sin(d * 5 - t * 40)); life.halo(draw, ...lerp3(a, q, d / n), w, 0.36 * f, SINAR); life.halo(draw, ...lerp3(a, q, d / n), w * 0.55, 0.36, PUTIH); }
   if (k < 0.8) return;
   life.halo(draw, ...c, 2.6 * f, 0.30, SINAR); life.halo(draw, ...c, 1.1 * f, 0.9, PUTIH); life.halo(draw, c[0], c[1], c[2], 1.8, 0.4, BARA);
   for (let i = 0; i < 40; i++) { const u = fr(t * (0.9 + rnd(i) * 0.8) + rnd(i, 2)), an = rnd(i, 3) * 6.3, v = 1.4 + rnd(i, 4) * 3.2; draw(mesh.pijar, at(c[0] + Math.cos(an) * v * u, c[1] + Math.sin(an) * v * u + 1.2 * u - 3.2 * u * u, c[2] + 0.4 + 2.2 * u * rnd(i, 5), { s: 0.085 * (1 - u) + 0.01 })); }

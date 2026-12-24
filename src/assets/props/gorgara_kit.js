@@ -3,7 +3,7 @@
 // CONTRACT (keep names and meaning; other files rely on it)
 //   drawGorgara({ draw, mesh, life, shadow }, base, pose, t)    whole animal
 //   drawIsiGorgara({ draw, mesh, life, shadow }, base, pose, t) x-ray: skeleton + organs only, same pose, same place
-//   titikGorgara(base, pose, t, 'mulut' | 'perut' | 'punggung' | 'kepala' | 'mata' | 'kaki') -> world [x, y, z]
+//   titikGorgara(base, pose, t, 'mulut' (jaw tip) | 'tenggorok' (inside the mouth, beam origin) | 'perut' | 'punggung' | 'kepala' | 'mata' | 'kaki') -> world [x, y, z]
 //   arahMulut(base, pose, t) -> unit vector the open mouth points along (laser)
 // Extra: KOMODO_MESHES + drawKomodo(ctx, base, { langkah, toleh, lidah }, t), JARAK_LANGKAH, rangka(pose, t).
 // Shapes: gorgara_bentuk.js. X-ray: gorgara_isi.js.
@@ -129,7 +129,7 @@ export function drawGorgara({ draw, mesh, life, shadow }, base, pose = {}, t = 0
 export function drawIsiGorgara(c, base, pose = {}, t = 0) { gambarIsi(c, base, rangka(pose, t), t, { q, bingkai, titik, arah, sub, add, pas, xform }); }
 
 export function titikGorgara(base, pose = {}, t = 0, nama = 'kepala') {
-  const R = rangka(pose, t), m = { mulut: [R.rahang, [0, 0.10, 2.55]], perut: [R.T, [0, 0.95, 1.70]], punggung: [R.T, [0, 1.9, -1.3]], kepala: [R.kepala, [0, 0.6, 0.6]], mata: [R.kepala, MATA[0]], kaki: [mat4.identity(), [0, 0, 1]] }[nama];
+  const R = rangka(pose, t), m = { mulut: [R.rahang, [0, 0.10, 2.55]], tenggorok: [R.kepala, [0, -0.12, 0.95]], perut: [R.T, [0, 0.95, 1.70]], punggung: [R.T, [0, 1.9, -1.3]], kepala: [R.kepala, [0, 0.6, 0.6]], mata: [R.kepala, MATA[0]], kaki: [mat4.identity(), [0, 0, 1]] }[nama];
   if (!m) throw new Error(`titikGorgara: "${nama}" tidak ada`);
   return titik(q(base, m[0]), m[1]);
 }

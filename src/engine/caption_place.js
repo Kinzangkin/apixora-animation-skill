@@ -34,7 +34,7 @@ export function chooseSlot(samples, slots, box) {
 }
 
 export function createCaptionPlacer(renderer, w, h) {
-  const cache = new Map(), slots = captionSlots(w, h), halfH = (Math.min(w, h) * 0.058 * 0.65 + 8) / h;
+  const cache = new Map(), slots = captionSlots(w, h), halfH = (Math.min(w, h) * 0.066 * 0.65 + 8) / h;
   const box = { halfW: Math.min(0.42, (0.36 * Math.min(w, h)) / w + 0.04), halfH };
   /** { y, body, face }: body/face = share of the caption box that lies over a character, for QA */
   return (sb, tm, index) => {

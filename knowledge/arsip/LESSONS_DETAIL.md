@@ -549,3 +549,11 @@
 ### [2026-12-22] #098 — Kantong plastik terlihat sebelum "ternyata bukan"
 - Gejala: kantong putih berlabel merah sudah jelas saat narator bertanya "Apakah itu makhluk baru?"; berkas lampu melayang di atas kepala; elips abu-abu muncul sebelum lampu menyala (`glow: 0` digambar sebagai benda padat).
 - Perbaikan: sceneProps `samar` di `palung_laut`, berkas diturunkan ke lampu helm, halo hanya digambar bila k > 0.01.
+
+### [2026-12-24] #107 — Laser tidak keluar dari mulut
+- Gejala: di adegan "Laser!" sinar tampak keluar dari dada, dan pecahan cahaya muncul di belakang punggung.
+- Sebab: titik awal di ujung rahang bawah, kepala tidak mendongak ke sasaran, halo pangkal terlalu besar, dan tabung `pilin` melar 22% panjang sinar ke belakang karena dimampatkan ke y 0..1.
+- Perbaikan: titik `tenggorok`, `tunduk` dicari otomatis sampai `arahMulut` searah sasaran, `PILIN_L`, dan badan sinar dari rangkaian halo.
+
+### [2026-12-24] #108 — Subtitle tanpa kotak latar
+- Permintaan pengguna: teks saja. Kotak di `tiktok_captions.js` dihapus; ukuran 0.058 → 0.066, garis tepi 0.22 → 0.26, ditambah bayangan halus.

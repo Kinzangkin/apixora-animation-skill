@@ -4,7 +4,7 @@
 export function drawTikTokCaption(ctx, width, height, words, currentSec, style = {}) {
   if (!words || words.length === 0) return;
 
-  let fontSize = style.fontSize || Math.round(Math.min(width, height) * 0.058);
+  let fontSize = style.fontSize || Math.round(Math.min(width, height) * 0.066);
   const accentColor = style.accentColor || '#ffca28';
   const textColor = style.textColor || '#ffffff';
   const strokeColor = style.strokeColor || '#0f172a';
@@ -38,7 +38,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.22));
+  ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.26));
 
   const measure = () => {
     // The active word is drawn 1.12x with a thick outline, so the gap must be wider than a normal space
@@ -52,7 +52,7 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   if (m.total > maxW) {
     fontSize = Math.floor(fontSize * (maxW / m.total));
     ctx.font = `900 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
-    ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.22));
+    ctx.lineWidth = Math.max(4, Math.round(fontSize * 0.26));
     m = measure();
   }
   const { gap: spaceW, w: widths, total: totalW } = m;
@@ -60,13 +60,8 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
   const y = Math.round(height * (style.y ?? 0.77));
   let x = (width - totalW) / 2;
 
-  // Soft dark pill backdrop for maximum readability
-  const padX = 24;
-  const padY = 16;
-  ctx.fillStyle = 'rgba(10, 14, 28, 0.56)';
-  ctx.beginPath();
-  ctx.roundRect(x - padX, y - fontSize * 0.65 - padY * 0.5, totalW + padX * 2, fontSize * 1.3 + padY, 20);
-  ctx.fill();
+  // No backdrop box (the user's choice): a thick outline plus a soft drop shadow keeps the text readable on bright and dark scenes
+  const shadow = (on) => { ctx.shadowColor = on ? 'rgba(4, 8, 20, 0.75)' : 'transparent'; ctx.shadowBlur = on ? fontSize * 0.30 : 0; ctx.shadowOffsetY = on ? fontSize * 0.08 : 0; };
 
   group.forEach((w, idx) => {
     const label = w.word.toUpperCase();
@@ -78,7 +73,9 @@ export function drawTikTokCaption(ctx, width, height, words, currentSec, style =
     ctx.translate(x + widths[idx] / 2, y);
     ctx.scale(scale, scale);
     ctx.strokeStyle = strokeColor;
+    shadow(true);
     ctx.strokeText(label, -widths[idx] / 2, 0);
+    shadow(false);
     ctx.fillStyle = isCurrent ? accentColor : textColor;
     ctx.fillText(label, -widths[idx] / 2, 0);
     ctx.restore();

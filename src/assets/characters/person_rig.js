@@ -435,7 +435,7 @@ function heldItem(ctx, c, f, [x, y], angle) {
   else if (c.held === 'sandal') { // rubber flip-flop held by the heel, tread toward the viewer
     ctx.rotate(0.22); ctx.beginPath(); ctx.moveTo(-20, 18); ctx.bezierCurveTo(-30, -40, -50, -92, -38, -138); ctx.bezierCurveTo(-26, -172, 34, -174, 42, -134); ctx.bezierCurveTo(50, -92, 26, -46, 22, 18); ctx.quadraticCurveTo(0, 36, -20, 18); ctx.closePath(); paint(ctx, '#2f7fd0', 7.5);
     ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(12,30,80,0.42)'; ctx.lineWidth = 5; for (let y = -160; y < 30; y += 17) line(ctx, [[-52, y + 9], [-26, y], [0, y + 9], [26, y], [52, y + 9]]); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(-46, -170, 18, 200); ctx.restore();
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(-36, -62); ctx.quadraticCurveTo(-66, -96, -40, -122); ctx.stroke(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(-36, -62); ctx.quadraticCurveTo(-66, -96, -40, -122); ctx.stroke(); ctx.strokeStyle = '#1f4fae'; ctx.lineWidth = 8; ctx.stroke();
   }
   else if (c.held === 'lantern') { const g = ctx.createRadialGradient(0, 42, 4, 0, 42, 64); g.addColorStop(0, 'rgba(255,220,130,0.6)'); g.addColorStop(1, 'rgba(255,190,70,0)'); ctx.fillStyle = g; blob(ctx, 0, 42, 64); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 14, 14, Math.PI, 0); ctx.stroke(); box(ctx, -16, 20, 32, 40, 8); paint(ctx, '#ffe08a', 6); box(ctx, -20, 54, 40, 11, 4); paint(ctx, A, 5); }
   ctx.restore();

@@ -55,7 +55,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `samar`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
   - kota_rimba: `runtuh`, `tumbang`, `jendela`, `kabut`, `rusa`
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
-  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `panas`, `airPutar`, `dilantai`, `sandal`, `hantam`, `getar`, `debu`
+  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `belah`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `panas`, `airPutar`, `dilantai`, `sandal`, `hantam`, `getar`, `debu`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
   - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`

@@ -482,7 +482,7 @@
     0.8
    ],
    [
-    103.7,
+    103.93,
     "boom",
     0.9
    ]
@@ -514,6 +514,7 @@
    "id": "menjulang",
    "start": 6.65,
    "shot": "dk_menjulang",
+   "caption": "atas",
    "acting": "6.65 look_away; 7.3 look_up .5"
   },
   {
@@ -537,6 +538,7 @@
    "id": "tepi",
    "start": 13.1,
    "shot": "dk_terpeleset",
+   "caption": "atas",
    "acting": "13.1 look_down; 13.3 terpeleset .2",
    "heroPosition": {
     "from": [
@@ -577,10 +579,59 @@
    "id": "mendarat",
    "start": 16.85,
    "shot": "dk_mendarat",
+   "caption": "bawah",
    "heroPosition": {
     "from": [
      0,
-     9,
+     8.5,
+     2.6
+    ],
+    "to": [
+     0,
+     -0.38,
+     2.6
+    ],
+    "start": 0,
+    "end": 0.304,
+    "ease": "in"
+   },
+   "characterProps": {
+    "putar": 1.5
+   },
+   "acting": "16.85 terkapar",
+   "camera": {
+    "from": [
+     0.4,
+     0.8,
+     7.2
+    ],
+    "to": [
+     0.35,
+     0.84,
+     7.0
+    ],
+    "lookFrom": [
+     0,
+     1.1,
+     2
+    ],
+    "lookTo": [
+     0,
+     1.11,
+     2
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "bangkit",
+   "start": 18.0,
+   "shot": "dk_mendarat",
+   "caption": "bawah",
+   "heroPosition": {
+    "from": [
+     0,
+     -0.38,
      2.6
     ],
     "to": [
@@ -589,18 +640,40 @@
      2.6
     ],
     "start": 0,
-    "end": 0.104,
-    "ease": "in"
+    "end": 0.295
    },
    "characterProps": {
     "putar": {
      "from": 1.5,
      "to": 0,
-     "start": 0.343,
-     "end": 0.537
+     "start": 0,
+     "end": 0.295
     }
    },
-   "acting": "16.85 terkapar; 18.5 surprised .3; 19.3 happy .4"
+   "acting": "18.0 terkapar; 18.5 surprised .3; 19.3 happy .4",
+   "camera": {
+    "from": [
+     0.35,
+     0.84,
+     7.0
+    ],
+    "to": [
+     0.2,
+     0.95,
+     6.4
+    ],
+    "lookFrom": [
+     0,
+     1.11,
+     2
+    ],
+    "lookTo": [
+     0,
+     1.15,
+     2
+    ],
+    "lensMm": 32
+   }
   },
   {
    "id": "ringan",
@@ -693,18 +766,123 @@
    "id": "nasi",
    "start": 25,
    "shot": "dk_nasi",
+   "caption": "atas",
+   "sceneProps": {
+    "zona": 1,
+    "kering": 1,
+    "nasi": 0,
+    "dilantai": 1
+   },
+   "acting": "25 surprised look=-.8",
+   "camera": {
+    "from": [
+     -0.3,
+     0.95,
+     7.4
+    ],
+    "to": [
+     -0.3,
+     0.95,
+     7.4
+    ],
+    "lookFrom": [
+     -0.15,
+     1.45,
+     2
+    ],
+    "lookTo": [
+     -0.15,
+     1.45,
+     2
+    ],
+    "lensMm": 34
+   }
+  },
+  {
+   "id": "nasi_pegang",
+   "start": 26.0,
+   "shot": "dk_nasi",
+   "caption": "atas",
+   "sceneProps": {
+    "zona": 1,
+    "kering": 1,
+    "nasi": 0,
+    "dilantai": 1
+   },
+   "heroPosition": [
+    -0.35,
+    0.056,
+    2.6
+   ],
+   "characterProps": {
+    "facing": "side",
+    "dir": -1
+   },
+   "acting": "26.0 work",
+   "camera": {
+    "from": [
+     -0.3,
+     0.95,
+     7.4
+    ],
+    "to": [
+     -0.3,
+     0.95,
+     7.4
+    ],
+    "lookFrom": [
+     -0.15,
+     1.45,
+     2
+    ],
+    "lookTo": [
+     -0.15,
+     1.45,
+     2
+    ],
+    "lensMm": 34
+   }
+  },
+  {
+   "id": "nasi_angkat",
+   "start": 27.1,
+   "shot": "dk_nasi",
+   "caption": "atas",
    "sceneProps": {
     "zona": 1,
     "kering": 1,
     "nasi": {
      "from": 0,
      "to": 1,
-     "start": 0.476,
-     "end": 0.762
+     "start": 0.048,
+     "end": 0.333
     },
     "dilantai": 1
    },
-   "acting": "25 surprised look=-.8; 26.0 work look=-.8; 27.1 angkat_berat .6"
+   "acting": "27.1 angkat_berat",
+   "camera": {
+    "from": [
+     -0.3,
+     0.95,
+     7.4
+    ],
+    "to": [
+     0.1,
+     1.05,
+     6.9
+    ],
+    "lookFrom": [
+     -0.15,
+     1.45,
+     2
+    ],
+    "lookTo": [
+     0,
+     1.45,
+     2
+    ],
+    "lensMm": 34
+   }
   },
   {
    "id": "seru",
@@ -753,7 +931,7 @@
    "characterProps": {
     "facing": "front"
    },
-   "acting": "30.4 sad; 31.2 wonder .4 look=.9",
+   "acting": "30.4 sad; 31.2 wonder .4 look=.9 mouth=-.4",
    "sceneProps": {
     "zona": 1,
     "nasi": 0,
@@ -789,7 +967,7 @@
    "shot": "dk_tetes",
    "heroPosition": {
     "from": [
-     -1.0,
+     -0.35,
      0.056,
      2.6
     ],
@@ -799,7 +977,7 @@
      2.6
     ],
     "start": 0,
-    "end": 0.562,
+    "end": 0.469,
     "ease": "linear"
    },
    "acting": "32.1 walk; 32.9 point_side .25",
@@ -819,12 +997,12 @@
     "air": {
      "from": 0,
      "to": 0.36,
-     "start": 0.2,
-     "end": 0.756
+     "start": 0,
+     "end": 0.698
     },
     "dilantai": 1
    },
-   "acting": "33.7 point_side; 34.4 surprised .2"
+   "acting": "33.7 point_side; 34.95 surprised .2"
   },
   {
    "id": "rambat",
@@ -836,12 +1014,12 @@
     "air": {
      "from": 0.36,
      "to": 0.8,
-     "start": 0.284,
+     "start": 0.398,
      "end": 0.966
     },
     "dilantai": 1
    },
-   "acting": "35.95 terpeleset look=.8; 37.3 surprised .3; 38.9 scared .3 look=.6; 39.6 sesak .3",
+   "acting": "35.95 surprised look=.8; 37.3 surprised .3; 38.9 scared .3 look=.6; 39.6 sesak .3",
    "camera": {
     "from": [
      0.9,
@@ -927,56 +1105,35 @@
    "id": "tenaga",
    "start": 47.55,
    "shot": "dk_terjebak",
-   "heroPosition": {
-    "from": [
-     0,
-     0.056,
-     2.6
-    ],
-    "to": [
-     1.0,
-     0.056,
-     2.6
-    ],
-    "start": 0.321,
-    "end": 1
-   },
    "acting": "47.55 terkapar gape=0; 48.2 sesak .4; 48.75 determined .2 lookX=.9",
    "sceneProps": {
     "zona": 1,
     "nasi": 0,
-    "kering": 1,
     "air": 1,
-    "airX": {
-     "from": 0,
-     "to": 1.0,
-     "start": 0.321,
-     "end": 1
-    },
     "dilantai": 1
    },
    "camera": {
     "from": [
-     0.3,
+     0.2,
      1.3,
-     5.8
+     6.2
     ],
     "to": [
-     1.1,
+     0.1,
      1.35,
-     5.2
+     5.5
     ],
     "lookFrom": [
-     0.1,
+     0.25,
      1.2,
      2.4
     ],
     "lookTo": [
-     1.1,
+     0.15,
      1.3,
      2.4
     ],
-    "lensMm": 38
+    "lensMm": 36
    }
   },
   {
@@ -1094,7 +1251,7 @@
    "shot": "dk_kain",
    "heroPosition": [
     9,
-    0.85,
+    1.05,
     2.6
    ],
    "characterProps": {
@@ -1389,6 +1546,15 @@
     ],
     "ease": "linear"
    },
+   "sceneProps": {
+    "zona": 2,
+    "kepung": 1,
+    "belah": {
+     "from": 0,
+     "to": 1,
+     "ease": "linear"
+    }
+   },
    "mood": "run",
    "characterProps": {
     "facing": "side",
@@ -1553,7 +1719,7 @@
    "characterProps": {
     "facing": "front"
    },
-   "acting": "83.25 run; 83.8 scared .2 look=.8; 84.5 look_up .3",
+   "acting": "83.25 run; 83.8 scared .2 look=.8; 84.5 look_up .3 mouth=-.6 gape=.4",
    "sceneProps": {
     "zona": 0,
     "laba": 1,
@@ -1599,6 +1765,12 @@
    "shot": "dk_sandal",
    "sceneProps": {
     "zona": 0,
+    "getar": {
+     "from": 1,
+     "to": 0,
+     "start": 0,
+     "end": 0.4
+    },
     "laba": 1,
     "labaZ": -9,
     "siaga": {
@@ -1714,6 +1886,19 @@
    "id": "lambai",
    "start": 91.75,
    "shot": "dk_melambai",
+   "extras": [
+    {
+     "character": "ibu_rumah",
+     "position": [
+      22,
+      -100
+     ],
+     "acting": "91.75 look_down",
+     "props": {
+      "skala": 130
+     }
+    }
+   ],
    "acting": "91.75 cheer; 93.2 wave .3 gape=1; 93.9 cheer .3",
    "camera": {
     "from": [
@@ -1750,7 +1935,7 @@
       0,
       -100
      ],
-     "acting": "94.85 neutral; 95.0 look_down .4; 95.85 selidik .4",
+     "acting": "94.85 look_down headY=9; 95.0 look_down .5 lean=26 headY=60 crouch=60; 95.85 selidik .4 lean=26 headY=60 crouch=60",
      "props": {
       "skala": 130
      }
@@ -1760,13 +1945,13 @@
    "camera": {
     "from": [
      6,
-     150,
+     95,
      70
     ],
     "to": [
      7,
-     154,
-     26
+     95,
+     45
     ],
     "lookFrom": [
      4,
@@ -1775,10 +1960,10 @@
     ],
     "lookTo": [
      8,
-     186,
+     160,
      -100
     ],
-    "lensMm": 34
+    "lensMm": 32
    }
   },
   {
@@ -1792,7 +1977,7 @@
       0,
       -100
      ],
-     "acting": "97.05 selidik; 97.3 incar .4",
+     "acting": "97.05 selidik lean=26 headY=60 crouch=60; 97.3 incar .4",
      "props": {
       "skala": 130
      }
@@ -1831,7 +2016,7 @@
     0.056,
     2.6
    ],
-   "acting": "99.1 look_up; 99.7 scared .3 lookY=-.8; 100.6 wonder .3 brow=-9 gape=.6",
+   "acting": "99.1 look_up mouth=-.5; 99.7 scared .3 lookY=-.8; 100.6 wonder .3 brow=-9 gape=.6 mouth=-.5",
    "sceneProps": {
     "zona": 0,
     "lightScale": {

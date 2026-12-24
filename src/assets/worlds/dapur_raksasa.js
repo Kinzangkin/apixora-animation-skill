@@ -65,7 +65,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu'],
+  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -77,7 +77,7 @@ export default {
   meshes: {
     kamar: dapur.meshes.z0, tutup: dapur.meshes.tutup0,
     ...SEMUT.meshes, ...LABA.meshes,
-    lantai: (b) => { ubin(b, [0.62, 0.52, 0.40], 1, [0.42, 0.20, 0.13]); b.at([-3.4, G, 0.9], { ry: 0.6 }, () => remah(2, 0.55)(b)); b.at([3.3, G, -1.8], { ry: 1.6 }, () => remah(7, 0.85)(b)); b.at([-5.8, G, -5.5], {}, () => gumpalDebu(b, 1.6, 4, 110)); b.at([6.5, G, -9], { ry: 2 }, () => remah(9, 1.6)(b)); b.at([-7, G, -15], { ry: 0.5 }, () => butirNasi(5, false)(b)); b.at([-1.2, G, -9], { ry: 0.35, s: 15 }, () => korek(b)); },
+    lantai: (b) => { ubin(b, [0.62, 0.52, 0.40], 1, [0.42, 0.20, 0.13]); b.at([-3.4, G, 0.9], { ry: 0.6 }, () => remah(2, 0.55)(b)); b.at([3.3, G, -1.8], { ry: 1.6 }, () => remah(7, 0.85)(b)); b.at([-5.8, G, -5.5], {}, () => gumpalDebu(b, 1.6, 4, 110)); b.at([8.6, G, -9], { ry: 2 }, () => remah(9, 1.6)(b)); b.at([-7, G, -15], { ry: 0.5 }, () => butirNasi(5, false)(b)); b.at([-1.2, G, -9], { ry: 0.35, s: 15 }, () => korek(b)); },
     meja: (b) => { papan(b); for (const [x, z, ry, s] of [[-5.2, -3.2, 0.5, 2], [-7.4, 0.4, 2.2, 3], [-3.6, -8.5, 1.2, 4], [3.4, -7.4, 2.7, 5], [-9.5, -6, 0.1, 6], [0.4, -12.5, 0.4, 7]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); for (const [x, z, s, r] of [[-2.6, 1.0, 3, 0.18], [-4.4, 2.4, 5, 0.26], [4.0, -2.8, 6, 0.34], [2.5, 3.5, 8, 0.12]]) b.at([x, G, z], {}, () => remah(s, r)(b)); },
     tumpahan: (b) => { for (const [x, z, ry, s] of [[-5.4, -3.6, 0.5, 2], [-7.4, 0.4, 2.2, 3], [3.6, -5.4, 2.7, 5], [-2.4, -6.5, 0.1, 6]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); },
     nasi: butirNasi(1),
@@ -85,7 +85,7 @@ export default {
     tetes, alasTetes, gumpal1: gumpal(1), gumpal2: gumpal(7),
     // tetes kecil di sekitar tetes utama
     percik: (b) => { for (const [x, z, r] of [[3.6, 1.0, 0.42], [3.3, 3.2, 0.2], [0.7, 0.7, 0.26], [4.4, 2.5, 0.16], [2.6, -0.4, 0.34]]) b.at([x, G, z], { s: r }, () => tetes(b)); },
-    celah: (b) => { ubin(b, [0.52, 0.42, 0.30]); b.at([CELAH[0], G - 0.06, CELAH[1]], {}, () => dindingCelah(b)); b.at([GULA[0], G, GULA[1]], {}, () => gundukGula(b)); for (let i = 0; i < 60; i++) kristal(b, -1 + (rnd(i) - 0.5) * 9, G + 0.08, 0.5 - rnd(i, 2) * 6, 0.12 + rnd(i, 3) * 0.13, i + 400); b.at([4.6, G, -4.8], {}, () => gumpalDebu(b, 0.9, 6, 90)); },
+    celah: (b) => { ubin(b, [0.52, 0.42, 0.30]); b.at([CELAH[0], G - 0.06, CELAH[1]], {}, () => dindingCelah(b)); b.at([GULA[0], G, GULA[1]], {}, () => gundukGula(b)); for (let i = 0; i < 60; i++) kristal(b, -1 + (rnd(i) - 0.5) * 9, Math.abs(1.9 - rnd(i, 2) * 6) < 0.6 ? G - 0.22 : G + 0.08, 0.5 - rnd(i, 2) * 6, 0.12 + rnd(i, 3) * 0.13, i + 400); b.at([4.6, G, -4.8], {}, () => gumpalDebu(b, 0.9, 6, 90)); },
     kolong,
     sandal: (b) => b.at([0, 0, 0], { s: 34 }, () => sandalJepit(b)),
     kepul1: asapPadat(2, [0.60, 0.51, 0.39]), kepul2: asapPadat(9, [0.54, 0.45, 0.34]),
@@ -99,7 +99,7 @@ export default {
 
     /** Laba-laba di (x, z), menghadap kamera (+z). lompat 0..1 = busur ke arah tokoh. */
     const laba = (x0, z0, z1) => {
-      if ((p.laba ?? 0) < 0.01) return; const u = clamp(p.lompat ?? 0), hantam = z === 0 && (p.sandal ?? 0) >= 0.98, Z = hantam ? -5.9 : z0 + (z1 - z0) * u, y = G + Math.sin(Math.PI * u) * 2.6;
+      if ((p.laba ?? 0) < 0.01) return; const u = clamp(p.lompat ?? 0), hantam = z === 0 && (p.sandal ?? 0) >= 0.98, Z = hantam ? -6.9 : z0 + (z1 - z0) * u, y = G + Math.sin(Math.PI * u) * 2.6;
       LABA.draw(draw, mesh, at, [x0, u > 0 && !hantam ? y : G, Z], -Math.PI / 2 + 0.10 * Math.sin(t * 0.7), { aksi: hantam ? 'gepeng' : u > 0.02 && u < 0.98 ? 'lompat' : (p.siaga ?? 0) < 0.05 && p.labaJalan ? 'jalan' : 'diam', t, jarak: z0 * -1, siaga: p.siaga ?? 0, kilau: (p.kilau ?? 0) * (0.86 + 0.14 * Math.sin(t * 3)), rz: u > 0 && u < 1 && !hantam ? 0.35 * Math.cos(Math.PI * u) : 0, s: 1.15 });
     };
 
@@ -107,7 +107,7 @@ export default {
       draw(mesh.lantai, at(0, gy, 0));
       const s = p.sandal ?? 0; laba(0.3, p.labaZ ?? -6, p.labaZ !== undefined ? p.labaZ + 2 : -4);
       if (s > 0.005) { // toe comes down first; sole is 34 long, toe toward the camera at z -6.5
-        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.55 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 }));
+        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.05 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 }));
         if (s >= 0.98 && ht > 0 && ht < 0.98 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
           for (let i = 0; i < 54; i++) { const a = (i / 54) * TAU, naik = Math.sin(Math.PI * clamp(0.10 + ht * 0.95)), r = 7.2 + ht ** 0.5 * (3 + rnd(i) * 5), q = (0.7 + rnd(i, 2) * 0.9) * naik * (1 - 0.35 * Math.max(0, Math.cos(a))); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.25, G + q * 0.25 + ht * rnd(i, 4) * 0.9, -13 + Math.cos(a) * r, { ry: i * 2.1, s: [q * 1.5, q * (0.7 + rnd(i, 6) * 0.5), q * 1.2] })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
       }
@@ -119,7 +119,7 @@ export default {
     if (z === 1) {
       draw(p.dilantai ? mesh.lantai : mesh.meja, at(0, 0, 0)); if (p.dilantai) draw(mesh.tumpahan, at(0, 0, 0)); // `dilantai`: rice, water and cloth lie on the floor instead of the table
       // rice: nasi 0 = lying beside the hero, 1 = held overhead
-      const n = clamp(p.nasi ?? 0), e = n * n * (3 - 2 * n), nx = -1.75 * (1 - e), goyang = Math.sin(t * 9) * 0.02 * e; draw(mesh.nasi, at(H[0] + nx, G + 0.40 + e * 1.50, H[2] + 0.12 * (1 - e) - 0.02, { ry: 0.35 * (1 - e), rz: goyang + Math.sin(Math.PI * n) * 0.35 }));
+      const n = clamp(p.nasi ?? 0), e = n * n * (3 - 2 * n), naik = halus(0, 0.6, n), nx = -1.75 * (1 - halus(0.5, 1, n)), goyang = Math.sin(t * 9) * 0.02 * e; draw(mesh.nasi, at(H[0] + nx, G + 0.40 + naik * 1.50 + Math.sin(Math.PI * halus(0.3, 1, n)) * 0.18, H[2] + 0.12 * (1 - e) - 0.02, { ry: 0.35 * (1 - e), rz: goyang + Math.sin(Math.PI * n) * 0.35 }));
       draw(mesh.kain, at(KAIN[0], G, KAIN[1])); const sr = clamp(p.serap ?? 0); if (sr > 0.02) draw(mesh[`noda${Math.min(9, Math.floor(sr * 10))}`], at(KAIN[0] - 3.6, G + 0.004, KAIN[1] + 1.6));
       // water: air 0 = drop at rest .. 0.35 on the hand .. 0.7 on the face .. 1 whole upper body
       const a = clamp(p.air ?? 0), [tx, tz, tr] = TETES, w = Math.sin(t * 3.1) * 0.012 + Math.sin(t * 5.3) * 0.006 + a * 0.02 * Math.sin(t * 9), sisa = 1 - 0.55 * halus(0.35, 1, a), R = tr * Math.cbrt(sisa), tertarik = halus(0.02, 0.35, a) * (1 - halus(0.75, 1, a));
@@ -146,7 +146,10 @@ export default {
       if (bs > 0.01) { const jeda = 2.1, n = Math.floor((BARIS.L * bs) / jeda); for (let i = 0; i <= n; i++) { const d = fr((i * jeda + t * laju) / BARIS.L) * BARIS.L; if (d > BARIS.L * bs + 0.01) continue; const [x, zz, ry] = BARIS.di(d); taruhSemut(x + (i % 2 ? 0.25 : -0.25), zz, ry, t * laju, i); } }
       if (kp > 0.001) JALUR.forEach(({ f, T, L }, i) => {
         const mulai = (i / N_SEMUT) * 0.55 + rnd(i, 9) * 0.05, u0 = clamp((kp - mulai) / 0.40); if (u0 <= 0) return; const d = L * (1 - (1 - u0) ** 1.35); let k = 1; while (k < 24 && T[k] < d) k++; const u = (k - 1 + clamp((d - T[k - 1]) / (T[k] - T[k - 1] || 1))) / 24, [x, zz] = f(u), [x2, z2] = f(Math.min(1, u + 0.02)), tiba = halus(0.86, 1, u0), jalan = Math.atan2(-(z2 - zz), x2 - x + 1e-6), hadap = Math.atan2(-(H[2] - zz), H[0] - x); let beda = hadap - jalan; beda = Math.atan2(Math.sin(beda), Math.cos(beda));
-        const maju = tiba * 0.16 * Math.max(0, Math.sin(t * 2.2 + i * 1.9)); taruhSemut(x + Math.cos(hadap) * maju, zz - Math.sin(hadap) * maju, u0 >= 1 ? hadap + Math.sin(t * 1.7 + i) * 0.10 : jalan + beda * tiba, (d + tiba * Math.sin(t * 2.2 + i) * 0.16) / 1.0, i, 1);
+        const maju = tiba * 0.16 * Math.max(0, Math.sin(t * 2.2 + i * 1.9)); 
+          // `belah` 0..1: ants give way along his run from (-0.6, 2.6) to (4.4, 3.9), the path of the "breaks through" scene
+          const bl = p.belah ?? 0; let gx = 0, gz = 0; if (bl > 0) { const ax = 0.968, az = 0.252, rx = x + 0.6, rz = zz - 2.6, sj = rx * ax + rz * az, e = rz * ax - rx * az, k = halus(-2.6, -0.4, bl * 5.17 - sj + 0.6) * halus(-1.5, 0, sj), dorong = Math.max(0, 1.7 - Math.abs(e)) * k * (e < 0 ? -1 : 1); gx = -az * dorong; gz = ax * dorong; }
+          taruhSemut(x + gx + Math.cos(hadap) * maju, zz + gz - Math.sin(hadap) * maju, u0 >= 1 ? hadap + Math.sin(t * 1.7 + i) * 0.10 : jalan + beda * tiba, (d + tiba * Math.sin(t * 2.2 + i) * 0.16) / 1.0, i, 1);
       });
       life.motes(draw, t, { count: Math.round(20 + 50 * debu), area: [-7, 7, 0.4, 9, -8, 5], size: 0.018, color: [1, 0.90, 0.68] });
     }

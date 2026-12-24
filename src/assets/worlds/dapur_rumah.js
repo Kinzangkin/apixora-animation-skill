@@ -197,7 +197,7 @@ export default {
   },
 
   shots: {
-    dr_menyusut: { desc: 'sedang ke rendah; tokoh di dapur menyusut dari ukuran manusia sampai sekecil semut', heroPosition: [-0.15, F, 2.0], mood: 'surprised', characterProps: { skala: { from: 1, to: 0.03, start: 0.3, end: 0.62 } }, sceneProps: { zona: 0, kompor: 0 }, camera: cam([0.15, 1.45, 6.2], [-0.10, 0.17, 2.75], [-0.1, 1.2, 1.5], [-0.13, 0.13, 2.0], 32) },
+    dr_menyusut: { desc: 'sedang ke rendah; tokoh di dapur menyusut dari ukuran manusia sampai sekecil semut', heroPosition: [-0.15, F, 2.0], mood: 'surprised', characterProps: { skala: { from: 1, to: 0.03, start: 0.3, end: 0.62 } }, sceneProps: { zona: 0, kompor: 0 }, camera: cam([0.15, 1.45, 6.2], [-0.10, 0.24, 3.05], [-0.1, 1.2, 1.5], [-0.13, 0.16, 2.0], 32) },
     dr_dapur_wide: { desc: 'jauh; dapur yang baru saja ditinggalkan: kompor menyala, nasi di meja, kursi terdorong', showCharacter: false, sceneProps: { zona: 0, kompor: 1 }, camera: cam([0.45, 1.85, 3.9], [0.15, 1.72, 3.2], [-0.02, 1.12, -1], [-0.08, 1.16, -1], 29) },
     dr_kompor: { desc: 'dekat; api biru kompor di bawah wajan dan panci yang beruap', showCharacter: false, sceneProps: { zona: 0, kompor: 1 }, camera: cam([-0.25, 1.62, -0.55], [-0.45, 1.52, -0.75], [-0.60, 1.22, -2.1], [-0.60, 1.22, -2.1], 40) },
     dr_telepon: { desc: 'dekat; telepon berdering di meja makan, tak ada yang mengangkat', showCharacter: false, sceneProps: { zona: 0, kompor: 1, telepon: 1 }, camera: cam([0.0, 1.38, 1.46], [-0.06, 1.24, 1.32], [-0.03, 0.80, 0.84], [-0.08, 0.80, 0.90], 44) },

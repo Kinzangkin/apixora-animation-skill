@@ -1,0 +1,1172 @@
+{
+ "title": "Robot Ini Disuruh Turun ke Titik Terdalam Laut",
+ "character": "bori",
+ "fps": 30,
+ "format": "9:16",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "dialogue": [],
+ "sound": {
+  "music": [
+   [
+    0.0,
+    "misteri",
+    0.85
+   ],
+   [
+    12.68,
+    "ceria",
+    0.7
+   ],
+   [
+    24.2,
+    "misteri",
+    0.75
+   ],
+   [
+    37.4,
+    "aksi",
+    0.75
+   ],
+   [
+    43.8,
+    "sepi",
+    0.8
+   ],
+   [
+    49.43,
+    "misteri",
+    0.75
+   ],
+   [
+    61.51,
+    "hening",
+    0
+   ],
+   [
+    62.12,
+    "misteri",
+    0.7
+   ],
+   [
+    68.68,
+    "sepi",
+    0.75
+   ],
+   [
+    75.65,
+    "misteri",
+    0.6
+   ],
+   [
+    85.31,
+    "harapan",
+    0.75
+   ],
+   [
+    95.41,
+    "puncak",
+    0.7
+   ],
+   [
+    104.18,
+    "sepi",
+    0.75
+   ],
+   [
+    113.15,
+    "misteri",
+    0.75
+   ],
+   [
+    119.48,
+    "hening",
+    0
+   ],
+   [
+    120.51,
+    "sepi",
+    0.75
+   ],
+   [
+    130.63,
+    "penutup",
+    0.7
+   ]
+  ],
+  "ambience": {
+   "ocean": [
+    [
+     0.0,
+     0
+    ],
+    [
+     12.64,
+     0
+    ],
+    [
+     12.81,
+     0.6
+    ],
+    [
+     14.57,
+     0.6
+    ],
+    [
+     14.66,
+     0
+    ],
+    [
+     18.16,
+     0
+    ],
+    [
+     18.36,
+     0.6
+    ],
+    [
+     21.7,
+     0.6
+    ],
+    [
+     21.83,
+     0
+    ]
+   ],
+   "birds": [
+    [
+     0.0,
+     0
+    ],
+    [
+     12.64,
+     0
+    ],
+    [
+     12.81,
+     0.4
+    ],
+    [
+     14.57,
+     0.3
+    ],
+    [
+     14.66,
+     0
+    ],
+    [
+     18.16,
+     0
+    ],
+    [
+     18.36,
+     0.35
+    ],
+    [
+     21.69,
+     0
+    ]
+   ],
+   "air": [
+    [
+     0.0,
+     0.35
+    ],
+    [
+     7.68,
+     0.35
+    ],
+    [
+     7.8,
+     0
+    ],
+    [
+     21.71,
+     0
+    ],
+    [
+     21.83,
+     0.5
+    ],
+    [
+     27.05,
+     0.35
+    ],
+    [
+     43.8,
+     0.25
+    ],
+    [
+     98.03,
+     0.25
+    ],
+    [
+     112.56,
+     0.12
+    ],
+    [
+     134.02,
+     0.12
+    ]
+   ],
+   "gemuruh": [
+    [
+     0.0,
+     0.3
+    ],
+    [
+     4.55,
+     0.6
+    ],
+    [
+     7.68,
+     0.4
+    ],
+    [
+     12.64,
+     0
+    ],
+    [
+     27.84,
+     0
+    ],
+    [
+     29.65,
+     0.4
+    ],
+    [
+     49.43,
+     0.35
+    ],
+    [
+     59.22,
+     0.7
+    ],
+    [
+     63.68,
+     0.5
+    ],
+    [
+     68.68,
+     0.25
+    ],
+    [
+     85.09,
+     0.3
+    ],
+    [
+     93.64,
+     0.6
+    ],
+    [
+     95.39,
+     0.3
+    ],
+    [
+     104.15,
+     0.35
+    ],
+    [
+     112.56,
+     0.3
+    ],
+    [
+     134.02,
+     0.25
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    0.26,
+    "sonar",
+    0.7
+   ],
+   [
+    3.13,
+    "whoosh",
+    0.4
+   ],
+   [
+    6.14,
+    "retak",
+    0.6
+   ],
+   [
+    6.68,
+    "retak",
+    0.5
+   ],
+   [
+    7.8,
+    "whoosh",
+    0.4
+   ],
+   [
+    10.83,
+    "boom",
+    0.7
+   ],
+   [
+    10.88,
+    "dentang",
+    0.4
+   ],
+   [
+    13.84,
+    "pop",
+    0.5
+   ],
+   [
+    14.58,
+    "whoosh",
+    0.4
+   ],
+   [
+    17.11,
+    "sonar",
+    0.5
+   ],
+   [
+    20.83,
+    "whoosh",
+    0.6
+   ],
+   [
+    21.67,
+    "plung",
+    1
+   ],
+   [
+    25.72,
+    "sparkle",
+    0.4
+   ],
+   [
+    30.48,
+    "boom",
+    0.3
+   ],
+   [
+    33.86,
+    "chime",
+    0.5
+   ],
+   [
+    36.37,
+    "sparkle",
+    0.4
+   ],
+   [
+    38.32,
+    "boom",
+    0.7
+   ],
+   [
+    38.75,
+    "thunder",
+    0.35
+   ],
+   [
+    40.38,
+    "whoosh",
+    0.8
+   ],
+   [
+    43.8,
+    "sonar",
+    0.5
+   ],
+   [
+    49.54,
+    "whoosh",
+    0.3
+   ],
+   [
+    54.01,
+    "beep",
+    0.4
+   ],
+   [
+    61.52,
+    "retak",
+    1
+   ],
+   [
+    61.54,
+    "dentang",
+    0.6
+   ],
+   [
+    66.23,
+    "retak",
+    0.6
+   ],
+   [
+    67.85,
+    "retak",
+    0.7
+   ],
+   [
+    69.72,
+    "pop",
+    0.4
+   ],
+   [
+    72.96,
+    "chime",
+    0.4
+   ],
+   [
+    79.85,
+    "sparkle",
+    0.4
+   ],
+   [
+    83.12,
+    "whoosh",
+    0.3
+   ],
+   [
+    86.26,
+    "chime",
+    0.6
+   ],
+   [
+    88.73,
+    "tuang",
+    0.6
+   ],
+   [
+    94.46,
+    "sparkle",
+    0.7
+   ],
+   [
+    95.43,
+    "whoosh",
+    0.4
+   ],
+   [
+    99.46,
+    "gempa",
+    0.35
+   ],
+   [
+    101.87,
+    "sonar",
+    0.4
+   ],
+   [
+    107.48,
+    "boom",
+    0.4
+   ],
+   [
+    114.19,
+    "beep",
+    0.5
+   ],
+   [
+    115.32,
+    "sonar",
+    0.5
+   ],
+   [
+    118.39,
+    "whoosh",
+    0.3
+   ],
+   [
+    119.54,
+    "pop",
+    0.4
+   ],
+   [
+    120.98,
+    "whoosh",
+    0.3
+   ],
+   [
+    124.3,
+    "sonar",
+    0.4
+   ],
+   [
+    131.28,
+    "dentang",
+    0.3
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "id": "hook_turun",
+   "start": 0.0,
+   "shot": "pl_turun",
+   "acting": "0.0 look_down; 1.27 determined; 2.23 surprised .3",
+   "sceneProps": {
+    "turun": "0>1.1 linear"
+   }
+  },
+  {
+   "id": "hook_tekan",
+   "start": 3.08,
+   "shot": "pl_tekan",
+   "transitionIn": "kamera .5",
+   "acting": "3.13 look_up; 5.02 scared .4; 5.93 stuck .25",
+   "characterProps": {
+    "penyok": "0>0.85 @.55-.9"
+   },
+   "sceneProps": {
+    "tekan": "0.1>1 @.2-.7",
+    "turun": "0>.4 linear"
+   }
+  },
+  {
+   "id": "hook_jempol",
+   "start": 7.74,
+   "shot": "pl_jempol",
+   "transitionIn": "dissolve .4",
+   "caption": 0.86,
+   "sceneProps": {
+    "mobil": "0>1 @.42-.85 linear"
+   }
+  },
+  {
+   "id": "nama",
+   "start": 12.72,
+   "shot": "pl_kapal",
+   "transitionIn": "dissolve .5",
+   "acting": "12.81 idle; 13.69 wave .4"
+  },
+  {
+   "id": "ukur",
+   "start": 14.57,
+   "shot": "pl_ukur",
+   "transitionIn": "dissolve .5",
+   "kedalaman": "0>10900 @.1-.92"
+  },
+  {
+   "id": "napas",
+   "start": 18.26,
+   "shot": "pl_kapal_cu",
+   "transitionIn": "dissolve .5",
+   "acting": "18.36 look_down; 19.24 look_up .6; 20.11 determined .4"
+  },
+  {
+   "id": "lompat",
+   "start": 20.46,
+   "shot": "pl_lompat",
+   "acting": "20.46 determined; 20.91 cheer .3",
+   "heroPosition": {
+    "from": [
+     -3.7,
+     0.95,
+     1.5
+    ],
+    "to": [
+     -4.9,
+     -2.3,
+     3.2
+    ],
+    "start": 0.3,
+    "end": 1
+   },
+   "sceneProps": {
+    "ceburan": "0>1 @.6-1 linear"
+   }
+  },
+  {
+   "id": "masuk",
+   "start": 21.71,
+   "shot": "pl_masuk",
+   "transitionIn": "turun .6",
+   "acting": "21.74 float; 22.53 happy .5; 23.68 look_up .5",
+   "kedalaman": "0>40"
+  },
+  {
+   "id": "pudar",
+   "start": 24.16,
+   "shot": "pl_pudar",
+   "transitionIn": "dissolve .8",
+   "acting": "24.2 look_up; 25.91 neutral .6; 26.86 look_down .6",
+   "kedalaman": "150>210 @0-.3"
+  },
+  {
+   "id": "gelap",
+   "start": 27.9,
+   "shot": "pl_gelap_wide",
+   "transitionIn": "dissolve .8",
+   "acting": "27.95 look_down; 29.82 scared .5",
+   "kedalaman": "800>1050 @0-.5",
+   "sceneProps": {
+    "lampu": ".9>1"
+   }
+  },
+  {
+   "id": "lihat",
+   "start": 31.73,
+   "shot": "pl_umpan_jauh",
+   "transitionIn": "dissolve .6",
+   "acting": "31.76 neutral; 33.75 look_up .5",
+   "kedalaman": 1200
+  },
+  {
+   "id": "dekati",
+   "start": 35.07,
+   "shot": "pl_umpan_dekat",
+   "transitionIn": "kamera .8",
+   "acting": "35.12 think; 36.28 wonder .5"
+  },
+  {
+   "id": "umpan",
+   "start": 37.4,
+   "shot": "pl_umpan_kaget",
+   "acting": "37.4 wonder; 38.39 surprised .25; 39.1 scared .3",
+   "sceneProps": {
+    "ikan": ".34>1 @.2-.6"
+   }
+  },
+  {
+   "id": "kabur",
+   "start": 40.35,
+   "shot": "pl_kabur",
+   "acting": "40.38 scared; 41.83 float .5; 43.13 determined .5",
+   "kedalaman": "1200>2400",
+   "heroPosition": {
+    "from": [
+     0.72,
+     0,
+     0
+    ],
+    "to": [
+     0.1,
+     -0.1,
+     0.8
+    ]
+   }
+  },
+  {
+   "id": "titanic",
+   "start": 43.8,
+   "shot": "pl_titanic",
+   "transitionIn": "dissolve .7",
+   "acting": "43.8 look_down; 45.33 look_up .6",
+   "kedalaman": "3500>3800 @0-.6"
+  },
+  {
+   "id": "titanic2",
+   "start": 47.35,
+   "shot": "pl_titanic_dekat",
+   "transitionIn": "kamera .8",
+   "kedalaman": 3800,
+   "camera": {
+    "from": [
+     13.5,
+     3.2,
+     17
+    ],
+    "to": [
+     12.4,
+     3.6,
+     15.0
+    ],
+    "lookFrom": [
+     6,
+     4.2,
+     0
+    ],
+    "lookTo": [
+     6,
+     4.4,
+     0
+    ],
+    "lensMm": 28,
+    "aperture": 0
+   }
+  },
+  {
+   "id": "beban",
+   "start": 49.43,
+   "shot": "pl_beban",
+   "transitionIn": "dissolve .6",
+   "acting": "49.44 determined; 50.94 look_up .5; 52.53 scared .5",
+   "kedalaman": "4200>5000"
+  },
+  {
+   "id": "kosong",
+   "start": 53.58,
+   "shot": "pl_kosong",
+   "transitionIn": "kamera .7",
+   "acting": "53.62 look_down; 56.13 shy .5; 56.89 surprised .5; 57.79 scared .4",
+   "kedalaman": "5100>5700",
+   "characterProps": {
+    "potong": "0>1 @.08-.24"
+   },
+   "sceneProps": {
+    "tekan": "0>.7 @.5-.9",
+    "turun": "0>.3"
+   },
+   "caption": 0.82
+  },
+  {
+   "id": "krek",
+   "start": 59.27,
+   "shot": "pl_penyok",
+   "transitionIn": "kamera .5",
+   "acting": "59.31 scared; 61.52 stuck .12; 62.12 surprised .4; 62.92 sad .5",
+   "kedalaman": "5750>6000 @0-.4",
+   "characterProps": {
+    "penyok": "0>.9 @.45-.5"
+   }
+  },
+  {
+   "id": "remuk",
+   "start": 63.82,
+   "shot": "pl_tekan",
+   "transitionIn": "kamera .6",
+   "acting": "63.85 determined; 65.87 stuck .5; 67.68 tired .4",
+   "kedalaman": "6500>8000 @0-.8",
+   "characterProps": {
+    "penyok": ".9>1 @.3-.9"
+   },
+   "sceneProps": {
+    "tekan": "1>1",
+    "turun": "0>.6 linear"
+   },
+   "camera": {
+    "from": [
+     0.3,
+     1.1,
+     6.0
+    ],
+    "to": [
+     -0.1,
+     0.95,
+     4.8
+    ],
+    "lookFrom": [
+     0,
+     1,
+     0
+    ],
+    "lookTo": [
+     0,
+     1,
+     0
+    ],
+    "lensMm": 36,
+    "aperture": 0.03
+   }
+  },
+  {
+   "id": "santai",
+   "start": 68.68,
+   "shot": "pl_siput",
+   "transitionIn": "kamera .6",
+   "acting": "68.69 tired; 69.99 surprised .4; 71.61 wonder .5",
+   "kedalaman": 8000,
+   "characterProps": {
+    "penyok": 1
+   },
+   "sceneProps": {
+    "siput": ".04>.66 linear"
+   }
+  },
+  {
+   "id": "jeli",
+   "start": 72.76,
+   "shot": "pl_siput_cu",
+   "transitionIn": "dissolve .5",
+   "kedalaman": 8000
+  },
+  {
+   "id": "kenapa",
+   "start": 75.65,
+   "shot": "pl_siput",
+   "transitionIn": "dissolve .5",
+   "acting": "75.66 think; 76.83 think",
+   "heroPosition": [
+    -0.62,
+    0,
+    -0.4
+   ],
+   "characterProps": {
+    "penyok": 1,
+    "look": 0.7
+   },
+   "sceneProps": {
+    "siput": ".35>.42 linear"
+   },
+   "camera": {
+    "from": [
+     0.2,
+     1.2,
+     5.0
+    ],
+    "to": [
+     0,
+     1.2,
+     4.6
+    ],
+    "lookFrom": [
+     0.1,
+     1.25,
+     0
+    ],
+    "lookTo": [
+     0.1,
+     1.25,
+     0
+    ],
+    "lensMm": 34,
+    "aperture": 0.03
+   }
+  },
+  {
+   "id": "rongga",
+   "start": 77.35,
+   "shot": "pl_kosong",
+   "transitionIn": "kamera .5",
+   "acting": "77.39 sad; 78.57 look_down .4",
+   "characterProps": {
+    "potong": "0>1 @0-.25",
+    "penyok": 1
+   },
+   "sceneProps": {
+    "tekan": 1
+   },
+   "camera": {
+    "from": [
+     0.2,
+     1,
+     5.6
+    ],
+    "to": [
+     0,
+     1,
+     5.4
+    ],
+    "lookFrom": [
+     0,
+     1,
+     0
+    ],
+    "lookTo": [
+     0,
+     1,
+     0
+    ],
+    "lensMm": 36,
+    "aperture": 0.03
+   }
+  },
+  {
+   "id": "cairan",
+   "start": 79.85,
+   "shot": "pl_cairan",
+   "transitionIn": "dissolve .3",
+   "sceneProps": {
+    "xray": "0>1 @0-.1",
+    "tekan": ".2>1 @.25-.45",
+    "balas": "0>1 @.58-.78"
+   }
+  },
+  {
+   "id": "ide",
+   "start": 85.31,
+   "shot": "pl_turun",
+   "transitionIn": "dissolve .5",
+   "acting": "85.34 think; 86.3 wonder .3; 86.78 happy .3",
+   "characterProps": {
+    "penyok": 0.9
+   },
+   "camera": {
+    "from": [
+     -0.4,
+     1.2,
+     5.0
+    ],
+    "to": [
+     0,
+     1.1,
+     4.3
+    ],
+    "lookFrom": [
+     0,
+     1.0,
+     0
+    ],
+    "lookTo": [
+     0,
+     1.0,
+     0
+    ],
+    "lensMm": 40,
+    "aperture": 0.03
+   },
+   "sceneProps": {
+    "turun": 0
+   }
+  },
+  {
+   "id": "minyak",
+   "start": 87.23,
+   "shot": "pl_minyak",
+   "transitionIn": "kamera .5",
+   "acting": "87.28 determined; 89.05 look_down .4; 90.48 happy .4",
+   "characterProps": {
+    "potong": "0>1 @0-.15",
+    "isi": "0>1 @.4-.95",
+    "penyok": ".9>0 @.45-1"
+   }
+  },
+  {
+   "id": "coba",
+   "start": 91.0,
+   "shot": "pl_tahan",
+   "transitionIn": "kamera .6",
+   "acting": "91.03 determined; 92.56 scared .5; 93.17 surprised .3; 94.46 cheer .3",
+   "kedalaman": "8000>8600",
+   "sceneProps": {
+    "tekan": ".2>1 @.1-.45",
+    "turun": "0>.9 linear"
+   }
+  },
+  {
+   "id": "terus",
+   "start": 95.41,
+   "shot": "pl_turun",
+   "transitionIn": "kamera .6",
+   "acting": "95.43 happy; 96.52 determined .5",
+   "kedalaman": "8600>9000 @0-.8",
+   "sceneProps": {
+    "turun": "0>1.3 linear"
+   }
+  },
+  {
+   "id": "everest",
+   "start": 98.5,
+   "shot": "pl_everest",
+   "transitionIn": "dissolve .6",
+   "sceneProps": {
+    "gunung": "0>1 @.2-.55"
+   }
+  },
+  {
+   "id": "mendarat",
+   "start": 104.18,
+   "shot": "pl_mendarat",
+   "transitionIn": "dissolve .6",
+   "acting": "104.21 look_down; 107.22 surprised .3; 108.02 proud .5",
+   "kedalaman": "10700>10900 @0-.7",
+   "heroPosition": {
+    "from": [
+     0,
+     4.2,
+     0
+    ],
+    "to": [
+     0,
+     0.02,
+     0
+    ],
+    "end": 0.74
+   },
+   "characterProps": {
+    "kayuh": "1>0 @.6-.76"
+   },
+   "sceneProps": {
+    "debu": "0>1 @.72-1 linear"
+   }
+  },
+  {
+   "id": "sunyi",
+   "start": 108.82,
+   "shot": "pl_sunyi",
+   "transitionIn": "kamera .8",
+   "acting": "108.86 neutral; 110.04 look_up .8; 111.73 shy .8",
+   "kedalaman": 10900
+  },
+  {
+   "id": "sorot",
+   "start": 113.15,
+   "shot": "pl_sorot",
+   "transitionIn": "kamera .7",
+   "acting": "113.19 think; 113.89 determined .3; 115.19 surprised .3",
+   "sceneProps": {
+    "lampu": ".2>1 @.2-.32",
+    "kantong": ".02>.62 @.3-1",
+    "samar": 1
+   }
+  },
+  {
+   "id": "makhluk",
+   "start": 116.87,
+   "shot": "pl_sorot",
+   "acting": "116.89 wonder; 117.82 wonder",
+   "heroPosition": [
+    -0.75,
+    0.02,
+    0
+   ],
+   "sceneProps": {
+    "lampu": 1,
+    "kantong": ".62>.7",
+    "samar": 1
+   },
+   "camera": {
+    "from": [
+     0.3,
+     1.25,
+     5.8
+    ],
+    "to": [
+     0.35,
+     1.2,
+     5.6
+    ],
+    "lookFrom": [
+     0.2,
+     1.1,
+     0
+    ],
+    "lookTo": [
+     0.25,
+     1.1,
+     0
+    ],
+    "lensMm": 34,
+    "aperture": 0.03
+   }
+  },
+  {
+   "id": "bukan",
+   "start": 118.36,
+   "shot": "pl_kantong",
+   "transitionIn": "kamera .6",
+   "sceneProps": {
+    "lampu": 0.7
+   }
+  },
+  {
+   "id": "sedih",
+   "start": 119.8,
+   "shot": "pl_kantong_bori",
+   "transitionIn": "kamera .7",
+   "acting": "119.8 surprised; 120.19 sad .7"
+  },
+  {
+   "id": "nyata",
+   "start": 120.94,
+   "shot": "pl_ukur",
+   "transitionIn": "dissolve .6",
+   "sceneProps": {
+    "titik": "0>1 @.05-.95"
+   },
+   "camera": {
+    "from": [
+     0,
+     9.6,
+     13
+    ],
+    "to": [
+     0,
+     1.9,
+     10
+    ],
+    "lookFrom": [
+     0,
+     9.6,
+     0
+    ],
+    "lookTo": [
+     0,
+     1.9,
+     0
+    ],
+    "lensMm": 30,
+    "aperture": 0
+   }
+  },
+  {
+   "id": "penjelajah",
+   "start": 122.7,
+   "shot": "pl_selam",
+   "transitionIn": "dissolve .6",
+   "sceneProps": {
+    "sampah": ".3>.55 linear"
+   }
+  },
+  {
+   "id": "sebelum",
+   "start": 128.0,
+   "shot": "pl_sampah",
+   "transitionIn": "dissolve .6",
+   "showCharacter": false,
+   "sceneProps": {
+    "sampah": "0>1 @.1-.95 linear",
+    "kantong": ".7>.9",
+    "lampu": 0.75
+   },
+   "camera": {
+    "from": [
+     -0.5,
+     0.85,
+     5.9
+    ],
+    "to": [
+     0.1,
+     1,
+     5.6
+    ],
+    "lookFrom": [
+     0,
+     0.6,
+     0
+    ],
+    "lookTo": [
+     0,
+     0.65,
+     0
+    ],
+    "lensMm": 34,
+    "aperture": 0.03
+   }
+  },
+  {
+   "id": "tiba_duluan",
+   "start": 130.73,
+   "shot": "pl_sampah",
+   "transitionIn": "kamera .6",
+   "acting": "130.73 look_down; 132.15 surprised .3; 132.85 sad .5",
+   "heroPosition": {
+    "from": [
+     0,
+     3.4,
+     0
+    ],
+    "to": [
+     0,
+     0.02,
+     0
+    ],
+    "end": 0.42
+   },
+   "characterProps": {
+    "kayuh": "1>0 @.3-.44"
+   },
+   "sceneProps": {
+    "kantong": 0.9,
+    "lampu": 0.75,
+    "debu": "0>1 @.4-1 linear"
+   },
+   "end": 134.02
+  }
+ ]
+}

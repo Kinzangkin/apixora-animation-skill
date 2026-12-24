@@ -1,6 +1,6 @@
-// Bori, the small stubborn drilling robot (512x768, tip of the drill at the bottom centre).
+// Bori, the small stubborn robot (512x768). bentuk 'bor' = drill (tip at the bottom centre), 'selam' = diver: legs with flippers and a propeller (soles at the bottom centre).
 // Rig origin = drill tip, y negative = up. Hands (lh/rh) are measured from the body pivot (the collar above the drill).
-// characterProps: panas, basah, es, putar, lampu (0..1), warna, facing front|side|back, dir 1|-1, look -1..1.
+// characterProps: panas, basah, es, putar, lampu, penyok (dents), potong (cutaway: hollow body), isi (oil level inside the cutaway), kayuh (diver: 0 standing .. 1 swimming) (0..1), bentuk bor|selam, warna, facing front|side|back, dir 1|-1, look -1..1.
 // To change the drill speed WITHIN a scene use acting ("+0 drill; +2 stuck" or "+1 idle spin=0.8"), not a putar ramp:
 // the turning angle is integrated over the acting keys, so the thread never jumps.
 import { poseAt } from '../../engine/acting.js';
@@ -79,6 +79,7 @@ export function drawBori(ctx, t, mood = 'idle', props = {}, talkAmplitude = null
   const quake = p.shake * (0.35 + spin * 0.65), hopAt = (s) => Math.abs(Math.sin(s * 6.2)) * 15 * p.bounce;
   const f = {
     p, t, side, back, spin, talk, quake, hop: hopAt(t),
+    dive: c.bentuk === 'selam', pivot: c.bentuk === 'selam' ? -112 : PIVOT, kick: clamp(c.kayuh ?? 0),
     turn: turns(keys, t, c.putar) * 2.3, blink: blinkAt(t), lamp: clamp(c.lampu, 0, 1),
     lk: clamp(p.look + c.look + dart(0) * calm, -1, 1), ly: clamp(p.lookY + dart(9) * calm, -1, 1),
     heat: clamp(Math.max(c.panas ?? 0, p.heat)), wet: clamp(c.basah ?? 0), ice: clamp(c.es ?? 0),
@@ -88,18 +89,19 @@ export function drawBori(ctx, t, mood = 'idle', props = {}, talkAmplitude = null
   // The antenna follows late: it is pulled by what the body did a moment ago.
   f.lag = clamp((was.tilt - p.tilt) * 210 + (was.roll - p.roll) * 260 + (was.look - p.look) * 14, -44 + p.rings * 20, 44 - p.rings * 20) + Math.sin(t * 2.3 - 0.8) * 4 + Math.sin(t * 64) * 7 * quake + Math.sin(t * 9) * 5 * p.quiver;
   f.lagY = clamp((was.hy - p.hy) * 0.8 + (hopAt(t - 0.09) - f.hop) * 1.1, -20, 20);
+  crush = clamp(c.penyok ?? 0); f.cut = clamp(c.potong ?? 0);
   f.color = mixHex(mixHex(c.warna, '#f0502a', f.heat * 0.62), '#e2f1fa', f.ice * 0.5);
 
   ctx.clearRect(0, 0, 512, 768);
   ctx.save();
-  ctx.translate(256, 766); ctx.scale(dir, 1);
+  ctx.translate(256, 766); ctx.scale(dir * (f.dive ? 1.08 : 1), f.dive ? 1.08 : 1);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   const sway = p.float * Math.sin(t * 1.5) * 0.09, mid = -260;
   ctx.translate(0, -p.lift - f.hop + p.float * Math.sin(t * 1.9 + 1) * 12);
   ctx.translate(0, mid * p.float); ctx.rotate(p.roll + sway); ctx.translate(0, -mid * p.float);
   if (f.heat > 0.02) glow(ctx, 0, -300, 150, '255,92,36', 0.34 * f.heat * (0.9 + Math.sin(t * 5) * 0.1));
-  drill(ctx, c, f);
-  ctx.translate(f.jx, PIVOT + p.hy + f.bob + f.jy);
+  if (f.dive) legs(ctx, c, f); else drill(ctx, c, f);
+  ctx.translate(f.jx, f.pivot + p.hy + f.bob + f.jy);
   ctx.save();
   ctx.rotate((back ? -0.7 * p.tilt : p.tilt) + Math.sin(t * 1.15) * 0.014 + talk * Math.sin(t * 6) * 0.025);
   const squash = p.bounce * (1 - f.hop / 15) * 0.05 + Math.sin(t * 3.1) * 0.012 * p.strain;
@@ -113,10 +115,37 @@ export function drawBori(ctx, t, mood = 'idle', props = {}, talkAmplitude = null
   scaled(() => antenna(ctx, c, f));
   if (back) { armAt(0); armAt(1); }
   if (side) armAt(1);
-  scaled(() => { body(ctx, c, f); if (!back) face(ctx, c, f); lamp(ctx, c, f); weather(ctx, c, f); });
+  scaled(() => {
+    body(ctx, c, f); if (crush > 0.01) dents(ctx, f); if (f.cut > 0.01) cutaway(ctx, c, f, f.cut);
+    if (!back) { ctx.save(); if (f.cut > 0.01) { const z = 1 - f.cut * 0.36; ctx.translate(0, -(1 - z) * 205); ctx.scale(z, z); } face(ctx, c, f); if (crush > 0.55 && !side) cracks(ctx, clamp((crush - 0.55) * 3)); ctx.restore(); }
+    lamp(ctx, c, f); weather(ctx, c, f);
+  });
   if (!back) { armAt(0); if (!side) armAt(1); }
   scaled(() => air(ctx, c, f));
   ctx.restore();
+  ctx.restore();
+}
+
+/** Diver form: propeller in a ring under the body, two short legs, big flippers. Standing soles stay exactly on y 0. */
+function legs(ctx, c, f) {
+  const { t, kick: k, side, back } = f, by = f.pivot + f.p.hy + f.bob + f.jy, mixn = (a, b) => a + (b - a) * k, fin = mixHex(c.aksen, '#17606e', 0.45);
+  ctx.save(); ctx.translate(f.jx * 0.8, 0);
+  if (k > 0.05) for (let i = 0; i < 7; i++) { const q = (t * 1.3 + i / 7) % 1; ctx.globalAlpha = Math.sin(q * Math.PI) * 0.8 * k; blob(ctx, Math.sin(i * 2.6) * (10 + q * 22), by + 34 + q * (Math.abs(by) - 44), 3 + hash(i) * 5); ctx.strokeStyle = '#d9f6ff'; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1; }
+  const w = Math.cos(t * (5 + 22 * k)) * 31; // blade seen edge-on while it spins
+  box(ctx, -40, by - 8, 80, 34, 12); paint(ctx, '#39425a', 7); ctx.beginPath(); ctx.ellipse(w / 2, by + 27, Math.abs(w / 2) + 3, 7, 0.12, 0, TAU); paint(ctx, '#e9eef5', 5); ctx.beginPath(); ctx.ellipse(-w / 2, by + 27, Math.abs(w / 2) + 3, 7, -0.12, 0, TAU); paint(ctx, '#c4cddb', 5); blob(ctx, 0, by + 27, 8); paint(ctx, STEEL, 5);
+  for (const s of [-1, 1]) {
+    const q = Math.sin(t * 5.2 + (s > 0 ? Math.PI : 0)) * k, hx = s * (side ? 30 : 50), ax = side ? mixn(s * 34, s * 20 + q * 26) : mixn(s * 58, s * (60 + q * 5)), ay = mixn(-30, -62 + q * 9), kx = (hx + ax) / 2 + s * mixn(5, 9), ky = (by + ay) / 2 + 4;
+    const L = 1 - (side ? 0 : 0.30 * Math.abs(q)), out = side ? 1 : s; // flipper: flat on the ground when standing, trailing down when swimming
+    const S = [[-18, -4], [-26, 30], [4, 31], [40, 31], [76, 30], [70, 12], [22, -10]], W = [[-17, -6], [-25, 24 * L], [-34, 60 * L], [-3, 53 * L], [31, 60 * L], [23, 22 * L], [17, -6]];
+    const pt = (i) => [ax + out * mixn(S[i][0], W[i][0]) + q * 10 * (W[i][1] / 60) * k, Math.min(0, ay + mixn(S[i][1], W[i][1]))];
+    ctx.beginPath(); ctx.moveTo(...pt(0)); ctx.quadraticCurveTo(...pt(1), ...pt(2)); ctx.quadraticCurveTo(...pt(3), ...pt(4)); ctx.quadraticCurveTo(...pt(5), ...pt(6)); ctx.closePath(); paint(ctx, fin, 7);
+    ctx.strokeStyle = 'rgba(10,50,66,0.75)'; ctx.lineWidth = 4; for (const u of [0.32, 0.68]) { const a = pt(0), b = pt(6), e = pt(2), g = pt(4); ctx.beginPath(); ctx.moveTo(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 6); ctx.lineTo(e[0] + (g[0] - e[0]) * u, e[1] + (g[1] - e[1]) * u - 7); ctx.stroke(); }
+    const leg = () => { ctx.beginPath(); ctx.moveTo(hx, by + 2); ctx.quadraticCurveTo(kx, ky, ax, ay); ctx.stroke(); };
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 45; leg(); ctx.strokeStyle = '#46526e'; ctx.lineWidth = 31; leg(); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 8; leg();
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(-q * 0.15); box(ctx, -26, -14, 52, 21, 9); paint(ctx, f.color, 6.5); ctx.restore(); // ankle cuff
+  }
+  if (back) { box(ctx, -30, by - 12, 60, 16, 7); paint(ctx, STEEL, 5); }
+  box(ctx, -88, by - 13, 176, 25, 12); paint(ctx, STEEL, 7); ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(-78, by - 7, 156, 5); // hip ring
   ctx.restore();
 }
 
@@ -154,11 +183,56 @@ function drill(ctx, c, f) {
   ctx.restore();
 }
 
+// Dents: x, y, depth, width. The deep sea squeezes the body here; `penyok` 0..1 pushes them in one after the other.
+const DENTS = [[122, -192, 48, 42], [-120, -208, 42, 38], [-138, -58, 30, 27], [38, -268, 26, 30], [134, -34, 28, 25]];
+const dentAt = (k, i) => { const u = Math.max(0, Math.min(1, k * 2.2 - i * 0.3)); return u * u * (3 - 2 * u); };
+let crush = 0; // set by drawBori for the frame that is being drawn
+const BEZ = [[-92, 0], [-132, -2, -140, -56, -138, -112], [-136, -214, -88, -270, 0, -270], [88, -270, 136, -214, 138, -112], [140, -56, 132, -2, 92, 0]];
 const shell = (ctx, side) => { // gumdrop body; the profile is a little slimmer, its nose points right
   const k = side ? 0.9 : 1; ctx.beginPath(); ctx.moveTo(-92 * k, 0);
-  ctx.bezierCurveTo(-132 * k, -2, -140 * k, -56, -138 * k, -112); ctx.bezierCurveTo(-136 * k, -214, -88 * k, -270, 0, -270);
-  ctx.bezierCurveTo(88 * k, -270, 136 * k, -214, 138 * k, -112); ctx.bezierCurveTo(140 * k, -56, 132 * k, -2, 92 * k, 0); ctx.closePath();
+  if (crush < 0.01) { for (const c of BEZ.slice(1)) ctx.bezierCurveTo(c[0] * k, c[1], c[2] * k, c[3], c[4] * k, c[5]); ctx.closePath(); return; }
+  let q = BEZ[0];
+  for (const c of BEZ.slice(1)) {
+    for (let i = 1; i <= 22; i++) {
+      const u = i / 22, v = 1 - u, at = (n) => v ** 3 * q[n] + 3 * v * v * u * c[n] + 3 * v * u * u * c[2 + n] + u ** 3 * c[4 + n]; let x = at(0), y = at(1), push = 0;
+      DENTS.forEach(([dx, dy, d, w], n) => { push += d * dentAt(crush, n) * Math.exp(-(((x - dx) ** 2 + (y - dy) ** 2) / (w * w))); });
+      const l = Math.hypot(x, y + 128) || 1; x -= (x / l) * push; y -= ((y + 128) / l) * push; ctx.lineTo(x * k, y);
+    }
+    q = [c[4], c[5]];
+  }
+  ctx.closePath();
 };
+
+/** Creases and shade inside each dent, cracks on the glass when it gets serious. */
+function dents(ctx, f) {
+  const k = f.side ? 0.9 : 1; ctx.save(); shell(ctx, f.side); ctx.clip();
+  DENTS.forEach(([x, y, d, w], n) => {
+    const a = dentAt(crush, n); if (a < 0.02) return;
+    const l = Math.hypot(x, y + 128), ux = -x / l, uy = -(y + 128) / l, X = (x + ux * d * 0.8 * a) * k, Y = y + uy * d * 0.8 * a, r = w * 0.95 * a;
+    ctx.fillStyle = `rgba(60,18,50,${0.34 * a})`; blob(ctx, X, Y, r, r * 0.92); ctx.fill();
+    ctx.strokeStyle = `rgba(255,244,205,${0.75 * a})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(X, Y, r * 1.02, Math.atan2(uy, ux) - 0.9, Math.atan2(uy, ux) + 0.9); ctx.stroke();
+    ctx.strokeStyle = `rgba(46,14,44,${0.85 * a})`; ctx.lineWidth = 4.5;
+    for (const g of [-0.62, 0.05, 0.7]) { const t = Math.atan2(uy, ux) + g, L = r * (g === 0.05 ? 1.25 : 0.95); ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t + 0.18) * L * 0.55, Y + Math.sin(t + 0.18) * L * 0.55); ctx.lineTo(X + Math.cos(t) * L, Y + Math.sin(t) * L); ctx.stroke(); }
+  });
+  ctx.restore();
+}
+
+/** Cutaway: a thick shell with a dark, empty room inside; `isi` fills it with golden oil. */
+function cutaway(ctx, c, f, k) {
+  const { t, side } = f, lvl = clamp(c.isi ?? 0), y = 4 - lvl * 276; ctx.save(); ctx.globalAlpha = k;
+  shell(ctx, side); ctx.save(); ctx.clip(); ctx.fillStyle = f.color; ctx.fillRect(-160, -290, 320, 300);
+  ctx.translate(0, -132); ctx.scale(0.845, 0.86); ctx.translate(0, 132); shell(ctx, side); paint(ctx, '#0b1530', 8); ctx.save(); ctx.clip();
+  for (let i = 0; i < 7; i++) { // slow swirls: nothing but air
+    const q = (t * 0.16 + i / 7) % 1, x = -96 + hash(i) * 192, yy = -20 - q * 230; ctx.strokeStyle = `rgba(170,215,255,${0.75 * Math.sin(q * Math.PI)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, yy, 13 + hash(i + 5) * 7, t + i, t + i + 4.2); ctx.stroke();
+  }
+  if (lvl > 0.005) {
+    const g = ctx.createLinearGradient(0, y, 0, 0); g.addColorStop(0, '#ffd257'); g.addColorStop(1, '#c97410'); ctx.fillStyle = g; const amp = 6 * (1 - lvl) + 1;
+    ctx.beginPath(); ctx.moveTo(-160, 12); for (let i = 0; i <= 16; i++) ctx.lineTo(-160 + i * 20, y + Math.sin(i * 0.8 + t * 5) * amp); ctx.lineTo(160, 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,248,205,0.95)'; ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i <= 16; i++) ctx.lineTo(-160 + i * 20, y + Math.sin(i * 0.8 + t * 5) * amp); ctx.stroke();
+    for (let i = 0; i < 9; i++) { const q = (t * 0.35 + hash(i)) % 1, yy = -q * lvl * 262; ctx.fillStyle = `rgba(255,250,215,${0.8 * Math.sin(q * Math.PI)})`; blob(ctx, -100 + hash(i + 3) * 200 + Math.sin(t * 3 + i) * 5, yy, 4 + hash(i + 7) * 5); ctx.fill(); }
+  }
+  ctx.restore(); ctx.restore(); shell(ctx, side); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 9; ctx.stroke(); ctx.restore();
+}
 
 function body(ctx, c, f) {
   const { side, back, heat } = f, col = f.color, d = (k) => mixHex(col, '#5a1c3c', k), ox = side ? 30 : 0;
@@ -166,7 +240,8 @@ function body(ctx, c, f) {
   ctx.save(); shell(ctx, side); ctx.clip();
   ctx.fillStyle = d(0.2); ctx.fillRect(-150, -34, 300, 40); // lower skirt
   ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-150, -62, 300, 28); ctx.fillStyle = DARK; // hazard stripe
-  for (let i = -5; i < 6; i++) { const x = i * 34 + ox * 0.4; ctx.beginPath(); ctx.moveTo(x, -62); ctx.lineTo(x + 17, -62); ctx.lineTo(x + 3, -34); ctx.lineTo(x - 14, -34); ctx.closePath(); ctx.fill(); }
+  if (f.dive) { ctx.fillStyle = '#eef4f7'; ctx.fillRect(-150, -62, 300, 28); ctx.strokeStyle = '#1aa6b4'; ctx.lineWidth = 9; ctx.beginPath(); for (let i = 0; i <= 60; i++) ctx.lineTo(-150 + i * 5, -48 + Math.sin(i * 0.72 + f.t * 1.6) * 6); ctx.stroke(); } // a wave instead of the site stripes
+  else for (let i = -5; i < 6; i++) { const x = i * 34 + ox * 0.4; ctx.beginPath(); ctx.moveTo(x, -62); ctx.lineTo(x + 17, -62); ctx.lineTo(x + 3, -34); ctx.lineTo(x - 14, -34); ctx.closePath(); ctx.fill(); }
   if (heat > 0.02) { const g = ctx.createLinearGradient(0, 0, 0, -250); g.addColorStop(0, `rgba(255,60,20,${0.75 * heat})`); g.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = g; ctx.fillRect(-150, -280, 300, 290); }
   ctx.fillStyle = 'rgba(46,16,70,0.22)'; ctx.beginPath(); ctx.moveTo(-160, -290); ctx.lineTo(-40, -290); ctx.bezierCurveTo(-150, -210, -122, -60, -74, 10); ctx.lineTo(-160, 10); ctx.fill(); // cel shade
   ctx.fillStyle = 'rgba(255,250,225,0.5)'; ctx.beginPath(); ctx.moveTo(62, -252); ctx.bezierCurveTo(112, -226, 126, -180, 126, -120); ctx.lineTo(115, -120); ctx.bezierCurveTo(114, -176, 100, -214, 56, -240); ctx.fill();
@@ -192,7 +267,9 @@ function face(ctx, c, f) {
   ctx.save();
   if (side) { shell(ctx, true); ctx.clip(); }
   const w = side ? 172 : 214, screen = (g) => box(ctx, bx - w / 2 - g, by - 66 - g, w + g * 2, 132 + g * 2, 54 + g);
-  screen(9); paint(ctx, mixHex(f.color, '#6a2440', 0.32), 6); screen(0); paint(ctx, '#0c1730', 5);
+  screen(f.dive ? 13 : 9); paint(ctx, f.dive ? '#c98a35' : mixHex(f.color, '#6a2440', 0.32), 6);
+  if (f.dive) { ctx.fillStyle = '#6d4413'; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.26, m = (v, e) => Math.sign(v) * Math.abs(v) ** e; blob(ctx, bx + m(Math.cos(a), 0.62) * (w / 2 + 5), by + m(Math.sin(a), 0.62) * 71, 4.2); ctx.fill(); } } // brass porthole with bolts
+  screen(0); paint(ctx, '#0c1730', 5);
   screen(-2); ctx.clip();
   const g = ctx.createRadialGradient(bx, by + 8, 10, bx, by, 130); g.addColorStop(0, 'rgba(40,130,150,0.55)'); g.addColorStop(1, 'rgba(12,23,48,0)'); ctx.fillStyle = g; ctx.fillRect(-150, -240, 320, 200);
   const cx = bx + lk * (side ? 5 : 11), cy = by + ly * 9, on = 0.72 + f.lamp * 0.28;
@@ -232,6 +309,12 @@ function face(ctx, c, f) {
   ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.moveTo(bx + w * 0.22, by - 70); ctx.lineTo(bx + w * 0.38, by - 70); ctx.lineTo(bx + w * 0.16, by + 70); ctx.lineTo(bx, by + 70); ctx.fill();
   ctx.restore();
   if (side) { shell(ctx, true); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 9; ctx.stroke(); }
+}
+
+/** Hairline cracks from the corner of the screen. */
+function cracks(ctx, a) {
+  ctx.strokeStyle = `rgba(225,248,255,${0.9 * a})`; ctx.lineWidth = 3.5;
+  for (const L of [[[98, -196], [76, -184], [66, -168], [46, -162]], [[76, -184], [58, -190], [50, -204]], [[66, -168], [72, -148], [64, -134]], [[-100, -96], [-80, -100], [-68, -92]]]) { ctx.beginPath(); L.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q))); ctx.stroke(); }
 }
 
 function lamp(ctx, c, f) {

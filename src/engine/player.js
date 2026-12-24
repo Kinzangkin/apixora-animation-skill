@@ -66,7 +66,7 @@ window.__renderAtTime = (sec) => {
     else { uiCtx.fillStyle = tr.type === 'white' ? '#fff3d6' : '#000'; uiCtx.fillRect(0, 0, W, H); }
     uiCtx.globalAlpha = 1;
   }
-  if (Number.isFinite(frame.depth)) drawDepthMeter(uiCtx, W, H, frame.depth, sec * 2);
+  if (Number.isFinite(frame.depth)) drawDepthMeter(uiCtx, W, H, frame.depth, sec * 2, ['palung_laut', 'dasar_laut'].includes(frame.environment));
   if (storyboard.captions !== false && timings?.words?.length) drawTikTokCaption(uiCtx, W, H, timings.words, sec, { ...storyboard.captionStyle, y: placeCaption(storyboard, timings, sceneAt(storyboard, timings, sec).index).y });
 };
 

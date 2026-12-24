@@ -533,3 +533,19 @@
 - **Gejala:** beberapa bagian musik dan efek menutupi narator.
 - **Akar Masalah:** volume musik diatur dari rata-rata seluruh film, jadi suasana "puncak" dan "aksi" naik sampai 2,6 dB di atas narator; semburan air juga.
 - **Aturan Permanen:** pembatas `level()` menurunkan apa pun di atas batas, lebih rendah saat ada narasi. Matikan hanya bila perlu dengan `"sound": { "rata": false }`.
+
+### [2026-12-22] #095 — Narasi terasa tiba-tiba
+- Gejala: draf pertama Bori ke palung laut: hook tidak nyambung, Bori kabur lalu langsung "3.800 meter", badan penyok tanpa sebab.
+- Perbaikan: hook = tokoh + misi + bahaya; kata penghubung di setiap perpindahan; sebab (badan berongga udara) diceritakan sebelum akibat (penyok), lalu dipakai lagi untuk solusinya.
+
+### [2026-12-22] #096 — Robot bor di laut
+- Gejala: user bertanya kenapa Bori masih berbentuk bor padahal sedang menyelam; narasi juga menyebut "kaki Bori".
+- Perbaikan: `bentuk: 'selam'` di `bori.js` (fungsi `legs`), pita gelombang mengganti garis proyek, bingkai jendela kapal di layar wajah; ikon tetes air di `depth_meter.js` untuk dunia laut.
+
+### [2026-12-22] #097 — Posisi tokoh tidak berubah
+- Gejala: di shot Titanic, x 8 dan x 9.3 menghasilkan gambar yang sama; lompatan dari kapal jatuh di tempat yang salah.
+- Sebab: `safeZone` xMax 3 menjepit `heroPosition`. Perbaikan: safeZone `palung_laut` dilebarkan.
+
+### [2026-12-22] #098 — Kantong plastik terlihat sebelum "ternyata bukan"
+- Gejala: kantong putih berlabel merah sudah jelas saat narator bertanya "Apakah itu makhluk baru?"; berkas lampu melayang di atas kepala; elips abu-abu muncul sebelum lampu menyala (`glow: 0` digambar sebagai benda padat).
+- Perbaikan: sceneProps `samar` di `palung_laut`, berkas diturunkan ke lampu helm, halo hanya digambar bila k > 0.01.

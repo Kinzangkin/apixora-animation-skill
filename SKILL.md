@@ -39,6 +39,11 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 - Tawarkan dulu 2 opsi singkat ke user: **(A)** buat dunia/tokoh baru, sertakan brief singkat dari `WORLD_DESIGN_SKILL.md` (tersimpan reusable di repo), atau **(B)** adaptasi cerita ke set & tokoh yang sudah ada.
 
 ## Video baru
+0. **Naskah disetujui → langsung beri teks ElevenLabs** (keputusan user 2026-12-24), sebelum aset, storyboard, atau suara otomatis:
+   - Dua versi: **Indonesia dan Inggris**. Masing-masing satu paragraf utuh **tanpa enter**; jeda lewat `...`, emosi lewat tanda seperti `[serious]`, `[whispers]`.
+   - Tulis di chat dalam blok kode (siap salin) dan simpan di `projects/<slug>/ELEVENLABS_ID.txt` dan `ELEVENLABS_EN.txt`.
+   - Inggris = terjemahan alami dengan urutan kejadian yang sama, supaya satu gambar cocok untuk dua bahasa.
+   - Sambil menunggu rekaman user, kerjakan aset yang sudah disetujui. Rekaman datang tanpa SRT: `scripts/align.py`, lalu jalur SRT.
 1. Buat `projects/<slug>/`, lalu pilih **satu** jalur waktu. Jangan dicampur:
 
 | | **Jalur SRT** (user punya rekaman suara) | **Jalur TTS** (suara dibuat otomatis) |

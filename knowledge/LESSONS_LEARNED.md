@@ -83,3 +83,5 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #096 Wujud tokoh harus cocok dengan tempatnya dan naskahnya: Bori di laut memakai `characterProps.bentuk: "selam"` (kaki bersirip, baling-baling; `kayuh` 0 berdiri, 1 berenang), bukan mata bor. Cek juga ikon di layar (penghitung kedalaman).
 - #097 Tokoh menempel di tepi frame padahal `heroPosition` sudah digeser = posisinya dijepit `safeZone` dunia. Lebarkan `safeZone` untuk dunia yang luas atau `freeHeight`.
 - #098 Kejutan jangan bocor: benda yang baru terungkap di kalimat berikutnya ditampilkan samar dulu (`samar: 1`, siluet gelap terbalik), baru jelas tepat di kata pengungkapnya. Berkas lampu harus keluar dari lampunya; mesh `glow` jangan digambar saat nilainya 0.
+- #099 Naskah disetujui = kirim teks ElevenLabs dulu, versi Indonesia dan Inggris, satu paragraf tanpa enter (SKILL.md "Video baru" langkah 0).
+- #100 Naskah "bagaimana jika": hook = pertanyaan judul, sebab-akibat jelas tetapi kata "karena" jangan diulang-ulang; penutup tetap di konteks cerita dan berupa pertanyaan ke penonton.

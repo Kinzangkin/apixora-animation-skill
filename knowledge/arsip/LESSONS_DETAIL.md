@@ -561,3 +561,8 @@
 ### [2026-12-24] #109 — Pemasangan sirip kurang bagus
 - Gejala: derek menurunkan lempengan segitiga kasar, lalu tiba-tiba berganti menjadi sirip asli.
 - Perbaikan: pose `rakit` 0>1 di `gorgara_kit.js`: 18 sirip asli dicetak dari cahaya di belakang punggung, memadat, lalu terkunci berurutan dengan kilat. Muatan derek "sirip" dihapus.
+
+## #112 Kesinambungan tempat (sekecil-semut)
+- **Keluhan:** tokoh mengecil di lantai, lalu tiba-tiba jatuh dari meja.
+- **Sebab:** naskah menyebut tempat baru tanpa menunjukkan perpindahannya; nasi, air, dan kain juga kembali ke meja setelah ia jatuh.
+- **Perbaikan:** shot `dk_panjat` dan `dk_panjat_atas` di sela kalimat sebelumnya (tanpa rekaman ulang), dan `sceneProps.dilantai: 1` memindahkan nasi, air, dan kain ke lantai.

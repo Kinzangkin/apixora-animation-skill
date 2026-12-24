@@ -58,6 +58,8 @@ export const PERSON_POSES = {
   walk_happy: { walk: 1, lean: 3, look: 0.8, joy: 1, mouth: 1, bounce: 0.35 },
   walk_sad: { walk: 1, lean: 12, look: 0.7, lookY: 0.9, headY: 12, tilt: 0.1, brow: -9, mouth: -0.8, eye: 0.7 },
   run: { walk: 1.35, lean: 22, look: 0.95, brow: 4, mouth: 0.2, gape: 0.25 },
+  panjat: { lh: [-70, -470], rh: [108, -330], lb: -1, rb: 1, crouch: 4, lean: 5, tilt: 0.06, lookY: -0.8, headY: -4, brow: 5, mouth: 0.1 },
+  panjat2: { lh: [-108, -330], rh: [70, -470], lb: -1, rb: 1, crouch: 20, lean: -5, tilt: -0.06, lookY: -0.8, headY: -4, brow: 5, mouth: 0.1 },
   angkat_berat: { lh: [-112, -456], rh: [112, -456], lb: -1, rb: 1, crouch: 12, brow: 7, eye: 0.9, mouth: 0.7, gape: 0.25, headY: 6, lookY: -0.7, gigil: 0.25 },
   jatuh: { lh: [-150, -400], rh: [150, -410], lb: -1, rb: 1, walk: 0.5, eye: 1.3, brow: -9, browY: -10, gape: 1, mouth: -0.4, headY: -6, gigil: 0.5 },
   terpeleset: { lh: [-150, -372], rh: [136, -430], lb: -1, rb: 1, lean: -20, eye: 1.3, brow: -8, browY: -10, gape: 0.8, mouth: -0.2, headY: -4 },

@@ -96,3 +96,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #109 Bagian yang dipasang ke tokoh harus benda yang sama dengan hasil akhirnya, bukan pengganti kasar yang lalu bertukar. Perlihatkan ia terbentuk dulu (cahaya, lalu padat), baru menempel satu per satu (`rakit` di Gorgara).
 - #110 Tokoh mengecil atau raksasa: pakai `characterProps.skala` / `extras[].props.skala` (dan `putar` untuk jatuh atau rebah), dunia lama dibesarkan lewat matriks + `far`, lalu hanya benda di dekat tokoh yang dimodel ulang. Air dan kaca: `draw(..., { kaca: 1 })`, bukan `glow`.
 - #111 Cek gerak tanpa storyboard: `npm run -s assets -- <dunia> shot1,shot2 --di .1,.5,.9` menampilkan beberapa detik per shot.
+- #112 Cek kesinambungan tempat sebelum storyboard: tulis di mana tokoh berada di tiap kalimat. Bila pindah tempat (lantai ke meja), perlihatkan cara ia sampai di sana; setelah jatuh, kejadian berikutnya tetap di lantai.

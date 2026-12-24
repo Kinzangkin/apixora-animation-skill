@@ -65,7 +65,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'sandal', 'hantam', 'getar', 'debu'],
+  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -79,6 +79,7 @@ export default {
     ...SEMUT.meshes, ...LABA.meshes,
     lantai: (b) => { ubin(b, [0.62, 0.52, 0.40], 1, [0.42, 0.20, 0.13]); b.at([-3.4, G, 0.9], { ry: 0.6 }, () => remah(2, 0.55)(b)); b.at([3.3, G, -1.8], { ry: 1.6 }, () => remah(7, 0.85)(b)); b.at([-5.8, G, -5.5], {}, () => gumpalDebu(b, 1.6, 4, 110)); b.at([6.5, G, -9], { ry: 2 }, () => remah(9, 1.6)(b)); b.at([-7, G, -15], { ry: 0.5 }, () => butirNasi(5, false)(b)); b.at([-1.2, G, -9], { ry: 0.35, s: 15 }, () => korek(b)); },
     meja: (b) => { papan(b); for (const [x, z, ry, s] of [[-5.2, -3.2, 0.5, 2], [-7.4, 0.4, 2.2, 3], [-3.6, -8.5, 1.2, 4], [3.4, -7.4, 2.7, 5], [-9.5, -6, 0.1, 6], [0.4, -12.5, 0.4, 7]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); for (const [x, z, s, r] of [[-2.6, 1.0, 3, 0.18], [-4.4, 2.4, 5, 0.26], [4.0, -2.8, 6, 0.34], [2.5, 3.5, 8, 0.12]]) b.at([x, G, z], {}, () => remah(s, r)(b)); },
+    tumpahan: (b) => { for (const [x, z, ry, s] of [[-5.4, -3.6, 0.5, 2], [-7.4, 0.4, 2.2, 3], [3.6, -5.4, 2.7, 5], [-2.4, -6.5, 0.1, 6]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); },
     nasi: butirNasi(1),
     kain: (b) => kainLap(b), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`noda${i}`, nodaBasah(-3.6, 1.6, 0.5 + i * 0.19)])), // damp patch in ten sizes: each follows the weave
     tetes, alasTetes, gumpal1: gumpal(1), gumpal2: gumpal(7),
@@ -94,7 +95,7 @@ export default {
 
   animate({ draw, mesh, life, t, p, at, shadow }) {
     const z = Math.round(p.zona ?? 0), ht = clamp(p.hantam ?? 0), g = Math.max(p.getar ?? 0, ht > 0 ? (1 - ht) ** 1.5 : 0), gy = g * Math.abs(Math.sin(t * 41)) * 0.06, debu = p.debu ?? 0.5, taruh = (m, o) => { const [q, s] = besar(o); draw(m, at(q[0], q[1] + gy, q[2], s)); };
-    if (z < 2) { const o = z ? MEJA : LANTAI; if (!shadow) { taruh(mesh.kamar, o); taruh(mesh.tutup, o); } }
+    if (z < 2) { const o = z && !p.dilantai ? MEJA : LANTAI; if (!shadow) { taruh(mesh.kamar, o); taruh(mesh.tutup, o); } }
 
     /** Laba-laba di (x, z), menghadap kamera (+z). lompat 0..1 = busur ke arah tokoh. */
     const laba = (x0, z0, z1) => {
@@ -116,7 +117,7 @@ export default {
     }
 
     if (z === 1) {
-      draw(mesh.meja, at(0, 0, 0));
+      draw(p.dilantai ? mesh.lantai : mesh.meja, at(0, 0, 0)); if (p.dilantai) draw(mesh.tumpahan, at(0, 0, 0)); // `dilantai`: rice, water and cloth lie on the floor instead of the table
       // rice: nasi 0 = lying beside the hero, 1 = held overhead
       const n = clamp(p.nasi ?? 0), e = n * n * (3 - 2 * n), nx = -1.75 * (1 - e), goyang = Math.sin(t * 9) * 0.02 * e; draw(mesh.nasi, at(H[0] + nx, G + 0.40 + e * 1.50, H[2] + 0.12 * (1 - e) - 0.02, { ry: 0.35 * (1 - e), rz: goyang + Math.sin(Math.PI * n) * 0.35 }));
       draw(mesh.kain, at(KAIN[0], G, KAIN[1])); const sr = clamp(p.serap ?? 0); if (sr > 0.02) draw(mesh[`noda${Math.min(9, Math.floor(sr * 10))}`], at(KAIN[0] - 3.6, G + 0.004, KAIN[1] + 1.6));
@@ -169,6 +170,8 @@ export default {
     dk_menjulang: { desc: 'jauh rendah; tokoh kecil di lantai, meja dan kursi menjulang seperti gedung', heroPosition: [-0.5, G, 2.6], characterProps: { facing: 'back' }, mood: 'look_up', sceneProps: { zona: 0 }, camera: cam([0.5, 0.55, 6.6], [0.3, 0.75, 7.6], [-0.1, 4.2, -6], [-0.2, 6.4, -6], 19) },
     dk_lantai_ms: { desc: 'sedang; tokoh kaget di atas ubin raksasa, remah roti sebesar kepalanya', heroPosition: [-0.3, G, 2.6], mood: 'surprised', sceneProps: { zona: 0 }, camera: cam([0.2, 1.0, 6.9], [0.1, 1.05, 6.3], [-0.15, 1.35, 2], [-0.15, 1.35, 2], 34) },
     dk_seberang: { desc: 'jauh; tokoh berjalan menyeberangi lantai dapur yang terasa satu kilometer', heroPosition: { from: [-2.0, G, 1.4], to: [1.0, G, 1.4], ease: 'linear' }, characterProps: { facing: 'side' }, mood: 'walk', sceneProps: { zona: 0 }, camera: cam([-0.4, 2.3, 9.6], [0.4, 2.7, 9.6], [-0.3, 3.0, -4], [0.2, 3.2, -4], 24) },
+    dk_panjat: { desc: 'jauh, mendongak; tokoh memanjat kaki meja sebesar menara', heroPosition: { from: [43, 40, -127.4], to: [43, 45, -127.4], ease: 'linear' }, characterProps: { facing: 'back' }, mood: 'panjat', sceneProps: { zona: 0 }, camera: cam([45.4, 38.6, -119.5], [45.2, 41.6, -119.5], [42.9, 43.2, -127.6], [42.9, 47.0, -127.6], 36) },
+    dk_panjat_atas: { desc: 'dari atas; tokoh memanjat kaki meja, lantai jauh di bawah', heroPosition: { from: [43, 78, -125.8], to: [43, 80.4, -125.8], ease: 'linear' }, characterProps: { facing: 'back' }, mood: 'panjat', sceneProps: { zona: 0 }, camera: cam([46.5, 83.6, -119.6], [46.2, 86.4, -119.6], [43.2, 78.2, -126], [43.2, 80.8, -126], 34) },
     dk_meja_wide: { desc: 'jauh; di atas meja: gelas dan piring setinggi menara di belakang tokoh', heroPosition: [-0.5, G, 2.6], mood: 'wonder', sceneProps: { zona: 1, kering: 1 }, camera: cam([0.6, 1.6, 9.2], [0.3, 2.0, 8.2], [0.2, 3.0, -6], [0.1, 3.2, -6], 24) },
     dk_terpeleset: { desc: 'sedang; tokoh kehilangan keseimbangan di tepi meja lalu terjun ke arah kamera', heroPosition: { from: [0, G, 3.95], to: [0.1, -3.6, 6.6], start: 0.5, end: 1, ease: 'in' }, mood: 'terpeleset', characterProps: { putar: { from: 0, to: -1.5, start: 0.45, end: 1 } }, sceneProps: { zona: 1, kering: 1 }, camera: cam([1.8, 1.7, 11.6], [1.5, 1.0, 11.6], [0.1, 0.5, 3], [0.1, -1.2, 3], 34) },
     dk_jatuh: { desc: 'sedang; tokoh jatuh berputar dari tepi meja, dapur melesat ke atas', heroPosition: { from: [-6, 88, -106], to: [-6, 16, -106], ease: 'in' }, mood: 'jatuh', characterProps: { putar: { from: 0.4, to: 5.6 } }, sceneProps: { zona: 0 }, camera: cam([0.3, 3.4, 5.4], [-0.3, 3.0, 5.4], [0, 0.75, 0], [0, 0.85, 0], 30, { follow: true }) },

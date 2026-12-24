@@ -522,6 +522,18 @@
    "shot": "dk_seberang"
   },
   {
+   "id": "panjat",
+   "start": 11.3,
+   "shot": "dk_panjat",
+   "acting": "11.30 panjat .2; 11.55 panjat2 .2; 11.80 panjat .2; 12.05 panjat2 .2; 12.30 panjat .2"
+  },
+  {
+   "id": "panjat_atas",
+   "start": 12.3,
+   "shot": "dk_panjat_atas",
+   "acting": "12.30 panjat .2; 12.55 panjat2 .2; 12.80 panjat .2; 13.05 panjat2 .2"
+  },
+  {
    "id": "tepi",
    "start": 13.1,
    "shot": "dk_terpeleset",
@@ -649,7 +661,8 @@
    "sceneProps": {
     "zona": 1,
     "kering": 1,
-    "nasi": 0
+    "nasi": 0,
+    "dilantai": 1
    },
    "acting": "22.85 determined; 23.4 proud .4",
    "camera": {
@@ -688,7 +701,8 @@
      "to": 1,
      "start": 0.476,
      "end": 0.762
-    }
+    },
+    "dilantai": 1
    },
    "acting": "25 surprised look=-.8; 26.0 work look=-.8; 27.1 angkat_berat .6"
   },
@@ -699,7 +713,8 @@
    "sceneProps": {
     "zona": 1,
     "kering": 1,
-    "nasi": 1
+    "nasi": 1,
+    "dilantai": 1
    },
    "acting": "29.2 angkat_berat joy=1 gape=.8",
    "camera": {
@@ -741,7 +756,8 @@
    "acting": "30.4 sad; 31.2 wonder .4 look=.9",
    "sceneProps": {
     "zona": 1,
-    "nasi": 0
+    "nasi": 0,
+    "dilantai": 1
    },
    "camera": {
     "from": [
@@ -786,7 +802,12 @@
     "end": 0.562,
     "ease": "linear"
    },
-   "acting": "32.1 walk; 32.9 point_side .25"
+   "acting": "32.1 walk; 32.9 point_side .25",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "dilantai": 1
+   }
   },
   {
    "id": "tangkap",
@@ -800,7 +821,8 @@
      "to": 0.36,
      "start": 0.2,
      "end": 0.756
-    }
+    },
+    "dilantai": 1
    },
    "acting": "33.7 point_side; 34.4 surprised .2"
   },
@@ -816,7 +838,8 @@
      "to": 0.8,
      "start": 0.284,
      "end": 0.966
-    }
+    },
+    "dilantai": 1
    },
    "acting": "35.95 terpeleset look=.8; 37.3 surprised .3; 38.9 scared .3 look=.6; 39.6 sesak .3",
    "camera": {
@@ -855,7 +878,8 @@
      "to": 1,
      "start": 0,
      "end": 0.552
-    }
+    },
+    "dilantai": 1
    }
   },
   {
@@ -865,7 +889,8 @@
    "sceneProps": {
     "zona": 1,
     "nasi": 0,
-    "air": 1
+    "air": 1,
+    "dilantai": 1
    },
    "acting": "43.7 terpeleset gape=0; 44.4 jatuh .2 gape=0; 45.0 angkat_berat .3 brow=-8 gape=0 mouth=-1; 45.9 sesak .3; 46.8 terkapar .5 gape=0",
    "characterProps": {
@@ -927,7 +952,8 @@
      "to": 1.0,
      "start": 0.321,
      "end": 1
-    }
+    },
+    "dilantai": 1
    },
    "camera": {
     "from": [
@@ -1001,7 +1027,8 @@
     "airPutar": {
      "from": 0,
      "to": 1.2
-    }
+    },
+    "dilantai": 1
    },
    "camera": {
     "from": [
@@ -1057,7 +1084,8 @@
      "to": 1,
      "start": 0.352,
      "end": 0.907
-    }
+    },
+    "dilantai": 1
    }
   },
   {
@@ -1076,7 +1104,8 @@
    "sceneProps": {
     "zona": 1,
     "nasi": 0,
-    "serap": 1
+    "serap": 1,
+    "dilantai": 1
    },
    "camera": {
     "from": [

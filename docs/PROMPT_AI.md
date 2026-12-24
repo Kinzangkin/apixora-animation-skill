@@ -36,7 +36,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `transitionIn`: `"dissolve .5"`, `"black .25"`, atau `"white .4"`. Pindah lapisan tanpa potongan: `"turun 1.1"` (kamera turun ke tempat berikutnya) atau `"naik 1.1"`. Dua shot di tempat yang sama: `"kamera .8"` (kamera meluncur, tokoh tidak dobel). `fadeOut`: detik, untuk adegan terakhir.
 - `cast` (opsional, untuk cerita >1 tokoh): `{ "kakek": "elder_keeper", "anak": "bocah_sekolah" }`, lalu di tiap adegan isi `"character": "kakek"`.
 - `dialogue`: rentang detik saat **tokoh sendiri** bicara (mulut bergerak). Narator jangan dimasukkan. Untuk multi-tokoh, tulis `[mulai, selesai, "nama_cast"]`.
-- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`, `dark`, `snow`, `emissiveScale`; tambahan per tempat:
+- `sceneProps` (opsional) menimpa isi shot. Nilai berubah ditulis `"dari>ke @mulai-selesai"` dengan 0..1 = awal..akhir adegan, contoh `{ "lampPower": "1>0 @.5-.6" }`. Rentang: `lampPower` 0-1.5, `rainIntensity` 0-1, `fireflyCount` 0-260, `fireflyGather` 0-1, `lightning` true/false, `crowd` false = tanpa orang lewat, `wind` 0 tenang, 1 biasa, 2 badai (daun dan rumput bergoyang). Semua tempat menerima `lightScale`, `lampGlowScale`, `lightning`, `strike`, `crowd`, `wind`, `dark`, `snow`, `emissiveScale`, `stars`; tambahan per tempat:
   - lighthouse_coast: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `postLantern`, `beamSpeed`, `stream`, `glitter`
   - lantern_room: `lampPower`, `rainIntensity`, `fireflyCount`, `fireflyGather`, `fly`, `shards`, `matchLight`, `sparkAt`
   - coastal_village: `villagers`, `fireflyCount`
@@ -50,9 +50,13 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - menara_salju: `salju`, `asap`, `tua`, `aurora`
   - angkasa: `matahari`, `cahaya`, `es`, `lampu`, `potong`, `laju`, `orbit`, `pantul`, `jarak`, `putar`
   - desa_tropis: `burung`, `embun`, `es`, `napas`, `saljuTurun`, `api`
-  - kota_raya: `lalu`, `api`, `napas`, `saljuTurun`, `tumpukan`, `hp`
+  - kota_raya: `lalu`, `api`, `napas`, `saljuTurun`, `tumpukan`, `hp`, `liar`, `tabrak`, `padam`, `hewan`, `maju`
   - dasar_laut: `asap`, `makhluk`, `panas`, `ikan`, `permukaan`, `gunung`
   - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `samar`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
+  - kota_rimba: `runtuh`, `tumbang`, `jendela`, `kabut`, `rusa`
+  - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
+  - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
+  - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -286,6 +290,16 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `kr_padam`: jauh; listrik kota padam, tinggal bintang
 - `kr_beku_jauh`: jauh; dari ketinggian, seluruh kota dan monumen membeku
 - `kr_pagi`: jauh; matahari kembali menyala di atas kota yang masih beku
+- `kr_lenyap`: jauh; jalan ramai mobil tanpa sopir, trotoar kosong tanpa satu orang pun
+- `kr_tabrak`: sedang; mobil tanpa sopir bertabrakan (benturan di 42% dan 62% adegan), asap dan serpihan
+- `kr_kota_padam`: jauh; malam: gedung padam satu per satu dari kejauhan, lalu tinggal bintang
+- `kr_rumput`: dekat; aspal retak, rumput dan bunga liar menembus ke atas
+- `kr_setahun`: jauh; setahun kemudian: jalan retak berumput, tengah jalan kosong untuk hewan
+- `kr_rambat`: jauh; mendongak ke fasad gedung, tanaman rambat memanjat dan menelannya
+- `kr_duapuluh`: jauh; dua puluh tahun kemudian: gedung terbungkus daun, jalan menjadi padang rumput dan pohon muda
+- `kr_rusa`: sedang; rusa dan anaknya berjalan di jalan raya yang berumput (maju = meter; 1,1 m per detik adegan)
+- `kr_anjing`: sedang; kawanan anjing berlari berburu di jalan kosong (maju 4,2 m per detik adegan)
+- `kr_serigala`: sedang; serigala berjalan di kota yang sudah ditelan hutan (maju 1,2 m per detik adegan)
 
 ### Dasar Laut
 **palung laut gelap: cerobong hidrotermal berasap, cacing tabung merah, kepiting, ikan pemancing, ubur-ubur; permukaan 1 = laut membeku di bawah bintang (pakai snow)**
@@ -335,6 +349,55 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `pl_selam`: jauh; kapal selam penjelajah menyorot kantong plastik di dasar palung
 - `pl_sampah` (ada tokoh): jauh; kamera naik, dasar palung ternyata penuh sampah di sekeliling Bori
 - `pl_jempol`: dekat; mobil merah jatuh dan menindih kuku jempol raksasa
+
+### Kota Rimba
+**kota yang sama ratusan tahun tanpa manusia: sungai di bekas jalan raya, kerangka menara berhutan, jembatan baja berkarat yang bisa runtuh, menara yang bisa tumbang, patung berlumut, botol plastik dan kaca; tanpa tokoh**
+- `ri_wide`: jauh; kota yang sudah menjadi hutan: sungai di bekas jalan raya, kerangka menara, jembatan berkarat; rusa merumput di tepi kanan
+- `ri_jembatan`: jauh; jembatan baja berkarat patah di tengah dan jatuh ke sungai (hantam air di runtuh .50 dan .60)
+- `ri_menara`: jauh; satu kerangka menara rebah melintang di atas sungai, debu mengepul (hantam tanah di tumbang .62)
+- `ri_bersih`: jauh; dari atas kanopi: langit bersih, burung, puncak menara dan monumen patah
+- `ri_patung`: dekat; patung perunggu berlumut dan hijau di tepi sungai
+- `ri_plastik`: dekat; botol plastik, botol kaca, dan kantong yang tak pernah hancur di tepi sungai
+- `ri_senja_wide`: jauh; senja di kota rimba, jembatan dan menara sudah runtuh
+- `ri_jendela`: penutup; kota rimba gelap, satu jendela tiba-tiba menyala, kamera maju pelan
+
+### Dapur Rumah
+**rumah yang ditinggalkan tiba-tiba lewat `zona`: 0 dapur Indonesia (kompor menyala, nasi di meja, telepon berdering, api menjalar ke tirai), 1 ruang depan (pintu tertutup, keset, mangkuk anjing kosong), 2 gang perumahan malam dengan api merambat dari rumah ke rumah**
+- `dr_dapur_wide`: jauh; dapur yang baru saja ditinggalkan: kompor menyala, nasi di meja, kursi terdorong
+- `dr_kompor`: dekat; api biru kompor di bawah wajan dan panci yang beruap
+- `dr_telepon`: dekat; telepon berdering di meja makan, tak ada yang mengangkat
+- `dr_api`: sedang; api dari wajan menjalar ke tirai lalu ke langit-langit dapur
+- `dr_rumah_api`: jauh; api merambat dari rumah ke rumah di gang tanpa seorang pun
+- `dr_rumah_api_dekat`: sedang; satu rumah dilalap api, bara terbang ke rumah sebelah
+- `dr_pintu`: sedang; rendah dari belakang tempat anjing menunggu, menghadap pintu depan yang tertutup
+- `dr_pintu_waktu`: sedang; ruang depan yang sama, cahaya sore habis sampai gelap, pintu tetap tertutup
+- `dr_pintu_cu`: dekat; gagang pintu yang tak pernah berputar, bekas cakaran di bawahnya
+- `dr_mangkuk`: dekat; mangkuk anjing kosong di samping keset, pintu di belakangnya
+- `dr_anjing_cu`: dekat; dari samping, anjing duduk menatap pintu lalu pelan menunduk
+
+### Terowongan Kereta
+**stasiun kereta bawah tanah yang ditinggalkan: peron, rel, kereta kosong berpintu terbuka, pompa air berlampu, tangga keluar; air naik dari rel sampai merendam peron**
+- `tk_wide`: jauh; stasiun bawah tanah tanpa orang, kereta berpintu terbuka, koper tertinggal
+- `tk_pompa`: sedang; pompa air bergetar lalu berhenti, lampu hijau berganti merah
+- `tk_panel`: dekat; lampu merah berkedip di panel pompa yang mati
+- `tk_rel`: dekat; air merayap naik di antara rel di depan kereta
+- `tk_lampu`: jauh; lampu stasiun berkedip lalu padam, tinggal lampu darurat merah
+- `tk_rendam`: jauh; air naik dari rel sampai menelan peron, koper dan payung terapung
+- `tk_kereta`: sedang; pintu kereta terbuka, bangku kosong, lampu gerbong masih menyala
+- `tk_apung`: dekat; koper terapung pelan di depan kereta yang terendam
+- `tk_tangga`: sedang; tangga keluar yang sepi, cahaya samar dari jalan
+
+### Langit Pesawat
+**pesawat penumpang terbang sendiri di atas lautan awan (zona 0) dan kokpit kosong dengan setir, tuas gas, dan jarum bensin yang bergerak sendiri (zona 1); tanpa tokoh**
+- `lp_wide`: jauh; pesawat penumpang meluncur ke arah kamera di atas lautan awan
+- `lp_samping`: sedang; kamera terbang di samping badan pesawat, jendela dan mesin berputar
+- `lp_mesin`: dekat; kipas mesin berputar, lalu melambat saat bensin habis
+- `lp_atas`: jauh; dari atas, bayangan sayap di hamparan awan
+- `lp_kokpit`: sedang; ruang kemudi kosong, setir dan tuas gas bergerak sendiri
+- `lp_setir`: dekat; setir berbelok sendiri di depan kursi kosong
+- `lp_jarum`: dekat; jarum bensin turun ke merah, lampu peringatan berkedip
+- `lp_kokpit_turun`: sedang; dari kokpit kosong, awan naik menelan kaca depan
+- `lp_menghilang`: jauh; senja, mesin diam, hidung pesawat menunduk pelan lalu hilang ke dalam awan
 
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)

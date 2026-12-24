@@ -83,3 +83,9 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #096 Wujud tokoh harus cocok dengan tempatnya dan naskahnya: Bori di laut memakai `characterProps.bentuk: "selam"` (kaki bersirip, baling-baling; `kayuh` 0 berdiri, 1 berenang), bukan mata bor. Cek juga ikon di layar (penghitung kedalaman).
 - #097 Tokoh menempel di tepi frame padahal `heroPosition` sudah digeser = posisinya dijepit `safeZone` dunia. Lebarkan `safeZone` untuk dunia yang luas atau `freeHeight`.
 - #098 Kejutan jangan bocor: benda yang baru terungkap di kalimat berikutnya ditampilkan samar dulu (`samar: 1`, siluet gelap terbalik), baru jelas tepat di kata pengungkapnya. Berkas lampu harus keluar dari lampunya; mesh `glow` jangan digambar saat nilainya 0.
+- #099 Naskah disetujui = kirim teks ElevenLabs dulu, versi Indonesia dan Inggris, satu paragraf tanpa enter (SKILL.md "Video baru" langkah 0).
+- #100 Naskah "bagaimana jika": hook = pertanyaan judul, sebab-akibat jelas tetapi kata "karena" jangan diulang-ulang; penutup tetap di konteks cerita dan berupa pertanyaan ke penonton.
+- #101 User minta render MP4 = video selesai: setelah MP4 dicek dan `npm test` lolos, gabungkan branch kerja ke `main` dan push (SKILL.md "Video baru" langkah 8).
+- #102 Tanda emosi ElevenLabs di tiap kalimat membuat suara melompat-lompat, dan `[whispers]` dibaca harfiah. Pakai satu nada utama, maksimal 5-6 tanda, tanpa `[whispers]`.
+- #103 Bukti kalimat harus terlihat sebagai perubahan: "bintang untuk pertama kalinya" berarti langit kota sebelumnya hampir tanpa bintang (`sceneProps.stars` 0..2). Hook "lenyap" = dua adegan berkamera sambung, tokoh hilang tepat di katanya.
+- #104 Hewan: gerakkan lewat `maju` (meter), dan cek kamera khusus tidak masuk ke dalam mobil atau bunga (`snapshot --at`).

@@ -43,7 +43,7 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
    - Dua versi: **Indonesia dan Inggris**. Masing-masing satu paragraf utuh **tanpa enter**; jeda lewat `...`. **Satu nada utama, maksimal 5-6 tanda emosi per naskah**, hanya di pergantian suasana besar (`[curious]` hook, `[serious]` cerita, `[sad]`, `[warmly]` penutup). Jangan pakai `[whispers]`: suaranya benar-benar berbisik.
    - Tulis di chat dalam blok kode (siap salin) dan simpan di `projects/<slug>/ELEVENLABS_ID.txt` dan `ELEVENLABS_EN.txt`.
    - Inggris = terjemahan alami dengan urutan kejadian yang sama, supaya satu gambar cocok untuk dua bahasa.
-   - Sambil menunggu rekaman user, kerjakan aset yang sudah disetujui. Rekaman datang tanpa SRT: `scripts/align.py`, lalu jalur SRT.
+   - Sambil menunggu rekaman user, kerjakan aset yang sudah disetujui. Rekaman datang tanpa SRT: bahasa Inggris `python3 scripts/align_en.py projects/<slug>` (waktu tiap kata dari teks, offline, 5 detik); Indonesia `scripts/align.py`. Lalu jalur SRT.
 1. Buat `projects/<slug>/`, lalu pilih **satu** jalur waktu. Jangan dicampur:
 
 | | **Jalur SRT** (user punya rekaman suara) | **Jalur TTS** (suara dibuat otomatis) |
@@ -57,7 +57,7 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 2. Lihat waktu narasi: `npm run -s cues -- projects/<slug>`. Di jalur TTS, ulangi `voice` setiap kali `text` berubah.
 3. Tulis storyboard **format ringkas**: pakai `shot` dari `catalog`, tulis hanya yang berbeda. Untuk opening TikTok/Reels, buka langsung di visual terkuat (`black .25` maks atau tanpa fade-in) + audio hook di 0,3 dtk pertama.
 4. Validasi cepat: `npm run -s validate -- projects/<slug>` — pastikan 0 error sebelum snapshot.
-5. `npm run -s snapshot -- projects/<slug>`, lalu buka **satu** gambar `output/contact_sheet.jpg`. Perbaiki semua masalah sekaligus, cek ulang dengan `--shots id1,id2` saja.
+5. `npm run -s snapshot -- projects/<slug>`, lalu buka **satu** gambar `output/contact_sheet.jpg`. Film panjang: jalankan `--cepat --bagian 1/4` sampai `4/4` bersamaan (43 adegan = 30 detik). Perbaiki semua masalah sekaligus, cek ulang dengan `--shots id1,id2` saja.
 6. `npm run -s soundtrack -- projects/<slug>` dan `npm run -s build-preview -- projects/<slug> --standalone`, kirim `output/preview.html` ke user.
 7. **Tunggu user setuju.** Baru `./scripts/build_short.sh projects/<slug>` untuk MP4 (tambahkan `--format 16:9` bila perlu). Jangan render tanpa diminta.
 8. **User minta MP4 = video dianggap selesai → push ke `main`** (keputusan user 2026-12-24). Setelah MP4 jadi dan dicek: `npm test` lolos, commit, push branch kerja, lalu `git fetch origin main`, gabungkan branch itu ke `main`, dan `git push origin main`. Tanpa force-push. Bila ada konflik atau push ditolak, berhenti dan beri tahu user. MP4 tidak ikut (`.gitignore`); kirim filenya langsung ke user.

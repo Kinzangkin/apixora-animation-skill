@@ -48,7 +48,7 @@ export const CHARACTER_POSES = {
   bori: BORI_POSES,
 };
 /** sceneProps every environment understands, and the extra ones each environment reads. The validator rejects anything else. */
-export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind', 'dark', 'snow', 'emissiveScale'];
+export const GLOBAL_SCENE_PROPS = ['lightScale', 'lampGlowScale', 'lightning', 'strike', 'crowd', 'wind', 'dark', 'snow', 'emissiveScale', 'stars'];
 const COAST = ['lampPower', 'rainIntensity', 'fireflyCount', 'fireflyGather', 'fly', 'shards'];
 export const ENV_SCENE_PROPS = {
   city_street: [],
@@ -1093,7 +1093,7 @@ export function createStudioRenderer(canvas) {
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSkyHorizon'), skyHorizon);
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunGlowColor'), preset.sunGlow);
     gl.uniform2fv(gl.getUniformLocation(skyProg, 'uSunScreenPos'), preset.sunScreen);
-    gl.uniform1f(gl.getUniformLocation(skyProg, 'uStars'), preset.stars);
+    gl.uniform1f(gl.getUniformLocation(skyProg, 'uStars'), preset.stars * (opts.sceneProps?.stars ?? 1));
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uSunDisc'), preset.sunDisc || [0, 0, 0]);
     gl.uniform3fv(gl.getUniformLocation(skyProg, 'uMoonDisc'), preset.moonDisc || [0, 0, 0]);
     gl.bindVertexArray(emptyVAO);

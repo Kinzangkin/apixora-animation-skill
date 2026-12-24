@@ -65,7 +65,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'sandal', 'hantam', 'getar', 'debu'],
+  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'sandal', 'hantam', 'getar', 'debu'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -107,9 +107,10 @@ export default {
       const s = p.sandal ?? 0; laba(0.3, p.labaZ ?? -6, p.labaZ !== undefined ? p.labaZ + 2 : -4);
       if (s > 0.005) { // toe comes down first; sole is 34 long, toe toward the camera at z -6.5
         const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.55 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 }));
-        if (s >= 0.98 && ht > 0 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
-          for (let i = 0; i < 48; i++) { const a = (i / 48) * TAU, depan = Math.max(0, Math.cos(a)), r = (8 + (1 - w ** 2) * 7 + rnd(i) * 1.8) * (1 - 0.35 * depan), q = (0.16 + rnd(i, 2) ** 2 * 0.5) * (1 - 0.35 * depan) * Math.sin(Math.PI * clamp(0.12 + (1 - w) * 0.88)); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.2, G + 0.2 + (1 - w) * (0.6 + rnd(i, 4) * 3.2), -12 + Math.cos(a) * r, { ry: i, s: q * 1.5 })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
+        if (s >= 0.98 && ht > 0 && ht < 0.98 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
+          for (let i = 0; i < 54; i++) { const a = (i / 54) * TAU, naik = Math.sin(Math.PI * clamp(0.10 + ht * 0.95)), r = 7.2 + ht ** 0.5 * (3 + rnd(i) * 5), q = (0.7 + rnd(i, 2) * 0.9) * naik * (1 - 0.35 * Math.max(0, Math.cos(a))); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.25, G + q * 0.25 + ht * rnd(i, 4) * 0.9, -13 + Math.cos(a) * r, { ry: i * 2.1, s: [q * 1.5, q * (0.7 + rnd(i, 6) * 0.5), q * 1.2] })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
       }
+      const ps = p.panas ?? 0; if (ps > 0.01) { life.halo(draw, H[0], 1.0, H[2] - 0.3, 1.5, 0.40 * ps, [1, 0.40, 0.10]); for (let i = 0; i < 16; i++) { const u = fr(t * 0.5 + rnd(i)); life.halo(draw, H[0] + (rnd(i, 2) - 0.5) * 1.1 + Math.sin(t * 2 + i) * 0.12, 0.7 + u * 2.2, H[2] - 0.2, 0.16 + u * 0.14, 0.45 * ps * Math.sin(Math.PI * u), [1, 0.45, 0.14]); } }
       if (g > 0.01) for (let i = 0; i < 40; i++) { const u = fr(t * 1.9 + rnd(i)); draw(mesh.remahKecil, at((rnd(i, 2) - 0.5) * 11, G + Math.sin(Math.PI * u) * (0.5 + rnd(i, 3) * 1.6) * g, 4 - rnd(i, 4) * 9, { rx: u * 6 + i, s: 0.5 + rnd(i, 5) })); }
       life.motes(draw, t, { count: Math.round(30 + 60 * debu), area: [-9, 9, 0.3, 11, -20, 5], size: 0.020, color: [1, 0.88, 0.64] });
     }
@@ -128,7 +129,7 @@ export default {
       }
       if (a > 0.02) {
         // `airX`/`airY`: follows the hero when they move
-        const ox = H[0] + (p.airX ?? 0), oy = p.airY ?? 0, oz = H[2] + 0.16, B = (x, y, r, i, k = 1, sy = 1) => { if (r * k < 0.02) return; const q = 1 + 0.05 * Math.sin(t * 6 + i * 2.1), r1 = r * k; draw(mesh[i % 2 ? 'gumpal1' : 'gumpal2'], at(ox + x + 0.012 * Math.sin(t * 7 + i), oy + y + 0.012 * Math.cos(t * 5 + i), oz, { ry: i + t * 0.25, rz: Math.sin(t * 1.4 + i) * 0.3, s: [r1 * q, (r1 * sy) / q, r1 * 0.62] }), { kaca: 1 }); };
+        const ox = H[0] + (p.airX ?? 0), oy = p.airY ?? 0, oz = H[2] + 0.16, ap = p.airPutar ?? 0, B = (x0, y0, r, i, k = 1, sy = 1) => { if (r * k < 0.02) return; const x = x0 * Math.cos(ap) - (y0 - 0.8) * Math.sin(ap), y = 0.8 + x0 * Math.sin(ap) + (y0 - 0.8) * Math.cos(ap); const q = 1 + 0.05 * Math.sin(t * 6 + i * 2.1), r1 = r * k; draw(mesh[i % 2 ? 'gumpal1' : 'gumpal2'], at(ox + x + 0.012 * Math.sin(t * 7 + i), oy + y + 0.012 * Math.cos(t * 5 + i), oz, { ry: i + t * 0.25, rz: Math.sin(t * 1.4 + i) * 0.3, s: [r1 * q, (r1 * sy) / q, r1 * 0.62] }), { kaca: 1 }); };
         const tangan = halus(0.03, 0.30, a), lengan = halus(0.25, 0.55, a), muka = halus(0.50, 0.80, a), badan = halus(0.75, 1, a);
         B(0.43, 0.95, 0.24, 1, tangan); B(0.62, 0.86, 0.20, 2, tangan * (1 - muka)); B(0.32, 1.08, 0.27, 3, lengan); B(0.18, 1.18, 0.25, 4, lengan); B(-0.30, 0.98, 0.25, 5, lengan * muka);
         B(0, 1.36, 0.43, 6, muka, 0.94); B(0, 0.98, 0.42, 7, badan, 0.85);

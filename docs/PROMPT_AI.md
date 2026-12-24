@@ -55,7 +55,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `samar`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
   - kota_rimba: `runtuh`, `tumbang`, `jendela`, `kabut`, `rusa`
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
-  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `sandal`, `hantam`, `getar`, `debu`
+  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `panas`, `airPutar`, `sandal`, `hantam`, `getar`, `debu`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
   - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
@@ -508,7 +508,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `ibu_rumah`: ibu di rumah: daster merah muda, rambut disanggul, menggenggam sandal jepit
 
 Pose tokoh umum:
-- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`, `angkat_berat`, `jatuh`, `terpeleset`, `sesak`, `menggigil`, `terkapar`, `incar`
+- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`, `angkat_berat`, `jatuh`, `terpeleset`, `sesak`, `menggigil`, `terkapar`, `incar`, `selidik`
 - Duduk: `sit`, `sit_happy`, `sit_sad`, `sit_look_up`
 
 **elder_keeper** (penjaga mercusuar, pose khusus)

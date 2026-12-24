@@ -1,0 +1,1890 @@
+{
+ "title": "What If You Shrank to the Size of an Ant?",
+ "character": "hero_streetwear",
+ "fps": 30,
+ "format": "9:16",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "dialogue": [],
+ "sound": {
+  "music": [
+   [
+    0,
+    "misteri",
+    0.8
+   ],
+   [
+    3.3,
+    "ceria",
+    0.7
+   ],
+   [
+    13.2,
+    "aksi",
+    0.7
+   ],
+   [
+    17.2,
+    "ceria",
+    0.75
+   ],
+   [
+    30.4,
+    "misteri",
+    0.75
+   ],
+   [
+    34.2,
+    "badai",
+    0.75
+   ],
+   [
+    47.6,
+    "aksi",
+    0.65
+   ],
+   [
+    52.6,
+    "hening",
+    0
+   ],
+   [
+    53.4,
+    "sepi",
+    0.7
+   ],
+   [
+    63.1,
+    "ceria",
+    0.6
+   ],
+   [
+    65.2,
+    "misteri",
+    0.8
+   ],
+   [
+    68,
+    "badai",
+    0.75
+   ],
+   [
+    74.4,
+    "aksi",
+    0.8
+   ],
+   [
+    76.5,
+    "hening",
+    0
+   ],
+   [
+    79.6,
+    "misteri",
+    0.9
+   ],
+   [
+    81.7,
+    "badai",
+    0.8
+   ],
+   [
+    87.4,
+    "puncak",
+    0.7
+   ],
+   [
+    91.7,
+    "ceria",
+    0.7
+   ],
+   [
+    95.9,
+    "misteri",
+    0.75
+   ],
+   [
+    99.1,
+    "badai",
+    0.7
+   ]
+  ],
+  "ambience": {
+   "hum": [
+    [
+     0,
+     0.3
+    ],
+    [
+     55,
+     0.3
+    ],
+    [
+     75.3,
+     0.3
+    ],
+    [
+     75.4,
+     0.6
+    ],
+    [
+     83.2,
+     0.6
+    ],
+    [
+     83.3,
+     0.3
+    ],
+    [
+     104,
+     0.3
+    ]
+   ],
+   "birds": [
+    [
+     0,
+     0.35
+    ],
+    [
+     3.3,
+     0.2
+    ],
+    [
+     55,
+     0.2
+    ],
+    [
+     55.4,
+     0
+    ]
+   ],
+   "wind": [
+    [
+     0,
+     0
+    ],
+    [
+     14.8,
+     0
+    ],
+    [
+     14.9,
+     0.9
+    ],
+    [
+     16.9,
+     0.8
+    ],
+    [
+     17.0,
+     0
+    ],
+    [
+     55.3,
+     0
+    ],
+    [
+     55.6,
+     0.45
+    ],
+    [
+     63,
+     0.4
+    ],
+    [
+     63.2,
+     0
+    ]
+   ],
+   "air": [
+    [
+     0,
+     0
+    ],
+    [
+     33.9,
+     0
+    ],
+    [
+     35,
+     0.6
+    ],
+    [
+     47,
+     0.7
+    ],
+    [
+     51.2,
+     0.6
+    ],
+    [
+     52.5,
+     0
+    ]
+   ],
+   "gemuruh": [
+    [
+     0,
+     0
+    ],
+    [
+     68,
+     0
+    ],
+    [
+     69,
+     0.5
+    ],
+    [
+     74.3,
+     0.5
+    ],
+    [
+     75.4,
+     0
+    ],
+    [
+     83.6,
+     0
+    ],
+    [
+     84.2,
+     0.7
+    ],
+    [
+     86.3,
+     0.6
+    ],
+    [
+     87,
+     0
+    ],
+    [
+     97,
+     0
+    ],
+    [
+     99,
+     0.4
+    ],
+    [
+     104,
+     0.6
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    0.95,
+    "whoosh"
+   ],
+   [
+    1.5,
+    "sparkle",
+    0.6
+   ],
+   [
+    2.0,
+    "pop",
+    0.8
+   ],
+   [
+    13.5,
+    "whoosh",
+    0.5
+   ],
+   [
+    17.18,
+    "pop",
+    0.8
+   ],
+   [
+    17.5,
+    "pop",
+    0.4
+   ],
+   [
+    21.85,
+    "pop",
+    0.4
+   ],
+   [
+    27.3,
+    "whoosh",
+    0.4
+   ],
+   [
+    28.2,
+    "chime",
+    0.5
+   ],
+   [
+    32.95,
+    "plung",
+    0.6
+   ],
+   [
+    34.3,
+    "slurp",
+    0.7
+   ],
+   [
+    37.3,
+    "plung",
+    0.4
+   ],
+   [
+    38.6,
+    "plung",
+    0.5
+   ],
+   [
+    39.6,
+    "slurp",
+    0.7
+   ],
+   [
+    41.2,
+    "plung",
+    0.5
+   ],
+   [
+    43.9,
+    "jantung",
+    0.7
+   ],
+   [
+    45.1,
+    "jantung",
+    0.7
+   ],
+   [
+    46.3,
+    "jantung",
+    0.7
+   ],
+   [
+    48.9,
+    "whoosh",
+    0.5
+   ],
+   [
+    50.0,
+    "cebur",
+    0.6
+   ],
+   [
+    51.3,
+    "slurp",
+    0.6
+   ],
+   [
+    56.1,
+    "beku",
+    0.5
+   ],
+   [
+    64.2,
+    "sparkle",
+    0.5
+   ],
+   [
+    68.0,
+    "swarm",
+    0.8
+   ],
+   [
+    70.2,
+    "swarm",
+    0.7
+   ],
+   [
+    73.4,
+    "kunyah",
+    0.6
+   ],
+   [
+    75.6,
+    "step",
+    0.6
+   ],
+   [
+    76.0,
+    "step",
+    0.6
+   ],
+   [
+    79.95,
+    "boom",
+    0.5
+   ],
+   [
+    80.6,
+    "jantung",
+    0.8
+   ],
+   [
+    82.2,
+    "whoosh",
+    0.8
+   ],
+   [
+    83.95,
+    "langkah_raksasa",
+    0.8
+   ],
+   [
+    84.6,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    85.5,
+    "whoosh",
+    0.9
+   ],
+   [
+    86.33,
+    "boom"
+   ],
+   [
+    86.36,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    91.0,
+    "chime",
+    0.6
+   ],
+   [
+    97.4,
+    "whoosh",
+    0.7
+   ],
+   [
+    99.8,
+    "jantung",
+    0.7
+   ],
+   [
+    100.7,
+    "jantung",
+    0.8
+   ],
+   [
+    102.2,
+    "whoosh",
+    0.8
+   ],
+   [
+    103.7,
+    "boom",
+    0.9
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "id": "susut",
+   "start": 0,
+   "shot": "dr_menyusut",
+   "acting": "0 idle; 0.45 surprised .3",
+   "characterProps": {
+    "skala": {
+     "from": 1,
+     "to": 0.03,
+     "start": 0.288,
+     "end": 0.606
+    }
+   }
+  },
+  {
+   "id": "lima_mm",
+   "start": 3.3,
+   "shot": "dk_lantai_ms",
+   "acting": "3.3 look_down; 4.0 surprised .3; 5.2 look_away .4 look=.8",
+   "transitionIn": "white .2"
+  },
+  {
+   "id": "menjulang",
+   "start": 6.65,
+   "shot": "dk_menjulang",
+   "acting": "6.65 look_away; 7.3 look_up .5"
+  },
+  {
+   "id": "seberang",
+   "start": 9.85,
+   "shot": "dk_seberang"
+  },
+  {
+   "id": "tepi",
+   "start": 13.1,
+   "shot": "dk_terpeleset",
+   "acting": "13.1 look_down; 13.3 terpeleset .2",
+   "heroPosition": {
+    "from": [
+     0,
+     0.056,
+     3.95
+    ],
+    "to": [
+     0.1,
+     -3.6,
+     6.6
+    ],
+    "start": 0.486,
+    "end": 1,
+    "ease": "in"
+   },
+   "characterProps": {
+    "putar": {
+     "from": 0,
+     "to": -1.5,
+     "start": 0.371,
+     "end": 1
+    }
+   }
+  },
+  {
+   "id": "jatuh",
+   "start": 14.85,
+   "shot": "dk_jatuh",
+   "characterProps": {
+    "putar": {
+     "from": -1.5,
+     "to": -5.6
+    }
+   }
+  },
+  {
+   "id": "mendarat",
+   "start": 16.85,
+   "shot": "dk_mendarat",
+   "heroPosition": {
+    "from": [
+     0,
+     9,
+     2.6
+    ],
+    "to": [
+     0,
+     0.056,
+     2.6
+    ],
+    "start": 0,
+    "end": 0.104,
+    "ease": "in"
+   },
+   "characterProps": {
+    "putar": {
+     "from": 1.5,
+     "to": 0,
+     "start": 0.343,
+     "end": 0.537
+    }
+   },
+   "acting": "16.85 terkapar; 18.5 surprised .3; 19.3 happy .4"
+  },
+  {
+   "id": "ringan",
+   "start": 20.2,
+   "shot": "dk_lantai_ms",
+   "heroPosition": {
+    "from": [
+     -1.2,
+     4.6,
+     2.0
+    ],
+    "to": [
+     0.25,
+     0.056,
+     2.0
+    ],
+    "start": 0,
+    "end": 0.642,
+    "ease": "linear"
+   },
+   "characterProps": {
+    "putar": {
+     "from": 0.55,
+     "to": 0,
+     "start": 0,
+     "end": 0.566
+    }
+   },
+   "acting": "20.2 jatuh joy=1 brow=0; 21.8 happy .3; 22.3 proud .4",
+   "camera": {
+    "from": [
+     0.2,
+     0.7,
+     8.2
+    ],
+    "to": [
+     0.1,
+     0.9,
+     7.4
+    ],
+    "lookFrom": [
+     0,
+     2.5,
+     2
+    ],
+    "lookTo": [
+     0.1,
+     1.5,
+     2
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "kuat",
+   "start": 22.85,
+   "shot": "dk_nasi",
+   "sceneProps": {
+    "zona": 1,
+    "kering": 1,
+    "nasi": 0
+   },
+   "acting": "22.85 determined; 23.4 proud .4",
+   "camera": {
+    "from": [
+     0.7,
+     0.8,
+     6.6
+    ],
+    "to": [
+     0.5,
+     0.9,
+     6.0
+    ],
+    "lookFrom": [
+     -0.1,
+     1.35,
+     2.4
+    ],
+    "lookTo": [
+     -0.1,
+     1.4,
+     2.4
+    ],
+    "lensMm": 38
+   }
+  },
+  {
+   "id": "nasi",
+   "start": 25,
+   "shot": "dk_nasi",
+   "sceneProps": {
+    "zona": 1,
+    "kering": 1,
+    "nasi": {
+     "from": 0,
+     "to": 1,
+     "start": 0.476,
+     "end": 0.762
+    }
+   },
+   "acting": "25 surprised look=-.8; 26.0 work look=-.8; 27.1 angkat_berat .6"
+  },
+  {
+   "id": "seru",
+   "start": 29.2,
+   "shot": "dk_nasi",
+   "sceneProps": {
+    "zona": 1,
+    "kering": 1,
+    "nasi": 1
+   },
+   "acting": "29.2 angkat_berat joy=1 gape=.8",
+   "camera": {
+    "from": [
+     -0.9,
+     0.5,
+     5.6
+    ],
+    "to": [
+     -0.6,
+     0.5,
+     5.3
+    ],
+    "lookFrom": [
+     0,
+     1.5,
+     2.4
+    ],
+    "lookTo": [
+     0,
+     1.55,
+     2.4
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "haus",
+   "start": 30.4,
+   "shot": "dk_tetes",
+   "heroPosition": [
+    -0.2,
+    0.056,
+    2.6
+   ],
+   "characterProps": {
+    "facing": "front"
+   },
+   "acting": "30.4 sad; 31.2 wonder .4 look=.9",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0
+   },
+   "camera": {
+    "from": [
+     -0.35,
+     1.42,
+     5.6
+    ],
+    "to": [
+     -0.1,
+     1.4,
+     5.7
+    ],
+    "lookFrom": [
+     -0.15,
+     1.32,
+     2.6
+    ],
+    "lookTo": [
+     0.1,
+     1.3,
+     2.6
+    ],
+    "lensMm": 50
+   }
+  },
+  {
+   "id": "sentuh",
+   "start": 32.1,
+   "shot": "dk_tetes",
+   "heroPosition": {
+    "from": [
+     -1.0,
+     0.056,
+     2.6
+    ],
+    "to": [
+     0,
+     0.056,
+     2.6
+    ],
+    "start": 0,
+    "end": 0.562,
+    "ease": "linear"
+   },
+   "acting": "32.1 walk; 32.9 point_side .25"
+  },
+  {
+   "id": "tangkap",
+   "start": 33.7,
+   "shot": "dk_terjebak",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "air": {
+     "from": 0,
+     "to": 0.36,
+     "start": 0.2,
+     "end": 0.756
+    }
+   },
+   "acting": "33.7 point_side; 34.4 surprised .2"
+  },
+  {
+   "id": "rambat",
+   "start": 35.95,
+   "shot": "dk_terjebak",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "air": {
+     "from": 0.36,
+     "to": 0.8,
+     "start": 0.284,
+     "end": 0.966
+    }
+   },
+   "acting": "35.95 terpeleset look=.8; 37.3 surprised .3; 38.9 scared .3 look=.6; 39.6 sesak .3",
+   "camera": {
+    "from": [
+     0.9,
+     1.05,
+     5.9
+    ],
+    "to": [
+     0.3,
+     1.25,
+     5.5
+    ],
+    "lookFrom": [
+     0.35,
+     1.1,
+     2.4
+    ],
+    "lookTo": [
+     0.1,
+     1.3,
+     2.4
+    ],
+    "lensMm": 36
+   }
+  },
+  {
+   "id": "tutup",
+   "start": 40.35,
+   "shot": "dk_terjebak_cu",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "air": {
+     "from": 0.8,
+     "to": 1,
+     "start": 0,
+     "end": 0.552
+    }
+   }
+  },
+  {
+   "id": "meronta",
+   "start": 43.7,
+   "shot": "dk_terjebak",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "air": 1
+   },
+   "acting": "43.7 terpeleset gape=0; 44.4 jatuh .2 gape=0; 45.0 angkat_berat .3 brow=-8 gape=0 mouth=-1; 45.9 sesak .3; 46.8 terkapar .5 gape=0",
+   "characterProps": {
+    "putar": {
+     "from": -0.14,
+     "to": 0.16
+    }
+   },
+   "camera": {
+    "from": [
+     -1.3,
+     0.7,
+     7.6
+    ],
+    "to": [
+     -0.9,
+     0.9,
+     6.8
+    ],
+    "lookFrom": [
+     0.3,
+     1.2,
+     2.4
+    ],
+    "lookTo": [
+     0.2,
+     1.15,
+     2.4
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "tenaga",
+   "start": 47.55,
+   "shot": "dk_terjebak",
+   "heroPosition": {
+    "from": [
+     0,
+     0.056,
+     2.6
+    ],
+    "to": [
+     1.0,
+     0.056,
+     2.6
+    ],
+    "start": 0.321,
+    "end": 1
+   },
+   "acting": "47.55 terkapar gape=0; 48.2 sesak .4; 48.75 determined .2 lookX=.9",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "kering": 1,
+    "air": 1,
+    "airX": {
+     "from": 0,
+     "to": 1.0,
+     "start": 0.321,
+     "end": 1
+    }
+   },
+   "camera": {
+    "from": [
+     0.3,
+     1.3,
+     5.8
+    ],
+    "to": [
+     1.1,
+     1.35,
+     5.2
+    ],
+    "lookFrom": [
+     0.1,
+     1.2,
+     2.4
+    ],
+    "lookTo": [
+     1.1,
+     1.3,
+     2.4
+    ],
+    "lensMm": 38
+   }
+  },
+  {
+   "id": "lompat_kain",
+   "start": 48.95,
+   "shot": "dk_kain",
+   "heroPosition": {
+    "from": [
+     5.4,
+     3.6,
+     2.6
+    ],
+    "to": [
+     8.7,
+     1.0,
+     2.6
+    ],
+    "start": 0,
+    "end": 0.955,
+    "ease": "in"
+   },
+   "characterProps": {
+    "putar": {
+     "from": 0,
+     "to": 1.2
+    }
+   },
+   "acting": "48.95 jatuh gape=0",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "serap": 0,
+    "air": 1,
+    "airX": {
+     "from": 5.4,
+     "to": 8.7,
+     "start": 0,
+     "end": 0.955,
+     "ease": "in"
+    },
+    "airY": {
+     "from": 3.55,
+     "to": 0.95,
+     "start": 0,
+     "end": 0.955,
+     "ease": "in"
+    },
+    "airPutar": {
+     "from": 0,
+     "to": 1.2
+    }
+   },
+   "camera": {
+    "from": [
+     6.6,
+     4.4,
+     9.8
+    ],
+    "to": [
+     8.2,
+     4.0,
+     9.2
+    ],
+    "lookFrom": [
+     6.6,
+     2.6,
+     2
+    ],
+    "lookTo": [
+     8.4,
+     1.4,
+     2
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "serap",
+   "start": 50.05,
+   "shot": "dk_kain",
+   "heroPosition": [
+    9,
+    0.85,
+    2.6
+   ],
+   "characterProps": {
+    "putar": 1.45
+   },
+   "acting": "50 sesak; 52.2 terkapar .4",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "airX": 9,
+    "airY": 0.8,
+    "airPutar": 1.45,
+    "air": {
+     "from": 1,
+     "to": 0,
+     "start": 0.389,
+     "end": 0.907
+    },
+    "serap": {
+     "from": 0,
+     "to": 1,
+     "start": 0.352,
+     "end": 0.907
+    }
+   }
+  },
+  {
+   "id": "napas",
+   "start": 52.75,
+   "shot": "dk_kain",
+   "heroPosition": [
+    9,
+    0.85,
+    2.6
+   ],
+   "characterProps": {
+    "putar": 0
+   },
+   "acting": "52.75 scared gape=.9 mouth=0; 53.6 surprised .3 gape=1; 54.5 happy .5",
+   "sceneProps": {
+    "zona": 1,
+    "nasi": 0,
+    "serap": 1
+   },
+   "camera": {
+    "from": [
+     9.4,
+     2.3,
+     6.9
+    ],
+    "to": [
+     9.2,
+     2.2,
+     6.2
+    ],
+    "lookFrom": [
+     9,
+     2.15,
+     2.4
+    ],
+    "lookTo": [
+     9,
+     2.15,
+     2.4
+    ],
+    "lensMm": 40
+   }
+  },
+  {
+   "id": "gigil",
+   "start": 55.35,
+   "shot": "dk_gigil",
+   "heroPosition": [
+    0,
+    0.056,
+    2.6
+   ]
+  },
+  {
+   "id": "panas",
+   "start": 57.75,
+   "shot": "dk_gigil",
+   "heroPosition": [
+    0,
+    0.056,
+    2.6
+   ],
+   "sceneProps": {
+    "zona": 0,
+    "panas": {
+     "from": 1,
+     "to": 0,
+     "start": 0.067,
+     "end": 0.867
+    }
+   },
+   "camera": {
+    "from": [
+     -0.8,
+     0.8,
+     6.2
+    ],
+    "to": [
+     -1.6,
+     2.6,
+     11.5
+    ],
+    "lookFrom": [
+     0,
+     1.2,
+     2
+    ],
+    "lookTo": [
+     0,
+     2.6,
+     -2
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "makan",
+   "start": 60.0,
+   "shot": "dk_lantai_ms",
+   "lighting": "dk_dingin",
+   "heroPosition": [
+    -1.5,
+    0.056,
+    1.7
+   ],
+   "characterProps": {
+    "look": -0.9
+   },
+   "acting": "60 work; 60.9 hold_item .4; 61.5 sad .5",
+   "sceneProps": {
+    "zona": 0,
+    "dark": {
+     "from": 0,
+     "to": 0.75,
+     "start": 0.355,
+     "end": 0.968
+    }
+   },
+   "camera": {
+    "from": [
+     -0.9,
+     1.1,
+     6.6
+    ],
+    "to": [
+     -1.2,
+     1.0,
+     6.0
+    ],
+    "lookFrom": [
+     -1.7,
+     1.25,
+     1.4
+    ],
+    "lookTo": [
+     -1.7,
+     1.2,
+     1.4
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "gula",
+   "start": 63.1,
+   "shot": "dk_gula",
+   "heroPosition": {
+    "from": [
+     1.5,
+     0.056,
+     3.6
+    ],
+    "to": [
+     0.6,
+     0.056,
+     2.4
+    ],
+    "start": 0.381,
+    "end": 1
+   },
+   "acting": "63.1 look_up; 63.8 wonder .3; 64.1 walk_happy .3",
+   "transitionIn": "black .3"
+  },
+  {
+   "id": "semut_cium",
+   "start": 65.2,
+   "shot": "dk_semut_keluar",
+   "sceneProps": {
+    "zona": 2,
+    "baris": {
+     "from": 0.62,
+     "to": 0.95,
+     "ease": "linear"
+    }
+   },
+   "camera": {
+    "from": [
+     2.6,
+     0.8,
+     -1.6
+    ],
+    "to": [
+     2.2,
+     0.8,
+     -2.4
+    ],
+    "lookFrom": [
+     1.1,
+     0.75,
+     -7
+    ],
+    "lookTo": [
+     0.8,
+     0.7,
+     -7
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "semut_keluar",
+   "start": 68.0,
+   "shot": "dk_semut_keluar",
+   "sceneProps": {
+    "zona": 2,
+    "kepung": {
+     "from": 0.12,
+     "to": 0.5,
+     "ease": "linear"
+    }
+   },
+   "camera": {
+    "from": [
+     0.9,
+     1.3,
+     0.8
+    ],
+    "to": [
+     0.6,
+     1.5,
+     2.4
+    ],
+    "lookFrom": [
+     1.2,
+     1.3,
+     -8
+    ],
+    "lookTo": [
+     0.9,
+     1.0,
+     -6
+    ],
+    "lensMm": 26
+   }
+  },
+  {
+   "id": "kepung",
+   "start": 70.2,
+   "shot": "dk_kepung",
+   "sceneProps": {
+    "zona": 2,
+    "kepung": {
+     "from": 0.45,
+     "to": 1,
+     "ease": "linear"
+    }
+   },
+   "acting": "70.2 surprised; 70.9 scared .3"
+  },
+  {
+   "id": "teman",
+   "start": 72.0,
+   "shot": "dk_kepung_cu",
+   "acting": "72 shy look=.4; 72.5 scared .3"
+  },
+  {
+   "id": "makanan",
+   "start": 73.25,
+   "shot": "dk_kepung_cu",
+   "showCharacter": false,
+   "camera": {
+    "from": [
+     0.15,
+     1.25,
+     3.2
+    ],
+    "to": [
+     0.1,
+     1.05,
+     2.5
+    ],
+    "lookFrom": [
+     0.1,
+     0.65,
+     0
+    ],
+    "lookTo": [
+     0.1,
+     0.6,
+     0
+    ],
+    "lensMm": 28
+   }
+  },
+  {
+   "id": "terobos",
+   "start": 74.4,
+   "shot": "dk_kepung_cu",
+   "heroPosition": {
+    "from": [
+     -0.6,
+     0.056,
+     2.6
+    ],
+    "to": [
+     4.4,
+     0.056,
+     3.9
+    ],
+    "ease": "linear"
+   },
+   "mood": "run",
+   "characterProps": {
+    "facing": "side",
+    "dir": 1
+   },
+   "camera": {
+    "from": [
+     0.2,
+     4.4,
+     7.6
+    ],
+    "to": [
+     4.2,
+     4.0,
+     8.2
+    ],
+    "lookFrom": [
+     -0.2,
+     0.8,
+     2.4
+    ],
+    "lookTo": [
+     4.2,
+     0.8,
+     3.6
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "kolong",
+   "start": 75.35,
+   "shot": "dk_kolong",
+   "heroPosition": {
+    "from": [
+     0.5,
+     0.056,
+     7.0
+    ],
+    "to": [
+     -0.3,
+     0.056,
+     2.6
+    ],
+    "start": 0,
+    "end": 0.455,
+    "ease": "linear"
+   },
+   "acting": "75.35 run; 76.55 look_up .3; 77.3 look_away .4",
+   "characterProps": {
+    "facing": "back"
+   }
+  },
+  {
+   "id": "aman",
+   "start": 78.1,
+   "shot": "dk_kolong",
+   "heroPosition": [
+    -0.3,
+    0.056,
+    2.6
+   ],
+   "characterProps": {
+    "facing": "front"
+   },
+   "acting": "78.1 proud eye=0; 78.6 happy .3",
+   "camera": {
+    "from": [
+     -0.1,
+     1.45,
+     5.7
+    ],
+    "to": [
+     -0.15,
+     1.42,
+     5.5
+    ],
+    "lookFrom": [
+     -0.25,
+     1.36,
+     2.6
+    ],
+    "lookTo": [
+     -0.25,
+     1.36,
+     2.6
+    ],
+    "lensMm": 52
+   }
+  },
+  {
+   "id": "mata",
+   "start": 79.1,
+   "shot": "dk_mata",
+   "sceneProps": {
+    "zona": 3,
+    "laba": 1,
+    "labaJalan": 1,
+    "labaZ": {
+     "from": -7.5,
+     "to": -4.2
+    },
+    "kilau": {
+     "from": 0,
+     "to": 1,
+     "start": 0.326,
+     "end": 0.512
+    }
+   },
+   "acting": "79.1 happy; 80.5 look_away .3 look=.9; 80.9 surprised .2"
+  },
+  {
+   "id": "laba_cu",
+   "start": 81.25,
+   "shot": "dk_laba_cu",
+   "sceneProps": {
+    "zona": 3,
+    "laba": 1,
+    "labaZ": -3,
+    "siaga": {
+     "from": 0,
+     "to": 1,
+     "start": 0,
+     "end": 0.7
+    },
+    "kilau": 0.8
+   }
+  },
+  {
+   "id": "lompat",
+   "start": 82.15,
+   "shot": "dk_lompat",
+   "sceneProps": {
+    "zona": 3,
+    "laba": 1,
+    "labaZ": -5,
+    "kilau": 1,
+    "siaga": {
+     "from": 1,
+     "to": 0,
+     "start": 0,
+     "end": 0.136
+    },
+    "lompat": {
+     "from": 0,
+     "to": 0.85,
+     "start": 0.045,
+     "end": 1,
+     "ease": "linear"
+    }
+   }
+  },
+  {
+   "id": "bergetar",
+   "start": 83.25,
+   "shot": "dk_sandal",
+   "heroPosition": [
+    -0.9,
+    0.056,
+    3.0
+   ],
+   "characterProps": {
+    "facing": "front"
+   },
+   "acting": "83.25 run; 83.8 scared .2 look=.8; 84.5 look_up .3",
+   "sceneProps": {
+    "zona": 0,
+    "laba": 1,
+    "labaZ": -9,
+    "labaJalan": 1,
+    "siaga": 0.6,
+    "sandal": 0,
+    "getar": {
+     "from": 0,
+     "to": 1,
+     "start": 0.325,
+     "end": 0.525
+    }
+   },
+   "camera": {
+    "from": [
+     0.3,
+     1.0,
+     8.2
+    ],
+    "to": [
+     0.2,
+     1.1,
+     7.8
+    ],
+    "lookFrom": [
+     -0.1,
+     1.7,
+     -2
+    ],
+    "lookTo": [
+     -0.1,
+     1.9,
+     -2
+    ],
+    "lensMm": 30,
+    "shake": 0.03
+   }
+  },
+  {
+   "id": "hantam",
+   "start": 85.25,
+   "shot": "dk_sandal",
+   "sceneProps": {
+    "zona": 0,
+    "laba": 1,
+    "labaZ": -9,
+    "siaga": {
+     "from": 1,
+     "to": 0,
+     "start": 0.1,
+     "end": 0.3
+    },
+    "sandal": {
+     "from": 0.25,
+     "to": 1,
+     "start": 0,
+     "end": 0.432,
+     "ease": "linear"
+    },
+    "hantam": {
+     "from": 0,
+     "to": 1,
+     "start": 0.432,
+     "end": 1,
+     "ease": "linear"
+    }
+   },
+   "acting": "85.25 look_up; 86.4 surprised .15"
+  },
+  {
+   "id": "selamat",
+   "start": 87.75,
+   "shot": "dk_sandal",
+   "heroPosition": [
+    -0.1,
+    0.056,
+    2.8
+   ],
+   "characterProps": {
+    "facing": "front"
+   },
+   "sceneProps": {
+    "zona": 0,
+    "laba": 1,
+    "labaZ": -9,
+    "sandal": 1,
+    "hantam": 1
+   },
+   "acting": "87.75 happy; 88.0 cheer .3",
+   "camera": {
+    "from": [
+     0.3,
+     1.1,
+     7.2
+    ],
+    "to": [
+     0.2,
+     1.15,
+     6.7
+    ],
+    "lookFrom": [
+     0,
+     1.6,
+     0
+    ],
+    "lookTo": [
+     0,
+     1.6,
+     0
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "ibu",
+   "start": 88.75,
+   "shot": "dk_ibu",
+   "extras": [
+    {
+     "character": "ibu_rumah",
+     "position": [
+      22,
+      -100
+     ],
+     "acting": "88.75 look_down; 90.9 hands_hips .4 lookY=.9",
+     "props": {
+      "skala": 130
+     }
+    }
+   ],
+   "acting": "88.75 look_up; 90.9 surprised .3; 91.3 cheer .3",
+   "camera": {
+    "from": [
+     0.5,
+     0.5,
+     7.4
+    ],
+    "to": [
+     0.4,
+     0.55,
+     7.2
+    ],
+    "lookFrom": [
+     1.6,
+     1.6,
+     -6
+    ],
+    "lookTo": [
+     1.4,
+     9.6,
+     -6
+    ],
+    "lensMm": 17
+   }
+  },
+  {
+   "id": "lambai",
+   "start": 91.75,
+   "shot": "dk_melambai",
+   "acting": "91.75 cheer; 93.2 wave .3 gape=1; 93.9 cheer .3",
+   "camera": {
+    "from": [
+     0.3,
+     2.3,
+     6.4
+    ],
+    "to": [
+     0.6,
+     10,
+     14
+    ],
+    "lookFrom": [
+     -0.05,
+     1.3,
+     2.4
+    ],
+    "lookTo": [
+     0,
+     0.8,
+     2.0
+    ],
+    "lensMm": 32
+   }
+  },
+  {
+   "id": "bungkuk",
+   "start": 94.85,
+   "shot": "dk_ibu_incar",
+   "extras": [
+    {
+     "character": "ibu_rumah",
+     "position": [
+      0,
+      -100
+     ],
+     "acting": "94.85 neutral; 95.0 look_down .4; 95.85 selidik .4",
+     "props": {
+      "skala": 130
+     }
+    }
+   ],
+   "caption": "atas",
+   "camera": {
+    "from": [
+     6,
+     150,
+     70
+    ],
+    "to": [
+     7,
+     154,
+     26
+    ],
+    "lookFrom": [
+     4,
+     176,
+     -100
+    ],
+    "lookTo": [
+     8,
+     186,
+     -100
+    ],
+    "lensMm": 34
+   }
+  },
+  {
+   "id": "angkat",
+   "start": 97.05,
+   "shot": "dk_ibu_incar",
+   "extras": [
+    {
+     "character": "ibu_rumah",
+     "position": [
+      0,
+      -100
+     ],
+     "acting": "97.05 selidik; 97.3 incar .4",
+     "props": {
+      "skala": 130
+     }
+    }
+   ],
+   "camera": {
+    "from": [
+     10,
+     70,
+     70
+    ],
+    "to": [
+     12,
+     78,
+     62
+    ],
+    "lookFrom": [
+     14,
+     150,
+     -100
+    ],
+    "lookTo": [
+     14,
+     154,
+     -100
+    ],
+    "lensMm": 30
+   }
+  },
+  {
+   "id": "tanya",
+   "start": 99.1,
+   "shot": "dk_lantai_ms",
+   "heroPosition": [
+    -0.1,
+    0.056,
+    2.6
+   ],
+   "acting": "99.1 look_up; 99.7 scared .3 lookY=-.8; 100.6 wonder .3 brow=-9 gape=.6",
+   "sceneProps": {
+    "zona": 0,
+    "lightScale": {
+     "from": 1,
+     "to": 0.5
+    }
+   },
+   "camera": {
+    "from": [
+     0.1,
+     2.2,
+     6.0
+    ],
+    "to": [
+     0,
+     2.0,
+     5.4
+    ],
+    "lookFrom": [
+     -0.1,
+     1.35,
+     2.6
+    ],
+    "lookTo": [
+     -0.1,
+     1.35,
+     2.6
+    ],
+    "lensMm": 46
+   }
+  },
+  {
+   "id": "akhir",
+   "start": 101.1,
+   "shot": "dk_sandal",
+   "heroPosition": [
+    0.3,
+    0.056,
+    -4.6
+   ],
+   "characterProps": {
+    "facing": "back"
+   },
+   "acting": "101.1 look_up; 101.9 surprised .2; 102.4 cheer .3; 103.1 wave .2",
+   "sceneProps": {
+    "zona": 0,
+    "laba": 0,
+    "sandal": {
+     "from": 0.05,
+     "to": 0.9,
+     "ease": "linear"
+    },
+    "hantam": 0,
+    "lightScale": {
+     "from": 0.95,
+     "to": 0.45
+    }
+   },
+   "camera": {
+    "from": [
+     1.2,
+     0.8,
+     4.2
+    ],
+    "to": [
+     0.9,
+     0.6,
+     2.0
+    ],
+    "lookFrom": [
+     0.3,
+     4.2,
+     -8
+    ],
+    "lookTo": [
+     0.4,
+     3.8,
+     -8
+    ],
+    "lensMm": 22
+   },
+   "end": 104.0
+  }
+ ]
+}

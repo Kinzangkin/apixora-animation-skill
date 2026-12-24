@@ -65,6 +65,7 @@ export const PERSON_POSES = {
   menggigil: { lh: [44, -286], rh: [-44, -276], lb: 1, rb: -1, armOver: 1, crouch: 10, headY: 14, eye: 0.7, brow: -9, mouth: -0.8, gape: 0.12, gigil: 1 },
   terkapar: { lh: [-128, -300], rh: [128, -292], lb: -1, rb: 1, eye: 0.35, brow: -5, gape: 0.6, mouth: 0.2 },
   incar: { rh: [136, -452], rb: 1, lh: [-66, -224], lb: 1, lean: 16, headY: 16, headX: 8, tilt: 0.08, lookY: 0.9, eye: 0.42, brow: 8, browY: 2, mouth: -0.5 },
+  selidik: { rh: [92, -214], lh: [-66, -224], lb: 1, lean: 16, headY: 20, headX: 8, tilt: 0.1, lookY: 0.95, eye: 0.40, brow: 5, browY: 3, mouth: -0.2 },
   sit: { seated: true, lh: [-52, -118], rh: [52, -118], mouth: 0.5 },
   sit_happy: { seated: true, lh: [-52, -118], rh: [52, -118], joy: 1, mouth: 1, tilt: 0.06 },
   sit_sad: { seated: true, lh: [-40, -122], rh: [40, -122], headY: 14, tilt: 0.1, eye: 0.5, brow: -10, mouth: -1, tear: 0.5 },

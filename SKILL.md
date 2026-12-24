@@ -60,6 +60,7 @@ Jika naskah user membutuhkan lokasi atau tokoh yang **belum ada** di `npm run -s
 5. `npm run -s snapshot -- projects/<slug>`, lalu buka **satu** gambar `output/contact_sheet.jpg`. Perbaiki semua masalah sekaligus, cek ulang dengan `--shots id1,id2` saja.
 6. `npm run -s soundtrack -- projects/<slug>` dan `npm run -s build-preview -- projects/<slug> --standalone`, kirim `output/preview.html` ke user.
 7. **Tunggu user setuju.** Baru `./scripts/build_short.sh projects/<slug>` untuk MP4 (tambahkan `--format 16:9` bila perlu). Jangan render tanpa diminta.
+8. **User minta MP4 = video dianggap selesai → push ke `main`** (keputusan user 2026-12-24). Setelah MP4 jadi dan dicek: `npm test` lolos, commit, push branch kerja, lalu `git fetch origin main`, gabungkan branch itu ke `main`, dan `git push origin main`. Tanpa force-push. Bila ada konflik atau push ditolak, berhenti dan beri tahu user. MP4 tidak ikut (`.gitignore`); kirim filenya langsung ke user.
 
 ```jsonc
 { "title": "...", "character": "elder_keeper", "audioFile": "narasi.mp3", "srtFile": "subtitle.srt",

@@ -57,7 +57,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
-  - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
+  - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
   - teluk_kota: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `nyala`, `perut`, `baja`, `getar`, `panas`, `monster`, `skala`, `posX`, `posZ`, `hadap`, `dalam`, `kapal`, `laser`, `sapu`, `belah`, `bara`, `asap`, `ombak`, `laut`, `raja`, `rajaX`, `rajaZ`, `rajaSkala`, `rajaMata`, `rajaMulut`, `rajaToleh`, `dermaga`
   - perut_monster: `napas`, `detak`, `tombol`, `asam`, `getar`, `reaktor`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
@@ -416,7 +416,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `lm_tiga_jantung`: dekat; rontgen: jantung kedua dan ketiga tumbuh dan berdetak
 - `lm_jalan`: jauh rendah; Gorgara bangun dan berjalan ke arah kamera
 - `lm_uap`: sedang; badannya memerah dan berasap
-- `lm_sirip`: sedang; sirip raksasa diturunkan ke punggung (dilihat dari samping belakang)
+- `lm_sirip`: sedang, dari samping; sirip asli dicetak satu per satu dari cahaya di belakang punggung, lalu terbang menempel berurutan (rakit 0>1)
 - `lm_reaktor`: sedang; reaktor menyala diturunkan derek ke perut
 - `lm_alarm`: jauh; alarm merah, hitung mundur, sirip dan perut menyala, badan bergetar
 - `lm_ms` (ada tokoh): sedang; ilmuwan bicara, kaki Gorgara di belakangnya

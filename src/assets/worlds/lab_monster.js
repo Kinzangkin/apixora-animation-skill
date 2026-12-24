@@ -16,7 +16,7 @@ const LAB = {
   alarm: 0,     // 0..1 suar merah berputar
   hitung: 0,    // 0..1 lampu hitung mundur padam satu per satu
   derek: 0,     // 0 kait di atas .. 1 muatan di tempatnya
-  muatan: 0,    // 0 kosong, 1 pelat baja, 2 sirip, 3 reaktor
+  muatan: 0,    // 0 kosong, 1 pelat baja, 3 reaktor (sirip: pakai pose rakit 0>1)
   holo: 0,      // 0..1 hologram perbandingan tulang di depan landasan
   retak: 0,     // 0..1 tulang besar di hologram retak merah
   maju: 0,      // 0..1 Gorgara berjalan dari landasan ke arah kamera (pakai bersama langkah)
@@ -24,7 +24,7 @@ const LAB = {
   ry: 0.35,     // arah badan Gorgara (radian), 0 = menghadap kamera
 };
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (v) => { const u = clamp(v); return u * u * (3 - 2 * u); }, lerp = (a, b, k) => a + (b - a) * k;
-const TUJUAN = { 1: [1.9, 6.4, -3.0], 2: [0, 12.6, -7.6], 3: [0, 6.6, -2.7] }; // posisi kait saat derek = 1
+const TUJUAN = { 1: [1.9, 6.4, -3.0], 3: [0, 6.6, -2.7] }; // posisi kait saat derek = 1
 const LASER = [[-1.5, 2.3, -4.3], [1.6, 1.7, -4.2]];
 const KOMODO = Boolean(G.KOMODO_MESHES && G.drawKomodo);
 const LAMPU = [[-7.5, -2], [7.5, -2], [-7.5, -10], [7.5, -10]];
@@ -67,7 +67,7 @@ export default {
 
   meshes: {
     ...G.GORGARA_MESHES, ...(KOMODO ? G.KOMODO_MESHES : {}),
-    layar: K.layar, jembatan: (b) => K.jembatan(b), troli: K.troli, kabel: K.kabel, kait: K.kait, plat: K.MUATAN.plat, muatSirip: K.MUATAN.sirip, muatReaktor: K.MUATAN.reaktor,
+    layar: K.layar, jembatan: (b) => K.jembatan(b), troli: K.troli, kabel: K.kabel, kait: K.kait, plat: K.MUATAN.plat, muatReaktor: K.MUATAN.reaktor,
     penyinar: K.penyinar, meja: (b) => K.mejaUji(b), lenganAlas: K.lenganAlas, batang: K.batang, sendi: K.sendi,
     tulangHolo: (b) => K.tulang(b, [0.06, 0.50, 0.75], 0.7), retakHolo: K.retak, beban: K.beban, alasHolo: K.alasHolo, bolam: K.bolamLampu, suar: K.suar,
     cincin: K.cincin(K.HOLO), cincinHijau: K.cincin(K.HIJAU), tiang: (b) => b.addBox(0, 0, 0, 1, 1, 1, K.HOLO, [0.3, 0, 1.3]),
@@ -97,10 +97,10 @@ export default {
     }
 
     // --- Derek jembatan
-    const jenis = Math.round(q.muatan), d = smooth(q.derek), pg = jenis === 2 ? G.titikGorgara(base, pose, t, 'punggung') : 0, T = pg ? [pg[0], pg[1] + 3.4, pg[2]] : TUJUAN[jenis] || [2.4, 9, -4], masuk = jenis === 3 ? smooth((q.derek - 0.88) / 0.12) : jenis === 2 ? clamp(pose.sirip * 1.4) : 0, hy = lerp(12.8, T[1], d), sway = Math.sin(t * 1.3) * 0.02 * (1 - d * 0.6);
+    const jenis = Math.round(q.muatan), d = smooth(q.derek), T = TUJUAN[jenis] || [2.4, 9, -4], masuk = jenis === 3 ? smooth((q.derek - 0.88) / 0.12) : 0, hy = lerp(12.8, T[1], d), sway = Math.sin(t * 1.3) * 0.02 * (1 - d * 0.6);
     draw(mesh.jembatan, at(0, REL, T[2])); draw(mesh.troli, at(T[0], REL - 0.4, T[2])); draw(mesh.kabel, at(T[0], REL - 0.8, T[2], { s: [1, REL - 0.8 - hy - 0.6, 1] }));
-    const hook = at(T[0], hy, T[2], { ry: jenis === 2 ? q.ry : jenis === 1 ? 0.15 : Math.sin(t * 0.5) * 0.12, rz: sway });
-    draw(mesh.kait, hook); if (jenis && masuk < 0.97) draw([null, mesh.plat, mesh.muatSirip, mesh.muatReaktor][jenis], jenis === 3 ? at(T[0], hy - 2.0 * masuk, T[2] - 1.5 * masuk, { s: 1 - masuk * 0.9 }) : masuk ? mat4.multiply(hook, at(0, 0, 0, { s: 1 - masuk })) : hook);
+    const hook = at(T[0], hy, T[2], { ry: jenis === 1 ? 0.15 : Math.sin(t * 0.5) * 0.12, rz: sway });
+    draw(mesh.kait, hook); if (jenis && masuk < 0.97) draw([null, mesh.plat, null, mesh.muatReaktor][jenis], jenis === 3 ? at(T[0], hy - 2.0 * masuk, T[2] - 1.5 * masuk, { s: 1 - masuk * 0.9 }) : masuk ? mat4.multiply(hook, at(0, 0, 0, { s: 1 - masuk })) : hook);
     if (jenis === 3) life.halo(draw, T[0], hy - 2.05, T[2], 1.5 * (1 - masuk * 0.5), 0.55 + 0.15 * Math.sin(t * 5), K.HOLO);
 
     // --- Lengan las
@@ -172,7 +172,7 @@ export default {
     lm_tiga_jantung: { desc: 'dekat; rontgen: jantung kedua dan ketiga tumbuh dan berdetak', lighting: 'lm_gelap', showCharacter: false, sceneProps: { ...BAYI, baja: 1, rontgen: 1, jantung: ramp(1, 3, 0.15, 0.7) }, camera: cam([-0.6, 5.0, 3.8], [-0.2, 5.2, 2.6], [0, 5.8, -6], [0, 5.8, -6], 34) },
     lm_jalan: { desc: 'jauh rendah; Gorgara bangun dan berjalan ke arah kamera', showCharacter: false, sceneProps: { ...BAYI, ry: 0.12, baja: 1, langkah: { from: 0, to: 2, start: 0, end: 1, ease: 'linear' }, maju: { from: 0, to: 0.8, start: 0, end: 1, ease: 'linear' } }, camera: cam([1.5, 1.0, 10.5], [1.3, 1.0, 10.5], [0, 5.0, -5], [0, 5.2, -4], 24, { shake: 0.03 }) },
     lm_uap: { desc: 'sedang; badannya memerah dan berasap', showCharacter: false, sceneProps: { ...BAYI, baja: 1, panas: ramp(0.2, 1, 0, 0.8), uap: ramp(0.1, 1, 0, 0.5), mulut: ramp(0, 0.6, 0.4, 0.8) }, camera: cam([-1.8, 3.4, 7.6], [-1.4, 4.0, 6.4], [0, 6.2, -6], [0, 6.8, -6], 28) },
-    lm_sirip: { desc: 'sedang; sirip raksasa diturunkan ke punggung (dilihat dari samping belakang)', showCharacter: false, sceneProps: { crowd: false, baja: 1, ry: 1.75, muatan: ramp(2, 2, 0, 1), derek: ramp(0.1, 1, 0, 0.62), sirip: ramp(0, 1, 0.6, 0.9), uap: ramp(0.45, 0, 0.6, 1) }, camera: cam([1.0, 4.6, 9.2], [0.6, 4.9, 8.4], [0, 7.4, -6], [0, 6.6, -6], 26) },
+    lm_sirip: { desc: 'sedang, dari samping; sirip asli dicetak satu per satu dari cahaya di belakang punggung, lalu terbang menempel berurutan (rakit 0>1)', showCharacter: false, sceneProps: { crowd: false, baja: 1, ry: 1.75, sirip: 1, rakit: { from: 0, to: 1, start: 0.03, end: 0.78, ease: 'linear' }, uap: ramp(0, 0.5, 0.80, 0.95) }, camera: cam([-1.6, 5.4, 8.6], [-1.0, 5.8, 7.0], [-1.5, 6.6, -6], [-0.9, 6.7, -6], 27) },
     lm_reaktor: { desc: 'sedang; reaktor menyala diturunkan derek ke perut', showCharacter: false, sceneProps: { crowd: false, baja: 1, ry: 0.1, muatan: 3, derek: ramp(0.1, 1, 0, 0.7), perut: ramp(0, 1, 0.65, 0.95) }, camera: cam([1.6, 2.6, 7.8], [1.1, 3.0, 6.4], [0, 6.6, -5], [0, 5.4, -5], 28) },
     lm_alarm: { desc: 'jauh; alarm merah, hitung mundur, sirip dan perut menyala, badan bergetar', lighting: 'lm_alarm', showCharacter: false, sceneProps: { baja: 1, alarm: 1, hitung: { from: 0, to: 1, start: 0, end: 1, ease: 'linear' }, nyala: ramp(0.3, 1, 0, 0.6), perut: ramp(0.4, 1, 0, 0.6), getar: ramp(0.2, 1, 0, 1), marah: 0.5 }, camera: cam([0.8, 1.7, 12.6], [0.4, 1.7, 10.6], [0, 5.6, -6], [0, 5.6, -6], 25, { shake: 0.03 }) },
     lm_ms: { desc: 'sedang; ilmuwan bicara, kaki Gorgara di belakangnya', character: 'ilmuwan', heroPosition: [-0.25, 0.056, 2.6], mood: 'talking', sceneProps: { ...BAYI, baja: 1 }, camera: cam([-0.6, 1.4, 7.4], [-0.4, 1.4, 6.8], [-0.1, 1.55, 2.6], [-0.1, 1.55, 2.6], 38) },

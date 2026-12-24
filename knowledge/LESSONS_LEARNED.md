@@ -93,3 +93,4 @@ Satu baris = satu aturan. Gejala dan penyebab lengkap ada di `arsip/LESSONS_DETA
 - #106 Monster 3D yang berbagi beberapa dunia: tetapkan kontrak pose dan titik (`gorgara_kit.js`) dulu, lalu dunia dikerjakan bersamaan. `caption: "atas"` untuk close-up monster, karena penjaga wajah hanya mengenal tokoh 2D.
 - #107 Laser/semburan harus tampak keluar dari DALAM mulut: pakai titik `tenggorok` (bukan ujung rahang `mulut`), kepala diarahkan ke sasaran, dan cahaya di pangkal kecil. Periksa detik pertama dari samping dan dari belakang dengan `--at`.
 - #108 Subtitle tanpa kotak latar (pilihan pengguna, semua video): teks tebal, garis tepi gelap, dan bayangan halus di `tiktok_captions.js`. Jangan kembalikan kotaknya.
+- #109 Bagian yang dipasang ke tokoh harus benda yang sama dengan hasil akhirnya, bukan pengganti kasar yang lalu bertukar. Perlihatkan ia terbentuk dulu (cahaya, lalu padat), baru menempel satu per satu (`rakit` di Gorgara).

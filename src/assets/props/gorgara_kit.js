@@ -24,6 +24,7 @@ export const POSE_GORGARA = {
   mata: 1,      // 0 closed .. 1 open
   marah: 0,     // 0 friendly .. 1 fierce brow
   sirip: 1,     // 0 = no dorsal fins yet .. 1 = full size
+  rakit: 1,     // assembling the fins (keep sirip 1): 0 = nothing, ..0.55 each fin is printed out of light floating behind the back, ..1 they fly in and lock one by one
   nyala: 0,     // 0..1 fins glow blue
   perut: 0,     // 0..1 reactor glow through the belly
   baja: 0,      // 0..1 steel plates bolted on legs (skin) and bones (x-ray)
@@ -118,7 +119,18 @@ export function drawGorgara({ draw, mesh, life, shadow }, base, pose = {}, t = 0
   // sail leaves: pairs along the back, single ones on the tail
   const ny = clamp(p.nyala) * (0.86 + 0.14 * Math.sin(t * 11)), sir = clamp(p.sirip);
   if (sir > 0.01) {
-    const daun = (o, z, up, size, i) => { const u = clamp(sir * 1.7 - i * 0.09), k = size * (u < 1 ? u * (1 + 0.35 * Math.sin(u * Math.PI)) : 1); if (k < 0.02) return; const m = bingkai(o, z, up, [k, k, k]); d('gg_daun', m, tint); glow('gg_daunNyala', m, ny * 1.25); if (ny > 0.05 && !shadow && i % 2 === 0) { const c = titik(q(base, m), [0, 0, 0.6]), r = Math.hypot(base[0], base[1], base[2]) * size * 1.15; life.halo(draw, ...c, r, 0.22 * ny, [0.16, 0.5, 1]); } };
+    const rk = clamp(p.rakit);
+    const cetak = (o, z, up, size, i) => { // printed out of light, then docked with a flash
+      const n = i / 10, form = sm(0.02 + n * 0.22, 0.26 + n * 0.22, rk), solid = sm(0.12 + n * 0.22, 0.36 + n * 0.22, rk), a = 0.60 + n * 0.20, dock = clamp((rk - a) / 0.16), jauh = 1 - dock * dock * dock; if (form < 0.01) return;
+      const c = add(add(o, unit(z), 2.1 * jauh), [0, Math.sin(t * 2.2 + i) * 0.07 * jauh, 0]), panas = 1 - sm(0.40 + n * 0.12, 0.60, rk) * 0.75, kilat = Math.exp(-(((rk - a - 0.17) / 0.035) ** 2));
+      if (solid > 0.02) d('gg_daun', bingkai(c, z, up, [size * 0.985, size * 0.985, size * solid]), tint);
+      glow('gg_daunNyala', bingkai(c, z, up, [size * 1.02, size * 1.02, size * form]), (dock < 1 ? 1.5 * panas : 0) + 2.2 * kilat);
+      if (shadow) return;
+      const S = Math.hypot(base[0], base[1], base[2]), W = (v) => titik(base, v);
+      if (form < 0.99) life.halo(draw, ...W(add(c, unit(z), size * form)), 0.28 * S, 0.7, [0.45, 0.82, 1]);
+      if (kilat > 0.03) { life.halo(draw, ...W(o), 0.9 * S, 1.1 * kilat, [0.35, 0.75, 1]); life.halo(draw, ...W(o), 0.35 * S, 1.6 * kilat, [0.9, 0.97, 1]); }
+    };
+    const daun = (o, z, up, size, i) => { if (rk < 0.999) { cetak(o, z, up, size, i); return; } const u = clamp(sir * 1.7 - i * 0.09), k = size * (u < 1 ? u * (1 + 0.35 * Math.sin(u * Math.PI)) : 1); if (k < 0.02) return; const m = bingkai(o, z, up, [k, k, k]); d('gg_daun', m, tint); glow('gg_daunNyala', m, ny * 1.25); if (ny > 0.05 && !shadow && i % 2 === 0) { const c = titik(q(base, m), [0, 0, 0.6]), r = Math.hypot(base[0], base[1], base[2]) * size * 1.15; life.halo(draw, ...c, r, 0.22 * ny, [0.16, 0.5, 1]); } };
     [[-0.05, 1.10], [0.62, 1.42], [1.32, 1.78], [2.02, 1.92], [2.68, 1.66], [3.24, 1.22]].forEach(([y, z], i) => { for (const s of [-1, 1]) daun(titik(T, [s * 0.30, y, -tabel(PUNGGUNG, y) * 0.93]), arah(R.T, [s * 0.62, 0.46, -0.80]), arah(R.T, [0, 1, 0.5]), z, 5 - i); });
     for (let i = 1; i < 7; i++) { const o = R.ekor[i], v = sub(R.ekor[i + 1], o); daun(add(o, [0, ekorR(i) * 0.9, 0]), add([0, 1, 0], unit(v), 0.35), v, 1.28 - i * 0.13, 4 + i); }
   }

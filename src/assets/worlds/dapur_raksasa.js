@@ -46,6 +46,27 @@ function kolong(b) {
   // cobwebs in the corners
   const J = [0.42, 0.42, 0.45]; for (const [cx, s] of [[-13.5, 1], [13, -1]]) { const R = [], n = 7; for (let i = 0; i < n; i++) { const a = -0.05 - (i / (n - 1)) * 1.45; R.push([Math.cos(a) * s, Math.sin(a)]); b.addTube([[cx, 14.4, -9], [cx + R[i][0] * 10, 14.4 + R[i][1] * 10, -9 + i * 0.35]], 0.022, J, [0.6, 0, 0.05, 'polos'], 4); } for (let r = 1.6; r < 9.6; r += 1.15) for (let i = 0; i < n - 1; i++) { const p = R[i], q = R[i + 1]; b.addTube([[cx + p[0] * r, 14.4 + p[1] * r, -9 + i * 0.035 * r], [cx + ((p[0] + q[0]) / 2) * r * 0.93, 14.4 + ((p[1] + q[1]) / 2) * r * 0.93, -9 + (i + 0.5) * 0.035 * r], [cx + q[0] * r, 14.4 + q[1] * r, -9 + (i + 1) * 0.035 * r]], 0.014, J, [0.6, 0, 0.05, 'polos'], 4); } }
 }
+/** Muka lemari di lantai terbuka (sceneProp `lemari`): lis bawah, kaki dan celah gelapnya sama dengan `kolong`, dilihat dari luar. */
+const ZLEMARI = -23.5;
+function mukaLemari(b) {
+  const T = [0.15, 0.30, 0.28], K = [0.7, 0, 0, 'kayu'], z = ZLEMARI, hitam = [0.95, 0, 0, 'polos'];
+  b.addBevelBox(0, 13.2, z, 110, 5.2, 1.6, T, K, 0.3);
+  for (let i = -2; i < 2; i++) { const x = (i + 0.5) * 27 + 6; b.addBevelBox(x, 66, z - 0.6, 26.4, 100, 1.6, mul(T, 1.12), K, 0.4); for (const [dx, dy, w, h] of [[-11.2, 0, 3.2, 98], [11.2, 0, 3.2, 98], [0, -47.2, 20, 4], [0, 47.2, 20, 4]]) b.addBevelBox(x + dx, 66 + dy, z + 0.4, w, h, 1.2, mul(T, 1.3), K, 0.3); }
+  for (const x of [-11.5, 13]) b.addLathe(x, z - 2.7, [[1.5, G, [0.10, 0.06, 0.03]], [1.9, 3, [0.16, 0.09, 0.05]], [2.6, 10, [0.18, 0.10, 0.055]], [3.0, 15, [0.18, 0.10, 0.055]]], 26, [0.85, 0, 0, 'kayu']);
+  // the dark under it: floor falls off to black in strips, black box behind
+  for (let i = 0; i < 9; i++) b.addBox(0, G - 0.04 + i * 0.003, z + 0.9 - i * 1.3, 110, 0.1, 1.3, mul([0.30, 0.25, 0.20], 0.62 * 0.62 ** i), hitam);
+  b.addBox(0, G - 0.02, z - 26, 110, 0.1, 30, [0.004, 0.004, 0.006], hitam); b.addBox(0, 20, z - 38, 110, 44, 1, [0.002, 0.002, 0.003], hitam); b.addBox(0, 66, z - 2.4, 110, 102, 1, mul(T, 0.25), hitam);
+  b.at([5.4, G, z - 1.6], {}, () => gumpalDebu(b, 1.9, 8, 130)); b.at([-6.6, G, z - 0.6], {}, () => gumpalDebu(b, 1.4, 3, 110));
+}
+/** Dapur terang di luar kolong, dilihat dari dalam gelap (sceneProp `luar`, kamera menghadap +z). */
+function luarTerang(b) {
+  const E = (e) => [0.95, 0, e, 'polos'], lantai = [0.62, 0.52, 0.40], bata = [0.56, 0.32, 0.23]; // brick tile first, then cream: same order as outside `mukaLemari`
+  for (let i = 0; i < 10; i++) b.addBox(0, G - 0.045 + i * 0.002, 1.6 + i * 0.7, 90, 0.1, 0.7, mix([0.30, 0.25, 0.20], bata, i / 9), E(0.02 + 0.70 * (i / 9) ** 2)); // daylight spilling in
+  b.addBox(0, G - 0.02, 19.6, 160, 0.1, 22, bata, E(0.72)); b.addBox(0, G - 0.02, 49.6, 160, 0.1, 38, lantai, E(0.75)); b.addBox(0, G + 0.035, 30.6, 160, 0.02, 0.8, mul(bata, 0.5), E(0.5));
+  b.addBox(0, 40, 69, 200, 90, 1, [0.70, 0.58, 0.39], E(0.75)); for (let i = -4; i < 5; i++) b.addBox(i * 13, 9, 67, 12, 17, 1, [0.34, 0.50, 0.42], E(0.75));
+  b.addBox(-2, 34, 68, 26, 20, 1, [0.80, 0.86, 0.80], E(1.1)); for (const [x, y, l, h] of [[-2, 34, 0.9, 20], [-2, 34, 26, 0.9], [-2, 23.6, 28, 1.4], [-2, 44.4, 28, 1.4], [-15, 34, 1.4, 21], [11, 34, 1.4, 21]]) b.addBox(x, y, 67.2, l, h, 0.6, [0.60, 0.50, 0.36], E(0.7)); // window
+  for (const x of [-17, 19]) b.addBox(x, 20, 46, 3.2, 40, 3.2, [0.42, 0.24, 0.11], E(0.3)); // table legs
+}
 /** Jalur semut i saat mengepung: dari celah ke tempatnya di lingkaran sekitar tokoh. */
 function jalurKepung(i, n) {
   const ring = i < 13 ? 0 : i < 34 ? 1 : i < 66 ? 2 : 3, mulai = [0, 13, 34, 66][ring], isi = [13, 21, 32, Math.max(1, n - 66)][ring], a = ((i - mulai + 0.5 * (ring % 2) + 0.3 * rnd(i, 4)) / isi) * TAU + 0.4, r = [2.75, 4.5, 6.5, 8.9][ring] + rnd(i, 5) * 0.7;
@@ -65,7 +86,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu'],
+  sceneProps: ['zona', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu', 'lemari', 'luar', 'labaKe'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -77,7 +98,9 @@ export default {
   meshes: {
     kamar: dapur.meshes.z0, tutup: dapur.meshes.tutup0,
     ...SEMUT.meshes, ...LABA.meshes,
-    lantai: (b) => { ubin(b, [0.62, 0.52, 0.40], 1, [0.42, 0.20, 0.13]); b.at([-3.4, G, 0.9], { ry: 0.6 }, () => remah(2, 0.55)(b)); b.at([3.3, G, -1.8], { ry: 1.6 }, () => remah(7, 0.85)(b)); b.at([-5.8, G, -5.5], {}, () => gumpalDebu(b, 1.6, 4, 110)); b.at([8.6, G, -9], { ry: 2 }, () => remah(9, 1.6)(b)); b.at([-7, G, -15], { ry: 0.5 }, () => butirNasi(5, false)(b)); b.at([-1.2, G, -9], { ry: 0.35, s: 15 }, () => korek(b)); },
+    lantai: (b) => { ubin(b, [0.62, 0.52, 0.40], 1, [0.42, 0.20, 0.13]); b.at([-3.4, G, 0.9], { ry: 0.6 }, () => remah(2, 0.55)(b)); b.at([3.3, G, -1.8], { ry: 1.6 }, () => remah(7, 0.85)(b)); b.at([-5.8, G, -5.5], {}, () => gumpalDebu(b, 1.6, 4, 110)); b.at([-7, G, -15], { ry: 0.5 }, () => butirNasi(5, false)(b)); },
+    lantaiJauh: (b) => { b.at([8.6, G, -9], { ry: 2 }, () => remah(9, 1.6)(b)); b.at([-1.2, G, -9], { ry: 0.35, s: 15 }, () => korek(b)); }, // lies where the sandal lands when `lemari` is on
+    lemari: mukaLemari, luar: luarTerang,
     meja: (b) => { papan(b); for (const [x, z, ry, s] of [[-5.2, -3.2, 0.5, 2], [-7.4, 0.4, 2.2, 3], [-3.6, -8.5, 1.2, 4], [3.4, -7.4, 2.7, 5], [-9.5, -6, 0.1, 6], [0.4, -12.5, 0.4, 7]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); for (const [x, z, s, r] of [[-2.6, 1.0, 3, 0.18], [-4.4, 2.4, 5, 0.26], [4.0, -2.8, 6, 0.34], [2.5, 3.5, 8, 0.12]]) b.at([x, G, z], {}, () => remah(s, r)(b)); },
     tumpahan: (b) => { for (const [x, z, ry, s] of [[-5.4, -3.6, 0.5, 2], [-7.4, 0.4, 2.2, 3], [3.6, -5.4, 2.7, 5], [-2.4, -6.5, 0.1, 6]]) b.at([x, G + 0.40, z], { ry }, () => butirNasi(s)(b)); },
     nasi: butirNasi(1),
@@ -100,19 +123,19 @@ export default {
     /** Laba-laba di (x, z), menghadap kamera (+z). lompat 0..1 = busur ke arah tokoh. */
     const laba = (x0, z0, z1) => {
       if ((p.laba ?? 0) < 0.01) return; const u = clamp(p.lompat ?? 0), hantam = z === 0 && (p.sandal ?? 0) >= 0.98, Z = hantam ? -6.9 : z0 + (z1 - z0) * u, y = G + Math.sin(Math.PI * u) * 2.6;
-      LABA.draw(draw, mesh, at, [x0, u > 0 && !hantam ? y : G, Z], -Math.PI / 2 + 0.10 * Math.sin(t * 0.7), { aksi: hantam ? 'gepeng' : u > 0.02 && u < 0.98 ? 'lompat' : (p.siaga ?? 0) < 0.05 && p.labaJalan ? 'jalan' : 'diam', t, jarak: z0 * -1, siaga: p.siaga ?? 0, kilau: (p.kilau ?? 0) * (0.86 + 0.14 * Math.sin(t * 3)), rz: u > 0 && u < 1 && !hantam ? 0.35 * Math.cos(Math.PI * u) : 0, s: 1.15 });
+      LABA.draw(draw, mesh, at, [x0, u > 0 && !hantam ? y : G, Z], -Math.PI / 2 + 0.10 * Math.sin(t * 0.7), { aksi: hantam ? 'gepeng' : u > 0.02 && u < 0.98 ? 'lompat' : (p.siaga ?? 0) < 0.05 && p.labaJalan ? 'jalan' : 'diam', t, jarak: Z, siaga: p.siaga ?? 0, kilau: (p.kilau ?? 0) * (0.86 + 0.14 * Math.sin(t * 3)), rz: u > 0 && u < 1 && !hantam ? 0.35 * Math.cos(Math.PI * u) : 0, s: 1.15 });
     };
 
     if (z === 0) {
-      draw(mesh.lantai, at(0, gy, 0));
+      draw(mesh.lantai, at(0, gy, 0)); const lm = (p.lemari ?? 0) > 0.5; draw(lm ? mesh.lemari : mesh.lantaiJauh, at(0, gy, 0));
       const s = p.sandal ?? 0; laba(0.3, p.labaZ ?? -6, p.labaZ !== undefined ? p.labaZ + 2 : -4);
       if (s > 0.005) { // toe comes down first; sole is 34 long, toe toward the camera at z -6.5
-        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.05 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 }));
+        const v = s >= 1 ? 1 : s * s, y = G + (1 - v) * 62 + 0.5 + 0.05 * (s >= 0.98 ? 1 : 0); draw(mesh.sandal, lm ? at(6.4, y, -14.6, { ry: Math.PI, rz: (1 - v) * 0.5, rx: (1 - v) * 0.5 }) : at(0.4, y, -23.5, { ry: -Math.PI / 2, rz: (1 - v) * 0.8 })); // `lemari`: slapped down along the cabinet's mouth, toe to the left
         if (s >= 0.98 && ht > 0 && ht < 0.98 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
           for (let i = 0; i < 54; i++) { const a = (i / 54) * TAU, naik = Math.sin(Math.PI * clamp(0.10 + ht * 0.95)), r = 7.2 + ht ** 0.5 * (3 + rnd(i) * 5), q = (0.7 + rnd(i, 2) * 0.9) * naik * (1 - 0.35 * Math.max(0, Math.cos(a))); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.25, G + q * 0.25 + ht * rnd(i, 4) * 0.9, -13 + Math.cos(a) * r, { ry: i * 2.1, s: [q * 1.5, q * (0.7 + rnd(i, 6) * 0.5), q * 1.2] })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
       }
       const ps = p.panas ?? 0; if (ps > 0.01) { life.halo(draw, H[0], 1.0, H[2] - 0.3, 1.5, 0.40 * ps, [1, 0.40, 0.10]); for (let i = 0; i < 16; i++) { const u = fr(t * 0.5 + rnd(i)); life.halo(draw, H[0] + (rnd(i, 2) - 0.5) * 1.1 + Math.sin(t * 2 + i) * 0.12, 0.7 + u * 2.2, H[2] - 0.2, 0.16 + u * 0.14, 0.45 * ps * Math.sin(Math.PI * u), [1, 0.45, 0.14]); } }
-      if (g > 0.01) for (let i = 0; i < 40; i++) { const u = fr(t * 1.9 + rnd(i)); draw(mesh.remahKecil, at((rnd(i, 2) - 0.5) * 11, G + Math.sin(Math.PI * u) * (0.5 + rnd(i, 3) * 1.6) * g, 4 - rnd(i, 4) * 9, { rx: u * 6 + i, s: 0.5 + rnd(i, 5) })); }
+      if (g > 0.01) for (let i = 0; i < 40; i++) { const u = fr(t * 1.9 + rnd(i)); draw(mesh.remahKecil, at((rnd(i, 2) - 0.5) * 11, G + Math.sin(Math.PI * u) * (0.5 + rnd(i, 3) * 1.6) * g, (lm ? Math.min(4, (p.camPos?.[2] ?? 12) - 8) : 4) - rnd(i, 4) * 9, { rx: u * 6 + i, s: 0.5 + rnd(i, 5) })); }
       life.motes(draw, t, { count: Math.round(30 + 60 * debu), area: [-9, 9, 0.3, 11, -20, 5], size: 0.020, color: [1, 0.88, 0.64] });
     }
 
@@ -155,7 +178,7 @@ export default {
     }
 
     if (z === 3) {
-      draw(mesh.kolong, at(0, 0, 0)); laba(0.35, p.labaZ ?? -6, 0.2);
+      draw(mesh.kolong, at(0, 0, 0)); if (p.luar) draw(mesh.luar, at(0, 0, 0)); laba(0.35, p.labaZ ?? -6, p.labaKe ?? 0.2);
       const kl = p.kilau ?? 0; if (kl > 0.01 && (p.laba ?? 0) > 0 && !((p.lompat ?? 0) > 0.01)) life.halo(draw, 0.35, 1.45, (p.labaZ ?? -6) + 1.6, 1.5, 0.05 * kl, [1, 0.10, 0.03]);
       draw(mesh.berkas, at(-7, 9.6, 8.6, { ry: Math.PI / 2 - 0.35, rz: -0.22 }), { glow: 0.35 });
       life.motes(draw, t * 0.6, { count: Math.round(40 + 90 * debu), area: [-7, 7, 0.3, 9, -10, 5], size: 0.014, color: [0.85, 0.80, 0.66] });
@@ -193,6 +216,8 @@ export default {
     dk_mata: { desc: 'sedang; tokoh lega menghadap kamera, delapan mata menyala dalam gelap di belakangnya', lighting: 'dk_kolong', heroPosition: [-0.75, G, 2.6], mood: 'happy', sceneProps: { zona: 3, laba: 1, labaZ: { from: -7.5, to: -4.2 }, labaJalan: 1, kilau: { from: 0, to: 1, start: 0.3, end: 0.5 } }, camera: cam([0.1, 1.35, 7.0], [0.15, 1.4, 6.4], [-0.15, 1.45, 0], [-0.1, 1.5, 0], 34) },
     dk_laba_cu: { desc: 'dekat; wajah laba-laba berbulu, mata menyala, kaki depan terangkat', showCharacter: false, lighting: 'dk_kolong', sceneProps: { zona: 3, laba: 1, labaZ: -3, siaga: { from: 0, to: 1, start: 0.2, end: 0.7 }, kilau: 0.8 }, camera: cam([-0.5, 1.2, 3.8], [0.0, 1.25, 3.2], [0.35, 1.45, -2], [0.35, 1.55, -2], 32) },
     dk_lompat: { desc: 'sedang; laba-laba melompat ke arah tokoh', lighting: 'dk_kolong', heroPosition: [-0.7, G, 3.0], mood: 'scared', sceneProps: { zona: 3, laba: 1, labaZ: -6, kilau: 1, siaga: { from: 1, to: 0, start: 0.3, end: 0.4 }, lompat: { from: 0, to: 0.8, start: 0.35, end: 1, ease: 'in' } }, camera: cam([0.4, 0.9, 7.4], [0.3, 0.8, 7.2], [0, 1.8, 0], [0, 2.0, 0], 28) },
+    dk_kabur: { desc: 'dari dalam kolong menghadap keluar; tokoh lari ke lantai dapur yang terang, laba-laba mendarat dan mengejar', lighting: 'dk_kolong', heroPosition: { from: [-2.4, G, 3.6], to: [-3.6, G, 11.5], ease: 'linear' }, characterProps: { facing: 'back' }, mood: 'run', sceneProps: { zona: 3, luar: 1, laba: 1, labaZ: -5, labaKe: { from: 0.2, to: 5.5, start: 0.35, end: 1, ease: 'in' }, labaJalan: 1, lompat: { from: 0.72, to: 1, start: 0, end: 0.35, ease: 'linear' } }, camera: cam([-1.6, 2.2, -6.6], [-1.7, 2.1, -4.6], [-1.5, 3.4, 8], [-1.6, 3.2, 8], 24) },
+    dk_keluar: { desc: 'jauh rendah; tokoh lari keluar dari celah gelap di bawah lemari ke lantai terang, laba-laba mengejar', heroPosition: { from: [-0.2, G, -20], to: [-1.3, G, -4], ease: 'linear' }, characterProps: { facing: 'front' }, mood: 'run', sceneProps: { zona: 0, lemari: 1, laba: 1, labaJalan: 1, labaZ: { from: -31, to: -12, ease: 'linear' }, kilau: 0.6 }, camera: cam([1.2, 1.5, -10], [0.6, 1.3, 1.6], [-0.2, 3.4, -24], [-0.3, 2.6, -14], 28) },
     dk_sandal: { desc: 'jauh; sandal raksasa jatuh dari langit dan menghantam laba-laba, debu beterbangan', heroPosition: [-1.1, G, 3.2], mood: 'surprised', characterProps: { facing: 'back' }, sceneProps: { zona: 0, laba: 1, labaZ: -10, siaga: { from: 1, to: 0, start: 0.2, end: 0.35 }, sandal: { from: 0, to: 1, start: 0.12, end: 0.35, ease: 'linear' }, hantam: { from: 0, to: 1, start: 0.35, end: 1, ease: 'linear' } }, camera: cam([0.9, 2.2, 11.5], [0.8, 2.5, 11.0], [0.1, 3.0, -6], [0.1, 2.6, -6], 26) },
     dk_ibu: { desc: 'jauh; ibu setinggi gunung berdiri di dapur, sandal di tangan, tokoh melambai kecil di lantai', heroPosition: [-0.7, G, 2.6], characterProps: { facing: 'back' }, mood: 'cheer', extras: [{ character: 'ibu_rumah', position: [22, -100], mood: 'look_down', props: { skala: 130 } }], sceneProps: { zona: 0 }, camera: cam([0.5, 0.5, 7.4], [0.4, 0.55, 7.2], [1.3, 8.6, -6], [1.4, 9.2, -6], 16) },
     dk_ibu_incar: { desc: 'sedang dari bawah; ibu membungkuk, menyipitkan mata, sandal terangkat', showCharacter: false, extras: [{ character: 'ibu_rumah', position: [0, -100], mood: 'incar', props: { skala: 130 } }], sceneProps: { zona: 0 }, camera: cam([4, 96, 60], [6, 118, 20], [9, 168, -100], [10, 172, -100], 34) },

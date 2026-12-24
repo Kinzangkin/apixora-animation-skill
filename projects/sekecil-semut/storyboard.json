@@ -132,11 +132,11 @@
      0.6
     ],
     [
-     83.2,
+     83.75,
      0.6
     ],
     [
-     83.3,
+     83.85,
      0.3
     ],
     [
@@ -248,11 +248,11 @@
      0
     ],
     [
-     83.6,
+     83.8,
      0
     ],
     [
-     84.2,
+     84.3,
      0.7
     ],
     [
@@ -433,9 +433,44 @@
     0.8
    ],
    [
-    83.95,
+    82.8,
+    "step",
+    0.6
+   ],
+   [
+    83.05,
+    "step",
+    0.6
+   ],
+   [
+    83.3,
+    "langkah_raksasa",
+    0.3
+   ],
+   [
+    83.55,
+    "step",
+    0.5
+   ],
+   [
+    83.85,
+    "step",
+    0.7
+   ],
+   [
+    84.1,
+    "step",
+    0.7
+   ],
+   [
+    84.15,
     "langkah_raksasa",
     0.8
+   ],
+   [
+    84.35,
+    "step",
+    0.7
    ],
    [
     84.6,
@@ -1687,6 +1722,22 @@
    "id": "lompat",
    "start": 82.15,
    "shot": "dk_lompat",
+   "heroPosition": {
+    "from": [
+     -0.7,
+     0.056,
+     3
+    ],
+    "to": [
+     -1,
+     0.056,
+     5.2
+    ],
+    "start": 0.62,
+    "end": 1,
+    "ease": "in"
+   },
+   "acting": "82.15 scared; 82.66 run .15",
    "sceneProps": {
     "zona": 3,
     "laba": 1,
@@ -1696,75 +1747,105 @@
      "from": 1,
      "to": 0,
      "start": 0,
-     "end": 0.136
+     "end": 0.16
     },
     "lompat": {
      "from": 0,
-     "to": 0.85,
-     "start": 0.045,
+     "to": 0.8,
+     "start": 0.06,
      "end": 1,
      "ease": "linear"
     }
    }
   },
   {
+   "id": "kabur",
+   "start": 83,
+   "shot": "dk_kabur",
+   "mood": "run"
+  },
+  {
    "id": "bergetar",
-   "start": 83.25,
-   "shot": "dk_sandal",
-   "heroPosition": [
-    -0.9,
-    0.056,
-    3.0
-   ],
-   "characterProps": {
-    "facing": "front"
+   "start": 83.8,
+   "shot": "dk_keluar",
+   "heroPosition": {
+    "from": [
+     -0.2,
+     0.056,
+     -20.5
+    ],
+    "to": [
+     -1.1,
+     0.056,
+     -6.4
+    ],
+    "start": 0,
+    "end": 0.68,
+    "ease": "linear"
    },
-   "acting": "83.25 run; 83.8 scared .2 look=.8; 84.5 look_up .3 mouth=-.6 gape=.4",
+   "camera": {
+    "from": [
+     1.2,
+     1.5,
+     -10
+    ],
+    "to": [
+     0.5,
+     1.3,
+     1.4
+    ],
+    "lookFrom": [
+     -0.2,
+     3.4,
+     -24
+    ],
+    "lookTo": [
+     -0.3,
+     2.7,
+     -14
+    ],
+    "lensMm": 28,
+    "start": 0,
+    "end": 0.9
+   },
+   "acting": "83.8 run; 84.68 look_up .25 mouth=-.6 gape=.4; 85.0 surprised .2",
    "sceneProps": {
     "zona": 0,
+    "lemari": 1,
     "laba": 1,
-    "labaZ": -9,
     "labaJalan": 1,
-    "siaga": 0.6,
+    "labaZ": {
+     "from": -31,
+     "to": -11.5,
+     "ease": "linear"
+    },
+    "kilau": {
+     "from": 0.9,
+     "to": 0,
+     "start": 0.3,
+     "end": 0.8
+    },
     "sandal": 0,
     "getar": {
      "from": 0,
      "to": 1,
-     "start": 0.325,
-     "end": 0.525
+     "start": 0.2,
+     "end": 0.5
     }
-   },
-   "camera": {
-    "from": [
-     0.3,
-     1.0,
-     8.2
-    ],
-    "to": [
-     0.2,
-     1.1,
-     7.8
-    ],
-    "lookFrom": [
-     -0.1,
-     1.7,
-     -2
-    ],
-    "lookTo": [
-     -0.1,
-     1.9,
-     -2
-    ],
-    "lensMm": 30,
-    "shake": 0.03
    }
   },
   {
    "id": "hantam",
    "start": 85.25,
    "shot": "dk_sandal",
+   "heroPosition": [
+    -1.4,
+    0.056,
+    0.6
+   ],
    "sceneProps": {
     "zona": 0,
+    "lemari": 1,
     "getar": {
      "from": 1,
      "to": 0,
@@ -1772,11 +1853,18 @@
      "end": 0.4
     },
     "laba": 1,
-    "labaZ": -9,
+    "labaJalan": 1,
+    "labaZ": {
+     "from": -11,
+     "to": -7,
+     "start": 0,
+     "end": 0.4,
+     "ease": "linear"
+    },
     "siaga": {
-     "from": 1,
-     "to": 0,
-     "start": 0.1,
+     "from": 0,
+     "to": 1,
+     "start": 0.15,
      "end": 0.3
     },
     "sandal": {
@@ -1794,6 +1882,29 @@
      "ease": "linear"
     }
    },
+   "camera": {
+    "from": [
+     0.7,
+     2,
+     9.4
+    ],
+    "to": [
+     0.6,
+     2.2,
+     8.9
+    ],
+    "lookFrom": [
+     0.1,
+     3.4,
+     -8
+    ],
+    "lookTo": [
+     0.1,
+     2.8,
+     -8
+    ],
+    "lensMm": 26
+   },
    "acting": "85.25 look_up; 86.4 surprised .15"
   },
   {
@@ -1810,6 +1921,7 @@
    },
    "sceneProps": {
     "zona": 0,
+    "lemari": 1,
     "laba": 1,
     "labaZ": -9,
     "sandal": 1,

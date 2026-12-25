@@ -4,7 +4,7 @@
 import { mat4 } from '../../engine/math.js';
 import { C, METAL, rnd } from '../props/parts.js';
 import { bus, lampuLalin, menara, mobil, reklame } from '../props/kota_kit.js';
-import { JARAK_TREX, POSE_TREX, TREX_MESHES, drawTrex, titikTrex } from '../props/trex_kit.js';
+import { JARAK_TREX, POSE_TREX, TREX_MESHES, drawTrex, jalurTrex, titikTrex } from '../props/trex_kit.js';
 import { AYAM_MESHES, POSE_AYAM, drawAyam, titikAyam } from '../props/ayam_kit.js';
 import { NEON, balokJalan, donatRaksasa, genangan, halte, hidran, kerikil, kerucut, kilau, kiosDonat, lampuKota, papanLebar, papanNeon } from '../props/kotatrex_jalan.js';
 import { MILITER_MESHES, arah, bidik, drawHeli, drawTank } from '../props/kotatrex_kit.js';
@@ -60,22 +60,25 @@ export function ayamDi(p, t) {
 }
 export function trexDi(p, t) {
   const pose = ambil(p, 'trex', POSE), s = num(p.trexSkala, 1), g = p.gigit, kb = num(p.kibas, 0), tp = p.tampar; let x = num(p.trexX, 0), z = num(p.trexZ, -6), ry = num(p.trexHadap, 0);
-  if (kb > 0) ry += 0.75 * halus(0, 0.28, kb) - 1.75 * halus(0.30, 0.62, kb) + 1.0 * halus(0.72, 1, kb); // ekor diayun
+  const pakai = (J) => { x = J.x; z = J.z; ry = J.ry; Object.assign(pose, J.pose); };
+  if (p.jalan !== undefined) { const a = [x, z, ry], b = [num(p.keX, x), num(p.keZ, z), num(p.keHadap, ry)]; pakai(jalurTrex((k) => a.map((v, i) => v + (b[i] - v) * k), num(p.jalan, 0), langkahJalur(p), s)); }
+  if (kb > 0) { const h0 = ry, x0 = x, z0 = z; pakai(jalurTrex((k) => [x0, z0, h0 + 0.40 * halus(0, 0.34, k) - 1.55 * halus(0.30, 1, k)], seg(0, 0.94, kb), 1.25, s, false)); } // berputar dengan melangkah, ekor menyusul
   if (kb > 0) pose.tunduk ??= -0.75 * halus(0, 0.25, kb) * (1 - halus(0.7, 1, kb)); // kepala naik, ekor turun setinggi menara tank
   if (typeof tp === 'number') { pose.toleh ??= 0.75 * halus(0, 0.22, tp) - 1.35 * halus(0.24, 0.46, tp) + 0.6 * halus(0.65, 1, tp); pose.tunduk ??= -0.35 * halus(0, 0.25, tp) * (1 - halus(0.7, 1, tp)); pose.marah ??= 0.4; }
   if (typeof g === 'number') { // kepala maju ke donat, mengatup, lalu mengangkat setengahnya
     pose.mulut ??= halus(0.05, 0.30, g) * (1 - 0.80 * halus(0.40, 0.47, g)); pose.tunduk ??= -0.12 * halus(0.52, 0.72, g); pose.marah ??= 0.35 * (1 - halus(0.5, 0.7, g));
-    const b0 = at(0, Y, 0, { ry, s }), m = titikTrex(b0, { ...pose, tunduk: 0 }, t, 'mulut'), mundur = 1.7 * (1 - halus(0.10, 0.42, g)) + 1.9 * halus(0.5, 0.85, g), d = [Math.sin(ry), Math.cos(ry)];
-    x = DONAT[0] + 0.55 - m[0] - d[0] * mundur; z = DONAT[2] - m[2] - d[1] * mundur;
+    const b0 = at(0, Y, 0, { ry, s }), m = titikTrex(b0, { ...pose, tunduk: 0, mulut: 0.4 }, t, 'mulut'), d = [Math.sin(ry), Math.cos(ry)], x0 = DONAT[0] + 0.55 - m[0], z0 = DONAT[2] - m[2], maju = g < 0.5, J = 2.6, M = 1.5, h0 = ry;
+    pakai(maju ? jalurTrex((k) => [x0 - d[0] * J * (1 - k), z0 - d[1] * J * (1 - k), h0], 0.18 + 0.82 * seg(0, 0.44, g), 0.62, s) : jalurTrex((k) => [x0 - d[0] * M * k, z0 - d[1] * M * k, h0], seg(0.52, 1, g), 0.5, s));
   }
-  if (num(p.geser, 0) > 0) { const masuk = num(p.masuk, 0); const A = ayamDi({ ...p, ayamDi: 0 }, t), q = titikAyam(A.base, A.pose, t, 'bawahSayap'), h = titikTrex(at(x, Y, z, { ry, s }), pose, t, 'hidung'), k = clamp(p.geser); x += (q[0] - h[0] + Math.sin(ry) * masuk) * k; z += (q[2] - h[2] + Math.cos(ry) * masuk) * k; }
+  if (num(p.geser, 0) > 0) { const masuk = num(p.masuk, 0); const A = ayamDi({ ...p, ayamDi: 0 }, t), q = titikAyam(A.base, A.pose, t, 'bawahSayap'), h = titikTrex(at(x, Y, z, { ry, s }), pose, t, 'hidung'), k = clamp(p.geser), gx = (q[0] - h[0] + Math.sin(ry) * masuk) * k, gz = (q[2] - h[2] + Math.cos(ry) * masuk) * k; x += gx; z += gz; pose.geserKaki = [-(Math.cos(ry) * gx - Math.sin(ry) * gz) / s, -(Math.sin(ry) * gx + Math.cos(ry) * gz) / s]; } // kaki tetap menapak dan mendorong
   return { base: at(x, Y, z, { ry, s }), pose, x, z, ry, s };
 }
 function tankLetak(i, p) { return [i === 1 && p.tankSela ? 0.1 : TANK_LETAK[i][0], num(p.tankZ, 10) + (i === 1 && p.tankSela ? 11 : TANK_LETAK[i][1]) + 26 * (1 - halus(0, 1, num(p.tank, 0)))]; }
 /** Hentakan 0..1: naik, jatuh, memantul kecil. Mengembalikan tinggi 0..1. */
 const pantul = (u) => (u <= 0 || u >= 1 ? 0 : u < 0.55 ? 4 * (u / 0.55) * (1 - u / 0.55) : u < 0.85 ? 0.28 * 4 * ((u - 0.55) / 0.3) * (1 - (u - 0.55) / 0.3) : 0);
 /** Langkah T-Rex membuat mobil melompat: tapak mendarat di langkah n + 0,2 dan n + 0,7. */
-const tapak = (p) => { const l = num(p.trexLangkah, 0); return l ? pantul(fr(l * 2 - 0.4) / 0.8) * 0.34 : 0; };
+const langkahJalur = (p) => num(p.jalanN, Math.max(0.5, Math.hypot(num(p.keX, num(p.trexX, 0)) - num(p.trexX, 0), num(p.keZ, num(p.trexZ, -6)) - num(p.trexZ, -6)) / JARAK_TREX, Math.abs(num(p.keHadap, num(p.trexHadap, 0)) - num(p.trexHadap, 0)) / 1.3));
+const tapak = (p) => { const l = p.jalan !== undefined ? Math.max(0, -0.2 + (langkahJalur(p) + 0.9) * num(p.jalan, 0)) : num(p.trexLangkah, 0); return l ? pantul(fr(l * 2 - 0.4) / 0.8) * 0.34 : 0; };
 
 export default {
   id: 'kota_trex',
@@ -83,7 +86,7 @@ export default {
   desc: 'jalan raya kota malam skala asli untuk T-Rex 12 m: aspal basah berkilau, papan neon, donat raksasa, tank dan helikopter kartun, ayam ibu di tengah jalan, bisa fajar',
   groundY: Y,
   safeZone: { xMin: -7.4, xMax: 7.4, zMin: -10, zMax: 26 },
-  sceneProps: ['trexAda', 'trexX', 'trexZ', 'trexHadap', 'trexSkala', ...POSE.map((n) => `trex${besar(n)}`), 'ayamAda', 'ayamX', 'ayamZ', 'ayamHadap', 'ayamSkala', 'ayamPijak', 'balokHadap', 'ayamDi', 'ayamNaik', 'ayamMundur', ...POSE_A.map((n) => `ayam${besar(n)}`),
+  sceneProps: ['trexAda', 'trexX', 'trexZ', 'trexHadap', 'trexSkala', 'jalan', 'jalanN', 'keX', 'keZ', 'keHadap', ...POSE.map((n) => `trex${besar(n)}`), 'ayamAda', 'ayamX', 'ayamZ', 'ayamHadap', 'ayamSkala', 'ayamPijak', 'balokHadap', 'ayamDi', 'ayamNaik', 'ayamMundur', ...POSE_A.map((n) => `ayam${besar(n)}`),
     'gigit', 'tank', 'tankZ', 'tankSela', 'tembak', 'kibas', 'heli', 'tampar', 'hentak', 'geser', 'masuk', 'tiang', 'fajar', 'konfeti', 'kedip', 'liur', 'helm', 'sorot', 'sorotAyam'],
   getLamps(t, p) {
     const out = [], K = num(p.sorot, 1), kd = kedip(t, 0, p);

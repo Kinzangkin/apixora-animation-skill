@@ -106,8 +106,7 @@ export function createStudioRenderer(canvas) {
   if (!gl) throw new Error('WebGL2 is required');
 
   const hdr = !!gl.getExtension('EXT_color_buffer_float');
-  const W = canvas.width;
-  const H = canvas.height;
+  let W = canvas.width, H = canvas.height; // setSize() may shrink them in the preview; the shape (W / H) never changes
 
   const shadowProg = createProgram(gl,
     `#version 300 es
@@ -645,7 +644,7 @@ export function createStudioRenderer(canvas) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sceneColorTex, 0);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sceneDepthTex, 0);
 
-  const AW = Math.ceil(W / 2), AH = Math.ceil(H / 2), aoTex = gl.createTexture(), aoFBO = gl.createFramebuffer();
+  let AW = Math.ceil(W / 2), AH = Math.ceil(H / 2), aoTex = gl.createTexture(), aoFBO = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, aoTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, AW, AH, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -656,14 +655,27 @@ export function createStudioRenderer(canvas) {
   const msaaFBO = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, msaaFBO);
   const maxSamples = Math.min(4, gl.getInternalformatParameter(gl.RENDERBUFFER, COLOR_FMT, gl.SAMPLES)[0] || 0);
+  const msaaRB = [];
   for (const [fmt, attach] of [[COLOR_FMT, gl.COLOR_ATTACHMENT0], [gl.DEPTH_COMPONENT24, gl.DEPTH_ATTACHMENT]]) {
     const rb = gl.createRenderbuffer();
+    msaaRB.push([rb, fmt]);
     gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
     gl.renderbufferStorageMultisample(gl.RENDERBUFFER, maxSamples, fmt, W, H);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attach, gl.RENDERBUFFER, rb);
   }
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('MSAA framebuffer incomplete');
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+  /** Preview only: draw at another pixel size and with fewer edge samples. MP4 frames never call this. */
+  function setSize(w, h, samples = 4) {
+    W = canvas.width = w; H = canvas.height = h; AW = Math.ceil(W / 2); AH = Math.ceil(H / 2);
+    const type = hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneColorTex); gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, W, H, 0, gl.RGBA, type, null);
+    gl.bindTexture(gl.TEXTURE_2D, sceneDepthTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, W, H, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    gl.bindTexture(gl.TEXTURE_2D, aoTex); gl.texImage2D(gl.TEXTURE_2D, 0, COLOR_FMT, AW, AH, 0, gl.RGBA, type, null);
+    for (const [rb, fmt] of msaaRB) { gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(maxSamples, samples), fmt, W, H); }
+  }
 
   // Reusable Assets (lazy-initialized on demand)
   const envCache = {};
@@ -1279,6 +1291,6 @@ export function createStudioRenderer(canvas) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { renderFrame, measure, setDetail(on) { detail = on; } };
+  return { renderFrame, measure, setSize, setDetail(on) { detail = on; } };
 }
 

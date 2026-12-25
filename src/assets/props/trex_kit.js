@@ -5,6 +5,8 @@
 //     | 'moncongBawah' (under the chin) | 'pantat' (lowest point of the rump)) -> world [x, y, z]
 // WALKING: move `base` by JARAK_TREX * scale per 1 of langkah and the feet stay planted. The right foot lands at langkah n + 0.2, the left at n + 0.7:
 //   put the thuds there and stop there too (both feet on the ground), or fade `diam` 0>1 to put both feet under the hips.
+// ANY OTHER PATH (curves, turning on the spot, stepping back): never move or turn `base` by hand, the feet would slide. Use jalurTrex below.
+// Pushing the lying body forward: pass pose.geserKaki = [x, z], how far the feet stay behind in the animal's own space.
 // Sitting down moves the rump 1.4 back and leaves the feet where they stand. Shapes: trex_bentuk.js, trex_kepala.js.
 import { mat4 } from '../../engine/math.js';
 import { xform } from './life.js';
@@ -27,6 +29,7 @@ export const POSE_TREX = {
   duduk: 0,     // 0..1 sits down on its rump like a puppy
   rebah: 0,     // 0..1 (with duduk 1) chest and chin flat on the ground, neck stretched forward
   ekor: 0,      // 0..1 happy tail wag, sideways
+  ekorAyun: 0,  // radians the tail tip trails behind a turn (jalurTrex fills it in)
   getar: 0,     // 0..1 whole body shakes / electric tingle
 };
 /** Distance (units at scale 1) the body travels per 1 of `langkah`. */
@@ -44,7 +47,7 @@ function tekuk(a, c, l1, l2, pole) { let d = sub(c, a), D = pj(d); const M = (l1
 /** Every joint of the pose, in the animal's own space (multiply by base to place it). */
 export function rangkaTrex(pose, t) {
   const p = { ...POSE_TREX, ...pose }, R = { p, kaki: [], lengan: [], ekor: [], leher: [] }, rj = clamp(p.remaja), rb = sm(0, 1, p.rebah), dd = Math.max(sm(0, 1, p.duduk), rb), tk = clamp(p.takut), mr = clamp(p.marah), turun = clamp(p.tunduk) * (1 - rb), naik = clamp(-p.tunduk) * (1 - rb), buka = clamp(p.mulut);
-  const L = p.langkah, jl = sm(0, 0.22, L) * (1 - clamp(p.diam)) * (1 - dd), napas = Math.sin(t * lerp(1.5, 2.4, tk * (1 - rb))) * (1 - 0.6 * tk * (1 - rb)), w = Math.cos(L * TAU);
+  const L = p.langkah, jl = (p.kaki ? p.kaki.ayun : sm(0, 0.22, L)) * (1 - clamp(p.diam)) * (1 - dd), napas = Math.sin(t * lerp(1.5, 2.4, tk * (1 - rb))) * (1 - 0.6 * tk * (1 - rb)), w = Math.cos(L * TAU);
   const j = 0.035 * p.getar, G = [Math.sin(t * 53) * j, Math.abs(Math.sin(t * 61)) * j * 0.6, Math.sin(t * 47 + 1) * j]; R.napas = napas;
   const lb = lerp(1, 0.80, rj), tb = lerp(1, 0.84, rj); R.badanS = [lb, tb, lerp(1, 0.96, rj)]; // teenager: slimmer trunk
   const kp = lerp(1.14, 1.24, rj); R.kepalaS = kp;
@@ -60,10 +63,10 @@ export function rangkaTrex(pose, t) {
   const half = xform(hip, { ry: p.badan * 0.5, rx: pitch * 0.5 * (1 - dd) + pitch * dd, rz: rot.rz }), ks = lerp(1, 1.22, rj); R.kakiS = ks;
   for (const s of [-1, 1]) { // -1 = right, +1 = left
     const H = titik(half, [s * 0.60 * lb, lerp(-0.12, 0.02, dd), 0.02]), f = fr(L + (s > 0 ? 0.3 : 0.8)), st = 0.6, awal = s < 0 && L < 0.2, v = clamp((f - st) / (1 - st)), z = f < st ? 0.5 - f / st : sm(0, 1, v) - 0.5, up = f < st ? 0 : awal ? Math.sin((clamp(L / 0.2)) * Math.PI) : Math.sin(v * Math.PI);
-    const maju = z * JARAK_TREX * st * jlPenuh(L, p, dd), naikKaki = up * 0.95 * (1 - clamp(p.diam)) * (1 - dd), x = s * lerp(lerp(0.64, 0.80, 1 - jl), lerp(1.55, 1.85, rb), dd) * lerp(1, 0.88, rj);
-    const B = [x, SOL * ks + naikKaki, maju + lerp(0.10, lerp(0.25, 0.75, rb), dd)], miring = lerp(0.42 + 0.24 * maju + 0.85 * naikKaki, lerp(1.22, 1.38, rb), dd), yaw = s * lerp(0.10, 0.42, dd) + p.badan * 0.2 * (1 - jl);
+    const tp = p.kaki?.[s > 0 ? 1 : 0], maju = tp ? tp.z : z * JARAK_TREX * st * jlPenuh(L, p, dd), naikKaki = tp ? tp.up * 0.95 : up * 0.95 * (1 - clamp(p.diam)) * (1 - dd), x = tp ? tp.x : s * lerp(lerp(0.64, 0.80, 1 - jl), lerp(1.55, 1.85, rb), dd) * lerp(1, 0.88, rj);
+    const gs = p.geserKaki ?? [0, 0], B = [x + gs[0], SOL * ks + naikKaki, maju + gs[1] + lerp(0.10, lerp(0.25, 0.75, rb), dd)], miring = lerp(0.42 + 0.24 * maju + 0.85 * naikKaki, lerp(1.22, 1.38, rb), dd), yaw = s * lerp(0.10, 0.42, dd) + (tp ? tp.yaw : p.badan * 0.2 * (1 - jl));
     const A = add(B, [-Math.sin(yaw) * Math.sin(miring) * TELAPAK, Math.cos(miring) * TELAPAK, -Math.cos(yaw) * Math.sin(miring) * TELAPAK]), pole = mix3([s * 0.12, 0.15, 1], [s * lerp(0.80, 1.5, rb), lerp(0.75, 0.10, rb), lerp(0.75, 0.55, rb)], dd), [K, A2] = tekuk(H, A, PAHA, BETIS, pole);
-    R.kaki.push({ s, H, K, A: A2, B, pole, F: xform(B, { ry: yaw, rx: naikKaki > 0 ? 0.75 * naikKaki * (1 - v * 0.9) : 0 }) });
+    R.kaki.push({ s, H, K, A: A2, B, pole, F: xform(B, { ry: yaw, rx: naikKaki > 0 ? 0.75 * naikKaki * (1 - (tp ? tp.v : v) * 0.9) : 0 }) });
   }
   // neck and head: the head keeps its own aim, whatever the trunk does
   const N = titik(Ts, [0, 0.36, 2.02]), yaw = p.badan * 0.6 + p.toleh, sy = Math.sin(yaw), cy = Math.cos(yaw), rahangX = 0.72 * buka;
@@ -91,10 +94,27 @@ export function rangkaTrex(pose, t) {
   for (let i = 0; i < EKOR_N; i++) {
     const u = (i + 1) / EKOR_N, el = pitch * 0.55 * (1 - 0.75 * u) - 0.13 + 0.40 * u * u - 0.16 * naik * (1 - u) + 0.07 * Math.sin(t * 1.3 - u * 2.4) * u + 0.10 * tk * u, rest = ekorR(i + 1) * es * 1.05, y = rest + Math.max(0, root[1] - rest) * Math.max(0, 1 - u / 0.42) ** 1.6 + 0.16 * wag * sm(0.5, 1, u) * (1 + Math.sin(t * 9.4 * 2 - i)) * 0.6;
     const dy = Math.max(lerp(Math.sin(el) * EKOR_L, clamp(y - P[1], -EKOR_L * 0.80, EKOR_L * 0.4), sm(0, 0.9, dd)), rest - P[1] > EKOR_L * 0.95 ? EKOR_L * 0.95 : rest - P[1]);
-    a0 += 0.022 * Math.sin(t * 0.9 - i * 0.45) * (0.5 + u) * (1 - 0.7 * tk) + 0.030 * jl * Math.sin(L * TAU - i * 0.33) + lerp(0.018, 0.045, dd) * (1 - wag) * dd + wag * 0.135 * Math.sin(t * 9.4 - i * 0.42) * (0.55 + 0.6 * u);
+    a0 += p.ekorAyun * 2 * u / (EKOR_N + 1) + 0.022 * Math.sin(t * 0.9 - i * 0.45) * (0.5 + u) * (1 - 0.7 * tk) + 0.030 * jl * Math.sin(L * TAU - i * 0.33) + lerp(0.018, 0.045, dd) * (1 - wag) * dd + wag * 0.135 * Math.sin(t * 9.4 - i * 0.42) * (0.55 + 0.6 * u);
     const h = Math.sqrt(Math.max(0.01, EKOR_L * EKOR_L - dy * dy)); P = [P[0] + Math.sin(a0) * h, P[1] + dy, P[2] + Math.cos(a0) * h]; R.ekor.push(P);
   }
   return R;
+}
+/**
+ * Walk along any path with planted feet: straight, curved, backwards or turning on the spot.
+ * jalur(k 0..1) -> [x, z, heading]; u 0..1 = progress in time; N = walk cycles (2 steps each); s = scale of the animal.
+ * Starts and ends standing; start u above 0 or stop below 1 to cut into a walk. Returns { x, z, ry, L, pose } (merge pose, build base from x, z, ry).
+ * Every footprint is fixed in the world before the foot lands, so body motion can never drag a foot.
+ */
+export function jalurTrex(jalur, u, N, s = 1, lunak = true) {
+  const mulai = -0.2, L = mulai + (N + 0.9) * clamp(u), r = Math.min(0.5, 0.3 / N), E = (k) => { k = clamp(k); if (!lunak) return k; const V = 1 / (1 - r); return k < r ? V * k * k / (2 * r) : k > 1 - r ? 1 - V * (1 - k) ** 2 / (2 * r) : V * (k - r / 2); };
+  const di = (l) => jalur(E(l / N)), [x, z, ry] = di(L), c = Math.cos(ry), n = Math.sin(ry), gerak = sm(-0.2, 0.3, L) * (1 - sm(N - 0.1, N + 0.5, L));
+  const kaki = [-1, 1].map((sisi) => {
+    const awal = sisi < 0 ? 0.2 : 0.7, i = Math.floor(L - awal), f = L - awal - i, tapak = (j) => { const [a, b, h] = di(j + awal + 0.3), w = sisi * 0.70 * s; return [a + Math.cos(h) * w, b - Math.sin(h) * w, h]; };
+    const A = tapak(i), B = tapak(i + 1), v = clamp((f - 0.6) / 0.4), P = mix3(A, B, sm(0, 1, v)), pindah = Math.hypot(B[0] - A[0], B[1] - A[1]) / s + Math.abs(B[2] - A[2]) * 0.8, dx = (P[0] - x) / s, dz = (P[1] - z) / s;
+    return { x: c * dx - n * dz, z: n * dx + c * dz, yaw: P[2] - ry, up: Math.sin(v * Math.PI) * Math.min(1, pindah / 0.8), v };
+  });
+  kaki.ayun = gerak;
+  return { x, z, ry, L, pose: { langkah: Math.max(0, L), kaki, ekorAyun: 1.3 * (di(L - 0.16)[2] - ry) } };
 }
 const jlPenuh = (L, p, dd) => (1 - clamp(p.diam)) * (1 - dd); // no ramp here: the first step already starts from standing
 const pas = (a, c, L) => Math.max(0.05, pj(sub(c, a)) / L);

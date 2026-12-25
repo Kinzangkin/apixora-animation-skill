@@ -394,17 +394,17 @@
   },
   {
    "id": "kx_tembak_54",
-   "start": 83.4,
+   "start": 83.2,
    "shot": "kx_tembak"
   },
   {
    "id": "kx_kibas_55",
-   "start": 84.35,
+   "start": 83.95,
    "shot": "kx_kibas"
   },
   {
    "id": "kx_heli_56",
-   "start": 85.27,
+   "start": 85.4,
    "shot": "kx_heli"
   },
   {
@@ -466,12 +466,12 @@
   },
   {
    "id": "kx_rebah_68",
-   "start": 103.0,
+   "start": 102.85,
    "shot": "kx_rebah"
   },
   {
    "id": "kx_napas_69",
-   "start": 103.95,
+   "start": 104.02,
    "shot": "kx_napas",
    "caption": 0.88
   },
@@ -1137,7 +1137,7 @@
     0.4
    ],
    [
-    76.7,
+    76.94,
     "langkah_raksasa",
     0.9
    ],
@@ -1145,6 +1145,26 @@
     77.5,
     "langkah_raksasa",
     1
+   ],
+   [
+    78.07,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    78.68,
+    "langkah_raksasa",
+    0.6
+   ],
+   [
+    79.35,
+    "langkah_raksasa",
+    0.6
+   ],
+   [
+    80.55,
+    "langkah_raksasa",
+    0.7
    ],
    [
     78.4,
@@ -1167,27 +1187,42 @@
     0.4
    ],
    [
-    83.5,
+    83.3,
     "tank",
     0.9
    ],
    [
-    83.9,
+    83.7,
     "tank",
     0.8
    ],
    [
-    84.75,
+    84.22,
+    "langkah_raksasa",
+    0.5
+   ],
+   [
+    84.62,
+    "whoosh",
+    0.7
+   ],
+   [
+    84.64,
     "dentang",
     1
    ],
    [
-    84.8,
+    84.7,
     "boom",
     0.6
    ],
    [
-    85.0,
+    85.3,
+    "dentang",
+    0.7
+   ],
+   [
+    85.2,
     "heli",
     1
    ],
@@ -1202,14 +1237,19 @@
     0.8
    ],
    [
-    88.7,
+    88.54,
     "langkah_raksasa",
     0.8
    ],
    [
-    89.6,
+    89.24,
     "langkah_raksasa",
     0.9
+   ],
+   [
+    89.93,
+    "langkah_raksasa",
+    0.8
    ],
    [
     90.5,

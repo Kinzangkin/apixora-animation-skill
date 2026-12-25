@@ -561,3 +561,11 @@
 ### [2026-12-24] #109 — Pemasangan sirip kurang bagus
 - Gejala: derek menurunkan lempengan segitiga kasar, lalu tiba-tiba berganti menjadi sirip asli.
 - Perbaikan: pose `rakit` 0>1 di `gorgara_kit.js`: 18 sirip asli dicetak dari cahaya di belakang punggung, memadat, lalu terkunci berurutan dengan kilat. Muatan derek "sirip" dihapus.
+
+### [2026-12-25] #110 — T-Rex di kota tidak berjalan dan berputar dengan benar
+- Gejala: badan serong tapi bergerak lurus (`kx_atas`), meluncur saat menggigit donat, berputar 100 derajat dalam 0,3 detik dengan kaki terseret (`kx_kibas`), meluncur 1,7 m saat rebah.
+- Perbaikan: `jalurTrex` di `trex_kit.js`; prop `jalan`, `keX`, `keZ`, `keHadap` di `kota_trex`; ekor menyusul putaran (`ekorAyun`); `geserKaki` saat rebah.
+
+### [2026-12-25] #111 — Pratinjau berat, tersendat di setiap pergantian adegan
+- Sebab: selalu 1080x1920 dengan MSAA 4x, digambar 60-120 kali per detik; dunia baru dibangun tepat di pergantian adegan (sekitar 1 detik).
+- Perbaikan: `setSize` di `renderer.js`, lima tingkat kualitas dengan pilihan otomatis, dan tahap "Menyiapkan". Jalur MP4 tidak berubah.

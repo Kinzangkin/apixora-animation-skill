@@ -241,6 +241,27 @@ def fx(name):
     if name == "kunyah": return [(i * 0.2 + rng.uniform(0, 0.03), filt(n_(0.16), [350, 3200], "band") * np.exp(-T(0.16) * 30) * 0.8 + metal((190 + i * 31, 610), 0.16, 26, 0.12), 0.1) for i in range(4)]
     if name == "cebur": t = T(1.7); return [(0, filt(n_(1.7), [250, 5200], "band") * np.clip(t / 0.06, 0, 1) * np.exp(-t * 3) * 0.65 + filt(n_(1.7), [60, 260], "band") * np.exp(-t * 5) * 0.8, 0)]
     if name == "slurp": t = T(0.6); f = 260 + 900 * (t / 0.6) ** 1.6; return [(0, filt(n_(0.6) * (0.55 + 0.45 * np.sin(2 * np.pi * 27 * t)), [500, 3600], "band") * np.sin(np.pi * t / 0.6) * 0.5 + np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.6) * 0.16, 0)]
+    if name == "auman_trex": return roar_("trex_2_neraka", 0.8)
+    if name == "geram_trex": return roar_("trex_4_mengintai", 0.6)
+    # small animals: a buzzy glottis through a beak-sized throat. notes = (start, seconds, [pitch start, peak, end], loudness)
+    def beak(notes, lo, hi, breath=0.12):
+        out = []
+        for a, d, (p0, p1, p2), v in notes:
+            t = T(d); u = t / d; f = np.where(u < 0.3, p0 + (p1 - p0) * u / 0.3, p1 + (p2 - p1) * (u - 0.3) / 0.7) * (1 + 0.012 * np.sin(2 * np.pi * 31 * t)); ph = np.cumsum(f) / SR
+            x = sum(np.sin(2 * np.pi * ph * k) / k ** 0.7 for k in range(1, 12)) * 0.3 + n_(d) * breath
+            out.append((a, filt(np.tanh(1.8 * x), [lo, hi], "band") * np.clip(u / 0.06, 0, 1) * np.clip((1 - u) / 0.35, 0, 1) * v, 0.05))
+        return out
+    if name == "petok": return beak([(0, 0.13, (430, 520, 360), 0.8)], 600, 3800)
+    if name == "petok_marah": return beak([(0, 0.10, (400, 470, 380), 0.55), (0.17, 0.10, (410, 490, 380), 0.6), (0.34, 0.10, (420, 500, 390), 0.65), (0.52, 0.55, (520, 940, 560), 1.0)], 600, 4600, 0.2)
+    if name == "petok_ribut": return beak([(i * 0.19 + rng.uniform(0, 0.04), 0.11, (420, 480 + 70 * (i % 3), 380), 0.6) for i in range(7)], 600, 4000)
+    if name == "ciap": return beak([(0, 0.16, (900, 1500, 1050), 0.5), (0.24, 0.20, (850, 1650, 980), 0.55)], 700, 6000, 0.08)
+    if name == "bayi_raung": return beak([(0, 0.62, (380, 720, 300), 0.8)], 350, 4200, 0.45)
+    if name == "huek": return beak([(0, 0.30, (330, 300, 210), 0.7), (0.34, 0.18, (260, 380, 240), 0.5)], 300, 2600, 0.6)
+    if name == "listrik": d = 1.6; t = T(d); return [(0, filt(np.sign(np.sin(2 * np.pi * 100 * t)) * (0.35 + np.abs(n_(d)) * (rng.random(len(t)) > 0.6)), [700, 8000], "band") * (np.sin(2 * np.pi * 6.5 * t + np.sin(17 * t)) > -0.2) * np.clip(t / 0.02, 0, 1) * np.clip((d - t) / 0.4, 0, 1) * 0.4, 0.1)]
+    if name == "tank": t = T(1.8); return [(0, filt(n_(1.8), [90, 1400], "band") * np.exp(-t * 9) * 1.5 + np.sin(2 * np.pi * np.cumsum(95 * np.exp(-t * 6) + 38) / SR) * np.exp(-t * 4) * 0.9, -0.2)]
+    if name == "heli": d = 4.0; t = T(d); w = np.exp(-((t * 11.5) % 1) * 6); return [(0, (filt(n_(d), [70, 700], "band") * w * 1.3 + filt(n_(d), [900, 3000], "band") * w * 0.2) * np.sin(np.pi * t / d) ** 0.6 * 0.8, 0.3)]
+    if name == "hela": t = T(1.1); return [(0, filt(n_(1.1), [500, 2600], "band") * np.sin(np.pi * np.clip(t / 1.1, 0, 1)) ** 1.5 * np.exp(-t * 1.2) * 0.5, 0)]
+    if name == "kayu": return [(rng.exponential(0.16), filt(n_(0.22), [180, 2600], "band") * np.exp(-T(0.22) * rng.uniform(18, 40)) * rng.uniform(0.5, 1.1) + metal((rng.uniform(170, 420), rng.uniform(500, 900)), 0.22, 26, 0.12), rng.uniform(-0.6, 0.6)) for _ in range(20)]
     raise SystemExit(f"Unknown sfx: {name}")
 for ev in snd.get("sfx", []):
     for dt, x, pan in fx(ev[1]):

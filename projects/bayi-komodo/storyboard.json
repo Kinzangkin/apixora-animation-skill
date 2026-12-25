@@ -1,0 +1,494 @@
+{
+ "title": "Bayi Komodo Ini Diburu Komodo Lain",
+ "character": "hero_streetwear",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "sound": {
+  "music": [
+   [
+    0,
+    "misteri",
+    0.8
+   ],
+   [
+    4.3,
+    "aksi",
+    0.8
+   ],
+   [
+    8.75,
+    "ceria",
+    0.7
+   ],
+   [
+    12.85,
+    "misteri",
+    0.65
+   ],
+   [
+    16.3,
+    "ceria",
+    0.8
+   ],
+   [
+    23.2,
+    "puncak",
+    0.7
+   ],
+   [
+    31.4,
+    "aksi",
+    0.65
+   ],
+   [
+    37.1,
+    "ceria",
+    0.8
+   ],
+   [
+    41.3,
+    "misteri",
+    0.8
+   ],
+   [
+    45.6,
+    "ceria",
+    0.8
+   ],
+   [
+    48.5,
+    "sepi",
+    0.75
+   ],
+   [
+    55.6,
+    "misteri",
+    0.8
+   ]
+  ],
+  "ambience": {
+   "wind": [
+    [
+     0,
+     0.4
+    ],
+    [
+     60.6,
+     0.4
+    ]
+   ],
+   "birds": [
+    [
+     8.6,
+     0
+    ],
+    [
+     8.8,
+     0.4
+    ],
+    [
+     48.3,
+     0.4
+    ],
+    [
+     48.6,
+     0
+    ]
+   ],
+   "crickets": [
+    [
+     48.4,
+     0
+    ],
+    [
+     48.8,
+     0.35
+    ],
+    [
+     60.6,
+     0.35
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    0.02,
+    "retak",
+    1
+   ],
+   [
+    0.45,
+    "retak",
+    0.8
+   ],
+   [
+    0.75,
+    "pop",
+    0.8
+   ],
+   [
+    1.25,
+    "ciap",
+    0.7
+   ],
+   [
+    2.9,
+    "geram_trex",
+    0.9
+   ],
+   [
+    4.35,
+    "whoosh",
+    0.6
+   ],
+   [
+    5.2,
+    "step",
+    0.5
+   ],
+   [
+    6.75,
+    "macet",
+    0.8
+   ],
+   [
+    7.4,
+    "whoosh",
+    0.5
+   ],
+   [
+    8.0,
+    "auman_lapar",
+    0.45
+   ],
+   [
+    10.5,
+    "putar",
+    0.35
+   ],
+   [
+    11.3,
+    "boom",
+    0.4
+   ],
+   [
+    13.3,
+    "gempa",
+    0.3
+   ],
+   [
+    13.35,
+    "ciap",
+    0.5
+   ],
+   [
+    14.3,
+    "whoosh",
+    0.3
+   ],
+   [
+    16.6,
+    "plung",
+    0.5
+   ],
+   [
+    17.4,
+    "plung",
+    0.5
+   ],
+   [
+    18.2,
+    "plung",
+    0.5
+   ],
+   [
+    18.9,
+    "plung",
+    0.4
+   ],
+   [
+    19.9,
+    "slurp",
+    0.4
+   ],
+   [
+    20.85,
+    "auman_jinak",
+    0.6
+   ],
+   [
+    22.0,
+    "chime",
+    0.6
+   ],
+   [
+    23.6,
+    "sparkle",
+    0.6
+   ],
+   [
+    26.3,
+    "boom",
+    0.4
+   ],
+   [
+    27.3,
+    "whoosh",
+    0.5
+   ],
+   [
+    28.3,
+    "pop",
+    0.7
+   ],
+   [
+    29.6,
+    "dentang",
+    0.6
+   ],
+   [
+    31.6,
+    "geram_trex",
+    0.6
+   ],
+   [
+    33.5,
+    "kunyah",
+    0.7
+   ],
+   [
+    34.2,
+    "slurp",
+    0.6
+   ],
+   [
+    34.9,
+    "slurp",
+    0.6
+   ],
+   [
+    37.4,
+    "pop",
+    0.5
+   ],
+   [
+    39.9,
+    "gempa",
+    0.3
+   ],
+   [
+    42.0,
+    "langkah_raksasa",
+    0.4
+   ],
+   [
+    43.0,
+    "langkah_raksasa",
+    0.4
+   ],
+   [
+    44.7,
+    "auman_lapar",
+    0.75
+   ],
+   [
+    45.85,
+    "semburan",
+    0.6
+   ],
+   [
+    46.3,
+    "plung",
+    0.7
+   ],
+   [
+    46.7,
+    "plung",
+    0.6
+   ],
+   [
+    47.35,
+    "whoosh",
+    0.8
+   ],
+   [
+    55.7,
+    "chime",
+    0.4
+   ],
+   [
+    58.95,
+    "retak",
+    0.6
+   ],
+   [
+    59.6,
+    "retak",
+    0.8
+   ],
+   [
+    60.2,
+    "retak",
+    0.9
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "id": "menetas",
+   "start": 0,
+   "shot": "pk_menetas"
+  },
+  {
+   "id": "intai",
+   "start": 1.95,
+   "shot": "pk_intai"
+  },
+  {
+   "id": "lari",
+   "start": 4.3,
+   "shot": "pk_lari"
+  },
+  {
+   "id": "gigit",
+   "start": 6.0,
+   "shot": "pk_gigit"
+  },
+  {
+   "id": "panjat",
+   "start": 7.35,
+   "shot": "pk_panjat"
+  },
+  {
+   "id": "aman",
+   "start": 8.75,
+   "shot": "pk_dahan"
+  },
+  {
+   "id": "melorot",
+   "start": 10.2,
+   "shot": "pk_melorot",
+   "transitionIn": "dissolve .3"
+  },
+  {
+   "id": "mondar",
+   "start": 11.75,
+   "shot": "pk_dari_atas"
+  },
+  {
+   "id": "lapar",
+   "start": 12.85,
+   "shot": "pk_lapar"
+  },
+  {
+   "id": "turun",
+   "start": 14.15,
+   "shot": "pk_turun"
+  },
+  {
+   "id": "guling",
+   "start": 16.3,
+   "shot": "pk_guling"
+  },
+  {
+   "id": "endus",
+   "start": 19.65,
+   "shot": "pk_endus"
+  },
+  {
+   "id": "jijik",
+   "start": 20.7,
+   "shot": "pk_jijik"
+  },
+  {
+   "id": "tumbuh",
+   "start": 23.2,
+   "shot": "pk_tumbuh",
+   "transitionIn": "dissolve .4"
+  },
+  {
+   "id": "tiga_meter",
+   "start": 27.1,
+   "shot": "pk_tiga_meter"
+  },
+  {
+   "id": "gigi",
+   "start": 28.9,
+   "shot": "pk_gigi"
+  },
+  {
+   "id": "buru",
+   "start": 31.4,
+   "shot": "pk_buru"
+  },
+  {
+   "id": "makan",
+   "start": 33.15,
+   "shot": "pk_makan"
+  },
+  {
+   "id": "kenyang",
+   "start": 35.5,
+   "shot": "pk_kenyang"
+  },
+  {
+   "id": "nasi",
+   "start": 37.1,
+   "shot": "pk_nasi",
+   "acting": "37.1 idle; 37.35 surprised .25; 38.7 think .4; 39.9 scared .25"
+  },
+  {
+   "id": "lambat",
+   "start": 41.3,
+   "shot": "pk_lambat"
+  },
+  {
+   "id": "ancam",
+   "start": 44.5,
+   "shot": "pk_ancam"
+  },
+  {
+   "id": "muntah",
+   "start": 45.7,
+   "shot": "pk_muntah"
+  },
+  {
+   "id": "kabur",
+   "start": 47.3,
+   "shot": "pk_kabur"
+  },
+  {
+   "id": "sendiri",
+   "start": 48.5,
+   "shot": "pk_sendiri",
+   "transitionIn": "dissolve .5"
+  },
+  {
+   "id": "betina",
+   "start": 51.0,
+   "shot": "pk_betina"
+  },
+  {
+   "id": "sepi",
+   "start": 53.6,
+   "shot": "pk_sepi"
+  },
+  {
+   "id": "telur",
+   "start": 55.65,
+   "shot": "pk_telur"
+  },
+  {
+   "id": "retak",
+   "start": 58.7,
+   "shot": "pk_retak",
+   "transitionIn": "kamera .5",
+   "end": 60.6
+  }
+ ]
+}

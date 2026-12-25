@@ -463,7 +463,8 @@ export function createMeshBuilder(gl, defaultSurface = null) {
         const [e, w, u, l] = [at2(i + 1, j) || g, at2(i - 1, j) || g, at2(i, j - 1) || g, at2(i, j + 1) || g], q = cross(sub(e.p, w.p), sub(u.p, l.p)), len = Math.hypot(...q);
         if (len > 1e-9) n = q.map((v) => v / len);
       }
-      return pushVert(cx + g.p[0], cy + g.p[1], cz + g.p[2], ...n, 0, 0, ...g.o.col, ...(g.o.mat || mat));
+      const m = g.o.mat || mat, before = surf; if (typeof m[3] === 'string') surf = m[3]; // a patch may have its own surface (mouth inside scaly skin)
+      const id = pushVert(cx + g.p[0], cy + g.p[1], cz + g.p[2], ...n, 0, 0, ...g.o.col, m[0], m[1], m[2]); surf = before; return id;
     });
     for (let j = 0; j < rings; j++) for (let i = 0; i < segs; i++) {
       const a = ids[j * (segs + 1) + i], b = ids[j * (segs + 1) + i + 1], c = ids[(j + 1) * (segs + 1) + i], d = ids[(j + 1) * (segs + 1) + i + 1];

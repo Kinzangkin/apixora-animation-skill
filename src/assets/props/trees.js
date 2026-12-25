@@ -152,7 +152,22 @@ function bambu(b, { h, leaf, trunk = [0.34, 0.46, 0.13], seed, detail }) {
 /** Handful of leaves for hills far away: reads as a tree, costs almost nothing. */
 export const farTree = (b, p, r, col, seed) => crown(b, { center: p, r: [r, r * 0.9, r], n: 22, len: r * 0.75, wid: r * 0.42, col, seed, flex: 0 });
 
-const STYLES = { rimbun, bulat: rimbun, mangga, beringin, sakura, pinus, kelapa, pisang, bambu };
+/** Lontar (Borassus): straight grey trunk, round head of stiff fan leaves, a skirt of dead ones. The palm of the dry Lesser Sunda savanna. */
+function lontar(b, { h, leaf, trunk = [0.23, 0.195, 0.16], seed, detail }) {
+  const c = leaf || [0.22, 0.34, 0.12], H = h * 0.80, lean = (rnd(seed, 1) - 0.5) * h * 0.07, P = [], R = [], K = [], n = 26;
+  for (let i = 0; i <= n; i++) { const u = i / n; P.push([lean * u * u, H * u - (i ? 0 : 0.05), 0]); R.push(h * (0.024 + 0.022 * Math.exp(-u * 9) + 0.006 * Math.exp(-(((u - 0.6) / 0.2) ** 2))) * (i % 2 ? 1.06 : 0.97)); K.push(mul(trunk, (i % 2 ? 1.12 : 0.78) * (0.85 + u * 0.25))); }
+  b.addTube(P, R, K, undefined, 11);
+  const top = [lean, H, 0], m = Math.round(26 * Math.max(0.6, detail)), jari = Math.max(9, Math.round(17 * detail));
+  for (let i = 0; i < m; i++) {
+    const a = i * 2.39996 + seed, el = 1.35 - (i / m) * 2.25, kering = i > m - 7, L = h * (0.115 + rnd(i, seed) * 0.03), d = [Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el)], q = top.map((v, j) => v + d[j] * L), s = [-Math.sin(a), 0, Math.cos(a)];
+    const up = [d[1] * -Math.cos(a), Math.cos(el), d[1] * -Math.sin(a)], tone = kering ? [0.36, 0.25, 0.12] : vary(c, i, seed), r = h * (0.135 + rnd(i, seed + 2) * 0.02) * (kering ? 0.8 : 1);
+    b.addTube([top, q], [h * 0.006, h * 0.004], mul(tone, 1.2), [0.7, 0, 0, 'polos'], 5);
+    for (let k = 0; k < jari; k++) { const f = (k / (jari - 1) - 0.5) * 3.7; b.addLeaf(q, [0, 1, 2].map((j) => d[j] * Math.cos(f) + s[j] * Math.sin(f) + up[j] * 0.10 * Math.cos(f * 2)), r * (0.82 + 0.18 * Math.cos(f)), (r * 5.2) / jari, mul(tone, 0.85 + rnd(k, i) * 0.3), { up, fold: 0.7, droop: kering ? 0.5 : 0.16, base: 0.75, flex: 0.03, phase: i, center: top }); }
+  }
+  for (let i = 0; i < 7; i++) { const a = i * 0.9 + seed; b.at([lean + Math.cos(a) * h * 0.035, H - h * 0.035 - (i % 2) * h * 0.02, Math.sin(a) * h * 0.035], {}, () => b.addSphere(0, 0, 0, h * 0.018, h * 0.018, h * 0.018, [0.075, 0.045, 0.045], [0.45, 0, 0], 10, 8)); }
+}
+
+const STYLES = { lontar, rimbun, bulat: rimbun, mangga, beringin, sakura, pinus, kelapa, pisang, bambu };
 
 export function pohon(b, { style = 'rimbun', h = 3.2, leaf = undefined, trunk = undefined, seed = 1, detail = 1 } = {}) {
   STYLES[style](b, { h, leaf: leaf || undefined, trunk: trunk || undefined, seed, detail });

@@ -1,0 +1,13 @@
+[tanya] Bayi komodo ini baru menetas... (0.1) [tegang] dan yang mau memakannya adalah komodo juga. (0.25)
+
+[tegang] Jadi, tanpa sempat mengenal dunia, ia langsung lari ke pohon terdekat dan memanjat. (0.2) [biasa] Di atas sana ia aman, karena komodo dewasa terlalu berat untuk mengejarnya. (0.25)
+
+[pelan] Tapi ia lapar, dan cepat atau lambat harus turun. (0.2) [biasa] Maka ia memakai cara yang menjijikkan... (0.15) [cerah] berguling di kotoran, sampai pemangsanya kehilangan selera. (0.25)
+
+[cerah] Cara itu berhasil! (0.15) [biasa] Bertahun-tahun kemudian, si kecil tumbuh menjadi kadal terbesar di bumi. (0.15) [berat] Panjangnya bisa tiga meter, dan tepi giginya berlapis zat besi. (0.25)
+
+[tegang] Sekarang gilirannya berburu. (0.15) [biasa] Sekali makan, ia bisa menelan sampai delapan puluh persen berat badannya. (0.15) [cerah] Kalau beratmu enam puluh kilo, itu sama dengan makan empat puluh delapan kilo sekali duduk! (0.25)
+
+[pelan] Tapi perut sepenuh itu membuatnya lambat. (0.15) [tegang] Jadi, saat bahaya datang, ia memuntahkan semuanya... (0.2) [cepat] lalu kabur. (0.3)
+
+[tanya] Namun, yang paling aneh bukan itu. (0.2) [biasa] Komodo betina ternyata bisa bertelur dan punya anak, padahal ia belum pernah bertemu jantan. (0.2) [berat] Jadi, telur itu menetas tanpa ayah. (0.2) [tanya] Dan ketika cangkangnya retak...

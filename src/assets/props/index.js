@@ -24,7 +24,7 @@ export const PROPS = {
   rumah_kaca: P('bangunan', B.rumahKaca, [3.1, 2.4, 2.3], 'rumah kaca: rangka putih, sayur bertingkat, lampu tanam', 'w d h, frame trim crop (warna)'),
   gerbang: P('bangunan', B.gerbang, [4.5, 3.4, 0.9], 'gerbang masuk desa/kota', "style 'kayu'|'neon', w h, col trim (warna)"),
   warung: P('bangunan', B.warung, [2.8, 2.4, 1.8], 'kios pasar beratap kain garis, dagangan di meja', "w d, awning awning2 wood (warna), goods 'buah'|'tekno'"),
-  pohon: P('alam', R.pohon, [3.3, 3.2, 3.3], 'pohon berdahan dan berdaun (bulat = nama lama rimbun)', "style 'rimbun'|'mangga'|'beringin'|'sakura'|'pinus'|'kelapa'|'pisang'|'bambu'|'bulat', h, leaf trunk (warna), seed (angka: bentuk lain), detail (0.3-1)"),
+  pohon: P('alam', R.pohon, [3.3, 3.2, 3.3], 'pohon berdahan dan berdaun (bulat = nama lama rimbun)', "style 'rimbun'|'mangga'|'beringin'|'sakura'|'pinus'|'kelapa'|'lontar'|'pisang'|'bambu'|'bulat', h, leaf trunk (warna), seed (angka: bentuk lain), detail (0.3-1)"),
   semak: P('alam', L.semak, [1.2, 0.7, 0.9], 'semak berdaun, bisa berbunga', 'r, leaf bloom (warna), seed, detail (0.3-1)'),
   batu: P('alam', N.batu, [1.3, 0.75, 1.0], 'kelompok batu', 'r, col, seed, moss'),
   bunga: P('alam', L.bunga, [0.9, 0.55, 0.9], 'rumpun bunga berkelopak, tiga bentuk', 'n r h, petal petal2 (warna), seed, detail (0.3-1)'),

@@ -65,6 +65,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - rumah_trex: `zona`, `jagung`, `pikir`, `steik`, `tulang`, `kulkas`, `pintuKulkas`, `tumbuh`, `kandang`, `pintu`, `retakDinding`, `rusak`, `kalung`, `ayamJalan`, `kepul`, `bangku`, `lampu`, `gigitan`, `jalan`, `keZ`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`, `ayamX`, `ayamY`, `ayamZ`, `ayamHadap`, `ayamSkala`, `ayamAda`, `ayamMakan`, `bayiLangkah`, `bayiToleh`, `bayiMiring`, `bayiTunduk`, `bayiMulut`, `bayiKunyah`, `bayiMata`, `bayiLirik`, `bayiJijik`, `bayiSenang`, `bayiDuduk`, `bayiRingkuk`, `bayiSelip`, `bayiGetar`, `bayiX`, `bayiY`, `bayiZ`, `bayiHadap`, `bayiSkala`, `bayiAda`, `bayiMakan`, `trexRemaja`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexKunyah`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexEkorAyun`, `trexGetar`, `trexX`, `trexY`, `trexZ`, `trexHadap`, `trexSkala`, `trexAda`, `trexMakan`
   - ladang_pagar: `pagar`, `jebol`, `pagar2`, `listrik`, `geli`, `malam`, `kabur`, `trexAda`, `trexX`, `trexZ`, `trexHadap`, `trexSkala`, `panel`, `ayam`, `ayamX`, `ayamZ`, `ayamHadap`, `trexRemaja`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexKunyah`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexEkorAyun`, `trexGetar`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`
   - kota_trex: `trexAda`, `trexX`, `trexZ`, `trexHadap`, `trexSkala`, `jalan`, `jalanN`, `keX`, `keZ`, `keHadap`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexKunyah`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexEkorAyun`, `trexGetar`, `ayamAda`, `ayamX`, `ayamZ`, `ayamHadap`, `ayamSkala`, `ayamPijak`, `balokHadap`, `ayamDi`, `ayamNaik`, `ayamMundur`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`, `gigit`, `tank`, `tankZ`, `tankSela`, `tembak`, `kibas`, `heli`, `tampar`, `hentak`, `geser`, `masuk`, `tiang`, `fajar`, `konfeti`, `kedip`, `liur`, `helm`, `sorot`, `sorotAyam`
+  - pulau_komodo: `sarang`, `tetas`, `makan`, `muntah`, `bau`, `debu`, `ukur`, `bayiAda`, `bayiX`, `bayiY`, `bayiZ`, `bayiHadap`, `bayiSkala`, `bayiMaju`, `bayiBelok`, `bayiDongak`, `bayiPanjat`, `bayiDahan`, `bayiBalik`, `bayiPutar`, `bayiLari`, `bayiToleh`, `bayiTunduk`, `bayiMulut`, `bayiLidah`, `bayiMata`, `bayiMarah`, `bayiPerut`, `bayiRebah`, `bayiTegak`, `bayiGuling`, `bayiKotor`, `bayiUsia`, `bayiGetar`, `bayiEkor`, `besarAda`, `besarX`, `besarY`, `besarZ`, `besarHadap`, `besarSkala`, `besarMaju`, `besarBelok`, `besarDongak`, `besarPanjat`, `besarDahan`, `besarBalik`, `besarPutar`, `besarLari`, `besarToleh`, `besarTunduk`, `besarMulut`, `besarLidah`, `besarMata`, `besarMarah`, `besarPerut`, `besarRebah`, `besarTegak`, `besarGuling`, `besarKotor`, `besarUsia`, `besarGetar`, `besarEkor`, `lawanAda`, `lawanX`, `lawanY`, `lawanZ`, `lawanHadap`, `lawanSkala`, `lawanMaju`, `lawanBelok`, `lawanDongak`, `lawanPanjat`, `lawanDahan`, `lawanBalik`, `lawanPutar`, `lawanLari`, `lawanToleh`, `lawanTunduk`, `lawanMulut`, `lawanLidah`, `lawanMata`, `lawanMarah`, `lawanPerut`, `lawanRebah`, `lawanTegak`, `lawanGuling`, `lawanKotor`, `lawanUsia`, `lawanGetar`, `lawanEkor`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -622,6 +623,38 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `kx_di_hidung`: sedang, fajar; ayam berdiri gagah di atas moncong T-Rex yang tidur, konfeti turun
 - `kx_di_tank`: sedang, fajar; ayam berdiri di atas menara tank seperti pahlawan, helm dilempar, T-Rex tidur di belakang
 - `kx_sorak` (ada tokoh): sedang, fajar; warga bersorak, T-Rex tidur di belakang mereka
+
+### Pulau Komodo
+**Savana kering Nusa Tenggara: bukit kerucut keemasan, pohon lontar, teluk toska, sarang telur, pohon panjat; komodo bayi dan dewasa yang bisa berlari, memanjat, berguling, makan**
+- `pk_menetas`: dekat; telur retak, pecah, bayi komodo muncul (tetas 0.2>1). Hook
+- `pk_intai`: dekat rendah; bayi di telur, kepala komodo dewasa turun di belakangnya dan mulutnya terbuka
+- `pk_lari`: sedang, kamera mengikuti dari samping; bayi berlari ke pohon, komodo dewasa mengejar
+- `pk_gigit`: dekat; rahang mengatup tepat di belakang ekor bayi
+- `pk_panjat`: sedang rendah; bayi memanjat batang, komodo dewasa tiba di bawah dan berdiri mencakar
+- `pk_melorot`: sedang; komodo dewasa berdiri di batang, cakarnya melorot turun, terlalu berat
+- `pk_dahan`: dekat; bayi di dahan menoleh ke bawah, aman, lidah menjulur
+- `pk_dari_atas`: jauh, dari atas dahan; komodo dewasa mondar-mandir di bawah menatap ke atas
+- `pk_lapar`: dekat; bayi lapar di dahan, badannya gemetar, menatap tanah
+- `pk_turun`: sedang; bayi turun di batang dengan kepala di bawah
+- `pk_guling`: dekat; bayi berguling di kotoran sampai badannya cokelat (kotor 0>1)
+- `pk_endus`: dekat; komodo dewasa mengendus bayi yang penuh kotoran, lidahnya hampir menyentuh
+- `pk_jijik`: sedang; komodo dewasa tersentak jijik lalu berbalik pergi, bayi melirik
+- `pk_tumbuh`: jauh; bayi tumbuh menjadi komodo dewasa di depan mata
+- `pk_tiga_meter`: jauh, dari samping; komodo sepanjang 3 m dengan tongkat ukur (ukur 0>1)
+- `pk_gigi`: sangat dekat; mulut terbuka, gigi bergerigi bertepi jingga (besi)
+- `pk_buru`: dekat rendah; komodo dewasa berjalan ke arah kamera sambil menjulurkan lidah, mencari mangsa
+- `pk_ancam`: dekat rendah; komodo lawan yang lebih besar mengancam ke arah kamera
+- `pk_sepi`: jauh, senja, dari belakang; komodo betina menatap savana kosong sampai ke laut, tidak ada komodo lain
+- `pk_makan`: dekat; komodo menelan paha daging besar satu per satu (makan 0>3)
+- `pk_kenyang`: sedang, dari samping; perut menggembung hampir menyentuh tanah
+- `pk_nasi` (ada tokoh): jauh; orang kecil di depan gunungan nasi 48 kg
+- `pk_lambat`: sedang; komodo kekenyangan berjalan berat, lawan yang lebih besar muncul di belakangnya
+- `pk_muntah`: sedang; komodo memuntahkan semua isi perutnya, versi kartun (muntah 0>1)
+- `pk_kabur`: jauh; komodo yang kini ringan melesat pergi, debu mengepul
+- `pk_sendiri`: jauh, senja; komodo betina sendirian di samping sarang di savana luas
+- `pk_betina`: dekat, senja; wajah komodo betina menunduk ke telurnya
+- `pk_telur`: sedang, senja; sarang penuh telur dilihat dari atas, belum retak
+- `pk_retak`: dekat, senja; telur bergoyang dan retak. Akhirnya sama persis dengan awal pk_menetas
 
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)

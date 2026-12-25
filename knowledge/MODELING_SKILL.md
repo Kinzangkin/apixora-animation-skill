@@ -66,7 +66,8 @@ Satu objek utama minimal punya ketiganya. Objek latar jauh cukup bentuk besar + 
 - Warna mesh adalah **linear**: putih cat `0.80`, batu `0.27`, kayu `0.28/0.16/0.08`, besi `0.06`. Hindari nilai di atas `0.85`, karena langsung hangus kena lampu.
 - `mat = [rough, metal, emissive, 'permukaan']`; nilai keempat boleh kosong. Emissive jendela `0.6-0.8`, bohlam `1.6-2.2`. Nilai di atas `2.5` tetap menyala walau `emissive` preset 0 (khusus lampu mercusuar dan kunang-kunang).
 - **Permukaan:** `polos`, `kayu`, `beton`, `batu`, `bata`, `tanah`, `rumput`, `logam`, `plester`, `aspal`, `kulit_kayu`, atau `auto` (serat kayu hanya untuk warna cokelat). Contoh: `b.addBevelBox(0, 1, 0, 4, 2, .4, col, [.9, 0, 0, 'beton'])`, atau untuk satu kelompok: `b.surface('logam', () => { ... })`.
-- Tentukan permukaan untuk **lantai, dinding, dan bidang besar**; benda kecil dan mainan warna biarkan polos. Serat kayu mengikuti sisi terpanjang. `addRock` otomatis `batu`; bagian menyala selalu polos. Pola baru di `src/engine/surfaces.js` harus tetap halus.
+- Tentukan permukaan untuk **lantai, dinding, dan bidang besar**; benda kecil dan mainan warna biarkan polos. Serat kayu mengikuti sisi terpanjang. `addRock` otomatis `batu`; bagian menyala selalu polos. Pola baru di `src/engine/surfaces.js` harus tetap halus. `sisik` = kulit reptil bermanik; nama permukaan per bagian di `mat[3]` (mis. `polos` untuk rongga mulut).
+- Komodo siap pakai: `drawKomodo2` + `POSE_KOMODO2` di `props/komodo_kit.js` (bayi dan dewasa); kakinya dijaga `tests/langkah_komodo.test.mjs`.
 - **Bayangan celah** muncul otomatis di sudut dan sambungan, jadi benda harus benar-benar bersentuhan, bukan melayang 1 cm.
 
 ## 5. Karakter 2D

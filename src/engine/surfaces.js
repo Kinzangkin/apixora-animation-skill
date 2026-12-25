@@ -2,7 +2,7 @@
 //   b.addBevelBox(0, 1, 0, 4, 2, 0.4, [0.5, 0.5, 0.5], [0.9, 0, 0, 'beton'])
 // or for everything inside a block:  b.surface('batu', () => { b.addRock(...); });
 // 'auto' = wood for brown colours, plain for the rest. Patterns stay subtle on purpose: the shape tells the story, not the texture.
-export const SURFACES = ['polos', 'kayu', 'beton', 'batu', 'bata', 'tanah', 'rumput', 'logam', 'plester', 'aspal', 'kulit_kayu'];
+export const SURFACES = ['polos', 'kayu', 'beton', 'batu', 'bata', 'tanah', 'rumput', 'logam', 'plester', 'aspal', 'kulit_kayu', 'sisik'];
 /** Marks leaves and grass (b.addLeaf / b.addRibbon): soft leaf light plus wind. Not a texture you can pick by name. */
 export const LEAF_ID = 20;
 export const WIND_GLSL = `
@@ -54,5 +54,10 @@ export const SURFACE_GLSL = `
       if (id == 10) { // bark: long broken ridges along the branch
         vec3 q = vec3(p.x * 0.16, p.yz); float w = sOct(p, 5.0, fw) * 0.05; float g = sOct(q + w, 24.0, fw), h = sOct(q + w, 55.0, fw), a = sOct(p, 2.2, fw);
         float crack = smoothstep(0.05, 0.32, -g); return vec2(g * 2.2 + h * 0.7 - crack * 0.8, a * 0.30 + g * 0.55 + h * 0.25 - crack * 0.30); }
+      if (id == 11) { // reptile skin: round beads with dark seams
+        float f = 88.0, k = 1.0 - smoothstep(0.22, 0.75, fw * f), a = sOct(p, 9.0, fw); if (k <= 0.0) return vec2(0.0, a * 0.3);
+        vec3 q = p * f, c = floor(q); float d1 = 9.0, d2 = 9.0, id2 = 0.0;
+        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { vec3 g = c + vec3(x, y, z); float h = sHash(g); vec3 o = g + 0.5 + 0.34 * (vec3(h, sHash(g + 3.1), sHash(g + 7.7)) * 2.0 - 1.0) - q; float d = dot(o, o); if (d < d1) { d2 = d1; d1 = d; id2 = h; } else if (d < d2) d2 = d; }
+        float tepi = smoothstep(0.02, 0.30, sqrt(d2) - sqrt(d1)); return vec2(tepi * 0.5 * k, a * 0.3 + ((tepi - 0.8) * 0.52 + (id2 - 0.5) * 0.30) * k); }
       return vec2(0.0);
     }`;

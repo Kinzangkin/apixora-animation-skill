@@ -55,7 +55,7 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - palung_laut: `zona`, `turun`, `dangkal`, `ubur`, `ikan`, `siput`, `besar`, `xray`, `tekan`, `balas`, `ceburan`, `lampu`, `debu`, `kantong`, `samar`, `sampah`, `selam`, `titik`, `gunung`, `mobil`
   - kota_rimba: `runtuh`, `tumbang`, `jendela`, `kabut`, `rusa`
   - dapur_rumah: `zona`, `kompor`, `api`, `telepon`, `rambat`, `debu`, `waktu`, `anjing`, `tunduk`
-  - dapur_raksasa: `zona`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `belah`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `panas`, `airPutar`, `dilantai`, `sandal`, `hantam`, `getar`, `debu`
+  - dapur_raksasa: `zona`, `panasX`, `panasY`, `jejak`, `sandalZ`, `nasi`, `air`, `airY`, `serap`, `baris`, `kepung`, `belah`, `laba`, `labaZ`, `labaJalan`, `airX`, `kering`, `lompat`, `siaga`, `kilau`, `panas`, `airPutar`, `dilantai`, `lesat`, `bayang`, `kepul`, `sandal`, `hantam`, `getar`, `debu`, `lemari`, `luar`, `labaKe`
   - terowongan_kereta: `air`, `pompa`, `lampu`, `tetes`
   - langit_pesawat: `zona`, `bensin`, `turun`, `awan`
   - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
@@ -405,6 +405,8 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `dk_mata` (ada tokoh): sedang; tokoh lega menghadap kamera, delapan mata menyala dalam gelap di belakangnya
 - `dk_laba_cu`: dekat; wajah laba-laba berbulu, mata menyala, kaki depan terangkat
 - `dk_lompat` (ada tokoh): sedang; laba-laba melompat ke arah tokoh
+- `dk_kabur` (ada tokoh): dari dalam kolong menghadap keluar; tokoh lari ke lantai dapur yang terang, laba-laba mendarat dan mengejar
+- `dk_keluar` (ada tokoh): jauh rendah; tokoh lari keluar dari celah gelap di bawah lemari ke lantai terang, laba-laba mengejar
 - `dk_sandal` (ada tokoh): jauh; sandal raksasa jatuh dari langit dan menghantam laba-laba, debu beterbangan
 - `dk_ibu` (ada tokoh): jauh; ibu setinggi gunung berdiri di dapur, sandal di tangan, tokoh melambai kecil di lantai
 - `dk_ibu_incar`: sedang dari bawah; ibu membungkuk, menyipitkan mata, sandal terangkat
@@ -510,8 +512,8 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `ibu_rumah`: ibu di rumah: daster merah muda, rambut disanggul, menggenggam sandal jepit
 
 Pose tokoh umum:
-- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`, `panjat`, `panjat2`, `angkat_berat`, `jatuh`, `terpeleset`, `sesak`, `menggigil`, `terkapar`, `incar`, `selidik`
-- Duduk: `sit`, `sit_happy`, `sit_sad`, `sit_look_up`
+- Berdiri: `idle`, `neutral`, `talking`, `talk_open`, `explain`, `point_side`, `point_up`, `wave`, `happy`, `cheer`, `laugh`, `proud`, `hands_hips`, `think`, `shrug`, `surprised`, `scared`, `sad`, `cry`, `angry`, `determined`, `heart`, `shy`, `hold_item`, `show_item`, `look_up`, `look_down`, `look_away`, `wonder`, `work`, `walk`, `walk_happy`, `walk_sad`, `run`, `panjat`, `panjat2`, `angkat_berat`, `jatuh`, `jatuh2`, `mendarat`, `jongkok`, `terpeleset`, `sesak`, `menggigil`, `terkapar`, `incar`, `selidik`
+- Duduk: `duduk_pusing`, `sit`, `sit_happy`, `sit_sad`, `sit_look_up`
 
 **elder_keeper** (penjaga mercusuar, pose khusus)
 - Berdiri: `calm_smile`, `neutral`, `talking`, `talk_open`, `talk_heart`, `hear_insult`, `soft_smile`, `gaze_sea`, `look_up`, `slow_walk`, `aging_walk`, `climb`, `match_prep`, `ignite_lamp`, `lamp_glow`, `relight_fail`, `relight_push`, `give_up`, `storm_struggle`, `wonder`, `wonder_tears`, `offer_palm`, `grateful`

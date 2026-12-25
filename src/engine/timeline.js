@@ -48,9 +48,19 @@ export function expandStoryboard(sb) {
 /**
  * Any number (or array of numbers) in a scene may be written as { "from": a, "to": b }.
  * Optional: "ease": "linear" or "in" (falling, speeding up), "start"/"end" = part of the scene (0..1) where the change happens.
+ * Several moves in one scene (fall, bounce, rest): { "kunci": [[0, a], [0.3, b, "in"], [0.45, c, "out"], ...] } = [part of the scene, value, ease towards it].
  */
+function resolveKeys(K, progress) {
+  if (progress <= K[0][0]) return K[0][1];
+  const i = K.findIndex((k) => k[0] > progress);
+  if (i < 0) return K[K.length - 1][1];
+  const [a, from] = K[i - 1], [b, to, ease] = K[i], r = (progress - a) / (b - a);
+  const p = ease === 'linear' ? r : ease === 'in' ? r * r : ease === 'out' ? 1 - (1 - r) ** 2 : easeInOutCubic(r);
+  return Array.isArray(from) ? from.map((x, j) => x + (to[j] - x) * p) : from + (to - from) * p;
+}
 export function resolveValue(v, progress) {
   if (Array.isArray(v) || v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v.kunci)) return resolveKeys(v.kunci, progress);
   if ('from' in v && 'to' in v) {
     const a = v.start ?? 0, b = v.end ?? 1;
     const raw = Math.max(0, Math.min(1, (progress - a) / Math.max(1e-4, b - a)));

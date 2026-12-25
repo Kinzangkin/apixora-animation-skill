@@ -566,3 +566,12 @@
 - **Keluhan:** tokoh mengecil di lantai, lalu tiba-tiba jatuh dari meja.
 - **Sebab:** naskah menyebut tempat baru tanpa menunjukkan perpindahannya; nasi, air, dan kain juga kembali ke meja setelah ia jatuh.
 - **Perbaikan:** shot `dk_panjat` dan `dk_panjat_atas` di sela kalimat sebelumnya (tanpa rekaman ulang), dan `sceneProps.dilantai: 1` memindahkan nasi, air, dan kain ke lantai.
+
+## #113 Jatuh dan mendarat (sekecil-semut)
+- **Keluhan:** jatuhnya aneh dan saat menyentuh tanah seperti melayang.
+- **Sebab:** tokoh berputar di tempat tanpa patokan; saat mendarat ia gambar datar yang rebah, dilihat dari setinggi lantai.
+- **Perbaikan:** `sceneProps.lesat / bayang / kepul`, `characterProps.pipih`, pose `mendarat`, `jongkok`, `duduk_pusing`, dan nilai bertahap `{ "kunci": [[bagian, nilai, ease], ...] }`. Pose dengan `walk` di atas 0,5 mengambil alih tangan, jadi pakai di bawah itu bila tangan harus meronta.
+
+## #114 Pindah tempat tiba-tiba (sekecil-semut)
+- **Keluhan:** dari kolong lemari yang gelap langsung ke lantai terang.
+- **Perbaikan:** adegan `kabur` dari dalam ke luar, muka lemari terlihat di luar (`lemari`), dan enam potongan lain dibuat berbagi patokan. Cahaya bisa berubah di dalam satu adegan: `"lighting": "a>b"`. Lompatan: `"arc": n` pada ramp.

@@ -838,8 +838,10 @@ export function createStudioRenderer(canvas) {
     }
     return cells;
   }
-  /** Billboard matrix. skala = size (1 = normal), putar = roll in radians around the middle of the body (falling, lying down). */
-  function spriteModel(x, y, z, yaw, { skala = 1, putar = 0 } = {}, facing = 1) {
+  /** Billboard matrix. skala = size (1 = normal), putar = roll in radians around the middle of the body (falling, lying down).
+   * pipih = squash (0.3 = 30% lower and a bit wider, feet stay put) or, when negative, stretch. */
+  function spriteModel(x, y, z, yaw, { skala = 1, putar = 0, pipih = 0 } = {}, facing = 1) {
+    if (pipih) { const m = spriteModel(x, y, z, yaw, { skala, putar }, facing), kx = 1 + pipih * 0.7, ky = 1 - pipih; for (const c of [0, 4]) { m[c] *= kx; m[c + 1] *= ky; m[c + 2] *= kx; } m[12] = x + (m[12] - x) * kx; m[13] = y + (m[13] - y) * ky; m[14] = z + (m[14] - z) * kx; return m; }
     if (!putar) return mat4.trs(x, y, z, yaw, facing * skala, skala, skala);
     const c = Math.cos(putar), s = Math.sin(putar), h = 0.8, cy = Math.cos(yaw), sy = Math.sin(yaw), k = skala, m = new Float32Array(16);
     m.set([cy * c * facing * k, s * facing * k, -sy * c * facing * k, 0, -cy * s * k, c * k, sy * s * k, 0, sy * k, 0, cy * k, 0]);

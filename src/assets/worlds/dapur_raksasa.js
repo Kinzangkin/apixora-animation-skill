@@ -87,7 +87,7 @@ export default {
   far: 1100,
   safeZone: { xMin: -60, xMax: 60, zMin: -160, zMax: 12 },
   lamps: [],
-  sceneProps: ['zona', 'panasX', 'panasY', 'jejak', 'sandalZ', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'sandal', 'hantam', 'getar', 'debu', 'lemari', 'luar', 'labaKe'],
+  sceneProps: ['zona', 'panasX', 'panasY', 'jejak', 'sandalZ', 'nasi', 'air', 'airY', 'serap', 'baris', 'kepung', 'belah', 'laba', 'labaZ', 'labaJalan', 'airX', 'kering', 'lompat', 'siaga', 'kilau', 'panas', 'airPutar', 'dilantai', 'lesat', 'bayang', 'kepul', 'sandal', 'hantam', 'getar', 'debu', 'lemari', 'luar', 'labaKe'],
   getLamps(t, p) {
     const z = Math.round(p.zona ?? 0);
     if (z === 3) return [[0, 5.5, 5.8, 2.2], [-6, 4, 3, 2.0], [0.5, 2.6, (p.labaZ ?? -6) + 3.4, 1.7 * (p.kilau ?? 0)], [6, 5, 2, 1.5]];
@@ -116,6 +116,12 @@ export default {
     sandal: (b) => b.at([0, 0, 0], { s: 34 }, () => sandalJepit(b)),
     kepul1: asapPadat(2, [0.60, 0.51, 0.39]), kepul2: asapPadat(9, [0.54, 0.45, 0.34]),
     cincin: (b) => b.addLathe(0, 0, [[0.80, 0, [0, 0, 0]], [0.95, 0.05, [0.5, 0.42, 0.3]], [1.04, 0, [0, 0, 0]]], 48, [1, 0, 0.8]),
+    // bekas dan cincin kayu di kaki meja kanan depan: patokan kecepatan saat tokoh jatuh melewatinya
+    guratKaki: (b) => { for (let i = 0; i < 62; i++) { const y = 3 + i * 1.62 + rnd(i) * 0.9, r = y < 14 ? 3.08 + y * 0.06 : y < 77 ? 3.78 + y * 0.0127 : y < 81.2 ? 4.76 + (y - 77) * 0.367 : 6.3, cincin = i % 5 === 0, l = cincin ? 1.7 : 0.10 + rnd(i, 3) * 0.30, w = cincin ? 0.075 : 0.022 + rnd(i, 4) * 0.045, a0 = cincin ? -l : -0.9 + rnd(i, 2) * 1.8 - l, P = []; for (let k = 0; k <= 10; k++) { const q = a0 + (k / 10) * 2 * l; P.push([43.4 + Math.sin(q) * (r - w * 0.4), y, -132.7 + Math.cos(q) * (r - w * 0.4)]); } b.addTube(P, w, mul([0.36, 0.20, 0.095], cincin ? 0.62 : 0.5), [0.9, 0, 0, 'polos'], 6); } },
+    garis: (b) => b.addTube([[0, -1, 0], [0, 0, 0], [0, 1, 0]], [0.002, 1, 0.002], [0.9, 0.95, 1], [1, 0, 0.8, 'polos'], 5),
+    // bayangan sentuh: warna ubin yang menggelap ke tengah
+    ...Object.fromEntries([1, 2, 3, 4].map((k) => [`bayang${k}`, (b) => b.addLathe(0, 0, Array.from({ length: 25 }, (_, i) => { const u = 1 - i / 24, g = 1 - 0.19 * k * (1 - u * u) ** 2; return [u, 0.0001 * i, mul([0.62, 0.52, 0.40], g)]; }), 40, [0.34, 0.02, 0, 'plester'])])),
+    kepulHalus: asapPadat(5, [0.50, 0.43, 0.33]),
     remahKecil: remah(3, 0.12), berkas: (b) => b.addLightCone(46, 1.5, 9, [1.0, 0.82, 0.55], 0.30),
   },
 
@@ -132,6 +138,20 @@ export default {
     /** Heat leaving his body; `panasX`/`panasY` = where he stands, away from the usual spot. */
     const panas = () => { const ps = p.panas ?? 0; if (ps > 0.01) { life.halo(draw, (H[0] + (p.panasX ?? 0)), 1.0 + (p.panasY ?? 0), H[2] - 0.3, 1.5, 0.40 * ps, [1, 0.40, 0.10]); for (let i = 0; i < 16; i++) { const u = fr(t * 0.5 + rnd(i)); life.halo(draw, (H[0] + (p.panasX ?? 0)) + (rnd(i, 2) - 0.5) * 1.1 + Math.sin(t * 2 + i) * 0.12, 0.7 + (p.panasY ?? 0) + u * 2.2, H[2] - 0.2, 0.16 + u * 0.14, 0.45 * ps * Math.sin(Math.PI * u), [1, 0.45, 0.14]); } } };
 
+    // fall and landing of the hero at H: `lesat` = speed streaks + marks on the table leg, `bayang` 0..1 = contact shadow, `kepul` 0..1 = dust puff
+    const jatuhan = () => {
+      const ls = p.lesat ?? 0, by = p.bayang ?? 0, kp = p.kepul ?? 0;
+      if (ls > 0.01) {
+        draw(mesh.guratKaki, at(0, 0, 0));
+        if (!shadow && p.camPos) for (let i = 0; i < 34; i++) { const [cx, cy, cz] = p.camPos, a = rnd(i, 21) * TAU, r = 3.2 + rnd(i, 22) * 6, S = 44, y = cy + ((((rnd(i, 23) * S - cy) % S) + S) % S) - S / 2, w = 0.012 + rnd(i, 24) * 0.016; draw(mesh.garis, at(cx + Math.cos(a) * r, y, cz - 8 + Math.sin(a) * r * 0.8, { s: [w, 2.2 * ls, w] }), { glow: 0.55 * ls }); }
+      }
+      if (by > 0.02 && !shadow) draw(mesh[`bayang${Math.max(1, Math.min(4, Math.ceil(by * 4)))}`], at(H[0], G + 0.006, H[2] + 0.02, { s: [0.45 + 0.35 * by, 1, 0.26 + 0.16 * by] }));
+      if (kp > 0.01 && kp < 0.99 && !shadow) {
+        const naik = Math.sin(Math.PI * Math.min(1, 0.12 + kp * 0.9)), sebar = 1 - (1 - kp) ** 2.4;
+        for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU + rnd(i, 31) * 0.3, r = 0.40 + sebar * (0.35 + rnd(i, 32) * 0.65), q = (0.05 + rnd(i, 33) * 0.075) * naik; if (q > 0.01) draw(mesh.kepulHalus, at(H[0] + Math.cos(a) * r, G + q * 0.5 + sebar * rnd(i, 34) * 0.22, H[2] + 0.05 + Math.sin(a) * r * 0.55, { ry: i * 2.1, s: [q * 1.5, q * 0.8, q * 1.1] })); if (i % 2) life.halo(draw, H[0] + Math.cos(a) * r * 0.92, G + 0.10 + sebar * 0.12, H[2] - 0.45 - rnd(i, 39) * 0.3, 0.18 + sebar * 0.24, 0.12 * naik, [0.95, 0.84, 0.66]); }
+        for (let i = 0; i < 9; i++) { const a = rnd(i, 35) * TAU, r = 0.4 + kp * (0.8 + rnd(i, 36)), y = 4 * kp * (1 - kp) * (0.35 + rnd(i, 37) * 0.6); draw(mesh.remahKecil, at(H[0] + Math.cos(a) * r, G + 0.03 + y, H[2] + Math.sin(a) * r * 0.6, { rx: kp * 9 + i, s: 0.12 + rnd(i, 38) * 0.18 })); }
+      }
+    };
     if (z === 0) {
       draw(mesh.lantai, at(0, gy, 0)); const lm = (p.lemari ?? 0) > 0.5; draw(lm ? mesh.lemari : mesh.lantaiJauh, at(0, gy, 0));
       const s = p.sandal ?? 0; laba(0.3, p.labaZ ?? -6, p.labaZ !== undefined ? p.labaZ + 2 : -4);
@@ -140,13 +160,14 @@ export default {
         if (s >= 0.98 && ht > 0 && ht < 0.98 && !shadow) { const w = 1 - ht; // dust ring blows out as `hantam` runs 0..1
           for (let i = 0; i < 54; i++) { const a = (i / 54) * TAU, naik = Math.sin(Math.PI * clamp(0.10 + ht * 0.95)), r = 7.2 + ht ** 0.5 * (3 + rnd(i) * 5), q = (0.7 + rnd(i, 2) * 0.9) * naik * (1 - 0.35 * Math.max(0, Math.cos(a))); if (q > 0.03) draw(mesh[i % 2 ? 'kepul1' : 'kepul2'], at(0.4 + Math.sin(a) * r * 1.25, G + q * 0.25 + ht * rnd(i, 4) * 0.9, -13 + Math.cos(a) * r, { ry: i * 2.1, s: [q * 1.5, q * (0.7 + rnd(i, 6) * 0.5), q * 1.2] })); } draw(mesh.cincin, at(0.4, G + 0.05, -10, { s: [8 + (1 - w) * 14, 3, 6 + (1 - w) * 11] }), { glow: 0.6 * w }); }
       }
+      jatuhan();
       panas();
       if (g > 0.01) for (let i = 0; i < 40; i++) { const u = fr(t * 1.9 + rnd(i)); draw(mesh.remahKecil, at((rnd(i, 2) - 0.5) * 11, G + Math.sin(Math.PI * u) * (0.5 + rnd(i, 3) * 1.6) * g, (lm ? Math.min(4, (p.camPos?.[2] ?? 12) - 8) : 4) - rnd(i, 4) * 9, { rx: u * 6 + i, s: 0.5 + rnd(i, 5) })); }
       life.motes(draw, t, { count: Math.round(30 + 60 * debu), area: [-9, 9, 0.3, 11, -20, 5], size: 0.020, color: [1, 0.88, 0.64] });
     }
 
     if (z === 1) {
-      draw(p.dilantai ? mesh.lantai : mesh.meja, at(0, 0, 0)); if (p.dilantai) draw(mesh.tumpahan, at(0, 0, 0)); // `dilantai`: rice, water and cloth lie on the floor instead of the table
+      draw(p.dilantai ? mesh.lantai : mesh.meja, at(0, 0, 0)); if (p.dilantai) { draw(mesh.tumpahan, at(0, 0, 0)); jatuhan(); } // `dilantai`: rice, water and cloth lie on the floor instead of the table
       // rice: nasi 0 = lying beside the hero, 1 = held overhead
       const n = clamp(p.nasi ?? 0), e = n * n * (3 - 2 * n), naik = halus(0, 0.6, n), nx = -1.75 * (1 - halus(0.5, 1, n)), goyang = Math.sin(t * 9) * 0.02 * e; draw(mesh.nasi, at(H[0] + nx, G + 0.40 + naik * 1.50 + Math.sin(Math.PI * halus(0.3, 1, n)) * 0.18, H[2] + 0.12 * (1 - e) - 0.02, { ry: 0.35 * (1 - e), rz: goyang + Math.sin(Math.PI * n) * 0.35 }));
       panas(); if ((p.jejak ?? 0) > 0.5) draw(mesh.jejak, at(0, 0, 0));

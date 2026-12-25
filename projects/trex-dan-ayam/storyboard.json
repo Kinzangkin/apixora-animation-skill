@@ -1,0 +1,1336 @@
+{
+ "title": "What If You Brought Back a T-Rex?",
+ "character": "ilmuwan",
+ "fps": 30,
+ "resolution": [
+  1080,
+  1920
+ ],
+ "audioFile": "narasi.mp3",
+ "srtFile": "subtitle.srt",
+ "scenes": [
+  {
+   "id": "lt_hook_0",
+   "start": 0,
+   "shot": "lt_hook",
+   "caption": "bawah",
+   "acting": "0 idle; .9 surprised .2; 1.3 scared .2"
+  },
+  {
+   "id": "lt_ms_1",
+   "start": 2.42,
+   "shot": "lt_ms",
+   "acting": "2.42 proud; 3.4 sad .25"
+  },
+  {
+   "id": "lt_tengkorak_2",
+   "start": 4.4,
+   "shot": "lt_tengkorak"
+  },
+  {
+   "id": "lt_dna_hancur_3",
+   "start": 5.65,
+   "shot": "lt_dna_hancur"
+  },
+  {
+   "id": "lt_dna_kosong_4",
+   "start": 9.25,
+   "shot": "lt_dna_kosong",
+   "acting": "9.25 sad; 10.0 cry .3"
+  },
+  {
+   "id": "lt_cu_5",
+   "start": 10.7,
+   "shot": "lt_cu",
+   "acting": "10.7 think; 11.5 point_up .25"
+  },
+  {
+   "id": "lt_dna_isi_6",
+   "start": 12.2,
+   "shot": "lt_dna_isi"
+  },
+  {
+   "id": "lt_ayam_meja_7",
+   "start": 14.25,
+   "shot": "lt_ayam_meja"
+  },
+  {
+   "id": "lt_bulu_8",
+   "start": 15.15,
+   "shot": "lt_bulu"
+  },
+  {
+   "id": "lt_berhasil_9",
+   "start": 16.0,
+   "shot": "lt_berhasil",
+   "acting": "16.0 surprised; 16.2 cheer .2"
+  },
+  {
+   "id": "lt_telur_naik_10",
+   "start": 17.02,
+   "shot": "lt_telur_naik"
+  },
+  {
+   "id": "lt_telur_ilmuwan_11",
+   "start": 18.88,
+   "shot": "lt_telur_ilmuwan",
+   "acting": "18.88 think; 20.2 explain .3"
+  },
+  {
+   "id": "lt_ukuran_12",
+   "start": 21.25,
+   "shot": "lt_ukuran"
+  },
+  {
+   "id": "satu_masalah",
+   "start": 22.95,
+   "shot": "lt_cu",
+   "acting": "22.95 idle; 23.4 shrug .25"
+  },
+  {
+   "id": "lt_ayam_dongak_14",
+   "start": 24.65,
+   "shot": "lt_ayam_dongak"
+  },
+  {
+   "id": "lt_naik_15",
+   "start": 26.95,
+   "shot": "lt_naik"
+  },
+  {
+   "id": "lt_retak_16",
+   "start": 28.48,
+   "shot": "lt_retak"
+  },
+  {
+   "id": "lt_menetas_17",
+   "start": 29.3,
+   "shot": "lt_menetas",
+   "camera": {
+    "from": [
+     -0.4,
+     0.85,
+     5.3
+    ],
+    "to": [
+     -0.36,
+     0.8,
+     4.9
+    ],
+    "lookFrom": [
+     -0.4,
+     0.42,
+     2.1
+    ],
+    "lookTo": [
+     -0.3,
+     0.44,
+     2.1
+    ],
+    "lensMm": 47
+   }
+  },
+  {
+   "id": "lt_tatap_18",
+   "start": 30.35,
+   "shot": "lt_tatap",
+   "camera": {
+    "from": [
+     0.05,
+     0.62,
+     6.2
+    ],
+    "to": [
+     0.02,
+     0.55,
+     5.6
+    ],
+    "lookFrom": [
+     0.03,
+     0.36,
+     3.0
+    ],
+    "lookTo": [
+     0.0,
+     0.38,
+     3.0
+    ],
+    "lensMm": 52
+   }
+  },
+  {
+   "id": "lt_bahu_19",
+   "start": 34.0,
+   "shot": "lt_bahu"
+  },
+  {
+   "id": "lt_mata_bayi_20",
+   "start": 35.15,
+   "shot": "lt_mata_bayi"
+  },
+  {
+   "id": "lt_selip_21",
+   "start": 36.25,
+   "shot": "lt_selip",
+   "camera": {
+    "from": [
+     0.1,
+     0.66,
+     5.8
+    ],
+    "to": [
+     0.05,
+     0.58,
+     5.3
+    ],
+    "lookFrom": [
+     0.06,
+     0.26,
+     2.9
+    ],
+    "lookTo": [
+     0.02,
+     0.26,
+     2.9
+    ],
+    "lensMm": 47
+   }
+  },
+  {
+   "id": "lt_selip_cu_22",
+   "start": 37.6,
+   "shot": "lt_selip_cu"
+  },
+  {
+   "id": "rt_ayam_makan_23",
+   "start": 39.0,
+   "shot": "rt_ayam_makan"
+  },
+  {
+   "id": "rt_bayi_tiru_24",
+   "start": 40.15,
+   "shot": "rt_bayi_tiru"
+  },
+  {
+   "id": "rt_jijik_25",
+   "start": 41.8,
+   "shot": "rt_jijik"
+  },
+  {
+   "id": "rt_mau_daging_26",
+   "start": 43.15,
+   "shot": "rt_mau_daging",
+   "sceneProps": {
+    "lightScale": 0.8,
+    "lampGlowScale": 0.8,
+    "emissiveScale": 0.8
+   },
+   "camera": {
+    "from": [
+     0.1,
+     0.85,
+     4.4
+    ],
+    "to": [
+     0.12,
+     0.85,
+     3.9
+    ],
+    "lookFrom": [
+     0.12,
+     0.72,
+     1.2
+    ],
+    "lookTo": [
+     0.14,
+     0.76,
+     1.2
+    ],
+    "lensMm": 54
+   }
+  },
+  {
+   "id": "rt_satu_steik_27",
+   "start": 44.25,
+   "shot": "rt_satu_steik"
+  },
+  {
+   "id": "rt_sepuluh_steik_28",
+   "start": 46.2,
+   "shot": "rt_sepuluh_steik"
+  },
+  {
+   "id": "rt_steik_habis_29",
+   "start": 47.35,
+   "shot": "rt_steik_habis"
+  },
+  {
+   "id": "rt_kulkas_isi_30",
+   "start": 48.55,
+   "shot": "rt_kulkas_isi"
+  },
+  {
+   "id": "rt_kulkas_pantat_31",
+   "start": 50.3,
+   "shot": "rt_kulkas_pantat",
+   "sceneProps": {
+    "lightScale": 0.88,
+    "lampGlowScale": 0.88,
+    "emissiveScale": 0.88
+   }
+  },
+  {
+   "id": "rt_tumbuh_32",
+   "start": 51.9,
+   "shot": "rt_tumbuh"
+  },
+  {
+   "id": "rt_jarum_33",
+   "start": 53.35,
+   "shot": "rt_jarum"
+  },
+  {
+   "id": "rt_kandang_sesak_34",
+   "start": 55.7,
+   "shot": "rt_kandang_sesak"
+  },
+  {
+   "id": "rt_kandang_pecah_35",
+   "start": 57.65,
+   "shot": "rt_kandang_pecah"
+  },
+  {
+   "id": "rt_pintu_dalam_36",
+   "start": 59.1,
+   "shot": "rt_pintu_dalam"
+  },
+  {
+   "id": "rt_pintu_kepala_37",
+   "start": 60.1,
+   "shot": "rt_pintu_kepala"
+  },
+  {
+   "id": "rt_pintu_lepas_38",
+   "start": 61.25,
+   "shot": "rt_pintu_lepas"
+  },
+  {
+   "id": "rt_runtuh_39",
+   "start": 62.6,
+   "shot": "rt_runtuh"
+  },
+  {
+   "id": "rt_polos_40",
+   "start": 64.1,
+   "shot": "rt_polos"
+  },
+  {
+   "id": "pg_bangun_41",
+   "start": 65.3,
+   "shot": "pg_bangun",
+   "acting": "65.3 proud; 66.3 hands_hips .3"
+  },
+  {
+   "id": "pg_tembus_42",
+   "start": 67.05,
+   "shot": "pg_tembus"
+  },
+  {
+   "id": "pg_lubang_43",
+   "start": 68.35,
+   "shot": "pg_lubang",
+   "acting": "68.35 surprised"
+  },
+  {
+   "id": "pg_baja_44",
+   "start": 69.3,
+   "shot": "pg_baja"
+  },
+  {
+   "id": "pg_saklar_45",
+   "start": 70.4,
+   "shot": "pg_saklar",
+   "acting": "70.4 determined"
+  },
+  {
+   "id": "pg_geli_46",
+   "start": 71.65,
+   "shot": "pg_geli"
+  },
+  {
+   "id": "pg_geli_wajah_47",
+   "start": 72.75,
+   "shot": "pg_geli_wajah"
+  },
+  {
+   "id": "pg_kabur_48",
+   "start": 73.8,
+   "shot": "pg_kabur"
+  },
+  {
+   "id": "pg_jejak_49",
+   "start": 75.2,
+   "shot": "pg_jejak"
+  },
+  {
+   "id": "kx_muncul_50",
+   "start": 76.35,
+   "shot": "kx_muncul"
+  },
+  {
+   "id": "kx_atas_51",
+   "start": 78.3,
+   "shot": "kx_atas"
+  },
+  {
+   "id": "kx_donat_52",
+   "start": 79.88,
+   "shot": "kx_donat"
+  },
+  {
+   "id": "kx_tank_datang_53",
+   "start": 82.55,
+   "shot": "kx_tank_datang"
+  },
+  {
+   "id": "kx_tembak_54",
+   "start": 83.4,
+   "shot": "kx_tembak"
+  },
+  {
+   "id": "kx_kibas_55",
+   "start": 84.35,
+   "shot": "kx_kibas"
+  },
+  {
+   "id": "kx_heli_56",
+   "start": 85.27,
+   "shot": "kx_heli"
+  },
+  {
+   "id": "kx_tampar_57",
+   "start": 86.45,
+   "shot": "kx_tampar"
+  },
+  {
+   "id": "kx_temukan_58",
+   "start": 88.1,
+   "shot": "kx_temukan"
+  },
+  {
+   "id": "kx_tunduk_59",
+   "start": 90.35,
+   "shot": "kx_tunduk"
+  },
+  {
+   "id": "kx_mulut_60",
+   "start": 91.45,
+   "shot": "kx_mulut",
+   "caption": 0.93
+  },
+  {
+   "id": "kx_takut_61",
+   "start": 92.4,
+   "shot": "kx_takut",
+   "caption": 0.95
+  },
+  {
+   "id": "kx_beku_62",
+   "start": 93.26,
+   "shot": "kx_beku"
+  },
+  {
+   "id": "kx_ayam_63",
+   "start": 95.8,
+   "shot": "kx_ayam"
+  },
+  {
+   "id": "kx_ayam_cu_64",
+   "start": 97.3,
+   "shot": "kx_ayam_cu"
+  },
+  {
+   "id": "kx_beda_65",
+   "start": 98.25,
+   "shot": "kx_beda"
+  },
+  {
+   "id": "kx_duduk_66",
+   "start": 100.1,
+   "shot": "kx_duduk"
+  },
+  {
+   "id": "kx_duduk_ayam_67",
+   "start": 102.3,
+   "shot": "kx_duduk_ayam"
+  },
+  {
+   "id": "kx_rebah_68",
+   "start": 103.0,
+   "shot": "kx_rebah"
+  },
+  {
+   "id": "kx_napas_69",
+   "start": 103.95,
+   "shot": "kx_napas",
+   "caption": 0.88
+  },
+  {
+   "id": "kx_hidung_cu_70",
+   "start": 104.7,
+   "shot": "kx_hidung_cu",
+   "sceneProps": {
+    "ayamSayapKiri": "1>.7 @.35-.75",
+    "masuk": 0.2,
+    "ayamToleh": 0.2
+   },
+   "caption": 0.9,
+   "camera": {
+    "from": [
+     -1.5,
+     1.75,
+     7.0
+    ],
+    "to": [
+     -1.42,
+     1.68,
+     6.4
+    ],
+    "lookFrom": [
+     -0.75,
+     1.15,
+     4.0
+    ],
+    "lookTo": [
+     -0.78,
+     1.12,
+     4.0
+    ],
+    "lensMm": 48
+   }
+  },
+  {
+   "id": "kx_penuh_71",
+   "start": 105.62,
+   "shot": "kx_penuh"
+  },
+  {
+   "id": "kx_di_hidung_72",
+   "start": 106.95,
+   "shot": "kx_di_hidung"
+  },
+  {
+   "id": "lab_malam",
+   "start": 108.55,
+   "shot": "lt_wide",
+   "sceneProps": {
+    "lightScale": 0.8,
+    "lampGlowScale": 0.8,
+    "emissiveScale": 0.8
+   },
+   "lighting": "lt_malam",
+   "transitionIn": "black .25"
+  },
+  {
+   "id": "lupa",
+   "start": 109.8,
+   "shot": "lt_cu",
+   "sceneProps": {
+    "lightScale": 0.72,
+    "lampGlowScale": 0.72,
+    "emissiveScale": 0.72
+   },
+   "lighting": "lt_malam",
+   "acting": "109.8 think; 110.35 surprised .15"
+  },
+  {
+   "id": "lt_gudang_75",
+   "start": 111.1,
+   "shot": "lt_gudang"
+  },
+  {
+   "id": "lt_gudang_retak_76",
+   "start": 112.8,
+   "shot": "lt_gudang_retak",
+   "sceneProps": {
+    "lightScale": 0.75,
+    "lampGlowScale": 0.75,
+    "emissiveScale": 0.75
+   }
+  },
+  {
+   "id": "lt_akhir_77",
+   "start": 114.35,
+   "shot": "lt_akhir",
+   "camera": {
+    "from": [
+     0.05,
+     1.4,
+     5.4
+    ],
+    "to": [
+     0,
+     0.95,
+     3.6
+    ],
+    "lookFrom": [
+     0,
+     0.85,
+     0
+    ],
+    "lookTo": [
+     0,
+     0.74,
+     0
+    ],
+    "lensMm": 42
+   },
+   "end": 119.6,
+   "fadeOut": 0.4
+  }
+ ],
+ "dialogue": [],
+ "sound": {
+  "music": [
+   [
+    0,
+    "misteri",
+    0.8
+   ],
+   [
+    2.4,
+    "ceria",
+    0.7
+   ],
+   [
+    10.7,
+    "futuristik",
+    0.75
+   ],
+   [
+    16.95,
+    "harapan",
+    0.7
+   ],
+   [
+    24.6,
+    "ceria",
+    0.75
+   ],
+   [
+    28.45,
+    "hening",
+    0
+   ],
+   [
+    30.3,
+    "harapan",
+    0.75
+   ],
+   [
+    39,
+    "ceria",
+    0.8
+   ],
+   [
+    51.9,
+    "aksi",
+    0.7
+   ],
+   [
+    63.9,
+    "ceria",
+    0.7
+   ],
+   [
+    67,
+    "aksi",
+    0.7
+   ],
+   [
+    71.6,
+    "ceria",
+    0.75
+   ],
+   [
+    73.8,
+    "misteri",
+    0.8
+   ],
+   [
+    78.2,
+    "badai",
+    0.8
+   ],
+   [
+    82.5,
+    "puncak",
+    0.75
+   ],
+   [
+    88.05,
+    "hening",
+    0
+   ],
+   [
+    97.2,
+    "sepi",
+    0.55
+   ],
+   [
+    100.1,
+    "ceria",
+    0.65
+   ],
+   [
+    103,
+    "harapan",
+    0.85
+   ],
+   [
+    108.4,
+    "misteri",
+    0.8
+   ],
+   [
+    114.2,
+    "hening",
+    0
+   ],
+   [
+    116.6,
+    "ceria",
+    0.9
+   ]
+  ],
+  "ambience": {
+   "hum": [
+    [
+     0,
+     0.5
+    ],
+    [
+     38.9,
+     0.4
+    ],
+    [
+     39,
+     0
+    ],
+    [
+     108.4,
+     0
+    ],
+    [
+     108.5,
+     0.5
+    ],
+    [
+     118.5,
+     0.5
+    ]
+   ],
+   "birds": [
+    [
+     38.9,
+     0
+    ],
+    [
+     39,
+     0.5
+    ],
+    [
+     44.2,
+     0.5
+    ],
+    [
+     44.3,
+     0
+    ],
+    [
+     61.2,
+     0
+    ],
+    [
+     61.3,
+     0.5
+    ],
+    [
+     70.3,
+     0.4
+    ],
+    [
+     70.5,
+     0
+    ]
+   ],
+   "crickets": [
+    [
+     73.7,
+     0
+    ],
+    [
+     73.8,
+     0.6
+    ],
+    [
+     76.2,
+     0.6
+    ],
+    [
+     76.4,
+     0
+    ]
+   ],
+   "city": [
+    [
+     76.2,
+     0
+    ],
+    [
+     76.4,
+     0.7
+    ],
+    [
+     92.4,
+     0.7
+    ],
+    [
+     92.6,
+     0.12
+    ],
+    [
+     100,
+     0.15
+    ],
+    [
+     105,
+     0.4
+    ],
+    [
+     108.4,
+     0
+    ]
+   ],
+   "gemuruh": [
+    [
+     77,
+     0
+    ],
+    [
+     78,
+     0.5
+    ],
+    [
+     88,
+     0.6
+    ],
+    [
+     92.4,
+     0.5
+    ],
+    [
+     92.5,
+     0
+    ]
+   ]
+  },
+  "sfx": [
+   [
+    1.12,
+    "auman_trex",
+    0.85
+   ],
+   [
+    3.65,
+    "macet",
+    0.5
+   ],
+   [
+    4.9,
+    "putar",
+    0.6
+   ],
+   [
+    7.0,
+    "retak",
+    0.5
+   ],
+   [
+    7.6,
+    "tuang",
+    0.6
+   ],
+   [
+    12.5,
+    "sparkle",
+    0.7
+   ],
+   [
+    13.6,
+    "chime",
+    0.5
+   ],
+   [
+    14.35,
+    "petok",
+    0.9
+   ],
+   [
+    15.72,
+    "petok_marah",
+    0.8
+   ],
+   [
+    16.1,
+    "chime",
+    0.8
+   ],
+   [
+    17.2,
+    "uap",
+    0.8
+   ],
+   [
+    18.25,
+    "sparkle",
+    0.7
+   ],
+   [
+    22.3,
+    "petok",
+    0.7
+   ],
+   [
+    26.3,
+    "petok",
+    0.55
+   ],
+   [
+    27.2,
+    "whoosh",
+    0.5
+   ],
+   [
+    27.95,
+    "petok_ribut",
+    0.6
+   ],
+   [
+    28.75,
+    "retak",
+    0.9
+   ],
+   [
+    29.4,
+    "retak",
+    0.9
+   ],
+   [
+    29.7,
+    "pop",
+    0.8
+   ],
+   [
+    30.1,
+    "ciap",
+    0.9
+   ],
+   [
+    33.5,
+    "petok",
+    0.6
+   ],
+   [
+    36.9,
+    "ciap",
+    0.6
+   ],
+   [
+    38.4,
+    "petok",
+    0.7
+   ],
+   [
+    39.3,
+    "petok",
+    0.5
+   ],
+   [
+    40.95,
+    "kunyah",
+    0.5
+   ],
+   [
+    42.15,
+    "huek",
+    1
+   ],
+   [
+    43.7,
+    "pop",
+    0.7
+   ],
+   [
+    44.9,
+    "kunyah",
+    1
+   ],
+   [
+    45.8,
+    "ciap",
+    0.6
+   ],
+   [
+    47.4,
+    "kunyah",
+    0.9
+   ],
+   [
+    48.0,
+    "kunyah",
+    0.8
+   ],
+   [
+    49.2,
+    "dentang",
+    0.4
+   ],
+   [
+    49.9,
+    "pop",
+    0.5
+   ],
+   [
+    50.6,
+    "kunyah",
+    0.7
+   ],
+   [
+    52.5,
+    "pop",
+    0.9
+   ],
+   [
+    53.0,
+    "bayi_raung",
+    0.8
+   ],
+   [
+    54.0,
+    "putar",
+    0.7
+   ],
+   [
+    56.8,
+    "dentang",
+    0.4
+   ],
+   [
+    57.95,
+    "dentang",
+    1
+   ],
+   [
+    58.4,
+    "boom",
+    0.8
+   ],
+   [
+    59.6,
+    "langkah_raksasa",
+    0.4
+   ],
+   [
+    60.75,
+    "kayu",
+    0.6
+   ],
+   [
+    61.7,
+    "kayu",
+    1
+   ],
+   [
+    62.0,
+    "boom",
+    0.7
+   ],
+   [
+    62.9,
+    "kayu",
+    1
+   ],
+   [
+    63.35,
+    "thunder",
+    0.5
+   ],
+   [
+    63.6,
+    "kayu",
+    0.9
+   ],
+   [
+    64.5,
+    "petok",
+    0.6
+   ],
+   [
+    65.5,
+    "dentang",
+    0.5
+   ],
+   [
+    66.0,
+    "kayu",
+    0.5
+   ],
+   [
+    67.45,
+    "kayu",
+    1
+   ],
+   [
+    67.6,
+    "boom",
+    0.6
+   ],
+   [
+    69.5,
+    "dentang",
+    0.7
+   ],
+   [
+    70.0,
+    "dentang",
+    0.6
+   ],
+   [
+    70.75,
+    "macet",
+    0.4
+   ],
+   [
+    71.1,
+    "listrik",
+    0.9
+   ],
+   [
+    72.0,
+    "listrik",
+    0.7
+   ],
+   [
+    73.1,
+    "listrik",
+    0.6
+   ],
+   [
+    72.9,
+    "laugh",
+    0.5
+   ],
+   [
+    75.5,
+    "dentang",
+    0.4
+   ],
+   [
+    76.7,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    77.5,
+    "langkah_raksasa",
+    1
+   ],
+   [
+    78.4,
+    "auman_trex",
+    0.75
+   ],
+   [
+    81.2,
+    "kunyah",
+    0.9
+   ],
+   [
+    81.3,
+    "kayu",
+    0.7
+   ],
+   [
+    82.9,
+    "tank",
+    0.4
+   ],
+   [
+    83.5,
+    "tank",
+    0.9
+   ],
+   [
+    83.9,
+    "tank",
+    0.8
+   ],
+   [
+    84.75,
+    "dentang",
+    1
+   ],
+   [
+    84.8,
+    "boom",
+    0.6
+   ],
+   [
+    85.0,
+    "heli",
+    1
+   ],
+   [
+    86.95,
+    "whoosh",
+    0.9
+   ],
+   [
+    87.05,
+    "dentang",
+    0.8
+   ],
+   [
+    88.7,
+    "langkah_raksasa",
+    0.8
+   ],
+   [
+    89.6,
+    "langkah_raksasa",
+    0.9
+   ],
+   [
+    90.5,
+    "geram_trex",
+    0.9
+   ],
+   [
+    93.3,
+    "petok",
+    1
+   ],
+   [
+    95.45,
+    "petok",
+    0.45
+   ],
+   [
+    97.0,
+    "petok_marah",
+    0.8
+   ],
+   [
+    99.3,
+    "petok_marah",
+    0.7
+   ],
+   [
+    102.35,
+    "boom",
+    1
+   ],
+   [
+    102.4,
+    "langkah_raksasa",
+    1
+   ],
+   [
+    102.55,
+    "petok_ribut",
+    0.4
+   ],
+   [
+    103.4,
+    "gempa",
+    0.35
+   ],
+   [
+    104.1,
+    "hela",
+    1
+   ],
+   [
+    105.0,
+    "chime",
+    0.4
+   ],
+   [
+    106.45,
+    "dentang",
+    0.9
+   ],
+   [
+    107.0,
+    "sparkle",
+    0.8
+   ],
+   [
+    107.7,
+    "petok",
+    0.7
+   ],
+   [
+    110.35,
+    "macet",
+    0.5
+   ],
+   [
+    112.95,
+    "retak",
+    0.8
+   ],
+   [
+    113.4,
+    "retak",
+    1
+   ],
+   [
+    113.9,
+    "retak",
+    0.9
+   ],
+   [
+    115.0,
+    "ciap",
+    0.6
+   ],
+   [
+    115.6,
+    "ciap",
+    0.6
+   ],
+   [
+    116.1,
+    "ciap",
+    0.7
+   ],
+   [
+    116.7,
+    "ciap",
+    0.8
+   ],
+   [
+    117.1,
+    "ciap",
+    0.7
+   ],
+   [
+    118.55,
+    "petok",
+    1
+   ]
+  ]
+ }
+}

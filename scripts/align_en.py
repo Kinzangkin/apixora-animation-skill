@@ -9,7 +9,7 @@ from pathlib import Path
 from pocketsphinx import Decoder
 
 proj = Path(sys.argv[1]); text = Path(sys.argv[2]) if len(sys.argv) > 2 else proj / "ELEVENLABS_EN.txt"
-EXTRA = {"chernobyl": "CH ER N OW B AH L", "autopilot": "AO T OW P AY L AH T", "komodo": "K AH M OW D OW", "dishcloth": "D IH SH K L AO TH", "squints": "S K W IH N T S", "gorgara": "G AO R G AA R AH", "godzilla": "G AA D Z IH L AH"}
+EXTRA = {"trex": "T IY R EH K S", "sixtysix": "S IH K S T IY S IH K S", "chernobyl": "CH ER N OW B AH L", "autopilot": "AO T OW P AY L AH T", "komodo": "K AH M OW D OW", "gorgara": "G AO R G AA R AH", "godzilla": "G AA D Z IH L AH", "dishcloth": "D IH SH K L AO TH", "squints": "S K W IH N T S"}
 show = re.sub(r"\[[^\]]*\]", " ", text.read_text(encoding="utf-8")).split()
 say = [re.sub(r"[^a-z']", "", w.lower().replace("’", "'")) for w in show]
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(proj / "narasi.mp3"), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout

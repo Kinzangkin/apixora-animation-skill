@@ -61,6 +61,10 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
   - lab_monster: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `rakit`, `nyala`, `perut`, `baja`, `jantung`, `reaktor`, `getar`, `panas`, `besar`, `sinar`, `rontgen`, `las`, `uap`, `debu`, `alarm`, `hitung`, `derek`, `muatan`, `holo`, `retak`, `maju`, `ada`, `ry`
   - teluk_kota: `tegak`, `patah`, `langkah`, `badan`, `toleh`, `tunduk`, `mulut`, `lidah`, `mata`, `marah`, `sirip`, `nyala`, `perut`, `baja`, `getar`, `panas`, `monster`, `skala`, `posX`, `posZ`, `hadap`, `dalam`, `kapal`, `laser`, `sapu`, `belah`, `bara`, `asap`, `ombak`, `laut`, `raja`, `rajaX`, `rajaZ`, `rajaSkala`, `rajaMata`, `rajaMulut`, `rajaToleh`, `dermaga`
   - perut_monster: `napas`, `detak`, `tombol`, `asam`, `getar`, `reaktor`
+  - lab_telur: `zona`, `ayamAda`, `ayamX`, `ayamY`, `ayamZ`, `ayamHadap`, `ayamSkala`, `bayiAda`, `bayiX`, `bayiY`, `bayiZ`, `bayiHadap`, `bayiSkala`, `trexAda`, `trexX`, `trexZ`, `trexHadap`, `trexSkala`, `telurAda`, `telurHadap`, `telurNaik`, `naik`, `goyangAtas`, `peluk`, `dalam`, `dalamZ`, `meja`, `tengkorak`, `bor`, `bulu`, `dna`, `debu`, `rusak`, `isi`, `hijau`, `uap`, `panas`, `menetas`, `tatap`, `kabut`, `cahaya`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`, `bayiLangkah`, `bayiToleh`, `bayiMiring`, `bayiTunduk`, `bayiMulut`, `bayiMata`, `bayiLirik`, `bayiJijik`, `bayiSenang`, `bayiDuduk`, `bayiRingkuk`, `bayiSelip`, `bayiGetar`, `telurRetak`, `telurGoyang`, `telurBuka`, `telurCahaya`, `trexRemaja`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexGetar`
+  - rumah_trex: `zona`, `jagung`, `pikir`, `steik`, `tulang`, `kulkas`, `pintuKulkas`, `tumbuh`, `kandang`, `pintu`, `retakDinding`, `rusak`, `kalung`, `ayamJalan`, `kepul`, `bangku`, `lampu`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`, `ayamX`, `ayamY`, `ayamZ`, `ayamHadap`, `ayamSkala`, `ayamAda`, `ayamMakan`, `bayiLangkah`, `bayiToleh`, `bayiMiring`, `bayiTunduk`, `bayiMulut`, `bayiMata`, `bayiLirik`, `bayiJijik`, `bayiSenang`, `bayiDuduk`, `bayiRingkuk`, `bayiSelip`, `bayiGetar`, `bayiX`, `bayiY`, `bayiZ`, `bayiHadap`, `bayiSkala`, `bayiAda`, `bayiMakan`, `trexRemaja`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexGetar`, `trexX`, `trexY`, `trexZ`, `trexHadap`, `trexSkala`, `trexAda`, `trexMakan`
+  - ladang_pagar: `pagar`, `jebol`, `pagar2`, `listrik`, `geli`, `malam`, `kabur`, `trexAda`, `trexX`, `trexZ`, `trexHadap`, `trexSkala`, `panel`, `ayam`, `ayamX`, `ayamZ`, `ayamHadap`, `trexRemaja`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexGetar`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`
+  - kota_trex: `trexAda`, `trexX`, `trexZ`, `trexHadap`, `trexSkala`, `trexLangkah`, `trexDiam`, `trexBadan`, `trexToleh`, `trexTunduk`, `trexMulut`, `trexMata`, `trexLirik`, `trexMarah`, `trexTakut`, `trexDuduk`, `trexRebah`, `trexEkor`, `trexGetar`, `ayamAda`, `ayamX`, `ayamZ`, `ayamHadap`, `ayamSkala`, `ayamPijak`, `balokHadap`, `ayamDi`, `ayamNaik`, `ayamMundur`, `ayamLangkah`, `ayamToleh`, `ayamMiring`, `ayamTunduk`, `ayamParuh`, `ayamMata`, `ayamMarah`, `ayamSayapKiri`, `ayamSayapKanan`, `ayamDuduk`, `ayamNapas`, `ayamLompat`, `ayamGetar`, `gigit`, `tank`, `tankZ`, `tankSela`, `tembak`, `kibas`, `heli`, `tampar`, `hentak`, `geser`, `masuk`, `tiang`, `fajar`, `konfeti`, `kedip`, `liur`, `helm`, `sorot`, `sorotAyam`
 - `characterProps` (opsional): `facing` (`"front"` | `"side"` | `"back"`), `dir` 1 (kanan) atau -1 (kiri), `age` 0 sampai 1 (rambut memutih). Khusus `elder_keeper`: `lantern` true/false.
 - `extras` (opsional, maks 3): tokoh lain di frame yang sama, untuk mengobrol: `[{ "character": "gadis_desa", "position": [0.75, 2.6], "acting": "+0 idle; +1 laugh" }]`. x negatif = kiri. Tokoh utama biasanya di x -0.25, jadi beri jarak minimal 0,9 dan pakai shot berukuran sedang atau jauh.
 - Detik `acting` boleh relatif terhadap awal adegan dengan tanda +: `"+0 idle; +0.8 wave .5"`.
@@ -494,6 +498,130 @@ Kalau user belum memberi naskah, tanyakan dulu. Kalau user memberi subtitle `.sr
 - `pm_ms` (ada tokoh): sedang; tokoh bicara di tepi danau asam, tombol di belakangnya
 - `pm_cu` (ada tokoh): dekat; wajah tokoh
 - `pm_belakang` (ada tokoh): sedang; dari balik punggung tokoh yang melihat tombol di seberang asam
+
+### Lab Telur
+**lab genetika di lumbung kayu tua yang hangat dan berantakan: tabung kaca DNA, mesin inkubator krem-tembaga, monitor kayu, tengkorak fosil, sarang jerami; `zona` 1 gudang malam berisi tepat 40 telur menetas, 2 bayangan T-Rex dewasa dalam kabut**
+- `lt_hook` (ada tokoh): jauh rendah; T-Rex dewasa muncul dari gelap dan kabut di belakang ilmuwan kecil lalu mengaum (auman mulai 45% adegan)
+- `lt_hook_muka` (ada tokoh): dekat; wajah T-Rex memenuhi layar dan mengaum, ilmuwan kecil dari belakang di bawahnya
+- `lt_wide` (ada tokoh): jauh; seluruh lab lumbung, ilmuwan di belakang meja
+- `lt_ms` (ada tokoh): sedang; ilmuwan bicara di depan rak dan mesin
+- `lt_cu` (ada tokoh): dekat; wajah ilmuwan
+- `lt_tengkorak`: dekat; bor kuningan mengambil contoh dari tengkorak fosil di meja (bor 0>1)
+- `lt_dna_hancur`: dekat; heliks DNA merah di tabung kaca bergetar lalu runtuh menjadi debu
+- `lt_dna_kosong` (ada tokoh): sedang; ilmuwan sedih di samping tabung yang tinggal debu
+- `lt_ayam_meja` (ada tokoh): sedang; ayam tersinggung berdiri di meja, ilmuwan di belakangnya
+- `lt_bulu`: dekat; pinset mencabut satu bulu, ayam melotot ke kamera (bulu 0>1, cabut di 45%)
+- `lt_dna_isi`: dekat; keping emas dari ayam terbang mengisi lubang heliks merah, lampu berubah hijau (isi 0>1, hijau 0>1)
+- `lt_monitor`: dekat; monitor kayu: skor DNA T-Rex dan ayam penuh lalu hijau
+- `lt_berhasil` (ada tokoh): sedang; tabung menyala hijau, ilmuwan bersorak, ayam di meja tidak peduli
+- `lt_telur_naik`: sedang; tutup inkubator terbuka, telur T-Rex raksasa naik dalam uap (telurNaik 0>1)
+- `lt_telur_ilmuwan` (ada tokoh): sedang; ilmuwan kagum di samping telur di atas inkubator
+- `lt_ukuran`: sedang, samping; ayam kecil di sebelah telur yang lebih tinggi darinya, ayam mendongak
+- `lt_ayam_dongak`: dekat rendah; dari balik telur, wajah ayam mendongak tidak percaya
+- `lt_naik`: sedang; ayam melompat dari lantai dan duduk di puncak telur (naik 0>1)
+- `lt_duduk`: dekat; ayam mengerami di puncak telur, goyang pelan, wajah datar
+- `lt_retak`: dekat; telur di sarang bergetar, retak menjalar, cahaya dari dalam; ayam di belakangnya kaget
+- `lt_menetas`: sedang; cangkang terbuka, bayi T-Rex bangkit dari telur, ayam terpaku di samping (telurBuka 0>1, bayiRingkuk 1>0)
+- `lt_tatap`: sedang, samping; bayi (jelas lebih besar) dan ayam saling menatap
+- `lt_bahu`: dekat; dari balik kepala bayi, ayam bingung menatap balik
+- `lt_mata_bayi`: dekat rendah; sudut pandang bayi: ayam menatap ke bawah kamera, cahaya emas di belakangnya, cinta pertama
+- `lt_selip`: sedang; gambar kunci: bayi menyelipkan kepala di bawah sayap kiri ayam, tidak muat, badannya menjulur keluar (peluk 0>1, bayiSelip, ayamSayapKiri)
+- `lt_selip_cu`: dekat; wajah ayam bengong ke kamera, kepala bayi terjepit di bawah sayapnya
+- `lt_gudang`: jauh, malam; ruang belakang: tepat 40 telur di rak dan jerami, satu ayam di tengah, telur mulai bergetar
+- `lt_gudang_retak`: dekat, malam; deretan telur di rak bergetar, retak dan menyala
+- `lt_gudang_ayam`: dekat, malam; ayam di peti, retakan menyala di sekelilingnya, ia menoleh kiri kanan
+- `lt_akhir`: sedang, malam; GAMBAR PENUTUP: kepala bermunculan bergelombang sampai puluhan bayi menatap satu ayam, ayam pelan menoleh ke kamera
+
+### Rumah T-Rex
+**rumah desa tempat bayi T-Rex dibesarkan ayam, lewat `zona`: 0 pekarangan (makan jagung, jijik, ingin daging), 1 dapur dan ruang tamu (steik, kulkas dikosongkan, timbangan, kandang meledak, kepala di pintu), 2 muka rumah yang runtuh keping demi keping (`rusak`)**
+- `rt_pekarangan`: jauh; pekarangan: ayam mematuk jagung, bayi T-Rex yang lebih besar menonton
+- `rt_ayam_makan`: dekat; ayam mematuk jagung, bayi menatap heran di belakangnya
+- `rt_bayi_tiru`: dekat; bayi meniru ibunya: menunduk ke tumpukan jagung
+- `rt_jijik`: dekat; muka jijik, lidah keluar, butir jagung terlempar
+- `rt_ayam_datar`: dekat; wajah ayam menatap datar, berkedip
+- `rt_mau_daging`: sedang; bayi menatap kamera, balon pikiran berisi steik muncul (pikir 0>1)
+- `rt_ilmuwan_kebun` (ada tokoh): sedang; ilmuwan berpikir di samping bayi dan ayam
+- `rt_dapur`: jauh; dapur dan kulkas, bayi menunggu di depan piring steik, ayam di bangku
+- `rt_satu_steik`: dekat; satu steik lenyap dalam satu gigitan
+- `rt_kunyah`: dekat; wajah bayi puas menatap kamera, piring kosong
+- `rt_sepuluh_steik`: sedang; esoknya: menara sepuluh steik, bayi sudah lebih besar
+- `rt_steik_habis`: sedang; menara steik menyusut dari sepuluh ke nol, tulang bertambah
+- `rt_ayam_bangku`: dekat; ayam di bangku menonton, menoleh pelan ke kamera
+- `rt_kulkas_isi`: sedang; pintu kulkas terbuka, isinya lenyap satu per satu, sampah beterbangan ke lantai (kulkas 0>1)
+- `rt_kulkas_pantat`: sedang; malam: kulkas kosong menyala, hanya pantat dan ekor bayi yang menyembul
+- `rt_ilmuwan_kulkas` (ada tokoh): sedang; ilmuwan kaget di depan kulkas kosong
+- `rt_tumbuh`: jauh; di timbangan dan papan tinggi: bayi tumbuh menjadi remaja yang memenuhi ruangan (tumbuh 0>1)
+- `rt_jarum`: dekat; jarum timbangan berputar naik, papan tinggi di belakangnya
+- `rt_kandang_sesak`: dekat; wajah remaja terjepit di balik jeruji yang menggembung
+- `rt_kandang_pecah`: sedang; kandang menggembung lalu meledak, jeruji melengkung ke luar (kandang 0>1)
+- `rt_pintu_dalam`: sedang; dari dalam: remaja mendorong kepalanya ke pintu depan, dinding retak
+- `rt_pintu_kepala`: sedang; kepala remaja menyembul dari pintu ke ruang tamu, tersangkut, ayam menonton
+- `rt_rumah`: jauh; rumah desa yang masih utuh, pintu bergetar
+- `rt_pintu_lepas`: sedang; daun pintu terlempar ke arah kamera, moncong remaja keluar
+- `rt_muka_rebah`: sedang, dari samping; seluruh muka rumah rebah melewati T-Rex yang diam
+- `rt_runtuh`: jauh; dari pintu lepas sampai rumah ambruk jadi tumpukan, T-Rex berdiri polos (rusak 0.1>1)
+- `rt_polos`: dekat; wajah polos T-Rex dengan kusen pintu di leher, melirik kiri kanan
+- `rt_ayam_keluar`: sedang; ayam berjalan tenang keluar dari puing di samping kaki T-Rex
+- `rt_ilmuwan_puing` (ada tokoh): sedang; ilmuwan memegang kepala di depan rumah yang hancur, T-Rex dan ayam di belakangnya
+
+### Ladang Berpagar
+**Padang belakang rumah petani: pagar kayu raksasa yang jebol berbentuk T-Rex, pagar listrik 8 m, malam T-Rex kabur ke arah kota**
+- `pg_wide`: jauh; padang, rumah petani di kiri, T-Rex remaja berdiri bebas, belum ada pagar
+- `pg_bangun` (ada tokoh): jauh; pagar kayu 8 m merakit diri papan demi papan, ilmuwan bangga di depannya (pagar 0>1)
+- `pg_tembus`: sedang, dari samping depan; T-Rex berjalan santai menembus pagar mengikuti kupu-kupu, papan beterbangan (jebol 0>1). Pahlawan
+- `pg_tembus_depan`: jauh rendah, dari depan; pagar meledak berbentuk T-Rex dan ia keluar ke arah kamera (jebol 0>0.75)
+- `pg_lubang` (ada tokoh): sedang; ilmuwan dari belakang menatap lubang berbentuk T-Rex, ayam di sampingnya
+- `pg_baja`: rendah; pagar baja listrik tumbuh dari tanah, kabel ditarik (pagar2 0>1), T-Rex menonton dari dalam
+- `pg_saklar`: dekat; tuas listrik ditarik, lampu merah menyala, busur menyambar di pagar (listrik 0>1)
+- `pg_listrik` (ada tokoh): jauh; seluruh pagar menyala, busur dan lampu peringatan, ilmuwan bersorak
+- `pg_geli`: sedang; T-Rex menggosok badan ke pagar listrik, menggeliat dan tertawa, ayam tidak terkesan
+- `pg_geli_wajah`: dekat; wajah T-Rex kegelian: mata menyipit, mulut tertawa, bulu berdiri, percikan
+- `pg_kabur`: jauh, malam, dari dalam kandang; kandang kosong, tiang baja bengkok, jejak kaki menuju lampu kota di cakrawala
+- `pg_jejak`: dekat, malam; jejak kaki raksasa diterangi lampu, kota di kejauhan
+- `pg_kabur_depan` (ada tokoh): jauh, malam, dari luar; ilmuwan dari belakang menatap celah pagar dan kandang kosong
+- `pg_ms` (ada tokoh): sedang; ilmuwan bicara di depan pagar
+- `pg_cu` (ada tokoh): dekat; wajah ilmuwan
+- `pg_belakang` (ada tokoh): sedang rendah; dari balik punggung ilmuwan menatap T-Rex di padang
+
+### Kota Malam T-Rex
+**jalan raya kota malam skala asli untuk T-Rex 12 m: aspal basah berkilau, papan neon, donat raksasa, tank dan helikopter kartun, ayam ibu di tengah jalan, bisa fajar**
+- `kx_wide`: jauh; pembuka: jalan raya kota malam yang basah, lampu neon, tanpa T-Rex
+- `kx_muncul`: jauh rendah; T-Rex melangkah keluar dari balik gedung di perempatan, mobil melompat di tiap tapak
+- `kx_kaki`: dekat rendah; kaki T-Rex menghantam aspal di samping mobil, semuanya terlompat
+- `kx_jalan`: jauh rendah; T-Rex berjalan lurus ke kamera di tengah jalan
+- `kx_atas`: jauh dari atas; panjang badan 12 meter memenuhi perempatan, mobil tampak seperti mainan
+- `kx_raung`: sedang rendah; T-Rex meraung ke langit, lampu berkedip
+- `kx_donat`: sedang; T-Rex menggigit donat raksasa di atap kios sampai terbelah (gigit 0>1)
+- `kx_donat_dekat`: dekat; rahang mengatup di donat, taburan gula beterbangan
+- `kx_tank_datang`: jauh rendah; barisan tank maju ke arah kamera, lampu menyala (tank 0>1)
+- `kx_tank`: jauh; dari belakang barisan tank yang menembak, T-Rex berdiri di ujung jalan (tembak 0>1)
+- `kx_tembak`: sedang; peluru memantul dan jadi kepulan kecil di dada T-Rex, ia hanya menatap heran
+- `kx_langkahi`: jauh rendah; T-Rex berjalan melewati sela barisan tank, tank terlompat
+- `kx_kibas`: jauh; T-Rex berputar, ekornya menyentil satu tank sampai berjungkir (kibas 0>1)
+- `kx_heli`: jauh rendah; tiga helikopter datang menyorot T-Rex (heli 0>1)
+- `kx_tampar`: sedang; satu helikopter disundul moncong dan berputar seperti gasing (tampar 0>1)
+- `kx_temukan` (ada tokoh): jauh rendah; ilmuwan kecil dari belakang, T-Rex menjulang dan bayangannya menutupi jalan
+- `kx_tunduk` (ada tokoh): jauh, dari samping; T-Rex membungkuk sampai moncongnya di depan ilmuwan
+- `kx_mulut`: dekat, dari mata ilmuwan; mulut raksasa turun dan terbuka tepat di atas kamera, air liur memanjang
+- `kx_takut` (ada tokoh): dekat; wajah ilmuwan ketakutan, gigi T-Rex di atas dan di belakangnya
+- `kx_beku`: dekat; T-Rex membeku, mulut terkatup, mata melirik ke bawah (sunyi)
+- `kx_ayam`: sangat rendah; ayam kecil sendirian di tengah jalan, lampu tank di belakangnya, bulu mengembang
+- `kx_ayam_cu`: dekat; wajah ayam melotot, lalu berkokok sekali (ayamParuh)
+- `kx_beda`: sangat rendah; dari balik punggung ayam, T-Rex 12 meter menjulang ketakutan di atasnya
+- `kx_beda_samping`: jauh, dari samping; ayam (di balok beton) dan T-Rex berhadapan, selisih ukurannya konyol
+- `kx_duduk`: jauh; T-Rex duduk berdebam: mobil dan ayam terlompat, cincin debu (hentak 0>1 mulai saat pantat mendarat)
+- `kx_duduk_ayam`: dekat rendah; ayam terpental oleh hentakan tapi tetap melotot, T-Rex duduk di belakang
+- `kx_rebah`: jauh rendah; T-Rex merebahkan badan lalu menggeser moncongnya di aspal ke arah ayam (geser 0>1)
+- `kx_napas`: dekat; ayam menghela napas lalu mengangkat satu sayap, moncong raksasa menunggu di sampingnya
+- `kx_hidung`: dekat (gambar kunci); hanya ujung hidung T-Rex yang muat di bawah sayap ayam, matanya terpejam
+- `kx_hidung_cu`: sangat dekat; sayap turun menyelimuti ujung hidung
+- `kx_penuh`: sangat jauh; badan raksasa memenuhi jalan, tank diam, ekor senang merobohkan tiang lampu (tiang 0>1)
+- `kx_tiang`: sedang; ekor mengibas senang dan menyenggol tiang lampu sampai roboh
+- `kx_balik`: sedang rendah, arah sebaliknya; ayam, moncong, dan barisan tank yang diam di belakang
+- `kx_fajar_wide`: jauh, fajar; T-Rex tidur di bawah sayap ayam, konfeti, tank diam, helm beterbangan
+- `kx_di_hidung`: sedang, fajar; ayam berdiri gagah di atas moncong T-Rex yang tidur, konfeti turun
+- `kx_di_tank`: sedang, fajar; ayam berdiri di atas menara tank seperti pahlawan, helm dilempar, T-Rex tidur di belakang
+- `kx_sorak` (ada tokoh): sedang, fajar; warga bersorak, T-Rex tidur di belakang mereka
 
 ## Tokoh & Pose
 **Tokoh umum** (semua memakai pose yang sama, bisa dipakai di tempat mana pun)

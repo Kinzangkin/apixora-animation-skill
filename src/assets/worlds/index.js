@@ -20,6 +20,10 @@ import langit_pesawat from './langit_pesawat.js';
 import lab_monster from './lab_monster.js';
 import teluk_kota from './teluk_kota.js';
 import perut_monster from './perut_monster.js';
+import lab_telur from './lab_telur.js';
+import rumah_trex from './rumah_trex.js';
+import ladang_pagar from './ladang_pagar.js';
+import kota_trex from './kota_trex.js';
 
 export const WORLDS = [
   future_village,
@@ -42,6 +46,10 @@ export const WORLDS = [
   lab_monster,
   teluk_kota,
   perut_monster,
+  lab_telur,
+  rumah_trex,
+  ladang_pagar,
+  kota_trex,
 ];
 
 /** Shots inherit the world's id as environment, so a world file never repeats it. */

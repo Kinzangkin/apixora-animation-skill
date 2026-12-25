@@ -5,6 +5,7 @@
  *   npm run -s assets -- tokoh petani_muda     one character in every pose
  *   npm run -s assets -- properti [group|id]   every prop from src/assets/props
  *   npm run -s assets -- <world id>            every shot of that world
+ *   npm run -s assets -- <world id> shot1,shot2 --di .1,.5,.9   movement: the same shots at several moments (0..1)
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import { PEOPLE } from '../src/assets/characters/people.js';
 import { PERSON_POSES } from '../src/assets/characters/person_rig.js';
 import { PROPS } from '../src/assets/props/index.js';
 
-const [mode, pick] = process.argv.slice(2);
+const args = process.argv.slice(2), di = args.includes('--di') ? args.splice(args.indexOf('--di'), 2)[1].split(',').map(Number) : null, [mode, pick] = args;
 const usage = `Pemakaian: npm run -s assets -- tokoh [id] | properti [grup/id] | <${Object.keys(SHOT_PACKS).join(' | ')}>`;
 let jobs;
 if (mode === 'tokoh') {
@@ -26,11 +27,11 @@ if (mode === 'tokoh') {
   jobs = Object.entries(PROPS).filter(([id, p]) => !pick || id === pick || p.group === pick).map(([id, p]) => ({ label: id, id, size: p.size }));
   if (!jobs.length) fail(`Properti/grup "${pick}" tidak ada. Grup: ${[...new Set(Object.values(PROPS).map((p) => p.group))].join(', ')}. Id: ${Object.keys(PROPS).join(', ')}`);
 } else if (SHOT_PACKS[mode]) {
-  jobs = Object.entries(SHOT_PACKS[mode]).filter(([k]) => !pick || k === pick).map(([k, s]) => ({ label: k, shot: k, acting: s.acting }));
+  jobs = Object.entries(SHOT_PACKS[mode]).filter(([k]) => !pick || pick.split(',').includes(k)).flatMap(([k, s]) => (di || [null]).map((u) => ({ label: u === null ? k : `${k} ${u}`, shot: k, acting: s.acting, u })));
 } else fail(usage);
 function fail(m) { console.error(m); process.exit(1); }
 
-const cols = Math.min(jobs.length, mode === 'tokoh' ? (pick ? 10 : 10) : mode === 'properti' ? 7 : 5);
+const cols = di && SHOT_PACKS[mode] ? di.length : Math.min(jobs.length, mode === 'tokoh' ? (pick ? 10 : 10) : mode === 'properti' ? 7 : 5);
 const [w, h] = mode === 'tokoh' ? [180, 285] : mode === 'properti' ? [250, 270] : [300, 533];
 const storyboard = { captions: false, scenes: jobs.map((j, i) => ({ id: j.label, start: i * 3, end: i * 3 + 3, ...(j.shot && { shot: j.shot }) })) };
 const { server, port } = await startServer();
@@ -60,12 +61,12 @@ try {
         x.drawImage(c, ox, oy, w, h);
       };
     } else {
-      draw = (j, ox, oy, i) => { window.__renderAtTime(i * 3 + 1.6); x.drawImage(document.getElementById('gl'), ox, oy, w, h); };
+      draw = (j, ox, oy, i) => { window.__renderAtTime(i * 3 + (j.u == null ? 1.6 : Math.min(2.99, j.u * 3))); x.drawImage(document.getElementById('gl'), ox, oy, w, h); };
     }
     jobs.forEach((j, i) => { const ox = (i % cols) * w, oy = Math.floor(i / cols) * h; draw(j, ox, oy, i); label(j.label, ox, oy); });
     return sheet.toDataURL('image/jpeg', 0.9);
   }, { jobs, mode, cols, w, h });
-  const out = path.join(repoRoot, 'output', 'assets', `${mode}${pick ? `_${pick}` : ''}.jpg`);
+  const out = path.join(repoRoot, 'output', 'assets', `${mode}${pick ? `_${pick.replaceAll(',', '_').slice(0, 60)}` : ''}.jpg`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64'));
   console.log(`${jobs.length} gambar. LIHAT: ${path.relative(repoRoot, out)}`);

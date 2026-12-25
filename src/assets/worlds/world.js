@@ -11,9 +11,9 @@ export function createWorld(gl, w) {
   const world = one(w.build), life = createLife(gl), mesh = {};
   for (const [k, fn] of Object.entries(w.meshes || {})) mesh[k] = one(fn);
   const still = Object.fromEntries(Object.keys(life).map((k) => [k, () => {}])); // light and particles cast no shadow
-  const noGlow = (d) => (m, model, o = {}) => { if (!o.glow) d(m, model, o); };
+  const noGlow = (d) => (m, model, o = {}) => { if (!o.glow && !o.kaca) d(m, model, o); };
   return {
-    meta: { id: w.id, groundY: w.groundY ?? 0.06, freeHeight: Boolean(w.freeHeight), snowFrom: w.snowFrom, safeZone: w.safeZone || { xMin: -3.2, xMax: 3.2, zMin: 1.9, zMax: 4.2 }, lampPositions: fourLamps(w.lamps), crowd: w.crowd || [] },
+    meta: { id: w.id, groundY: w.groundY ?? 0.06, freeHeight: Boolean(w.freeHeight), snowFrom: w.snowFrom, far: w.far, safeZone: w.safeZone || { xMin: -3.2, xMax: 3.2, zMin: 1.9, zMax: 4.2 }, lampPositions: fourLamps(w.lamps), crowd: w.crowd || [] },
     ...(w.getLamps && { getLamps: (t, p) => fourLamps(w.getLamps(t, p)) }),
     render(draw, t, speed, isShadowPass, p = {}) {
       draw(world, mat4.identity());

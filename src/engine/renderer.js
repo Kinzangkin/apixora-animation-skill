@@ -184,6 +184,7 @@ export function createStudioRenderer(canvas) {
     uniform sampler2D uShadowMap;
     uniform vec4 uLampPos[4]; // xyz + intensity
     uniform float uGlow;
+    uniform float uKaca; // > 0: clear water or glass, bright at the rim, see-through in the middle
     uniform float uEmissive;
     uniform float uHeroVisible;
     uniform vec3 uLampColor;
@@ -224,6 +225,17 @@ export function createStudioRenderer(canvas) {
         return;
       }
       vec3 L = normalize(uSunDir);
+      if (uKaca > 0.0) {
+        float nv = abs(dot(N, V)), fr = pow(1.0 - nv, 2.4);
+        vec3 Nf = dot(N, V) < 0.0 ? -N : N, R = reflect(-V, Nf);
+        vec3 env = mix(uGroundColor, uSkyColor, smoothstep(-0.3, 0.6, R.y)) * 0.9;
+        float win = smoothstep(0.90, 0.94, dot(R, normalize(L + vec3(-0.25, 0.1, 0.0)))), glint = pow(max(dot(Nf, normalize(L + V)), 0.0), 260.0);
+        float belly = pow(max(dot(-Nf, L) * 0.5 + 0.5, 0.0), 3.0) * (1.0 - fr); // light gathers on the side away from the sun
+        vec3 c = albedo * (uSkyColor * 0.55 + uSunColor * (0.25 + 0.9 * belly)) + env * fr * 0.9 + (uSunColor + 0.15) * (win * 0.42 + glint * 1.3);
+        float a = clamp(uKaca * (0.20 + 0.62 * fr + 0.22 * belly) + win * 0.36 + glint, 0.0, 0.96);
+        fragColor = vec4(c, a);
+        return;
+      }
       float rough = clamp(matl.x, 0.06, 1.0);
       float metal = clamp(matl.y, 0.0, 1.0);
       float emissive = matl.z;
@@ -505,7 +517,7 @@ export function createStudioRenderer(canvas) {
       float sum = 0.0, w = 0.0;
       for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
         vec4 s = texture(uAoTex, vUv + (vec2(float(x), float(y)) - 1.5) * uAoTexel);
-        float k = 1.0 / (0.02 + abs(s.g * uFar - z) / z);
+        float k = 1.0 / (0.02 + abs(s.g * 65.0 - z) / z);
         sum += s.r * k; w += k;
       }
       return sum / w;
@@ -585,7 +597,7 @@ export function createStudioRenderer(canvas) {
     void main() {
       vec3 P = viewPos(vUv);
       float z = -P.z;
-      if (z > uFar * 0.6) { fragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
+      if (z > 39.0) { fragColor = vec4(1.0, 1.0, 0.0, 1.0); return; }
       vec2 e = uTexelSize;
       vec3 r = viewPos(vUv + vec2(e.x, 0.0)) - P, l = P - viewPos(vUv - vec2(e.x, 0.0));
       vec3 u = viewPos(vUv + vec2(0.0, e.y)) - P, d = P - viewPos(vUv - vec2(0.0, e.y));
@@ -601,7 +613,7 @@ export function createStudioRenderer(canvas) {
         sum += f * f * max(dot(v, N) - 0.012 - z * 0.0025, 0.0) / (sqrt(dd) + 0.02);
       }
       float ao = clamp(1.0 - sum * 3.6 / float(S), 0.0, 1.0);
-      fragColor = vec4(mix(ao, 1.0, smoothstep(16.0, 34.0, z)), z / uFar, 0.0, 1.0);
+      fragColor = vec4(mix(ao, 1.0, smoothstep(16.0, 34.0, z)), min(z / 65.0, 1.0), 0.0, 1.0);
     }`
   );
 
@@ -821,8 +833,8 @@ export function createStudioRenderer(canvas) {
   const maskCanvas = document.createElement('canvas');
   maskCanvas.width = 24; maskCanvas.height = 36;
   const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
-  function outline(canvas, id, pos, view, tanV, facing = 1) {
-    const mw = maskCanvas.width, mh = maskCanvas.height, [sw, sh] = spriteSize(id), qw = (1.52 * sw) / 512, qh = (2.28 * sh) / 768;
+  function outline(canvas, id, pos, view, tanV, facing = 1, skala = 1) {
+    const mw = maskCanvas.width, mh = maskCanvas.height, [sw, sh] = spriteSize(id), qw = (1.52 * sw * skala) / 512, qh = (2.28 * sh * skala) / 768;
     const v = [0, 1, 2].map((r) => view[r] * pos[0] + view[4 + r] * pos[1] + view[8 + r] * pos[2] + view[12 + r]);
     const z = -v[2];
     if (z < 0.3) return [];
@@ -837,6 +849,16 @@ export function createStudioRenderer(canvas) {
       cells.push({ x: 0.5 + (v[0] + (cx / mw - 0.5) * qw) * ax, y: 0.5 - (v[1] + (1 - y / mh) * qh * up) * px, w: (qw / mw) * ax, h: (qh / mh) * up * px, face: y < top + (bottom - top) * 0.45 });
     }
     return cells;
+  }
+  /** Billboard matrix. skala = size (1 = normal), putar = roll in radians around the middle of the body (falling, lying down).
+   * pipih = squash (0.3 = 30% lower and a bit wider, feet stay put) or, when negative, stretch. */
+  function spriteModel(x, y, z, yaw, { skala = 1, putar = 0, pipih = 0 } = {}, facing = 1) {
+    if (pipih) { const m = spriteModel(x, y, z, yaw, { skala, putar }, facing), kx = 1 + pipih * 0.7, ky = 1 - pipih; for (const c of [0, 4]) { m[c] *= kx; m[c + 1] *= ky; m[c + 2] *= kx; } m[12] = x + (m[12] - x) * kx; m[13] = y + (m[13] - y) * ky; m[14] = z + (m[14] - z) * kx; return m; }
+    if (!putar) return mat4.trs(x, y, z, yaw, facing * skala, skala, skala);
+    const c = Math.cos(putar), s = Math.sin(putar), h = 0.8, cy = Math.cos(yaw), sy = Math.sin(yaw), k = skala, m = new Float32Array(16);
+    m.set([cy * c * facing * k, s * facing * k, -sy * c * facing * k, 0, -cy * s * k, c * k, sy * s * k, 0, sy * k, 0, cy * k, 0]);
+    m[12] = x + cy * s * h * k; m[13] = y + (h - c * h) * k; m[14] = z - sy * s * h * k; m[15] = 1;
+    return m;
   }
   /** Screen outline of the hero, companion and extras for this frame (caption placement). Draws nothing. */
   const measure = (opts) => renderFrame({ ...opts, measureOnly: true });
@@ -977,18 +999,18 @@ export function createStudioRenderer(canvas) {
     // Focus on the character when visible, otherwise on whatever the camera looks at
     const focusPoint = showHero && !opts.focusTarget ? [heroPos[0], heroPos[1] + 1.35, heroPos[2]] : camTarget;
     const focusDist = opts.focusDist ?? Math.hypot(...camPos.map((v, i) => v - focusPoint[i]));
-    const near = 0.2, far = 65.0;
+    const near = 0.2, far = activeEnv.meta.far ?? 65.0; // giant worlds see further
     const proj = mat4.perspective(fovRad, W / H, near, far);
     const view = mat4.lookAt(camPos, camTarget, [0, 1, 0]);
     const vp = mat4.multiply(proj, view);
     if (opts.measureOnly) {
       const tanV = Math.tan(fovRad / 2), cells = [];
-      if (showHero) cells.push(...outline(heroCanvas, charId, heroPos, view, tanV, heroFacing));
+      if (showHero) cells.push(...outline(heroCanvas, charId, heroPos, view, tanV, heroFacing, opts.characterProps?.skala));
       if (compPos) cells.push(...outline(compCanvas, comp.character || charId, compPos, view, tanV, comp.facing ?? 1));
-      const close = (x, z) => Math.hypot(camPos[0] - x, camPos[2] - z) * tanV < 5; // people too small to matter are skipped
-      for (const c of crowdAt(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null)) if (close(c.x, c.z)) {
+      const close = (x, z, k = 1) => (Math.hypot(camPos[0] - x, camPos[2] - z) * tanV) / k < 5; // people too small to matter are skipped
+      for (const c of crowdAt(activeEnv.meta, opts.extras, sceneProps, t, showHero ? charId : null)) if (close(c.x, c.z, c.props?.skala)) {
         lookup(CHARACTERS, c.character, 'character')(crowdCellCtx, c.time, c.mood || 'idle', c.props || {}, c.talk ?? 0);
-        cells.push(...outline(crowdCell, 'crowd', [c.x, activeEnv.meta.groundY, c.z], view, tanV));
+        cells.push(...outline(crowdCell, 'crowd', [c.x, activeEnv.meta.groundY, c.z], view, tanV, 1, c.props?.skala));
       }
       npcSpots.forEach(([x, z], i) => { if (close(x, z)) { drawProperNpc(vilCellCtx, t, i % VILLAGERS, {}, opts.sceneTime ?? 9); cells.push(...outline(vilCell, 'villager', [x, activeEnv.meta.groundY, z], view, tanV)); } });
       return cells;
@@ -1003,12 +1025,12 @@ export function createStudioRenderer(canvas) {
     );
 
     const heroYaw = Math.atan2(camPos[0] - heroPos[0], camPos[2] - heroPos[2]);
-    const heroModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], heroYaw, heroFacing, 1, 1);
+    const heroModel = spriteModel(...heroPos, heroYaw, opts.characterProps, heroFacing);
     const compModel = compPos
       ? mat4.trs(compPos[0], compPos[1], compPos[2], Math.atan2(camPos[0] - compPos[0], camPos[2] - compPos[2]), comp.facing ?? 1, 1, 1)
       : null;
     const sunYaw = Math.atan2(sDir[0], sDir[2]);
-    const heroShadowModel = mat4.trs(heroPos[0], heroPos[1], heroPos[2], sunYaw, 1, 1, 1);
+    const heroShadowModel = spriteModel(...heroPos, sunYaw, opts.characterProps);
 
     const activeNpcs = showNpcs
       ? DEFAULT_URBAN_NPCS.map((n) => ({
@@ -1069,7 +1091,7 @@ export function createStudioRenderer(canvas) {
       gl.bindVertexArray(heroQuadVAO);
       crowd.forEach((c) => {
         gl.uniform4f(shUvRectLoc, ...c.uv);
-        gl.uniformMatrix4fv(shModelLoc, false, mat4.trs(c.x, activeEnv.meta.groundY - 0.004, c.z, sunYaw, 1, 1, 1));
+        gl.uniformMatrix4fv(shModelLoc, false, spriteModel(c.x, activeEnv.meta.groundY - 0.004, c.z, sunYaw, c.props));
         gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
       });
     }
@@ -1144,7 +1166,8 @@ export function createStudioRenderer(canvas) {
 
     const scModelLoc = gl.getUniformLocation(sceneProg, 'uModel');
     const scTintLoc = gl.getUniformLocation(sceneProg, 'uTint');
-    const glowQueue = [];
+    const glowQueue = [], glassQueue = [], glassLoc = gl.getUniformLocation(sceneProg, 'uKaca');
+    gl.uniform1f(glassLoc, 0);
     const drawSceneMesh = (mesh, model, tint) => {
       gl.uniformMatrix4fv(scModelLoc, false, model);
       if (tint) gl.uniform4fv(scTintLoc, tint);
@@ -1155,6 +1178,7 @@ export function createStudioRenderer(canvas) {
     activeEnv.render((mesh, model, o = {}) => {
       const opt = Array.isArray(o) || ArrayBuffer.isView(o) ? { tint: o } : (o || {}); // rice_paddy passes a tint array
       if (opt.glow) glowQueue.push([mesh, model, opt.glow === true ? 1 : opt.glow]);
+      else if (opt.kaca) glassQueue.push([mesh, model, opt.kaca === true ? 1 : opt.kaca]);
       else drawSceneMesh(mesh, model, opt.tint);
     }, t, trafficSpeed, false, sceneProps);
 
@@ -1201,7 +1225,7 @@ export function createStudioRenderer(canvas) {
 
     // Characters far -> near so overlaps blend correctly
     const cast = npcSpots.map(([x, z], i) => ({ x, z, tex: vilTex, uv: [(i % VILLAGERS) / VILLAGERS, 0, 1 / VILLAGERS, 1], step: [1 / (512 * VILLAGERS), 1 / 768] }));
-    crowd.forEach((c) => cast.push({ x: c.x, z: c.z, tex: crowdTex, uv: c.uv, step: c.step, far: c.far }));
+    crowd.forEach((c) => cast.push({ x: c.x, z: c.z, tex: crowdTex, uv: c.uv, step: c.step, far: c.far, props: c.props }));
     if (showHero) cast.push({ x: heroPos[0], y: heroPos[1], z: heroPos[2], tex: heroTex, uv: [0, 0, 1, 1], step: [1 / 512, 1 / 768] });
     cast.sort((a, b) => Math.hypot(camPos[0] - b.x, camPos[2] - b.z) - Math.hypot(camPos[0] - a.x, camPos[2] - a.z));
     gl.activeTexture(gl.TEXTURE0);
@@ -1224,15 +1248,21 @@ export function createStudioRenderer(canvas) {
         gl.bindVertexArray(heroQuadVAO);
         gl.uniform4f(spUvRectLoc, ...c.uv);
         gl.uniform2f(spTexelLoc, ...c.step);
-        gl.uniformMatrix4fv(spModelLoc, false, mat4.trs(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), 1, 1, 1));
+        gl.uniformMatrix4fv(spModelLoc, false, spriteModel(c.x, c.y ?? activeEnv.meta.groundY - 0.004, c.z, Math.atan2(camPos[0] - c.x, camPos[2] - c.z), c.props));
       }
       gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     });
 
     // Additive light volumes last, tested against depth but never writing it
     gl.useProgram(sceneProg);
-    gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     gl.depthMask(false);
+    if (glassQueue.length) { // clear water and glass: blended over the characters, far to near
+      const away = ([, m]) => Math.hypot(m[12] - camPos[0], m[13] - camPos[1], m[14] - camPos[2]);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      glassQueue.sort((a, b) => away(b) - away(a)).forEach(([mesh, model, k]) => { gl.uniform1f(glassLoc, k); drawSceneMesh(mesh, model); });
+      gl.uniform1f(glassLoc, 0);
+    }
+    gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
     glowQueue.forEach(([mesh, model, k]) => { gl.uniform1f(glowLoc, k); drawSceneMesh(mesh, model); });
     gl.uniform1f(glowLoc, 0);
     gl.depthMask(true);

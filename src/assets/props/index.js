@@ -1,6 +1,8 @@
 // The prop library: compose a world from these before modelling anything new. Contact sheet: npm run -s assets -- properti
 // size = [width, height, depth] in metres. A character is 1.7 m tall. Every prop stands on y = 0 and faces +z unless noted.
 import * as B from './buildings.js';
+import * as G from './raksasa_kit.js';
+import { semut } from './serangga_kit.js';
 import * as H from './hewan_kit.js';
 import * as K from './bunker.js';
 import * as M from './machines.js';
@@ -71,6 +73,15 @@ export const PROPS = {
   rusa: P('hewan', H.rusa, [1.6, 2.2, 0.7], 'rusa, hadap +x: jantan bertanduk, betina, anak berbintik (bergerak: HEWAN.rusa di hewan_kit.js)', "jenis ('jantan'/'betina'/'anak'), aksi ('diam'/'makan'), tunduk toleh (angka)"),
   anjing: P('hewan', H.anjing, [0.97, 0.76, 0.2], 'anjing peliharaan berkalung, hadap +x (bergerak: HEWAN.anjing di hewan_kit.js)', "jenis ('cokelat'/'hitam'), aksi ('diam'/'duduk'), tunduk toleh (angka)"),
   serigala: P('hewan', H.serigala, [1.6, 1.2, 0.37], 'serigala abu-abu berbulu lebat, hadap +x (bergerak: HEWAN.serigala di hewan_kit.js)', "aksi ('diam'/'duduk'/'makan'), tunduk toleh (angka)"),
+  semut: P('raksasa', semut, [2.0, 1.0, 1.4], 'semut seukuran tokoh, hadap +x (berjalan: SEMUT di serangga_kit.js; laba-laba: LABA)', 'fase detail (angka), col (warna)'),
+  butir_nasi: P('raksasa', (b, { seed = 1 } = {}) => b.at([0, 0.42, 0], {}, () => G.butirNasi(seed)(b)), [2.3, 0.9, 0.9], 'sebutir nasi, seukuran tokoh 5 mm', 'seed'),
+  gunduk_gula: P('raksasa', (b, { r = 2.4, h = 1.7, seed = 1 } = {}) => G.gundukGula(b, r, h, seed), [5.6, 1.8, 5.6], 'gundukan kristal gula', 'r h, seed'),
+  kain_lap: P('raksasa', (b, { w = 15, d = 11 } = {}) => G.kainLap(b, w, d), [15, 1.6, 11], 'kain lap dapur kotak-kotak, terlipat dan berserat', 'w d'),
+  remah_roti: P('raksasa', (b, { r = 0.5, seed = 1 } = {}) => G.remah(seed, r)(b), [1.1, 1.0, 1.1], 'remah roti berpori', 'r, seed'),
+  gumpal_debu: P('raksasa', (b, { r = 1, seed = 1 } = {}) => G.gumpalDebu(b, r, seed), [2.2, 1.7, 2.2], 'gumpalan debu dan rambut', 'r, seed'),
+  sandal_jepit: P('raksasa', (b, { L = 1, bawah = [0.045, 0.20, 0.52], atas = [0.72, 0.74, 0.76], tali = [0.05, 0.22, 0.58] } = {}) => b.at([0, 0.012 * L, 0], { s: L }, () => G.sandalJepit(b, { bawah, atas, tali })), [1.0, 0.2, 0.5], 'sandal jepit karet, panjang L sepanjang x, tapak beralur', 'L, bawah atas tali (warna)'),
+  koin: P('raksasa', (b, { L = 1 } = {}) => b.at([0, 0, 0], { s: L }, () => G.koin(b)), [1, 0.1, 1], 'koin emas pucat bergerigi, lebar L', 'L'),
+  korek: P('raksasa', (b, { L = 1 } = {}) => b.at([0, 0, 0], { s: L }, () => G.korek(b)), [1, 0.08, 0.1], 'batang korek api, panjang L', 'L'),
 };
 
 /** place(b, 'pohon', [2, -3], { ry: 0.4, s: 1.2, style: 'pinus' })   position = [x, z] or [x, y, z]; default y = 0.06 (floor). */

@@ -14,6 +14,7 @@ import dasar_laut from './dasar_laut.js';
 import palung_laut from './palung_laut.js';
 import kota_rimba from './kota_rimba.js';
 import dapur_rumah from './dapur_rumah.js';
+import dapur_raksasa from './dapur_raksasa.js';
 import terowongan_kereta from './terowongan_kereta.js';
 import langit_pesawat from './langit_pesawat.js';
 import lab_monster from './lab_monster.js';
@@ -39,6 +40,7 @@ export const WORLDS = [
   palung_laut,
   kota_rimba,
   dapur_rumah,
+  dapur_raksasa,
   terowongan_kereta,
   langit_pesawat,
   lab_monster,

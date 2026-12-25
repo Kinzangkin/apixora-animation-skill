@@ -10,3 +10,4 @@ Follow `SKILL.md`; read other guides only when its table says so.
 - **Self-improving memory:** after every user-requested visual fix, add one line to `knowledge/LESSONS_LEARNED.md` (detail in `knowledge/arsip/LESSONS_DETAIL.md`), then commit and push.
 - **three.js only on request,** or to continue an existing three.js project: follow SKILL.md Workflow 4 and reuse `src/three/*`.
 - **Captions must never cover a character's face,** in any engine or format.
+- **Commits belong to the user's GitHub account** (decided by the user, 2026-12-25). Before the first commit or merge of a session run: `git config author.name "Kinzangkin" && git config author.email "169122701+Kinzangkin@users.noreply.github.com"`.

@@ -22,6 +22,7 @@ export const POSE_TREX = {
   toleh: 0,     // head yaw, radians (+ = towards its left)
   tunduk: 0,    // -1 head thrown up to roar .. 0 .. 1 leaning far down, snout about 1.2 above the ground in front
   mulut: 0,     // 0 closed .. 1 wide open
+  kunyah: 0,    // 0..1 chews: the jaw grinds, the head nods along
   mata: 1,      // 0 closed .. 1 open
   lirik: 0,     // pupils: -1 look up .. 1 look down
   marah: 0,     // 0 innocent .. 1 terrifying brow
@@ -46,7 +47,7 @@ function tekuk(a, c, l1, l2, pole) { let d = sub(c, a), D = pj(d); const M = (l1
 
 /** Every joint of the pose, in the animal's own space (multiply by base to place it). */
 export function rangkaTrex(pose, t) {
-  const p = { ...POSE_TREX, ...pose }, R = { p, kaki: [], lengan: [], ekor: [], leher: [] }, rj = clamp(p.remaja), rb = sm(0, 1, p.rebah), dd = Math.max(sm(0, 1, p.duduk), rb), tk = clamp(p.takut), mr = clamp(p.marah), turun = clamp(p.tunduk) * (1 - rb), naik = clamp(-p.tunduk) * (1 - rb), buka = clamp(p.mulut);
+  const p = { ...POSE_TREX, ...pose }, R = { p, kaki: [], lengan: [], ekor: [], leher: [] }, rj = clamp(p.remaja), rb = sm(0, 1, p.rebah), dd = Math.max(sm(0, 1, p.duduk), rb), tk = clamp(p.takut), mr = clamp(p.marah), turun = clamp(p.tunduk) * (1 - rb), naik = clamp(-p.tunduk) * (1 - rb), ky = clamp(p.kunyah) * (1 - rb), kt = t * 13, buka = lerp(clamp(p.mulut), 0.07 + 0.36 * (0.5 + 0.5 * Math.sin(kt)), ky);
   const L = p.langkah, jl = (p.kaki ? p.kaki.ayun : sm(0, 0.22, L)) * (1 - clamp(p.diam)) * (1 - dd), napas = Math.sin(t * lerp(1.5, 2.4, tk * (1 - rb))) * (1 - 0.6 * tk * (1 - rb)), w = Math.cos(L * TAU);
   const j = 0.035 * p.getar, G = [Math.sin(t * 53) * j, Math.abs(Math.sin(t * 61)) * j * 0.6, Math.sin(t * 47 + 1) * j]; R.napas = napas;
   const lb = lerp(1, 0.80, rj), tb = lerp(1, 0.84, rj); R.badanS = [lb, tb, lerp(1, 0.96, rj)]; // teenager: slimmer trunk
@@ -72,10 +73,10 @@ export function rangkaTrex(pose, t) {
   const N = titik(Ts, [0, 0.36, 2.02]), yaw = p.badan * 0.6 + p.toleh, sy = Math.sin(yaw), cy = Math.cos(yaw), rahangX = 0.72 * buka;
   const bebas = mix3([0, 0.66 - 1.55 * turun + 0.16 * naik + 0.10 * tk, 0.62 + 0.62 * turun - 0.28 * naik - 0.34 * tk], [0, 1.02 - 1.25 * turun + 0.10 * naik + 0.02 * tk, 0.62 + 0.60 * turun - 0.30 * naik - 0.10 * tk], dd), jauh = lerp(1, 1.10, rj);
   const o = mix3(bebas, [0, 0, 1.34], rb).map((v) => v * jauh), hp = add(N, [sy * (o[2] + 0.12), o[1], cy * o[2]]);
-  const goyang = 0.012 * napas - 0.03 * jl * Math.cos(L * TAU * 2 + 1.2), pt = lerp(lerp(0.05, 0.24, dd) + (0.30 * turun) - (0.80 * naik) + 0.05 * tk + goyang - buka * (0.16 - 0.04 * naik), 0.165 - rahangX * 0.96, rb);
+  const goyang = 0.012 * napas - 0.03 * jl * Math.cos(L * TAU * 2 + 1.2), pt = lerp(lerp(0.05, 0.24, dd) + (0.30 * turun) - (0.80 * naik) + 0.05 * tk + goyang + 0.07 * ky * Math.sin(kt + 0.9) - buka * (0.16 - 0.04 * naik), 0.165 - rahangX * 0.96, rb);
   const kr = { ry: yaw, rx: pt, rz: (0.05 * Math.sin(t * 0.7) * (1 - mr) * (1 - tk) + 0.10 * tk * (1 - rb) * (1 - mr)) * (1 - rb) - 0.03 * jl * w + 0.02 * mr * buka * Math.sin(t * 31) };
   const J0 = q(xform([0, 0, 0], { ...kr, s: kp }), xform(RAHANG, { rx: rahangX })), dagu = -Math.min(...ALAS_RAHANG.map((v) => titik(J0, v)[1]));
-  hp[1] = Math.max(dagu + 0.01, lerp(hp[1], dagu + 0.01, rb)); R.kepala = xform(hp, { ...kr, s: kp }); R.rahang = q(R.kepala, xform(RAHANG, { rx: rahangX })); R.bukaan = rahangX;
+  hp[1] = Math.max(dagu + 0.01, lerp(hp[1], dagu + 0.01, rb)); R.kepala = xform(hp, { ...kr, s: kp }); R.rahang = q(R.kepala, xform(add(RAHANG, [0.05 * ky * Math.sin(kt * 0.5), 0, 0.03 * ky * Math.cos(kt)]), { rx: rahangX, rz: 0.05 * ky * Math.sin(kt * 0.5) })); R.bukaan = rahangX;
   const h0 = titik(R.kepala, [0, 0.20, -0.18]), depan = arah(T, [0, 0.12, 1]), Hb = unit(arah(R.kepala, [0, -0.18, -1])), D = pj(sub(h0, N)), c1 = add(N, unit(depan), D * 0.36), c2 = add(h0, Hb, D * 0.34), bz = (u) => { const v = 1 - u; return [0, 1, 2].map((i) => v * v * v * N[i] + 3 * v * v * u * c1[i] + 3 * v * u * u * c2[i] + u * u * u * h0[i]); };
   R.leher = Array.from({ length: LEHER_N + 1 }, (_, i) => bz(i / LEHER_N)); R.leherAtas = (i) => mix3(arah(T, [0, 1, 0]), unit(arah(R.kepala, [0, 1, 0])), i / LEHER_N); R.leherT = lerp(1, 0.78, rj);
   for (let i = 1; i <= LEHER_N; i++) R.leher[i][1] = Math.max(R.leher[i][1], leherR(i) * R.leherT * 0.98 * sm(0, 0.3, rb) * (1 - 0.12 * (i / LEHER_N))); // never sinks when lying

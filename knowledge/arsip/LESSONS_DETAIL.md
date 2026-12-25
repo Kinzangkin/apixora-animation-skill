@@ -583,3 +583,8 @@
 ### [2026-12-25] #116 — Pratinjau berat, tersendat di setiap pergantian adegan
 - Sebab: selalu 1080x1920 dengan MSAA 4x, digambar 60-120 kali per detik; dunia baru dibangun tepat di pergantian adegan (sekitar 1 detik).
 - Perbaikan: `setSize` di `renderer.js`, lima tingkat kualitas dengan pilihan otomatis, dan tahap "Menyiapkan". Jalur MP4 tidak berubah.
+
+### [2026-12-25] #117 dan #118 — Pintu, mengunyah, kabel listrik
+- Gejala: T-Rex masih tergeser di pintu; makan tanpa mengunyah; kabel menembus kepala saat disetrum.
+- Sebab: `rt_pintu_kepala` memindahkan `trexZ` tanpa langkah, `rt_runtuh` mengulang dari .1; rahang hanya buka-diam; kabel garis lurus.
+- Perbaikan: prop `jalan` + `keZ` di `rumah_trex` (lewat `jalurTrex`), pose `kunyah` di dua kit, `tekan()` untuk kabel; tes tapak kini juga membaca gambar dunia `rumah_trex`.

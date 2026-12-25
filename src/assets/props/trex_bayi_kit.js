@@ -14,6 +14,7 @@ export const POSE_BAYI = {
   miring: 0,    // -1..1 curious head tilt
   tunduk: 0,    // -1 looks up .. 1 pecks the ground
   mulut: 0,     // 0..1 open
+  kunyah: 0,    // 0..1 chews: jaw grinds, head nods, cheeks full
   mata: 1,      // 0 closed .. 1 open
   lirik: 0,     // -1 up .. 1 down
   jijik: 0,     // 0..1 disgusted face, tongue out, shakes head
@@ -55,9 +56,10 @@ function rangka(pose, t) {
   const N = titik(T, [0, 0.022, 0.148]), gel = ji * Math.sin(t * 15) * 0.30, yaw = (p.toleh + gel) * (1 - 0.6 * r) - ay * 0.10 * jalan, mi = clamp(p.miring, -1, 1);
   let hp = [N[0] + Math.sin(yaw) * 0.030 - mi * 0.022, N[1] + W(0.108, 0.112, -0.030, 0.092) - 0.012 * ji + 0.012 * ta, N[2] + W(0.036, 0.052, 0.140, 0.010) - 0.030 * ta - 0.026 * ji - 0.012 * jalan * Math.abs(ay)];
   hp = mix3(hp, [Math.sin(yaw) * 0.10, 0.2285, lerp(0.262, 0.270, du)], tu); if (se) hp[1] = lerp(hp[1], 0.124 + 0.004 * napas, se);
-  const pitch = lerp(W(0.05, 0.02, -0.03, 1.05) - 0.62 * ta - 0.16 * ji - 0.10 * clamp(p.mulut) * (1 - r) + Math.sin(t * 2.6 - 0.6) * 0.014, 1.16, tu);
+  const ky = clamp(p.kunyah) * (1 - r), kt = t * 17;
+  const pitch = 0.10 * ky * Math.sin(kt + 0.9) + lerp(W(0.05, 0.02, -0.03, 1.05) - 0.62 * ta - 0.16 * ji - 0.10 * clamp(p.mulut) * (1 - r) + Math.sin(t * 2.6 - 0.6) * 0.014, 1.16, tu);
   R.kepala = xform(hp, { ry: yaw, rx: pitch, rz: -0.52 * mi * (1 - r) + ay * 0.13 * jalan + 0.10 * gel + 0.05 * sn * Math.sin(t * 8.5 + 1), s: KEPALA });
-  R.buka = clamp(Math.max(p.mulut, ji * 0.72, sn * (0.34 + 0.12 * Math.sin(t * 8.5)))); R.rahang = q(R.kepala, xform(RAHANG, { rx: 0.01 + 0.62 * R.buka }));
+  R.buka = clamp(Math.max(p.mulut, ji * 0.72, sn * (0.34 + 0.12 * Math.sin(t * 8.5)))); R.buka = lerp(R.buka, 0.08 + 0.55 * (0.5 + 0.5 * Math.sin(kt)), ky); R.rahang = q(R.kepala, xform(add(RAHANG, [0.007 * ky * Math.sin(kt * 0.5), 0, 0]), { rx: 0.01 + 0.62 * R.buka, rz: 0.10 * ky * Math.sin(kt * 0.5) }));
   const h0 = titik(R.kepala, [0, 0.020, -0.045]), D = Math.hypot(...sub(h0, N)), c1 = add(N, unit(arah(T, [0, 0.35, 1])), D * 0.36), c2 = add(h0, unit(arah(R.kepala, [0, -0.75, -0.9])), D * 0.34), bz = (u) => { const v = 1 - u; return [0, 1, 2].map((i) => v * v * v * N[i] + 3 * v * v * u * c1[i] + 3 * v * u * u * c2[i] + u * u * u * h0[i]); };
   R.leher = Array.from({ length: LEHER_N + 1 }, (_, i) => bz(i / LEHER_N));
   // tail: short and thick, held out behind; wraps round the feet when curled

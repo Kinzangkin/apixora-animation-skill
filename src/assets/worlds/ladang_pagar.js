@@ -37,6 +37,27 @@ const SAMPING = [[-K.SETENGAH, 1], [K.SETENGAH, -1]], TRAFO = [5.2, -2.9], PANEL
 const SERPIH = []; for (let i = 0; SERPIH.length < 54; i++) { const x = (rnd(i, 1) - 0.5) * 3.4, y = rnd(i, 2) * 4.3; if (K.bentukLubang(x, y)) SERPIH.push({ x, y, v: i % 4, vx: x * (y > 2.3 ? 3.4 : 1.8) + (rnd(i, 3) - 0.5) * 2.2, vy: 1.4 + rnd(i, 4) * 4.0 + (y > 2.3 ? 2.2 : 0), vz: (y > 2.3 ? 0.8 : 2.0) + rnd(i, 5) * (y > 2.3 ? 2.6 : 4.6), r: rnd(i, 6) * TAU, w: (rnd(i, 7) - 0.5) * 16 }); }
 const JEJAK = Array.from({ length: 27 }, (_, i) => { const z = -14 + i * 1.75, x = -4.6 * smooth((z + 2) / 34) + (i % 2 ? 0.52 : -0.52); return [x, z, -0.13 * smooth((z + 2) / 14)]; });
 
+/** Badan T-Rex sebagai bola-bola di dunia: [x, y, z, jari-jari]. */
+function bolaTrex(R, base, S) {
+  const di = (m, v) => [0, 1, 2].map((r) => m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r]), K1 = R.kepalaS, o = [], taruh = (m, v, r, kepala = 0) => o.push([...di(base, di(m, v)), r * S + 0.04, kepala]);
+  for (const [z, y, r] of [[-0.6, 0.05, 0.80], [0, 0, 1.0], [0.6, -0.05, 1.08], [1.2, -0.08, 1.08], [1.8, 0.05, 1.0]]) taruh(R.Ts, [0, y, z], r * 0.86);
+  R.leher.forEach((v, i) => o.push([...di(base, v), (1.0 - 0.06 * i) * R.leherT * S + 0.04]));
+  for (const [y, z, r] of [[0.28, 0.15, 0.62], [0.28, 0.6, 0.60], [0.18, 1.05, 0.50], [0.12, 1.5, 0.43], [0.10, 1.78, 0.36]]) taruh(R.kepala, [0, y, z], r * K1, 1);
+  for (const [y, z, r] of [[-0.12, 0.5, 0.36], [-0.12, 1.0, 0.33], [-0.10, 1.5, 0.28]]) taruh(R.rahang, [0, y, z], r * K1, 1);
+  return o;
+}
+/** Kabel sebagai tali tegang yang didorong bola-bola itu: tidak pernah menembus badan. sisi 1 = lewat di atas kepala, -1 = di bawah dagu. null = tidak tersentuh. */
+function tekan(a, d, bola, sisi, n = 30) {
+  const dekat = bola.filter(([x, y, z, r, o_kepala]) => x + r > Math.min(a[0], d[0]) && x - r < Math.max(a[0], d[0]) && (o_kepala || Math.abs(y - (a[1] + d[1]) / 2) < r + 0.5) && Math.abs(z - a[2]) < r + 0.8);
+  if (!dekat.length) return null;
+  const P = Array.from({ length: n + 1 }, (_, i) => a.map((v, j) => lerp(v, d[j], i / n))); let kena = false;
+  for (let u = 0; u < 60; u++) {
+    if (u) for (let i = 1; i < n; i++) for (const j of [1, 2]) P[i][j] = (P[i - 1][j] + P[i + 1][j]) / 2;
+    for (let i = 1; i < n; i++) for (const [x, y, z, r, kepala] of dekat) { const R2 = r * r - (P[i][0] - x) ** 2; if (R2 <= 0) continue; const R = Math.sqrt(R2), dy = P[i][1] - y, dz = P[i][2] - z; if (kepala) { if (dz * dz >= R2) continue; const batas = y + sisi * Math.sqrt(R2 - dz * dz); if ((P[i][1] - batas) * sisi < 0) { P[i][1] = batas; kena = true; } continue; } if (dy * dy + dz * dz >= R2) continue; kena = true; const z2 = Math.max(dz, 0.35 * R), l = Math.hypot(dy, z2); P[i][1] = y + (dy / l) * R; P[i][2] = z + (z2 / l) * R; }
+  }
+  return kena ? P : null;
+}
+
 export default {
   id: 'ladang_pagar',
   title: 'Ladang Berpagar',
@@ -91,16 +112,18 @@ export default {
     const percik = (o, n, seed, k) => { for (let i = 0; i < n; i++) { const v = 1.2 + rnd(i, seed), u = (t * v + rnd(i, seed + 1)) % 1, ke = Math.floor(t * v + rnd(i, seed + 1)), a = rnd(i + ke * 7, seed + 2) * TAU, r = 0.5 + rnd(i + ke, seed + 3) * 1.1; draw(mesh.percik, at(o[0] + Math.cos(a) * r * u, Math.max(F + 0.02, o[1] + (0.7 + rnd(i, 4)) * u - 3.4 * u * u), o[2] + 0.1 + Math.abs(Math.sin(a)) * r * u, { s: 0.026 * (1 - u) * k })); } };
 
     // --- T-Rex
+    let bola = []; // bola-bola badan T-Rex yang menekan kabel
     const hidungDepan = 4.98 * S, kena = clamp((FZ - hidungDepan - ZA) / (ZB - ZA)), detik = Math.max(0, j - kena) / (1 - kena) * 2.6; // saat moncong menyentuh papan
     const pose = { remaja: 1, ...pilih(PT) }; let base = at(p.trexX, F, p.trexZ, { ry: p.trexHadap, s: S });
     if (j > 0) { base = at(0, F, lerp(ZA, ZB, j), { s: S }); pose.langkah = p.trexLangkah ?? (j * (ZB - ZA)) / (X.JARAK_TREX * S); pose.mata = p.trexMata ?? 0.86; pose.lirik = p.trexLirik ?? -0.35; pose.toleh = p.trexToleh ?? 0.16 * Math.sin(j * 9); pose.ekor = p.trexEkor ?? 0.10; pose.mulut = p.trexMulut ?? 0.14; }
     const tawa = Math.abs(Math.sin(t * 9.5)); // hi-hi-hi
     if (g > 0) {
-      const w = g * Math.sin(t * 6.2), dulu = { ...pose }; base = at(-2.55 * S + 0.16 * w, F, FZ - 0.30 - 1.12 * S - 0.7 * (1 - smooth(g * 2)), { ry: lerp(p.trexHadap, 1.36 + 0.05 * w, smooth(g * 2)), rz: 0.05 * w * Math.sin(1.36), rx: 0.035 * g * Math.sin(t * 6.2 + 0.6), s: S });
+      const w = g * Math.sin(t * 6.2), dulu = { ...pose }; base = at(-2.55 * S, F, FZ - 0.30 - 1.12 * S - 0.7 * (1 - smooth(g * 2)), { ry: lerp(p.trexHadap, 1.36, smooth(g * 2)), rz: 0.05 * w * Math.sin(1.36), rx: 0.035 * g * Math.sin(t * 6.2 + 0.6), s: S });
       const ke = (k, v) => { pose[k] = p[PT[k]] ?? lerp(dulu[k] ?? X.POSE_TREX[k], v, smooth(g * 1.6)); };
-      ke('toleh', -0.98 + 0.12 * Math.sin(t * 3.1)); ke('tunduk', 0.08 - 0.14 * tawa); ke('mulut', 0.10 + 0.20 * tawa); ke('mata', 0); ke('getar', 0.75); ke('ekor', 0.55); ke('takut', 0.32); ke('badan', 0.05 * w);
+      ke('toleh', -0.98 + 0.12 * Math.sin(t * 3.1)); ke('tunduk', 0.26 - 0.07 * tawa); ke('mulut', 0.08 + 0.16 * tawa); ke('mata', 0); ke('getar', 0.75); ke('ekor', 0.55); ke('takut', 0.32); ke('badan', 0.05 * w);
     }
     if (p.trexAda > 0.5 && kb < 0.5) {
+      if (g > 0) bola = bolaTrex(X.rangkaTrex(pose, t), base, S);
       X.drawTrex(c, base, pose, t);
       if (g > 0.55 && p.trexMata === undefined) { // mata tertawa: kelopak menggembung, garis lengkung
         const R = X.rangkaTrex(pose, t), e = 0.235 * smooth((g - 0.55) * 5); for (const s of [-1, 1]) draw(mesh.mataTawa, q(q(base, R.kepala), at(s * (MATA[0] - 0.005), MATA[1] + 0.05 + 0.02 * tawa, MATA[2] - 0.02, { ry: s * Math.atan2(ARAH_MATA[0], ARAH_MATA[2]), s: Math.max(0.001, e) })));
@@ -141,7 +164,7 @@ export default {
       };
       const depan = E.TIANG2_X.map((x, i) => tiang(x, FZ, 0, i, Math.abs(x) < 2 ? kb * 0.95 : Math.abs(x) < 5 ? kb * 0.05 : 0, Math.sign(-x))), kiri = [1, 2, 3, 4].map((i) => tiang(-8, FZ - i * 4, -Math.PI / 2, i + 1, 0, 0)), kanan = [1, 2, 3, 4].map((i) => tiang(8, FZ - i * 4, Math.PI / 2, i + 1, 0, 0));
       const tarik = (a, d, u) => { const v = d.map((n, i) => (n - a[i]) * u), l = Math.hypot(...v); if (l > 0.01) draw(mesh.kabel, at(...a, { ry: Math.atan2(v[0], v[2]), rx: -Math.asin(v[1] / l), s: [1, 1, l] })); };
-      const bentang = (A1, B1, u0, putus) => { if (A1 && B1) A1.forEach((a, k) => { const u = clamp((p2 - u0 - k * 0.018) / 0.10); if (u <= 0) return; if (putus && kb > 0.35) return; tarik(a, B1[k], u); }); };
+      const bentang = (A1, B1, u0, putus) => { if (A1 && B1) A1.forEach((a, k) => { const u = clamp((p2 - u0 - k * 0.018) / 0.10); if (u <= 0) return; if (putus && kb > 0.35) return; const L = u >= 1 ? tekan(a, B1[k], bola, k > 2 ? 1 : -1) : null; if (L) L.slice(1).forEach((v, i) => tarik(L[i], v, 1)); else tarik(a, B1[k], u); }); };
       depan.forEach((d, i) => { if (i) bentang(depan[i - 1], d, 0.40 + i * 0.05, i === 3); });
       for (const [s, a0] of [[kiri, depan[0]], [kanan, depan[5]]]) s.forEach((d, i) => bentang(i ? s[i - 1] : a0, d, 0.46 + i * 0.05, false));
       if (kb > 0.35) for (const [i, s] of [[2, 1], [3, -1]]) depan[i]?.forEach((a, k) => draw(mesh[`putus${(k + i) % 3}`], at(...a, { ry: s > 0 ? 0.5 * (k % 3 - 1) : Math.PI + 0.4 * (k % 3 - 1), rz: 0.05 * Math.sin(t * 1.1 + k), s: 0.7 + rnd(k, i) * 0.4 })));
@@ -154,7 +177,7 @@ export default {
 
       if (hidup > 0.02 && kb < 0.5 && !shadow) { // arus
         const fl = 0.7 + 0.3 * Math.sin(t * 41) * Math.sin(t * 17), awal = Math.exp(-(((L2 - 0.42) / 0.10) ** 2)); // kilat saat menyala
-        for (let i = 0; i < 5; i++) for (let k = 0; k < 8; k++) if (depan[i] && depan[i + 1]) garis(depan[i][k], depan[i + 1][k], 0.030, (0.20 + 0.75 * Math.max(0, Math.sin(t * 9 - i * 1.4 + k * 0.9)) ** 3) * hidup);
+        for (let i = 0; i < 5; i++) for (let k = 0; k < 8; k++) if (depan[i] && depan[i + 1]) { const L = tekan(depan[i][k], depan[i + 1][k], bola, k > 2 ? 1 : -1) || [depan[i][k], depan[i + 1][k]]; L.slice(1).forEach((v, n) => garis(L[n], v, 0.030, (0.20 + 0.75 * Math.max(0, Math.sin(t * 9 - i * 1.4 + k * 0.9)) ** 3) * hidup)); }
         for (let i = 0; i < 14; i++) { const r = (n) => rnd(tick * 3 + i * 17, n); if (r(1) > 0.35 + 0.55 * hidup) continue; const s = Math.floor(r(2) * 5), k = Math.floor(r(3) * 7), u = 0.06 + r(4) * 0.84, A1 = depan[s], B1 = depan[s + 1]; if (!A1 || !B1) continue; const P = A1[k].map((v, n) => lerp(v, B1[k][n], u)), Q = A1[k + 1].map((v, n) => lerp(v, B1[k + 1][n], clamp(u + (r(5) - 0.5) * 0.7))); petir(P, Q, hidup * fl, 6, 0.13, i); }
         const TR = E.UJUNG_TRAFO.map((o) => { const m = q(at(TRAFO[0], F, TRAFO[1], { ry: -0.25 }), at(...o)); return [m[12], m[13], m[14]]; }); for (let i = 0; i < 2; i++) petir(TR[i], TR[i + 1], hidup * fl, 6, 0.28, 40 + i); life.halo(draw, TR[1][0], TR[1][1], TR[1][2], 1.3, 0.45 * hidup * fl, BIRU); percik(TR[1], 18, 60, hidup);
         for (const [i, k] of [[1, 5], [2, 2], [3, 6], [4, 3]]) if (depan[i] && Math.sin(t * 3 + i * 2) > -0.2) percik(depan[i][k], 12, 20 + i * 9, hidup);

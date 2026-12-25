@@ -66,8 +66,8 @@ export function trexDi(p, t) {
   if (kb > 0) pose.tunduk ??= -0.75 * halus(0, 0.25, kb) * (1 - halus(0.7, 1, kb)); // kepala naik, ekor turun setinggi menara tank
   if (typeof tp === 'number') { pose.toleh ??= 0.75 * halus(0, 0.22, tp) - 1.35 * halus(0.24, 0.46, tp) + 0.6 * halus(0.65, 1, tp); pose.tunduk ??= -0.35 * halus(0, 0.25, tp) * (1 - halus(0.7, 1, tp)); pose.marah ??= 0.4; }
   if (typeof g === 'number') { // kepala maju ke donat, mengatup, lalu mengangkat setengahnya
-    pose.mulut ??= halus(0.05, 0.30, g) * (1 - 0.80 * halus(0.40, 0.47, g)); pose.tunduk ??= -0.12 * halus(0.52, 0.72, g); pose.marah ??= 0.35 * (1 - halus(0.5, 0.7, g));
-    const b0 = at(0, Y, 0, { ry, s }), m = titikTrex(b0, { ...pose, tunduk: 0, mulut: 0.4 }, t, 'mulut'), d = [Math.sin(ry), Math.cos(ry)], x0 = DONAT[0] + 0.55 - m[0], z0 = DONAT[2] - m[2], maju = g < 0.5, J = 2.6, M = 1.5, h0 = ry;
+    pose.mulut ??= halus(0.05, 0.30, g) * (1 - 0.80 * halus(0.40, 0.47, g)); pose.tunduk ??= -0.12 * halus(0.52, 0.72, g); pose.marah ??= 0.35 * (1 - halus(0.5, 0.7, g)); pose.kunyah ??= halus(0.53, 0.60, g);
+    const b0 = at(0, Y, 0, { ry, s }), m = titikTrex(b0, { ...pose, tunduk: 0, mulut: 0.4, kunyah: 0 }, t, 'mulut'), d = [Math.sin(ry), Math.cos(ry)], x0 = DONAT[0] + 0.55 - m[0], z0 = DONAT[2] - m[2], maju = g < 0.5, J = 2.6, M = 1.5, h0 = ry;
     pakai(maju ? jalurTrex((k) => [x0 - d[0] * J * (1 - k), z0 - d[1] * J * (1 - k), h0], 0.18 + 0.82 * seg(0, 0.44, g), 0.62, s) : jalurTrex((k) => [x0 - d[0] * M * k, z0 - d[1] * M * k, h0], seg(0.52, 1, g), 0.5, s));
   }
   if (num(p.geser, 0) > 0) { const masuk = num(p.masuk, 0); const A = ayamDi({ ...p, ayamDi: 0 }, t), q = titikAyam(A.base, A.pose, t, 'bawahSayap'), h = titikTrex(at(x, Y, z, { ry, s }), pose, t, 'hidung'), k = clamp(p.geser), gx = (q[0] - h[0] + Math.sin(ry) * masuk) * k, gz = (q[2] - h[2] + Math.cos(ry) * masuk) * k; x += gx; z += gz; pose.geserKaki = [-(Math.cos(ry) * gx - Math.sin(ry) * gz) / s, -(Math.sin(ry) * gx + Math.cos(ry) * gz) / s]; } // kaki tetap menapak dan mendorong
@@ -155,7 +155,8 @@ export default {
     // --- donat raksasa
     const g = num(p.gigit, 0), [dx, dy, dz] = DONAT, lepas = g > 0.47, arahDonat = Math.PI / 2;
     draw(mesh.donatKiri, at(dx, dy + 0.0, dz, { ry: arahDonat, rx: lepas ? 0.35 * Math.sin(Math.min(1, (g - 0.47) * 5) * 9) * Math.exp(-(g - 0.47) * 7) : 0 }));
-    if (!lepas) draw(mesh.donatKanan, at(dx, dy, dz, { ry: arahDonat })); else if (ada) { const m = titikTrex(T.base, T.pose, t, 'mulut'); draw(mesh.donatKanan, at(m[0], m[1], m[2], { ry: T.ry - 1.2, rz: -0.5 + 0.1 * Math.sin(t * 9), s: 0.94 })); }
+    if (!lepas) draw(mesh.donatKanan, at(dx, dy, dz, { ry: arahDonat })); else if (ada) { const m = titikTrex(T.base, T.pose, t, 'mulut'), h = seg(0.58, 0.94, g) * 5, gigitan = (Math.floor(h) + halus(0.5, 1, fr(h))) / 5, sisa = 0.94 * (1 - gigitan); if (sisa > 0.05) draw(mesh.donatKanan, at(m[0], m[1], m[2], { ry: T.ry - 1.2, rz: -0.5 + 0.1 * Math.sin(t * 13), s: sisa })); // habis lima kunyahan
+      if (g > 0.58) for (let i = 0; i < 16; i++) { const u = fr(t * 1.3 + rnd(i)), a = rnd(i, 1) * TAU; draw(mesh.kertas, at(m[0] + Math.cos(a) * 0.9 * u, m[1] - 0.2 + 0.9 * u - 5 * u * u, m[2] + Math.sin(a) * 0.9 * u, { rx: u * 9 + i, ry: i, s: 1.1 * (1 - seg(0.94, 1, g)) + 0.001 }), { tint: [1, 0.72, 0.45, 0.95] }); } }
     if (g > 0.44 && g < 0.95) for (let i = 0; i < 22; i++) { const u = (g - 0.44) / 0.51, a = rnd(i) * TAU, v = 1 + rnd(i, 2) * 2.6; draw(mesh.kertas, at(dx + Math.cos(a) * v * u + 0.4, Math.max(0.25, dy + (1.5 + rnd(i, 3) * 2) * u * 2 - 9.5 * u * u), dz + Math.sin(a) * v * u, { rx: u * 9 + i, ry: i, s: 1.6 }), { tint: [...Object.values(NEON)[i % 6], 0.9] }); }
 
     militer(d, p, t, T); heli(d, p, t, T);

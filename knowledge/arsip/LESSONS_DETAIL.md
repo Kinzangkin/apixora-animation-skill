@@ -588,3 +588,8 @@
 - Gejala: T-Rex masih tergeser di pintu; makan tanpa mengunyah; kabel menembus kepala saat disetrum.
 - Sebab: `rt_pintu_kepala` memindahkan `trexZ` tanpa langkah, `rt_runtuh` mengulang dari .1; rahang hanya buka-diam; kabel garis lurus.
 - Perbaikan: prop `jalan` + `keZ` di `rumah_trex` (lewat `jalurTrex`), pose `kunyah` di dua kit, `tekan()` untuk kabel; tes tapak kini juga membaca gambar dunia `rumah_trex`.
+
+### [2026-12-27] #119 — Rekaman hewan asli
+- Gejala: petok, ciap, dan auman buatan (`beak`, `make_roar`) terdengar tidak cocok.
+- Perbaikan: rekaman asli dipotong dan dibersihkan, lalu diperlambat untuk hewan besar (singa 0,60 + oktaf bawah + grizzly = `auman_trex`). Bass di bawah 250 Hz jangan mendominasi, supaya terdengar di speaker HP.
+- Ganti suara saja tidak perlu render ulang: `make_soundtrack.py`, lalu gabungkan `voice.mp3` ke MP4 dengan `-c:v copy`.

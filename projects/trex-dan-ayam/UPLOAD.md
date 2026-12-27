@@ -15,4 +15,4 @@ Tanks couldn't stop it. Helicopters couldn't stop it. Then... cluck. What would 
 
 **Subtitle:** `subtitle_upload.srt` (Inggris)
 **Thumbnail:** detik 1,3 (T-Rex mengaum di belakang ilmuwan) atau detik 105 (hidung T-Rex di bawah sayap ayam)
-**Catatan:** animasi kartun fiksi. Suara narator dibuat dengan ElevenLabs. Auman dan efek suara dibuat sendiri.
+**Catatan:** animasi kartun fiksi. Suara narator dibuat dengan ElevenLabs. Suara hewan dari rekaman asli domain publik dan CC0 (lihat `src/assets/suara/SUMBER.md`).
